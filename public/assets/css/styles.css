@@ -559,6 +559,9 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 /* na węższych ekranach film zajmuje górę hero: przycisk stoi pod nim, na wysokości etykiety nad nagłówkiem */
 @media (max-width: 1100px) { .hero-toggle { top: 292px; width: 44px; height: 44px; } }
 @media (max-width: 560px) { .hero-toggle { top: 228px; } }
+/* przycisk wstrzymania filmu pulpitu (T-045, WCAG 2.2.2): wygląd jak .film-toggle, w prawym górnym rogu karty,
+   nad wygaszeniem .card-video::after i z dala od tekstu .card-copy.on-video (ten stoi na dole karty) */
+.card-toggle { top: clamp(12px, 2vw, 24px); bottom: auto; z-index: 2; }
 .film-toggle:hover { background: var(--ink); transform: scale(1.06); }
 .film-toggle svg { width: 18px; height: 18px; grid-area: 1 / 1; }
 .film-toggle .ic-play, .film-toggle[aria-pressed="true"] .ic-pause { display: none; }
