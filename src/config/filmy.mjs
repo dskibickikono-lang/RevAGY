@@ -101,7 +101,9 @@ export const FILMY = {
     // VideoObject.name i VideoObject.description.
     tytul: 'Zapytanie od odbioru do przypisania handlowca',
     opis: 'Zapytanie trafia do jednej kolejki, jego pola są odczytane i sprawdzone, a zapytanie trafia do CRM z oceną według kryteriów zespołu sprzedaży, handlowcem przypisanym według jego reguł i zadaniem dla handlowca. Handlowiec dostaje powiadomienie. Dane na ekranach są poglądowe.',
-    // Uzupełnia etap filmowy: czas w sekundach i data publikacji RRRR-MM-DD.
+    // Uzupełnia etap filmowy (F8): czas w sekundach i data publikacji RRRR-MM-DD.
+    czasSekundy: 14,
+    dataPublikacji: '2026-11-29',
   },
 };
 
