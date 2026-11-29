@@ -10,7 +10,7 @@ branch: feat/film-8-sprzedaz
 base: main (40888e5)
 depends_on: T-032, T-042, T-023
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/59 (otwarty, niescalony)
-sha: (uzupełnia runda 2)
+sha: 1c2e7d8 (film i kontrakt; runda 1: 5f71714); kolejne commity zmieniają tylko kartę
 decisions: [D-022, D-027, D-032, D-033, D-038]
 ---
 
@@ -127,3 +127,41 @@ w tych samych ustawieniach co `tools/render-kadr.cjs`. Filmu lokalnie nie render
   - odpowiedź 206 na zakres bajtów;
   - film wstrzymany przy ograniczonym ruchu;
   - ramka 16:9 w 1280 i 390 px.
+- Commit `1c2e7d8`. „Render mediów” dla niego (run 46219840499) pominął scenę, bo pliki filmu są w repozytorium,
+  a scena nie zmieniła się od poprzedniego wypchnięcia.
+
+## Wynik CI (2026-11-29)
+
+Przebieg dla `1c2e7d8` (run 46219840439, „Build, testy i artefakt wydania”), zielony:
+
+- `check:dist`: 6 z 6 kroków, 76 plików, 14/14 stron zgodnych z kontraktem i z zapisanym HTML.
+  Manifest `db84f67191b648c677cd6b36ff1bf4facf39c561691f5158176e86ec046484c1`, taki sam jak przewidziany lokalnie.
+- `compare-film`: zmienia się tylko `sprzedaz.html`, ramka filmu i dane strukturalne.
+- Testy narzędzi: 132 z 132.
+- Test dymny: 349 z 350, 0 błędów, 1 pominięty (geometria strony głównej względem bazy, bo strona główna jest
+  identyczna z bazą).
+- Testy `wydanie.sh`: 16 z 16. Nginx: 28 z 28. Kopia Matomo: 9 z 9.
+
+## Lighthouse (2026-11-29)
+
+Przebieg dla `1c2e7d8` (run 46219840477, „Lighthouse podstron”, Lighthouse 13.6.0): wszystkie progi spełnione.
+Telefon, mediana z 3 przebiegów.
+
+| `sprzedaz.html` | Wynik | Próg |
+|---|---:|---:|
+| Wydajność | 100 | 90 |
+| Dostępność | 96 | 95 |
+| SEO | 100 | 100 |
+
+Wynik jest taki sam jak w stanie „kadr” (run 46219056831 dla `5f71714`). Niezaliczony audyt `color-contrast` był już
+przed filmem i występuje też na innych podstronach. To pomiar builda z CI, nie produkcji.
+
+## Do akceptacji właściciela
+
+- Film na podglądzie (artefakt `media-5f717140f197b4f29d2ed43652e3f3d063cdd44e` albo pliki w PR):
+  - podświetlenie „Formularz na stronie” i wejście karty zapytania w pierwszej sekundzie;
+  - tempo wypełniania pięciu pól (co 0,9 s);
+  - kolejność w panelu „Zapisane w CRM”: ocena przy kroku „Ocena”, handlowiec i zadanie przy „Przypisanie”;
+  - wejście pigułki „Powiadomienie do handlowca wysłane” po dojściu znacznika do „CRM” (ok. 9,9 s);
+  - spokojny odcinek ok. 10,5–13,3 s i powrót pętli w 13,3–13,9 s.
+- Wydanie na produkcję: osobna zgoda, procedura `deploy/PROMPT-AGENT-VPS.md`.
