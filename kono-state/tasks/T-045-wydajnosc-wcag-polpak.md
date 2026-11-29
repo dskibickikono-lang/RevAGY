@@ -3,14 +3,14 @@ id: T-045
 title: Wydajność strony głównej (LCP/TBT), WCAG (pauza pulpitu i kontrast) oraz film agent-demo z POLPAK Sp. z o.o.
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: wdrozone
 created: 2026-11-29
 updated: 2026-11-29
 branch: feat/t045-wydajnosc-wcag-polpak
 base: main (cc0e04c)
 depends_on: T-026, T-031, T-044
-pr: (otwarty, niescalony)
-sha: (uzupełniane po commicie końcowym)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/61 (scalony do main: 85d0f66, wdrożone w T-046)
+sha: 0213c2a (merge na main: 85d0f668cca0681db3226e6b5606c35020d39257)
 decisions: [D-015, D-021, D-027, D-032, D-046, D-057]
 ---
 
