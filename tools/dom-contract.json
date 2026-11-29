@@ -177,9 +177,17 @@
       "sha256": "77f742aca837f6dccd64c1689af6667fbf81f3baadededf7d6e5c0e6d6cee084",
       "size": 291247
     },
-    "assets/video/kadry-i-place-kadr.jpg": {
-      "sha256": "f8fb4716a84e051cd247f95f8f19a6fa9c4c34f5b13a50674936ede95ef39911",
-      "size": 125561
+    "assets/video/kadry-i-place.jpg": {
+      "sha256": "6f0a54b6869f006629b6a2f00f1cba85c2a230e5a376d3bb56ba1800ab0c89a0",
+      "size": 125469
+    },
+    "assets/video/kadry-i-place.mp4": {
+      "sha256": "a5340b9ab8df11fea0a54c0ea5d6110ba42de055182870d836f342f02cdf3ca8",
+      "size": 282564
+    },
+    "assets/video/kadry-i-place.webm": {
+      "sha256": "00b84ca6e21de9db9762f31fb364fcfabea7bbba41983f19c3f617b2e1b4151c",
+      "size": 356219
     },
     "assets/video/produkcja-i-logistyka.jpg": {
       "sha256": "29ae14d3a78c022ce9eb63f6565b35a144a10035d17789c90fd0a6d1af45a6f1",
@@ -256,8 +264,8 @@
       "size": 24987
     },
     "kadry-i-place.html": {
-      "sha256": "838561777efce6cc5afdb599b3d1e964a260ad07b5b8d76294b9dc599dbd4bf8",
-      "size": 28488
+      "sha256": "d4b23c5d37d4328be38615cff4719a4867cfb10fd11070b7dcbc16060fe9d490",
+      "size": 29755
     },
     "kontakt.html": {
       "sha256": "c855b3b2511ff0fa5bbd78ec7667fb7fc5e5467ae54a3dd5e8dfb6eb1d6ded20",
@@ -12688,6 +12696,52 @@
           "aria": {}
         },
         {
+          "tag": "video",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-autoplay": "",
+            "data-main-video": ""
+          },
+          "aria": {
+            "aria-label": "Animacja: godziny z arkusza trafiają do kadr i płac, wyjątek czeka na decyzję człowieka"
+          }
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-video-toggle": ""
+          },
+          "aria": {
+            "aria-label": "Wstrzymaj film",
+            "aria-pressed": "false"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
           "tag": "section",
           "id": "godziny",
           "name": null,
@@ -13646,7 +13700,26 @@
           "text": "kontakt@revagy.pl"
         }
       ],
-      "videos": [],
+      "videos": [
+        {
+          "class": null,
+          "poster": "assets/video/kadry-i-place.jpg?v=6f0a54b6",
+          "preload": "none",
+          "dataAutoplay": true,
+          "dataMainVideo": true,
+          "ariaLabel": "Animacja: godziny z arkusza trafiają do kadr i płac, wyjątek czeka na decyzję człowieka",
+          "sources": [
+            {
+              "src": "assets/video/kadry-i-place.webm?v=00b84ca6",
+              "type": "video/webm"
+            },
+            {
+              "src": "assets/video/kadry-i-place.mp4?v=a5340b9a",
+              "type": "video/mp4"
+            }
+          ]
+        }
+      ],
       "calculator": null,
       "localRefs": [
         {
@@ -13820,9 +13893,19 @@
           "val": "#pakiet"
         },
         {
-          "tag": "img",
+          "tag": "video",
+          "attr": "poster",
+          "val": "assets/video/kadry-i-place.jpg?v=6f0a54b6"
+        },
+        {
+          "tag": "source",
           "attr": "src",
-          "val": "assets/video/kadry-i-place-kadr.jpg"
+          "val": "assets/video/kadry-i-place.webm?v=00b84ca6"
+        },
+        {
+          "tag": "source",
+          "attr": "src",
+          "val": "assets/video/kadry-i-place.mp4?v=a5340b9a"
         },
         {
           "tag": "a",
@@ -13977,7 +14060,7 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/kadry-i-place.html#strona\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"name\":\"Kadry i płace\",\"headline\":\"Kadry i płace bez ręcznego wpisywania | REVAGY\",\"description\":\"Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdza osoba z Waszych kadr. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-22\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/kadry-i-place.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Kadry i płace\",\"item\":\"https://revagy.pl/kadry-i-place.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\",\"name\":\"Automatyzacja przepływu danych do kadr i płac\",\"description\":\"Godziny, premie i dane z umów trafiają z arkuszy albo z systemu HR do programu kadrowo-płacowego bez ręcznego wpisywania. Dane przechodzą kontrolę przed zapisem, a wyjątki zatwierdza osoba po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/kadry-i-place.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać program kadrowo-płacowy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy systemy, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Nasz program nie przyjmuje danych z arkusza. Co wtedy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sprawdzamy interfejs API, potem wymianę plików, potem dostęp do bazy danych za zgodą dostawcy. Jeśli program nie ma eksportu ani importu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.\"}},{\"@type\":\"Question\",\"name\":\"Czy to zastąpi osobę z kadr i płac?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Automat przenosi dane i sprawdza je przed zapisem. Naliczenie i zatwierdzenie listy płac, decyzje o wyjątkach i rozmowy z pracownikami zostają u Was.\"}},{\"@type\":\"Question\",\"name\":\"Co, jeśli automat trafi na błędną wartość?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Wartość poza dopuszczalnym zakresem nie jest zapisywana, tylko czeka na decyzję osoby po Waszej stronie. Każdy zapis ma wpis w dzienniku z poprzednią wartością. Do zamknięcia okresu płacowego zapis można wycofać, później robimy korektę według procedury Waszych kadr.\"}},{\"@type\":\"Question\",\"name\":\"Czy przenoszenie danych korzysta z modeli AI?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Przenoszenie pól między systemami działa bez modeli AI. To reguły i kontrole przed zapisem.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cena wdrożenia jest stała: podajemy ją po audycie, przed podpisaniem umowy, i nie rośnie w trakcie prac.\"}},{\"@type\":\"Question\",\"name\":\"Co z danymi osobowymi pracowników?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane. Każda integracja dostaje minimalny zakres dostępu. Więcej na stronie dane i bezpieczeństwo.\"}},{\"@type\":\"Question\",\"name\":\"Mamy mniej niż 50 osób. Czy to dla nas?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Zasada jest ta sama: zaczynamy od jednego procesu. Pakiety dla mniejszych firm opisujemy na stronie „Dla firm”.\"}}]}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/kadry-i-place.html#strona\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"name\":\"Kadry i płace\",\"headline\":\"Kadry i płace bez ręcznego wpisywania | REVAGY\",\"description\":\"Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdza osoba z Waszych kadr. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-22\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/kadry-i-place.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Kadry i płace\",\"item\":\"https://revagy.pl/kadry-i-place.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\",\"name\":\"Automatyzacja przepływu danych do kadr i płac\",\"description\":\"Godziny, premie i dane z umów trafiają z arkuszy albo z systemu HR do programu kadrowo-płacowego bez ręcznego wpisywania. Dane przechodzą kontrolę przed zapisem, a wyjątki zatwierdza osoba po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/kadry-i-place.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać program kadrowo-płacowy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy systemy, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Nasz program nie przyjmuje danych z arkusza. Co wtedy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sprawdzamy interfejs API, potem wymianę plików, potem dostęp do bazy danych za zgodą dostawcy. Jeśli program nie ma eksportu ani importu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.\"}},{\"@type\":\"Question\",\"name\":\"Czy to zastąpi osobę z kadr i płac?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Automat przenosi dane i sprawdza je przed zapisem. Naliczenie i zatwierdzenie listy płac, decyzje o wyjątkach i rozmowy z pracownikami zostają u Was.\"}},{\"@type\":\"Question\",\"name\":\"Co, jeśli automat trafi na błędną wartość?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Wartość poza dopuszczalnym zakresem nie jest zapisywana, tylko czeka na decyzję osoby po Waszej stronie. Każdy zapis ma wpis w dzienniku z poprzednią wartością. Do zamknięcia okresu płacowego zapis można wycofać, później robimy korektę według procedury Waszych kadr.\"}},{\"@type\":\"Question\",\"name\":\"Czy przenoszenie danych korzysta z modeli AI?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Przenoszenie pól między systemami działa bez modeli AI. To reguły i kontrole przed zapisem.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cena wdrożenia jest stała: podajemy ją po audycie, przed podpisaniem umowy, i nie rośnie w trakcie prac.\"}},{\"@type\":\"Question\",\"name\":\"Co z danymi osobowymi pracowników?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane. Każda integracja dostaje minimalny zakres dostępu. Więcej na stronie dane i bezpieczeństwo.\"}},{\"@type\":\"Question\",\"name\":\"Mamy mniej niż 50 osób. Czy to dla nas?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Zasada jest ta sama: zaczynamy od jednego procesu. Pakiety dla mniejszych firm opisujemy na stronie „Dla firm”.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/kadry-i-place.html#film\",\"name\":\"Godziny z arkusza w kadrach i płacach, wpisane raz\",\"description\":\"Arkusz godzin trafia do jednej kolejki, jego pola są odczytane i sprawdzone przed zapisem. Pozycja poza zakresem nie jest zapisywana i czeka na decyzję osoby po stronie klienta, a pozostałe trafiają do programu kadrowo-płacowego. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/kadry-i-place.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/kadry-i-place.mp4\",\"uploadDate\":\"2026-11-29\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#strona\"}}]}",
           "attrs": [
             "type"
           ]
