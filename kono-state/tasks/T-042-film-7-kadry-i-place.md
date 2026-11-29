@@ -3,13 +3,13 @@ id: T-042
 title: Etap filmowy F7 — film w miejscu na film strony /kadry-i-place.html
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: wdrozone
 created: 2026-11-29
 updated: 2026-11-29
 branch: feat/film-7-kadry-i-place
 base: main (260ba18)
 depends_on: T-034, T-023
-pr: https://github.com/dskibickikono-lang/RevAGY/pull/58 (otwarty, niescalony)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/58 (scalony do main: 40888e5, wdrożone w T-044)
 sha: 10205d8 (film i kontrakt; runda 1: ade49f9, pliki filmu: 6591ac0); kolejne commity zmieniają tylko kartę
 decisions: [D-022, D-032, D-033, D-038]
 ---

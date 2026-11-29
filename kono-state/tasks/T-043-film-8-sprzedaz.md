@@ -3,13 +3,13 @@ id: T-043
 title: Etap filmowy F8 — film w miejscu na film strony /sprzedaz.html
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: wdrozone
 created: 2026-11-29
 updated: 2026-11-29
 branch: feat/film-8-sprzedaz
 base: main (40888e5)
 depends_on: T-032, T-042, T-023
-pr: https://github.com/dskibickikono-lang/RevAGY/pull/59 (otwarty, niescalony)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/59 (scalony do main: f81e13f, wdrożone w T-044)
 sha: 1c2e7d8 (film i kontrakt; runda 1: 5f71714); kolejne commity zmieniają tylko kartę
 decisions: [D-022, D-027, D-032, D-033, D-038]
 ---
