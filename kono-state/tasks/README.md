@@ -53,4 +53,4 @@ Statusy: `w-toku` = PR otwarty, niescalony; `zmergowane` = PR scalony do main; `
 | T-040 | Wydanie 04c3a27 na revagy.pl, zapis wydania 9173c09 | wdrozone | #52 (a57991f) | Wydanie 27.11.2026, kontrola produkcji zielona |
 | T-041 | Wydanie 1454c57 na revagy.pl (PR #53, PR #54) | wdrozone |  | Wydanie 28.11.2026, 72/72 pliki zgodne z manifestem, kontrola produkcji zielona |
 | T-042 | Film F7: kadry i płace | zmergowane | #58 (40888e5) | W zleceniu jako T-036 (numer zajęty na main) |
-| T-043 | Film F8: sprzedaż | w-toku | (otwarty) |  |
+| T-043 | Film F8: sprzedaż | w-toku | #59 (otwarty) |  |
