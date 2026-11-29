@@ -9,8 +9,8 @@ updated: 2026-11-29
 branch: feat/film-7-kadry-i-place
 base: main (260ba18)
 depends_on: T-034, T-023
-pr: (do uzupełnienia po otwarciu PR)
-sha: (do uzupełnienia)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/58 (otwarty, niescalony)
+sha: 10205d8 (film i kontrakt; runda 1: ade49f9, pliki filmu: 6591ac0); kolejne commity zmieniają tylko kartę
 decisions: [D-022, D-032, D-033, D-038]
 ---
 
@@ -71,6 +71,57 @@ Wykonana w worktree na VPS: tylko zrzuty pojedynczych klatek Chromium (Playwrigh
 - Lokalny `astro build` niemożliwy: Node na VPS ma wersję 22.23.3, a Astro wymaga ≥22.23.4. Build, `check:dist`,
   test dymny i Lighthouse sprawdza CI. Lokalnie testy narzędzi dały 117 zaliczonych, 15 pominiętych i 0 błędów.
   `compare-film` i `check-podstrony-css` OK.
+
+## Runda 2 (2026-11-29)
+
+- „Render mediów” dla `ade49f9` (run 46211075480) wyrenderował film. Pliki zgodne z `SHA256SUMS` artefaktu:
+
+  | Plik | Waga | Limit |
+  |---|---:|---:|
+  | mp4 | 282 564 B | 1 100 000 B |
+  | webm | 356 219 B | 700 000 B |
+  | kadr startowy | 125 469 B | 150 000 B |
+
+  Oba pliki filmu: 14,0 s, 1600×900, 30 kl./s (h264 i vp9).
+- Kadr startowy z CI wobec dotychczasowego `kadry-i-place-kadr.jpg`: PSNR 56,3 dB (kompozycja 1:1).
+- Klatki mp4 z 18 chwil osi czasu wobec zrzutów sceny: PSNR 37–43 dB (kompresja h264). Wyjątek to 13,45 s (32 dB),
+  środek szybkiego powrotu pętli, gdzie wynik zaniża przesunięcie o pół klatki przy wyciąganiu klatki.
+  Klatka z innej chwili osi dałaby ok. 20 dB.
+- `6591ac0`: trzy pliki filmu dodane, `kadry-i-place-kadr.jpg` usunięty. CI czerwone zgodnie z oczekiwaniem:
+  30 problemów walidatora, wszystkie w `kadry-i-place.html` i w plikach filmu.
+- `10205d8`: kontrakt odtworzony z `dist-roboczy` (build CI) przez `tools/update-contract.cjs`. Zmieniły się
+  tylko wpis `kadry-i-place.html` (ramka filmu i dane strukturalne) i `publicFiles` (+3 pliki, −kadr).
+  Lokalnie na tym `dist` `check-all` przeszedł 6 z 6 kroków. `compare-film` potwierdził zgodność z etapem
+  `film-kadry-i-place`. Przewidziany manifest: `17591beafee453b4e59fb4cac8772bb80f4cb725cc81609cb4442d9c00374d51`.
+
+## Wynik CI (2026-11-29)
+
+Przebieg dla `10205d8` (run 46211724823), zielony:
+
+- `check:dist`: 6 z 6 kroków, 74 pliki, 14/14 stron zgodnych z kontraktem i z zapisanym HTML.
+  Manifest `17591beafee453b4e59fb4cac8772bb80f4cb725cc81609cb4442d9c00374d51`, taki sam jak przewidziany.
+- `compare-film`: zmienia się tylko `kadry-i-place.html`, ramka filmu i dane strukturalne.
+- Testy narzędzi: 132 z 132.
+- Test dymny: 346 z 347, 0 błędów, 1 pominięty. `kadry-i-place.html` w stanie „film”:
+  - wybrane źródło i odtwarzanie w kadrze;
+  - przycisk pauzy i wznowienia z `aria-pressed`;
+  - odpowiedź 206 na zakres bajtów;
+  - film wstrzymany przy ograniczonym ruchu;
+  - ramka 16:9 w 1280 i 390 px.
+- Testy `wydanie.sh`: 16 z 16. Nginx: 28 z 28. Kopia Matomo: 9 z 9.
+
+## Lighthouse (2026-11-29)
+
+Przebieg dla `10205d8` (run 46211724813): wszystkie progi spełnione. Telefon, mediana z 3 przebiegów.
+
+| `kadry-i-place.html` | Wynik | Próg |
+|---|---:|---:|
+| Wydajność | 100 | 90 |
+| Dostępność | 96 | 95 |
+| SEO | 100 | 100 |
+
+Wynik jest taki sam jak w stanie „kadr” (run 46211075490). Niezaliczony audyt `color-contrast` był już przed filmem
+i występuje też na innych podstronach. To pomiar builda z CI, nie produkcji.
 
 ## Do akceptacji właściciela
 
