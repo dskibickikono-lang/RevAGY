@@ -89,7 +89,9 @@ export const FILMY = {
     // VideoObject.name i VideoObject.description.
     tytul: 'Godziny z arkusza w kadrach i płacach, wpisane raz',
     opis: 'Arkusz godzin trafia do jednej kolejki, jego pola są odczytane i sprawdzone przed zapisem. Pozycja poza zakresem nie jest zapisywana i czeka na decyzję osoby po stronie klienta, a pozostałe trafiają do programu kadrowo-płacowego. Dane na ekranach są poglądowe.',
-    // Uzupełni etap filmowy: czas w sekundach i data publikacji RRRR-MM-DD.
+    // Uzupełnia etap filmowy (F7): czas w sekundach i data publikacji RRRR-MM-DD.
+    czasSekundy: 14,
+    dataPublikacji: '2026-11-29',
   },
   'sprzedaz': {
     // Tekst zastępczy obrazu w stanie „kadr”.
