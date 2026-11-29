@@ -201,9 +201,17 @@
       "sha256": "be533473fb011aec9e45c9411d4cdccd798d96c9982dbdfa958cf938e79e1053",
       "size": 350175
     },
-    "assets/video/sprzedaz-kadr.jpg": {
-      "sha256": "3022d0418894de09d106181acf9610cbf3054d13ecb9d55489bd02666c4eadf7",
-      "size": 128511
+    "assets/video/sprzedaz.jpg": {
+      "sha256": "5e8b1be0f35a26574db577ad6ace98d7c2e7842bac1204bd238465f9d2e951a8",
+      "size": 128392
+    },
+    "assets/video/sprzedaz.mp4": {
+      "sha256": "441637c7eafb3ea6c420ff2cdac5b53e5f74e425eb5fe6817212a8f91c1bdf60",
+      "size": 286029
+    },
+    "assets/video/sprzedaz.webm": {
+      "sha256": "a5fa4c61e1315b165290031f72955006a6ad7b0402e176e11edf754e705492eb",
+      "size": 353476
     },
     "assets/video/wdrozenia.jpg": {
       "sha256": "3118c474c2eccbbe05e9a595c65eb4fdb9aec2bfb9b97ecc48e3396f7ec5ab19",
@@ -284,8 +292,8 @@
       "size": 27256
     },
     "sprzedaz.html": {
-      "sha256": "4b6bafadafc0f359956ba81e7f9f413d08124391282d56ae62df1420d4ef1090",
-      "size": 28337
+      "sha256": "29e9889841389f45e7979e770f05c67476b53714e3453cba29109e9fde855e47",
+      "size": 29474
     },
     "wdrozenia.html": {
       "sha256": "8b2ccbcf0fa9d354bbfed10c77a11b012eb8778fe53e2d662308a8c24576495f",
@@ -18695,6 +18703,52 @@
           "aria": {}
         },
         {
+          "tag": "video",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-autoplay": "",
+            "data-main-video": ""
+          },
+          "aria": {
+            "aria-label": "Animacja: zapytanie od odbioru do przypisania handlowca"
+          }
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-video-toggle": ""
+          },
+          "aria": {
+            "aria-label": "Wstrzymaj film",
+            "aria-pressed": "false"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
           "tag": "section",
           "id": "kwalifikacja",
           "name": null,
@@ -19620,7 +19674,26 @@
           "text": "kontakt@revagy.pl"
         }
       ],
-      "videos": [],
+      "videos": [
+        {
+          "class": null,
+          "poster": "assets/video/sprzedaz.jpg?v=5e8b1be0",
+          "preload": "none",
+          "dataAutoplay": true,
+          "dataMainVideo": true,
+          "ariaLabel": "Animacja: zapytanie od odbioru do przypisania handlowca",
+          "sources": [
+            {
+              "src": "assets/video/sprzedaz.webm?v=a5fa4c61",
+              "type": "video/webm"
+            },
+            {
+              "src": "assets/video/sprzedaz.mp4?v=441637c7",
+              "type": "video/mp4"
+            }
+          ]
+        }
+      ],
       "calculator": null,
       "localRefs": [
         {
@@ -19799,9 +19872,19 @@
           "val": "produkcja-i-logistyka.html"
         },
         {
-          "tag": "img",
+          "tag": "video",
+          "attr": "poster",
+          "val": "assets/video/sprzedaz.jpg?v=5e8b1be0"
+        },
+        {
+          "tag": "source",
           "attr": "src",
-          "val": "assets/video/sprzedaz-kadr.jpg"
+          "val": "assets/video/sprzedaz.webm?v=a5fa4c61"
+        },
+        {
+          "tag": "source",
+          "attr": "src",
+          "val": "assets/video/sprzedaz.mp4?v=441637c7"
         },
         {
           "tag": "a",
@@ -19951,7 +20034,7 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/sprzedaz.html#strona\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"name\":\"Sprzedaż\",\"headline\":\"Automatyzacja w dziale sprzedaży: leady, oferty, follow-upy | REVAGY\",\"description\":\"Zapytania, oferty i przypomnienia o dalszym kroku bez ręcznego przepisywania do CRM. Rozmowa z klientem i cena zostają u Was. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-22\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/sprzedaz.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/sprzedaz.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Sprzedaż\",\"item\":\"https://revagy.pl/sprzedaz.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\",\"name\":\"Automatyzacja procesów w dziale sprzedaży\",\"description\":\"Automatyzacja kwalifikacji zapytań, przygotowania ofert i follow-upów. Dane trafiają do CRM bez przepisywania, a rozmowa z klientem, cena i akceptacja oferty zostają w zespole sprzedaży.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/sprzedaz.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/sprzedaz.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy to zastąpi handlowca?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Automatyzacja przejmuje zbieranie, przepisywanie i porządkowanie danych. Rozmowa z klientem, cena, rabat i warunki oferty oraz akceptacja oferty zostają u handlowców i u osób, które wskażecie.\"}},{\"@type\":\"Question\",\"name\":\"Jakie systemy CRM obsługujecie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Są trzy drogi: interfejs API, wymiana plików albo dostęp do bazy danych za zgodą dostawcy. Którą da się zastosować, zależy od tego, co udostępnia Wasz CRM, i od jego licencji. Jeśli CRM nie ma interfejsu API ani eksportu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.\"}},{\"@type\":\"Question\",\"name\":\"Czy wysyłacie wiadomości do klientów za nas?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tylko te, które chcecie. W audycie mapujemy z Wami, które wiadomości wychodzą same, z jaką treścią i w jakich terminach. Pozostałe powstają jako draft/szkic na skrzynce handlowca, który dostaje gotowy insight dla działań sprzedażowych.\"}},{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać CRM albo pocztę?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy systemy, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Od którego procesu zacząć?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład kwalifikacji leadów. Na bezpłatnej konsultacji sprawdzamy, czy da się go zautomatyzować i od czego zacząć.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.\"}}]}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/sprzedaz.html#strona\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"name\":\"Sprzedaż\",\"headline\":\"Automatyzacja w dziale sprzedaży: leady, oferty, follow-upy | REVAGY\",\"description\":\"Zapytania, oferty i przypomnienia o dalszym kroku bez ręcznego przepisywania do CRM. Rozmowa z klientem i cena zostają u Was. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-22\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/sprzedaz.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/sprzedaz.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Sprzedaż\",\"item\":\"https://revagy.pl/sprzedaz.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\",\"name\":\"Automatyzacja procesów w dziale sprzedaży\",\"description\":\"Automatyzacja kwalifikacji zapytań, przygotowania ofert i follow-upów. Dane trafiają do CRM bez przepisywania, a rozmowa z klientem, cena i akceptacja oferty zostają w zespole sprzedaży.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/sprzedaz.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/sprzedaz.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy to zastąpi handlowca?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Automatyzacja przejmuje zbieranie, przepisywanie i porządkowanie danych. Rozmowa z klientem, cena, rabat i warunki oferty oraz akceptacja oferty zostają u handlowców i u osób, które wskażecie.\"}},{\"@type\":\"Question\",\"name\":\"Jakie systemy CRM obsługujecie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Są trzy drogi: interfejs API, wymiana plików albo dostęp do bazy danych za zgodą dostawcy. Którą da się zastosować, zależy od tego, co udostępnia Wasz CRM, i od jego licencji. Jeśli CRM nie ma interfejsu API ani eksportu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.\"}},{\"@type\":\"Question\",\"name\":\"Czy wysyłacie wiadomości do klientów za nas?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tylko te, które chcecie. W audycie mapujemy z Wami, które wiadomości wychodzą same, z jaką treścią i w jakich terminach. Pozostałe powstają jako draft/szkic na skrzynce handlowca, który dostaje gotowy insight dla działań sprzedażowych.\"}},{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać CRM albo pocztę?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy systemy, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Od którego procesu zacząć?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład kwalifikacji leadów. Na bezpłatnej konsultacji sprawdzamy, czy da się go zautomatyzować i od czego zacząć.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/sprzedaz.html#film\",\"name\":\"Zapytanie od odbioru do przypisania handlowca\",\"description\":\"Zapytanie trafia do jednej kolejki, jego pola są odczytane i sprawdzone, a zapytanie trafia do CRM z oceną według kryteriów zespołu sprzedaży, handlowcem przypisanym według jego reguł i zadaniem dla handlowca. Handlowiec dostaje powiadomienie. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/sprzedaz.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/sprzedaz.mp4\",\"uploadDate\":\"2026-11-29\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/sprzedaz.html#strona\"}}]}",
           "attrs": [
             "type"
           ]
