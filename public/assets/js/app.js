@@ -12,7 +12,9 @@
   /* ---------- nagłówek ---------- */
   const header = $('.site-header');
   const onScrollHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-  onScrollHeader();
+  // window.scrollY przed pierwszym układem strony wymusza go w środku tego skryptu (ok. 100 ms przy CPU telefonu
+  // w Lighthouse). Odczyt w najbliższej klatce, przed pierwszym malowaniem — klasa jest na ekranie jak dotąd (T-045).
+  requestAnimationFrame(onScrollHeader);
   window.addEventListener('scroll', onScrollHeader, { passive: true });
 
   const navItems = $$('.nav-item.has-panel');
@@ -153,7 +155,9 @@
     const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
     window.addEventListener('scroll', request, { passive: true });
     window.addEventListener('resize', request);
-    frame();
+    // Pierwszy pomiar w najbliższej klatce, a nie w trakcie skryptu: bez wymuszonego przeliczenia układu
+    // całej strony w zadaniu startowym (T-045, TBT). Wartości trafiają na ekran w tej samej klatce co dotąd.
+    request();
   }
 
   /* ---------- podgląd „na żywo” w hero ---------- */
@@ -301,7 +305,7 @@
         car.scrollTo({ left: Math.round(car.scrollLeft / s) * s, behavior: reduced ? 'auto' : 'smooth' });
       }
     });
-    syncNav();
+    requestAnimationFrame(syncNav); // odczyt szerokości w klatce, nie w zadaniu startowym (T-045)
   }
 
   /* ---------- marquee: podwój zawartość dla płynnej pętli ---------- */
@@ -323,7 +327,7 @@
         row.style.setProperty('--marquee-shift', `${first.getBoundingClientRect().left - clone.getBoundingClientRect().left}px`);
       }
     });
-    syncMarquee();
+    requestAnimationFrame(syncMarquee); // odczyt położeń w klatce, nie w zadaniu startowym (T-045)
     if ('ResizeObserver' in window) {
       const ro = new ResizeObserver(syncMarquee);
       marquees.forEach((row) => ro.observe(row));
