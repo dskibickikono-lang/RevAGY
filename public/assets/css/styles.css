@@ -269,8 +269,10 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .section-head.wrap { max-width: calc(880px + 2 * var(--gutter)); }
 .section-head.left { justify-items: start; text-align: left; margin-inline: 0; }
 
-/* pojawianie się przy scrollu — bez JS wszystko jest widoczne */
-.js-motion .reveal { opacity: .16; transform: translateY(30px); }
+/* pojawianie się przy scrollu — bez JS wszystko jest widoczne.
+   Stan przed wejściem w kadr jest całkiem przezroczysty (T-045): przy .16 tekst poza kadrem był „widoczny”
+   z kontrastem ok. 1,2–1,4:1 (WCAG 1.4.3, audyt color-contrast). Po wejściu w kadr wygląd jak dotąd. */
+.js-motion .reveal { opacity: 0; transform: translateY(30px); }
 .js-motion .reveal.is-in { opacity: 1; transform: none; transition: opacity .9s var(--ease) var(--d, 0ms), transform .9s var(--ease) var(--d, 0ms); }
 
 /* ---------- liczby ---------- */
@@ -424,8 +426,12 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .band-night .lead { color: var(--on-night-2); }
 .story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
 .story-steps { display: grid; }
-.story-step { min-height: clamp(340px, 62vh, 540px); display: grid; gap: 14px; align-content: center; opacity: .32; transition: opacity .5s; }
-.story-step.is-active { opacity: 1; }
+.story-step { min-height: clamp(340px, 62vh, 540px); display: grid; gap: 14px; align-content: center; }
+/* nieaktywne kroki przygaszone najmniej, ile się da przy WCAG 1.4.3 (T-045; wcześniej cały krok .32, tekst ok. 1,6–2,9:1):
+   tekst .68 (akapit #b9b2bb na tle nocy 4,7:1), etykieta „Krok” w kolorze akcentu .86 (4,7:1) */
+.story-step > * { opacity: .68; transition: opacity .5s; }
+.story-step > .step-no { opacity: .86; }
+.story-step.is-active > * { opacity: 1; }
 .step-no { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .story-step .h3 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
 .story-step p { color: var(--on-night-2); max-width: 44ch; }
@@ -559,6 +565,9 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 /* na węższych ekranach film zajmuje górę hero: przycisk stoi pod nim, na wysokości etykiety nad nagłówkiem */
 @media (max-width: 1100px) { .hero-toggle { top: 292px; width: 44px; height: 44px; } }
 @media (max-width: 560px) { .hero-toggle { top: 228px; } }
+/* przycisk wstrzymania filmu pulpitu (T-045, WCAG 2.2.2): wygląd jak .film-toggle, w prawym górnym rogu karty,
+   nad wygaszeniem .card-video::after i z dala od tekstu .card-copy.on-video (ten stoi na dole karty) */
+.card-toggle { top: clamp(12px, 2vw, 24px); bottom: auto; z-index: 2; }
 .film-toggle:hover { background: var(--ink); transform: scale(1.06); }
 .film-toggle svg { width: 18px; height: 18px; grid-area: 1 / 1; }
 .film-toggle .ic-play, .film-toggle[aria-pressed="true"] .ic-pause { display: none; }

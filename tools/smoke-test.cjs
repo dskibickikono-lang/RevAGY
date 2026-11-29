@@ -350,6 +350,29 @@ const scrollTo = (page, sel, offset = 120) => page.evaluate(([s, o]) => {
   window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - o, behavior: 'instant' });
 }, [sel, offset]);
 
+/* Przycisk wstrzymania filmu pulpitu (T-045): wymiary celu, położenie w karcie .card-video, brak nachodzenia
+   na tekst .card-copy.on-video i to, że w środku przycisku nic go nie przykrywa (stoi nad .card-video::after).
+   Uruchamiane w przeglądarce; karta musi być w oknie. */
+function pomiarPrzyciskuPulpituWPrzegladarce() {
+  const b = document.querySelector('[data-video-pause="dashboard-video"]');
+  const karta = b && b.closest('.card-video');
+  const tekst = karta && karta.querySelector('.card-copy.on-video');
+  if (!b || !karta || !tekst) return { jest: false };
+  const r = b.getBoundingClientRect();
+  const k = karta.getBoundingClientRect();
+  const t = tekst.getBoundingClientRect();
+  const traf = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return {
+    jest: true,
+    w: Math.round(r.width), h: Math.round(r.height),
+    wKarcie: r.left >= k.left && r.right <= k.right && r.top >= k.top && r.bottom <= k.bottom,
+    prawyGorny: r.left > k.left + k.width / 2 && r.bottom < k.top + k.height / 2,
+    nadTekstem: r.bottom <= t.top || r.left >= t.right || r.right <= t.left,
+    naWierzchu: Boolean(traf && (traf === b || b.contains(traf))),
+  };
+}
+const pomiarPrzyciskuPulpituOk = (m) => m.jest && m.w >= 44 && m.h >= 44 && m.wKarcie && m.prawyGorny && m.nadTekstem && m.naWierzchu;
+
 if (require.main === module) (async () => {
   let harness = null;
   let expectedHarnessRoot = localHarnessArg ? fs.realpathSync(path.resolve(localHarnessArg.slice('--local-harness='.length))) : null;
@@ -497,6 +520,44 @@ if (require.main === module) (async () => {
         && heroPauza.paused === true && heroPauza.pressed === 'true' && heroPauza.label === 'Wstrzymaj film w tle'
         && heroWznowienie.paused === false && heroWznowienie.pressed === 'false',
         JSON.stringify({ heroPrzed, heroPauza, heroWznowienie }));
+      // Film pulpitu w sekcji „Możliwości” ma własny przycisk wstrzymania (T-045, WCAG 2.2.2): ten sam handler
+      // data-video-pause, stała nazwa, zmienia się tylko aria-pressed.
+      await scrollTo(page, '.card-video', 200);
+      await page.waitForTimeout(1200);
+      const stanPulpitu = () => page.evaluate(() => {
+        const v = document.getElementById('dashboard-video');
+        const b = document.querySelector('[data-video-pause="dashboard-video"]');
+        return { jest: Boolean(v && b), paused: v ? v.paused : null, pressed: b ? b.getAttribute('aria-pressed') : null, label: b ? b.getAttribute('aria-label') : null };
+      });
+      const pulpitPrzed = await stanPulpitu();
+      const pulpitMiejsce = await page.evaluate(pomiarPrzyciskuPulpituWPrzegladarce);
+      await page.click('[data-video-pause="dashboard-video"]');
+      await page.waitForTimeout(200);
+      const pulpitPauza = await stanPulpitu();
+      await page.click('[data-video-pause="dashboard-video"]');
+      await page.waitForTimeout(400);
+      const pulpitWznowienie = await stanPulpitu();
+      check('film pulpitu: przycisk wstrzymuje (aria-pressed="true") i wznawia (aria-pressed="false"), nazwa „Wstrzymaj film pulpitu” bez zmian',
+        pulpitPrzed.jest && pulpitPrzed.paused === false && pulpitPrzed.pressed === 'false'
+        && pulpitPauza.paused === true && pulpitPauza.pressed === 'true' && pulpitPauza.label === 'Wstrzymaj film pulpitu'
+        && pulpitWznowienie.paused === false && pulpitWznowienie.pressed === 'false' && pulpitWznowienie.label === 'Wstrzymaj film pulpitu',
+        JSON.stringify({ pulpitPrzed, pulpitPauza, pulpitWznowienie }));
+      check('film pulpitu (1440): przycisk ≥ 44×44 px w prawym górnym rogu karty, na wierzchu, nie zachodzi na tekst karty',
+        pomiarPrzyciskuPulpituOk(pulpitMiejsce), JSON.stringify(pulpitMiejsce));
+      // Dojście klawiszem Tab (Shift+Tab i z powrotem), żeby przeglądarka pokazała :focus-visible jak przy klawiaturze.
+      await page.focus('[data-video-pause="dashboard-video"]');
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      const fokusPulpitu = await page.evaluate(() => {
+        const b = document.querySelector('[data-video-pause="dashboard-video"]');
+        const cs = getComputedStyle(b);
+        return { aktywny: document.activeElement === b, widoczny: b.matches(':focus-visible'), styl: cs.outlineStyle, szer: cs.outlineWidth };
+      });
+      check('film pulpitu: przycisk osiągalny klawiszem Tab i ma widoczny obrys fokusu (:focus-visible)',
+        fokusPulpitu.aktywny && fokusPulpitu.widoczny && fokusPulpitu.styl !== 'none' && parseFloat(fokusPulpitu.szer) >= 2, JSON.stringify(fokusPulpitu));
+      await page.evaluate(() => document.activeElement && document.activeElement.blur());
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(300);
       // Baner zgody a „Ustawienia prywatności” (S-11). Gdy baner już stoi (pierwsza wizyta), klik przenosi do niego fokus
       // i niczego nie zamyka. Gdy banera nie ma, klik go otwiera z fokusem, a Escape zamyka i oddaje fokus przyciskowi.
       const banerFokus = await page.evaluate(() => {
@@ -795,6 +856,11 @@ if (require.main === module) (async () => {
         return { left: Math.round(d.left), right: Math.round(d.right), over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
       });
       check('telefon: ekran procesu mieści się, brak przewijania w poziomie', fit.left >= 12 && fit.right <= 378 && fit.over === 0, JSON.stringify(fit));
+      await scrollTo(page, '.card-video', 120);
+      await page.waitForTimeout(500);
+      const pulpitTelefon = await page.evaluate(pomiarPrzyciskuPulpituWPrzegladarce);
+      check('telefon: przycisk filmu pulpitu ≥ 44×44 px w prawym górnym rogu karty, na wierzchu, nie zachodzi na tekst karty',
+        pomiarPrzyciskuPulpituOk(pulpitTelefon), JSON.stringify(pulpitTelefon));
       check('telefon: brak błędów', log.errors.length === 0 && log.failed.length === 0, [...log.errors, ...log.failed].join(' | '));
       await context.close();
     }

@@ -58,6 +58,12 @@ const jsonLd = isHome ? jsonDoSkryptu(grafOrganizacji()) : null;
   <>
     <link rel="manifest" href="site.webmanifest">
     <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/onest-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/instrument-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href={zasob('assets/video/hero-flow.jpg')} as="image" fetchpriority="high">
+    <link rel="preload" href={zasob('assets/video/dashboard.jpg')} as="image" fetchpriority="low">
+    <link rel="preload" href={zasob('assets/video/agent-demo.jpg')} as="image" fetchpriority="low">
   </>
 )}
 {/* Strona kontaktu i polityka: kroje tytułów i tekstu z wyprzedzeniem, jak na podstronach (T-039). Wyrażenie stoi w jednej linii

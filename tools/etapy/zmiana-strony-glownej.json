@@ -1,25 +1,117 @@
 {
-  "etap": "fix-mobile-marquee-tables",
-  "opis": "Poprawa uciętego badge’a w pasku integracji (.marquee) oraz pionowego układu dwukolumnowych tabel (.doc-table) na telefonach (<= 560 px). Na stronie głównej zmieniają się wyłącznie skróty treści ?v= dla arkusza styles.css i skryptu app.js względem migawki z main (7aa5464). Teksty, pozostałe atrybuty, znaczniki, kolejność i geometria bez zmian.",
+  "etap": "T-045-wydajnosc-wcag-polpak",
+  "opis": "T-045: (1) przycisk wstrzymania filmu pulpitu (WCAG 2.2.2): <video> w .card-video dostaje id=\"dashboard-video\", po nim nowy <button class=\"film-toggle card-toggle\" data-video-pause=\"dashboard-video\" aria-label=\"Wstrzymaj film pulpitu\" aria-pressed=\"false\"> z ikonami jak w hero; (2) wydajność: w <head> preload krojów Onest latin-ext i Instrument Sans latin/latin-ext (jak na podstronach, T-039), preload plakatu hero z fetchpriority=high i plakatów pulpitu i agent-demo z fetchpriority=low. Komparator dopasowuje znaczniki pozycyjnie, więc pierwszy nowy preload (Onest latin-ext) widzi jako zmianę atrybutów dotychczasowego <link rel=stylesheet> w tym miejscu, a arkusz styles.css jako dodany niżej; w HTML arkusz stoi bez zmian zaraz po preloadach, zmienia się tylko jego skrót treści ?v= (zmiany CSS: kontrast i przycisk); nowy skrót app.js (pierwsze odczyty geometrii w requestAnimationFrame); (3) film agent-demo z POLPAK Sp. z o.o. (D-027): nowe skróty treści plakatu, webm i mp4. Teksty bez zmian. Geometria sekcji równa bazie (test dymny 1280×800 i 390×844), więc lista sekcji geometrii jest pusta.",
   "strona-glowna": {
     "teksty": [],
     "atrybuty": [
       {
         "znacznik": "link",
+        "atrybut": "rel",
+        "bylo": "stylesheet",
+        "jest": "preload",
+        "razy": 1
+      },
+      {
+        "znacznik": "link",
         "atrybut": "href",
-        "bylo": "assets/css/styles.css?v=83426e59",
-        "jest": "assets/css/styles.css?v=b141e5be",
+        "bylo": "assets/css/styles.css?v=b141e5be",
+        "jest": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+        "razy": 1
+      },
+      {
+        "znacznik": "link",
+        "atrybut": "as",
+        "bylo": null,
+        "jest": "font",
+        "razy": 1
+      },
+      {
+        "znacznik": "link",
+        "atrybut": "type",
+        "bylo": null,
+        "jest": "font/woff2",
+        "razy": 1
+      },
+      {
+        "znacznik": "link",
+        "atrybut": "crossorigin",
+        "bylo": null,
+        "jest": "",
+        "razy": 1
+      },
+      {
+        "znacznik": "video",
+        "atrybut": "id",
+        "bylo": null,
+        "jest": "dashboard-video",
+        "razy": 1
+      },
+      {
+        "znacznik": "video",
+        "atrybut": "poster",
+        "bylo": "assets/video/agent-demo.jpg?v=cfadd0d2",
+        "jest": "assets/video/agent-demo.jpg?v=278efb80",
+        "razy": 1
+      },
+      {
+        "znacznik": "source",
+        "atrybut": "src",
+        "bylo": "assets/video/agent-demo.webm?v=bcb5fb8f",
+        "jest": "assets/video/agent-demo.webm?v=8fa4b48b",
+        "razy": 1
+      },
+      {
+        "znacznik": "source",
+        "atrybut": "src",
+        "bylo": "assets/video/agent-demo.mp4?v=bb7b4a16",
+        "jest": "assets/video/agent-demo.mp4?v=c8fd0f77",
         "razy": 1
       },
       {
         "znacznik": "script",
         "atrybut": "src",
-        "bylo": "assets/js/app.js?v=1e079d03",
-        "jest": "assets/js/app.js?v=7dacc552",
+        "bylo": "assets/js/app.js?v=7dacc552",
+        "jest": "assets/js/app.js?v=1dba11f0",
         "razy": 1
       }
     ],
-    "dodane": [],
+    "dodane": [
+      {
+        "znacznik": "link",
+        "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+        "razy": 1
+      },
+      {
+        "znacznik": "link",
+        "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+        "razy": 1
+      },
+      {
+        "znacznik": "link",
+        "href": "assets/video/hero-flow.jpg?v=ba755d3b",
+        "razy": 1
+      },
+      {
+        "znacznik": "link",
+        "href": "assets/video/dashboard.jpg?v=a7bef08e",
+        "razy": 1
+      },
+      {
+        "znacznik": "link",
+        "href": "assets/video/agent-demo.jpg?v=278efb80",
+        "razy": 1
+      },
+      {
+        "znacznik": "link",
+        "href": "assets/css/styles.css?v=14d58b56",
+        "razy": 1
+      },
+      {
+        "znacznik": "button",
+        "klasa": "film-toggle card-toggle",
+        "razy": 1
+      }
+    ],
     "usuniete": []
   },
   "geometria": {
