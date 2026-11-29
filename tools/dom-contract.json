@@ -14,8 +14,8 @@
       "size": 5593
     },
     "assets/css/styles.css": {
-      "sha256": "b141e5be38183bac511d4f0f339b09b21b7913bcba1bc66f335791e7ecdb27d1",
-      "size": 60626
+      "sha256": "14d58b564473b08337e316070c4eb54b1c210f1ea8adbe3f0815e022938aefa3",
+      "size": 61434
     },
     "assets/fonts/LICENSE-instrument-sans.txt": {
       "sha256": "c27a3c53c3beed7f5c26853afa15991478ff7145d3754a36b0382f84e10c0d03",
@@ -78,8 +78,8 @@
       "size": 11409
     },
     "assets/js/app.js": {
-      "sha256": "7dacc552eac059d08e6a9eebce649526e72b408a7b94255472a728653fffa74e",
-      "size": 14869
+      "sha256": "1dba11f03e271978ef54a941d2f35d6fb363e94ba8b2ee24c29533038b9c87d7",
+      "size": 15522
     },
     "assets/js/clarity.js": {
       "sha256": "620817311ec2db2c2079bbe63ba80d0b7bf67b0a9086de242ac9ad9984bea85d",
@@ -94,16 +94,16 @@
       "size": 1244
     },
     "assets/video/agent-demo.jpg": {
-      "sha256": "cfadd0d221c192fdad98a7a4ef35aed8ea3e2f8404a69f904f3cde35fb36d86b",
-      "size": 146363
+      "sha256": "278efb80921a852df0a26a3d63367770c70b834264d294dad8b03b02b2531477",
+      "size": 146166
     },
     "assets/video/agent-demo.mp4": {
-      "sha256": "bb7b4a1649860bf0403e02e816bf6b191360c27908a69df135f0879749db5642",
-      "size": 686438
+      "sha256": "c8fd0f77e9e7e7d364e81b4a2b881b1f5eed02f807b4bc6afa61b33966a767db",
+      "size": 676346
     },
     "assets/video/agent-demo.webm": {
-      "sha256": "bcb5fb8faadccd1befa83a38bd1ce34a2634df78809da832eb321fdc853bac43",
-      "size": 680012
+      "sha256": "8fa4b48b6956f81b89c9a3d38d2e98dd6d882fb187bf4e1c40085a5bbb13af16",
+      "size": 672621
     },
     "assets/video/dane-i-bezpieczenstwo.jpg": {
       "sha256": "666e5eab491ea8faead818b969ff01781f57ef1a00983b8793488b5ed939e14b",
@@ -244,59 +244,59 @@
   },
   "htmlBaseline": {
     "404.html": {
-      "sha256": "f62eb1b1f7b2a1d37a2198fb75cc13b187e97cb45d2838f8fce3309a5c169408",
+      "sha256": "866f9e39df9cc4ef58965c4449145da7ead075566dce1d70d422ccbcf7a7632e",
       "size": 1831
     },
     "dane-i-bezpieczenstwo.html": {
-      "sha256": "9f9d93d61d40359bd84eda818997624057d790cf482f0df81c1fc8265f88cdde",
+      "sha256": "4e04161f159d0680ac0b453d72613cbd414cb7f597ac9b1e5dc5dbd9405100bd",
       "size": 25317
     },
     "dla-firm.html": {
-      "sha256": "8d2947d76831585710c58f259ba41018edb8d2e99267fc58787f83c7570ca1da",
+      "sha256": "bd9f2c610eb6166240fe69e3a08709de76a20eecc0da6cdec3f4ff7561479adb",
       "size": 25822
     },
     "finanse.html": {
-      "sha256": "d1262a2250ed429c30d9032cbefa9380c358794b7faa53e7058c47c82ab5febe",
+      "sha256": "538903f366b9f85165da340cbc9dbb428b4fdf186c7fc8b1d725574fcf946b80",
       "size": 26809
     },
     "index.html": {
-      "sha256": "f2c63979b57b738d29a8531dc34a172b7be3067dbc7ded2f65786c27c0719b57",
-      "size": 47304
+      "sha256": "8c3a6a1baa3ed03d572aedc065fff914dacd354e32dc96f9d1bc25b6c04c6e49",
+      "size": 48447
     },
     "integracja-systemow.html": {
-      "sha256": "a1296d05ce1e5e8aea1acad1832d7022e0a2b679c0eb4f1361002e5ae247395e",
+      "sha256": "0fb1904ec859f62390badfa94ab38ac12c85ce09590d18ed7691074044398ca6",
       "size": 28801
     },
     "jak-wybrac-pierwszy-proces.html": {
-      "sha256": "5c746b85e03747cb9d9c8707b8d7cca079b3d3fffa505b93f4e8987602bf4b07",
+      "sha256": "54a991229d1f72f567fb298aeafa447eace7f04897e33c2a43d14675968e5251",
       "size": 24987
     },
     "kadry-i-place.html": {
-      "sha256": "d4b23c5d37d4328be38615cff4719a4867cfb10fd11070b7dcbc16060fe9d490",
+      "sha256": "c71ed2f9c4131d0e454be9064fcc3edc7bd62ee574c23931dcbd50632351bdb2",
       "size": 29755
     },
     "kontakt.html": {
-      "sha256": "c855b3b2511ff0fa5bbd78ec7667fb7fc5e5467ae54a3dd5e8dfb6eb1d6ded20",
+      "sha256": "54a98dac50b0dfc05bde61a3b59e03acf1023f6bc097a7e3f0c38112f8c05ec8",
       "size": 8783
     },
     "polityka-prywatnosci.html": {
-      "sha256": "8cdf4d4ef706fbdd51332275691295b20e754fc4d507167638c1461a0af2e8ff",
+      "sha256": "594198e0ba6b943afd7c2f493a279e66c383b922117237f02969b615ef562f7f",
       "size": 9920
     },
     "porownanie-rozwiazan.html": {
-      "sha256": "9e923fb5475fdb3813453850ed4014a38b67c75e1b99332336571d1e7368d9c1",
+      "sha256": "5c021900b1ef53e374236a1e2293c47c55a578a7d3250a5471ae4a432f46a761",
       "size": 24517
     },
     "produkcja-i-logistyka.html": {
-      "sha256": "f330ec0de29660d36feaff3430a4835baa470781bc63b244d87cb07ff9183e2e",
+      "sha256": "4e538bb9ed9b97c696070e4ce4ef3a248965c08167f06c5e0dfc5713c020392c",
       "size": 27256
     },
     "sprzedaz.html": {
-      "sha256": "29e9889841389f45e7979e770f05c67476b53714e3453cba29109e9fde855e47",
+      "sha256": "c0d76c4f339177d116ce693505f0e718ce89f74cde756215c070b703f59edd88",
       "size": 29474
     },
     "wdrozenia.html": {
-      "sha256": "8b2ccbcf0fa9d354bbfed10c77a11b012eb8778fe53e2d662308a8c24576495f",
+      "sha256": "587ae42b4a6cbcb994dba419827b8add5463266099399827b71921866c021fcd",
       "size": 26105
     }
   },
@@ -351,7 +351,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "/assets/css/styles.css?v=b141e5be",
+          "href": "/assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -486,7 +486,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "/assets/css/styles.css?v=b141e5be"
+          "val": "/assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "a",
@@ -679,7 +679,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -696,7 +696,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/app.js?v=7dacc552",
+          "src": "assets/js/app.js?v=1dba11f0",
           "defer": true,
           "async": false,
           "type": null,
@@ -2016,7 +2016,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "link",
@@ -2286,7 +2286,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=7dacc552"
+          "val": "assets/js/app.js?v=1dba11f0"
         },
         {
           "tag": "script",
@@ -2471,7 +2471,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -2488,7 +2488,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/app.js?v=7dacc552",
+          "src": "assets/js/app.js?v=1dba11f0",
           "defer": true,
           "async": false,
           "type": null,
@@ -3747,7 +3747,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "link",
@@ -4042,7 +4042,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=7dacc552"
+          "val": "assets/js/app.js?v=1dba11f0"
         },
         {
           "tag": "script",
@@ -4227,7 +4227,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -4244,7 +4244,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/app.js?v=7dacc552",
+          "src": "assets/js/app.js?v=1dba11f0",
           "defer": true,
           "async": false,
           "type": null,
@@ -5531,7 +5531,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "link",
@@ -5811,7 +5811,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=7dacc552"
+          "val": "assets/js/app.js?v=1dba11f0"
         },
         {
           "tag": "script",
@@ -5979,8 +5979,56 @@
           "crossorigin": true
         },
         {
+          "rel": "preload",
+          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/video/hero-flow.jpg?v=ba755d3b",
+          "type": null,
+          "sizes": null,
+          "as": "image",
+          "crossorigin": false
+        },
+        {
+          "rel": "preload",
+          "href": "assets/video/dashboard.jpg?v=a7bef08e",
+          "type": null,
+          "sizes": null,
+          "as": "image",
+          "crossorigin": false
+        },
+        {
+          "rel": "preload",
+          "href": "assets/video/agent-demo.jpg?v=278efb80",
+          "type": null,
+          "sizes": null,
+          "as": "image",
+          "crossorigin": false
+        },
+        {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -5989,7 +6037,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/app.js?v=7dacc552",
+          "src": "assets/js/app.js?v=1dba11f0",
           "defer": true,
           "async": false,
           "type": null,
@@ -6450,13 +6498,46 @@
         },
         {
           "tag": "video",
-          "id": null,
+          "id": "dashboard-video",
           "name": null,
           "for": null,
           "data": {
             "data-autoplay": ""
           },
           "aria": {}
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-video-pause": "dashboard-video"
+          },
+          "aria": {
+            "aria-label": "Wstrzymaj film pulpitu",
+            "aria-pressed": "false"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
         },
         {
           "tag": "section",
@@ -8121,18 +8202,18 @@
         },
         {
           "class": null,
-          "poster": "assets/video/agent-demo.jpg?v=cfadd0d2",
+          "poster": "assets/video/agent-demo.jpg?v=278efb80",
           "preload": "none",
           "dataAutoplay": true,
           "dataMainVideo": true,
           "ariaLabel": "Animacja: agent AI obsługuje zapytanie ofertowe",
           "sources": [
             {
-              "src": "assets/video/agent-demo.webm?v=bcb5fb8f",
+              "src": "assets/video/agent-demo.webm?v=8fa4b48b",
               "type": "video/webm"
             },
             {
-              "src": "assets/video/agent-demo.mp4?v=bb7b4a16",
+              "src": "assets/video/agent-demo.mp4?v=c8fd0f77",
               "type": "video/mp4"
             }
           ]
@@ -8377,7 +8458,37 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/video/hero-flow.jpg?v=ba755d3b"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/video/dashboard.jpg?v=a7bef08e"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/video/agent-demo.jpg?v=278efb80"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "a",
@@ -8552,17 +8663,17 @@
         {
           "tag": "video",
           "attr": "poster",
-          "val": "assets/video/agent-demo.jpg?v=cfadd0d2"
+          "val": "assets/video/agent-demo.jpg?v=278efb80"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/agent-demo.webm?v=bcb5fb8f"
+          "val": "assets/video/agent-demo.webm?v=8fa4b48b"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/agent-demo.mp4?v=bb7b4a16"
+          "val": "assets/video/agent-demo.mp4?v=c8fd0f77"
         },
         {
           "tag": "a",
@@ -8707,7 +8818,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=7dacc552"
+          "val": "assets/js/app.js?v=1dba11f0"
         },
         {
           "tag": "script",
@@ -8887,7 +8998,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -8904,7 +9015,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/app.js?v=7dacc552",
+          "src": "assets/js/app.js?v=1dba11f0",
           "defer": true,
           "async": false,
           "type": null,
@@ -10289,7 +10400,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "link",
@@ -10554,7 +10665,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=7dacc552"
+          "val": "assets/js/app.js?v=1dba11f0"
         },
         {
           "tag": "script",
@@ -10739,7 +10850,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -10756,7 +10867,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/app.js?v=7dacc552",
+          "src": "assets/js/app.js?v=1dba11f0",
           "defer": true,
           "async": false,
           "type": null,
@@ -11942,7 +12053,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "link",
@@ -12212,7 +12323,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=7dacc552"
+          "val": "assets/js/app.js?v=1dba11f0"
         },
         {
           "tag": "script",
@@ -12397,7 +12508,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -12414,7 +12525,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/app.js?v=7dacc552",
+          "src": "assets/js/app.js?v=1dba11f0",
           "defer": true,
           "async": false,
           "type": null,
@@ -13768,7 +13879,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "link",
@@ -14048,7 +14159,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=7dacc552"
+          "val": "assets/js/app.js?v=1dba11f0"
         },
         {
           "tag": "script",
@@ -14173,7 +14284,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -14424,7 +14535,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "a",
@@ -14577,7 +14688,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -14823,7 +14934,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "a",
@@ -15036,7 +15147,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -15053,7 +15164,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/app.js?v=7dacc552",
+          "src": "assets/js/app.js?v=1dba11f0",
           "defer": true,
           "async": false,
           "type": null,
@@ -16162,7 +16273,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "link",
@@ -16427,7 +16538,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=7dacc552"
+          "val": "assets/js/app.js?v=1dba11f0"
         },
         {
           "tag": "script",
@@ -16612,7 +16723,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -16629,7 +16740,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/app.js?v=7dacc552",
+          "src": "assets/js/app.js?v=1dba11f0",
           "defer": true,
           "async": false,
           "type": null,
@@ -17918,7 +18029,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "link",
@@ -18193,7 +18304,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=7dacc552"
+          "val": "assets/js/app.js?v=1dba11f0"
         },
         {
           "tag": "script",
@@ -18378,7 +18489,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -18395,7 +18506,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/app.js?v=7dacc552",
+          "src": "assets/js/app.js?v=1dba11f0",
           "defer": true,
           "async": false,
           "type": null,
@@ -19734,7 +19845,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "link",
@@ -20014,7 +20125,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=7dacc552"
+          "val": "assets/js/app.js?v=1dba11f0"
         },
         {
           "tag": "script",
@@ -20199,7 +20310,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=b141e5be",
+          "href": "assets/css/styles.css?v=14d58b56",
           "type": null,
           "sizes": null,
           "as": null,
@@ -20216,7 +20327,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/app.js?v=7dacc552",
+          "src": "assets/js/app.js?v=1dba11f0",
           "defer": true,
           "async": false,
           "type": null,
@@ -21437,7 +21548,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=b141e5be"
+          "val": "assets/css/styles.css?v=14d58b56"
         },
         {
           "tag": "link",
@@ -21707,7 +21818,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=7dacc552"
+          "val": "assets/js/app.js?v=1dba11f0"
         },
         {
           "tag": "script",
