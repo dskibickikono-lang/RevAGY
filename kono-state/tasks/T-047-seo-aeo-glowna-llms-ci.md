@@ -9,7 +9,7 @@ updated: 2026-11-30
 branch: feat/t047-seo-aeo-glowna-llms-ci
 base: main (79324f2)
 depends_on: T-025, T-028, T-045
-pr: (uzupełnia commit z numerem PR)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/63 (CI zielone: build i testy, Lighthouse podstron)
 decisions: [D-011, D-013, D-015, D-021, D-023, D-024, D-025, D-033, D-036, D-050, D-058]
 ---
 

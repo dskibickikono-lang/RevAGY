@@ -57,4 +57,5 @@ Statusy: `w-toku` = PR otwarty, niescalony; `zmergowane` = PR scalony do main; `
 | T-044 | Wydanie f81e13f na revagy.pl (PR #58, PR #59 — F7 i F8) | wdrozone | #60 (cc0e04c) | Wydanie 29.11.2026, 76/76 plików zgodne z manifestem, kontrola produkcji zielona |
 | T-045 | Wydajność strony głównej (LCP/TBT), WCAG (pauza pulpitu i kontrast), agent-demo POLPAK | wdrozone | #61 (85d0f66) | D-057; wydanie 85d0f66 (T-046) |
 | T-046 | Wydanie 85d0f66 na revagy.pl (PR #61 — T-045) | wdrozone |  | Wydanie 29.11.2026, 76/76 plików zgodne z manifestem, kontrola produkcji zielona |
-| T-047 | SEO i AEO strony głównej, llms-full.txt bez dziur, S-04, T-03, T-06, S-09 | w-toku |  | D-058; PR #1 programu T-047–T-049 |
+| T-047 | SEO i AEO strony głównej, llms-full.txt bez dziur, S-04, T-03, T-06, S-09 | w-toku | #63 | D-058; PR #1 programu T-047–T-049 |
+| T-048 | Static Agentic Web: lustra Markdown, JSON i OpenAPI dla agentów, serwer MCP, dynamiczna mapa witryny, Article i ContactPage | w-toku |  | PR #2 programu, baza: gałąź T-047 |
