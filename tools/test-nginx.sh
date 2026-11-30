@@ -19,7 +19,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
-mkdir -p "$T/conf/snippets" "$T/log" "$T/www/assets/css" "$T/www/.git" "$T/logi" "$T/tmp"
+mkdir -p "$T/conf/snippets" "$T/log" "$T/www/assets/css" "$T/www/.git" "$T/www/api-static" "$T/www/.well-known" "$T/logi" "$T/tmp"
 cp "$ROOT/deploy/nginx/revagy-naglowki.conf" "$T/conf/snippets/revagy-naglowki.conf"
 sed -e "s|/var/log/nginx/revagy|$T/log|g" \
     -e "s|/var/www/revagy.pl/current|$T/www|g" \
@@ -34,6 +34,10 @@ printf '<!doctype html><title>t</title>ok\n' > "$T/www/index.html"
 printf '<!doctype html><title>404</title>nie ma\n' > "$T/www/404.html"
 printf 'body{}\n' > "$T/www/assets/css/styles.css"
 printf '[core]\n' > "$T/www/.git/config"
+printf '# ukryty\n' > "$T/www/.git/README.md"
+# Pliki dla agentów AI i narzędzi (T-048)
+for f in api-static/facts.json .well-known/agent.json .well-known/mcp.json openapi.json; do printf '{}\n' > "$T/www/$f"; done
+printf '# REVAGY\n' > "$T/www/index.html.md"
 printf 'raport\n' > "$T/logi/index.html"
 # Gdy test działa jako root, procesy robocze nginx czytają pliki jako inny użytkownik.
 chmod -R a+rX "$T"
@@ -67,6 +71,8 @@ zle() { N=$((N + 1)); BLEDY=$((BLEDY + 1)); echo "BŁĄD $1"; }
 # kod <host> <metoda> <ścieżka> -> kod HTTP (000 = połączenie zamknięte)
 kod() { curl -s -o /dev/null -m 10 -X "$2" -H "Host: $1" -w '%{http_code}' "http://127.0.0.1:$PORT$3" || true; }
 naglowki() { curl -s -o /dev/null -m 10 -D - -H "Host: $1" "http://127.0.0.1:$PORT$2" || true; }
+# HEAD: curl -I (z -X HEAD curl czekałby na treść)
+naglowki_head() { curl -s -o /dev/null -m 10 -I -D - -H "Host: $1" "http://127.0.0.1:$PORT$2" || true; }
 oczekuj() { # opis oczekiwany faktyczny
     if [ "$2" = "$3" ]; then ok "$1 ($3)"; else zle "$1: oczekiwano $2, jest $3"; fi
 }
@@ -109,6 +115,32 @@ while [ "$i" -lt 20 ]; do
     i=$((i + 1))
 done
 if [ "$L429" -ge 10 ]; then ok "limit wysyłek formularza: $L429 z 20 żądań dostało 429"; else zle "limit wysyłek formularza: tylko $L429 z 20 żądań dostało 429"; fi
+# Pliki dla agentów AI i narzędzi (T-048): typy, CORS tylko do odczytu, nagłówki bezpieczeństwa zachowane
+for U in /api-static/facts.json /.well-known/agent.json /.well-known/mcp.json /openapi.json; do
+    oczekuj "agenci: GET $U" 200 "$(kod revagy.pl GET "$U")"
+    H="$(naglowki revagy.pl "$U")"
+    ma "agenci: $U jako JSON UTF-8" "$H" "^content-type: application/json; charset=utf-8"
+    ma "agenci: $U z CORS dla każdej domeny" "$H" "^access-control-allow-origin: \\*"
+    ma "agenci: $U z metodami GET i HEAD" "$H" "^access-control-allow-methods: GET, HEAD"
+    nie_ma "agenci: $U bez poświadczeń CORS" "$H" "^access-control-allow-credentials"
+    ma "agenci: $U z CSP" "$H" "^content-security-policy: default-src 'self'"
+    ma "agenci: $U z nosniff" "$H" "^x-content-type-options: nosniff"
+    [ "$(printf '%s' "$H" | grep -ci '^strict-transport-security')" = "1" ] && ok "agenci: $U HSTS dokładnie raz" || zle "agenci: $U HSTS brak albo powtórzony"
+    oczekuj "agenci: POST $U zablokowany" 403 "$(kod revagy.pl POST "$U")"
+done
+H="$(naglowki_head revagy.pl /api-static/facts.json)"
+ma "agenci: HEAD /api-static/facts.json" "$H" "^HTTP/[0-9.]* 200"
+ma "agenci: HEAD z CORS" "$H" "^access-control-allow-origin: \\*"
+oczekuj "agenci: brak pliku w /api-static/" 404 "$(kod revagy.pl GET /api-static/nie-ma.json)"
+oczekuj "agenci: brak pliku w /.well-known/" 404 "$(kod revagy.pl GET /.well-known/nie-ma.json)"
+oczekuj "lustro Markdown /index.html.md" 200 "$(kod revagy.pl GET /index.html.md)"
+H="$(naglowki revagy.pl /index.html.md)"
+ma "lustro Markdown jako text/markdown UTF-8" "$H" "^content-type: text/markdown; charset=utf-8"
+ma "lustro Markdown: CSP" "$H" "^content-security-policy: default-src 'self'"
+ma "lustro Markdown: nosniff" "$H" "^x-content-type-options: nosniff"
+ma "lustro Markdown: Cache-Control no-cache" "$H" "^cache-control: no-cache"
+oczekuj "plik ukryty /.git/README.md nadal zablokowany" 403 "$(kod revagy.pl GET /.git/README.md)"
+nie_ma "strona główna bez CORS" "$(naglowki revagy.pl /)" "^access-control-allow-origin"
 oczekuj "statystyki: panel bez hasła" 401 "$(kod stats.revagy.pl GET /)"
 oczekuj "statystyki: index.php bez hasła" 401 "$(kod stats.revagy.pl GET '/index.php?module=Login')"
 oczekuj "statystyki: tracker matomo.js bez hasła dochodzi do Matomo" 502 "$(kod stats.revagy.pl GET /matomo.js)"

@@ -48,4 +48,19 @@ Kontrola: `curl -s -o /dev/null -w '%{http_code}\n' https://stats.revagy.pl/` ma
 `https://stats.revagy.pl/matomo.js` ma dać `200`, a statystyki po zgodzie mają dalej trafiać do Matomo.
 Rollback: poprzedni plik vhosta, `nginx -t`, `systemctl reload nginx`.
 
-Test wzorców bez serwera: `npm run test:nginx` (składnia i 28 żądań kontrolnych na lokalnym nginx; krok w CI).
+Test wzorców bez serwera: `npm run test:nginx` (składnia i 75 żądań kontrolnych na lokalnym nginx; krok w CI).
+
+## Pliki dla agentów AI i narzędzi: Markdown i JSON tylko do odczytu (T-048)
+
+Zmiany w `revagy.pl.conf`, do instalacji przez właściciela razem z wydaniem T-048 (statyczne pliki z artefaktu,
+bez nowych procesów na serwerze):
+
+- `*.md` (lustra stron, np. `/index.html.md`): `text/markdown; charset=utf-8`; `text/markdown` dopisany do `gzip_types`.
+- `/.well-known/*.json`, `/openapi.json`, `/api-static/*.json`: `application/json; charset=utf-8` oraz
+  `Access-Control-Allow-Origin: *` (tylko GET i HEAD, bez poświadczeń), żeby narzędzia w przeglądarce mogły je czytać.
+- Każdy nowy blok `location` dołącza `snippets/revagy-naglowki.conf` (CSP, nosniff, HSTS), bo `add_header`
+  w bloku wyłącza dziedziczenie nagłówków z poziomu `server`. Pliki ukryte (`/.git/…`, także `*.md`) dalej dają 403.
+
+Kontrola po wdrożeniu: `curl -sI https://revagy.pl/index.html.md` (typ `text/markdown`),
+`curl -sI https://revagy.pl/.well-known/mcp.json` (typ JSON i `access-control-allow-origin: *`).
+Rollback: poprzedni plik vhosta, `nginx -t`, `systemctl reload nginx`.

@@ -1,3 +1,55 @@
+# revagy.pl — zasady dla robotów.
+# Treść strony dla agentów AI i narzędzi:
+#   https://revagy.pl/llms.txt              — spis stron (format llms.txt)
+#   https://revagy.pl/llms-full.txt         — pełna treść stron w jednym pliku
+#   https://revagy.pl/.well-known/agent.json — karta agenta: katalog statyczny tylko do odczytu
+#   https://revagy.pl/.well-known/mcp.json   — manifest lokalnego serwera MCP i zasobów statycznych
+
+# Wyszukiwarki i asystenci cytujący źródła
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# Roboty zbierające dane do trenowania modeli
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+# Pozostałe roboty
 User-agent: *
 Allow: /
 
