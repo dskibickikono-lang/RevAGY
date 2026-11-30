@@ -10,7 +10,10 @@
    - mapę witryny: adresy z sitemap.xml = adresy kanoniczne stron bez noindex, w obie strony;
    - limity wagi mediów (mediaBudget);
    - dane strukturalne JSON-LD (jedyny dopuszczony blok <script> bez src, nie jest wykonywany)
-     oraz pliki generowane przy buildzie: llms.txt i llms-full.txt.
+     oraz pliki generowane przy buildzie: llms.txt i llms-full.txt (struktura Markdown, tabele GFM, odnośniki,
+     parytet 1:1 pytań FAQ z widocznym HTML i FAQPage, tools/lib/llms-kontrola.cjs),
+   - graf encji strony głównej (WebPage, FAQPage = widoczne pytania, VideoObject, OfferCatalog = Service podstron),
+     VideoObject zgodny z nagłówkiem pliku MP4, WebPage.dateModified = <lastmod> w sitemap.xml (T-047).
 
    Użycie:
      node tools/validate-dist.cjs <katalog> [--manifest-out=<ścieżka>] [--bez-blokad-bajtowych]
@@ -27,7 +30,10 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { sprawdzPodstrone, plikiVideoObject } = require('./lib/podstrona.cjs');
+const { sprawdzPodstrone, plikiVideoObject, widocznePytania, porownajPytania } = require('./lib/podstrona.cjs');
+const { sprawdzMarkdown, sekcjeLlmsFull, sprawdzPytaniaLlms } = require('./lib/llms-kontrola.cjs');
+const { czytajMp4 } = require('./lib/mp4.cjs');
+const htmlLib = require('./lib/html.cjs');
 
 const VOID_TAGS = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
@@ -587,7 +593,12 @@ function checkGeneratedFiles(targetDir, spec, actualMap) {
     for (const must of rules.mustContain || []) {
       if (!txt.includes(must)) errs.push(`${rel}: brak wymaganego fragmentu ${JSON.stringify(must)}`);
     }
-    if (/<(script|style|svg|form)\b/i.test(txt)) errs.push(`${rel}: zawiera znaczniki HTML (script/style/svg/form)`);
+    // Struktura Markdown (T-047, I-02, I-06): puste nagłówki, #{7,}, znaki sterujące, surowe znaczniki HTML
+    // poza kodem w linii, tabele GFM, lokalne odnośniki do istniejących plików.
+    if (rel.endsWith('.txt') || rel.endsWith('.md')) {
+      for (const b of sprawdzMarkdown(txt, { istnieje: (r) => actualMap.has(r) })) errs.push(`${rel}: ${b}`);
+    }
+    if (rules.faqParity) errs.push(...sprawdzFaqLlms(rel, txt, targetDir, sitemapUrls));
     if (rules.linksMatchSitemap) {
       const links = [...txt.matchAll(/\]\((https:\/\/revagy\.pl\/[^)\s]*)\)/g)].map((m) => m[1]);
       const pageLinks = links.filter((u) => !u.endsWith('.txt'));
@@ -607,6 +618,148 @@ function checkGeneratedFiles(targetDir, spec, actualMap) {
       if (missing.length) errs.push(`${rel}: brak sekcji dla stron: ${missing.join(', ')}`);
       if (extra.length) errs.push(`${rel}: sekcje stron spoza sitemapy: ${extra.join(', ')}`);
       if (addrs.length !== new Set(addrs).size) errs.push(`${rel}: zdublowane sekcje stron`);
+    }
+  }
+  return errs;
+}
+
+// Pytania FAQ strony: widoczne (.qa) i z FAQPage w danych strukturalnych.
+function pytaniaStrony(html) {
+  const doc = htmlLib.parse(html);
+  const widoczne = widocznePytania(doc);
+  const faq = [];
+  for (const blok of htmlLib.findAll(doc, (e) => e.name === 'script' && (e.attrs.type || '').toLowerCase() === 'application/ld+json')) {
+    let dane;
+    try { dane = JSON.parse(blok.children.map((c) => c.text || '').join('')); } catch { continue; }
+    const graf = Array.isArray(dane && dane['@graph']) ? dane['@graph'] : [dane];
+    for (const n of graf) {
+      if (!n || ![].concat(n['@type']).includes('FAQPage')) continue;
+      for (const q of Array.isArray(n.mainEntity) ? n.mainEntity : []) {
+        faq.push({ pytanie: String((q && q.name) || '').replace(/\s+/gu, ' ').trim(), odpowiedz: String((q && q.acceptedAnswer && q.acceptedAnswer.text) || '').replace(/\s+/gu, ' ').trim() });
+      }
+    }
+  }
+  return { widoczne, faq };
+}
+
+// Parytet 1:1 pytań i odpowiedzi FAQ: widoczny HTML ↔ FAQPage ↔ sekcja strony w llms-full.txt (T-047).
+function sprawdzFaqLlms(rel, txt, targetDir, sitemapUrls) {
+  const errs = [];
+  const sekcje = sekcjeLlmsFull(txt);
+  let razem = 0;
+  for (const adres of sitemapUrls) {
+    const plik = new URL(adres).pathname === '/' ? 'index.html' : decodeURIComponent(new URL(adres).pathname.slice(1));
+    const p = path.join(targetDir, plik);
+    if (!fs.existsSync(p)) continue;
+    const { widoczne, faq } = pytaniaStrony(fs.readFileSync(p, 'utf8'));
+    razem += widoczne.length;
+    errs.push(...sprawdzPytaniaLlms(sekcje.get(adres), widoczne, plik).map((b) => `${rel}: ${b}`));
+    if (faq.length) errs.push(...sprawdzPytaniaLlms(sekcje.get(adres), faq, `${plik} (FAQPage)`).map((b) => `${rel}: ${b}`));
+  }
+  const naglowkiPytan = (txt.match(/^#{2,6} .+\?$/gm) || []).length;
+  if (razem && naglowkiPytan < razem) errs.push(`${rel}: ${naglowkiPytan} nagłówków pytań, a strony mają ${razem} pytań FAQ`);
+  return errs;
+}
+
+// VideoObject: czas trwania i wymiary równe nagłówkowi lokalnego pliku MP4 (contentUrl), T-047.
+function sprawdzWideoMp4(pageRel, html, actualMap) {
+  const errs = [];
+  const doc = htmlLib.parse(html);
+  for (const blok of htmlLib.findAll(doc, (e) => e.name === 'script' && (e.attrs.type || '').toLowerCase() === 'application/ld+json')) {
+    let dane;
+    try { dane = JSON.parse(blok.children.map((c) => c.text || '').join('')); } catch { continue; }
+    const graf = Array.isArray(dane && dane['@graph']) ? dane['@graph'] : [dane];
+    for (const n of graf.filter((x) => x && [].concat(x['@type']).includes('VideoObject'))) {
+      let u;
+      try { u = new URL(n.contentUrl); } catch { errs.push(`${pageRel}: VideoObject.contentUrl nie jest adresem URL`); continue; }
+      if (u.origin !== 'https://revagy.pl') continue;
+      const entry = actualMap.get(decodeURIComponent(u.pathname.slice(1)));
+      if (!entry) continue; // brak pliku zgłasza kontrola plikiVideoObject
+      let m;
+      try { m = czytajMp4(fs.readFileSync(entry.full)); } catch (e) { errs.push(`${pageRel}: VideoObject.contentUrl ${u.pathname}: ${e.message}`); continue; }
+      const czas = /^PT(\d+)S$/.exec(n.duration || '');
+      if (!czas || Number(czas[1]) !== Math.round(m.sekundy)) errs.push(`${pageRel}: VideoObject.duration ${JSON.stringify(n.duration)}, a plik ${u.pathname} trwa ${m.sekundy} s (oczekiwano PT${Math.round(m.sekundy)}S)`);
+      if (n.width !== undefined && n.width !== m.szerokosc) errs.push(`${pageRel}: VideoObject.width ${n.width}, a plik ${u.pathname} ma ${m.szerokosc} px`);
+      if (n.height !== undefined && n.height !== m.wysokosc) errs.push(`${pageRel}: VideoObject.height ${n.height}, a plik ${u.pathname} ma ${m.wysokosc} px`);
+    }
+  }
+  return errs;
+}
+
+// WebPage.dateModified = <lastmod> strony w sitemap.xml (jedna data zmiany treści, bez sztucznego odświeżania), T-047.
+function sprawdzDatySitemapy(targetDir, actualMap) {
+  const errs = [];
+  const sitemapPath = path.join(targetDir, 'sitemap.xml');
+  if (!fs.existsSync(sitemapPath)) return errs;
+  const lastmod = new Map([...fs.readFileSync(sitemapPath, 'utf8').matchAll(/<url>([\s\S]*?)<\/url>/g)].map((u) => [
+    ((u[1].match(/<loc>\s*([^<\s]+)\s*<\/loc>/) || [])[1]) || '', ((u[1].match(/<lastmod>\s*([^<\s]+)\s*<\/lastmod>/) || [])[1]) || null,
+  ]));
+  for (const [rel, entry] of actualMap) {
+    if (!rel.endsWith('.html')) continue;
+    const html = fs.readFileSync(entry.full, 'utf8');
+    const m = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    if (!m) continue;
+    let dane;
+    try { dane = JSON.parse(m[1]); } catch { continue; }
+    const graf = Array.isArray(dane['@graph']) ? dane['@graph'] : [dane];
+    const strona = graf.find((n) => n && [].concat(n['@type']).some((t) => ['WebPage', 'ContactPage', 'Article'].includes(t)) && n.dateModified);
+    if (!strona) continue;
+    if (!lastmod.has(strona.url)) { errs.push(`${rel}: WebPage.url ${strona.url} nie ma wpisu w sitemap.xml`); continue; }
+    if (lastmod.get(strona.url) !== strona.dateModified) errs.push(`${rel}: WebPage.dateModified ${strona.dateModified}, a <lastmod> w sitemap.xml ${lastmod.get(strona.url)}`);
+  }
+  return errs;
+}
+
+// Strona główna: graf encji (T-047). WebPage = adres kanoniczny, FAQPage i VideoObject należą do WebPage,
+// każda usługa z OfferCatalog ma na swojej podstronie węzeł Service o tym samym @id, nazwie i opisie.
+function sprawdzGrafGlownej(targetDir, actualMap) {
+  const errs = [];
+  const entry = actualMap.get('index.html');
+  if (!entry) return errs;
+  const html = fs.readFileSync(entry.full, 'utf8');
+  const graf = (h) => {
+    const m = h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    if (!m) return [];
+    try { const d = JSON.parse(m[1]); return Array.isArray(d['@graph']) ? d['@graph'] : [d]; } catch { return []; }
+  };
+  const g = graf(html);
+  const typ = (t) => g.find((n) => n && [].concat(n['@type']).includes(t));
+  const org = typ('Organization');
+  const strona = typ('WebPage');
+  const faq = typ('FAQPage');
+  const wideo = typ('VideoObject');
+  const parsed = extractHtmlContract(html);
+  if (!strona) return ['index.html: JSON-LD bez WebPage'];
+  if (strona.url !== parsed.canonical) errs.push(`index.html: WebPage.url ${strona.url} różni się od adresu kanonicznego ${parsed.canonical}`);
+  if (strona.headline !== parsed.title) errs.push(`index.html: WebPage.headline różni się od <title>`);
+  const opis = parsed.meta.find((x) => x.name === 'description');
+  if (!opis || strona.description !== opis.content) errs.push('index.html: WebPage.description różni się od meta description');
+  for (const [nazwa, prop] of [['og:title', parsed.title], ['og:description', opis && opis.content]]) {
+    const m = parsed.meta.find((x) => x.property === nazwa);
+    if (!m || m.content !== prop) errs.push(`index.html: ${nazwa} różni się od ${nazwa.endsWith('title') ? '<title>' : 'meta description'}`);
+  }
+  for (const [nazwa, prop] of [['twitter:title', parsed.title], ['twitter:description', opis && opis.content]]) {
+    const m = parsed.meta.find((x) => x.name === nazwa);
+    if (!m || m.content !== prop) errs.push(`index.html: ${nazwa} różni się od ${nazwa.endsWith('title') ? '<title>' : 'meta description'}`);
+  }
+  if (org && (!strona.about || strona.about['@id'] !== org['@id'])) errs.push('index.html: WebPage.about nie wskazuje Organization');
+  if (faq && (!faq.isPartOf || faq.isPartOf['@id'] !== strona['@id'])) errs.push('index.html: FAQPage.isPartOf nie wskazuje WebPage');
+  if (wideo && (!wideo.isPartOf || wideo.isPartOf['@id'] !== strona['@id'])) errs.push('index.html: VideoObject.isPartOf nie wskazuje WebPage');
+  const katalog = org && org.hasOfferCatalog;
+  if (!katalog || [].concat(katalog['@type'])[0] !== 'OfferCatalog' || !Array.isArray(katalog.itemListElement) || !katalog.itemListElement.length) {
+    errs.push('index.html: Organization.hasOfferCatalog bez OfferCatalog z pozycjami');
+    return errs;
+  }
+  for (const oferta of katalog.itemListElement) {
+    const s = oferta && oferta.itemOffered;
+    if (!s || !s.url) { errs.push('index.html: pozycja OfferCatalog bez itemOffered.url'); continue; }
+    const rel = decodeURIComponent(new URL(s.url).pathname.slice(1));
+    const podstrona = actualMap.get(rel);
+    if (!podstrona) { errs.push(`index.html: OfferCatalog wskazuje nieistniejącą stronę ${rel}`); continue; }
+    const usluga = graf(fs.readFileSync(podstrona.full, 'utf8')).find((n) => n && [].concat(n['@type']).includes('Service'));
+    if (!usluga) { errs.push(`index.html: OfferCatalog wskazuje ${rel}, a ta strona nie ma węzła Service`); continue; }
+    for (const pole of ['@id', 'name', 'description', 'url']) {
+      if (usluga[pole] !== s[pole]) errs.push(`index.html: OfferCatalog ${rel}: Service.${pole} różni się od węzła na podstronie`);
     }
   }
   return errs;
@@ -839,7 +992,8 @@ function main() {
   // (podstrony ścieżką względną).
   // Nowe podstrony: lista skryptów z tools/podstrony.json (ma pierwszeństwo przed tablicą poniżej).
   // Listy skryptów bez parametru wersji; oczekiwany ?v= to pierwsze 8 znaków SHA-256 pliku (src/config/zasoby.mjs).
-  const defaultPageScripts = ['assets/js/analytics.js', 'assets/js/clarity.js'];
+  // wejscie.js (S-04, T-047): zapis pierwszego wejścia na stronach z BaseLayout poza stroną główną (kontakt, polityka, 404).
+  const defaultPageScripts = ['assets/js/wejscie.js', 'assets/js/analytics.js', 'assets/js/clarity.js'];
   const zWersja = (src) => {
     const entry = actualMap.get(src.replace(/^\//, ''));
     return entry ? `${src}?v=${entry.sha256.slice(0, 8)}` : src;
@@ -847,7 +1001,7 @@ function main() {
   const podstrony = readPodstronyScripts();
   errors.push(...podstrony.errors);
   const expectedScripts = {
-    '404.html': ['/assets/js/analytics.js', '/assets/js/clarity.js'],
+    '404.html': ['/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'],
     'index.html': ['assets/js/app.js', 'assets/js/analytics.js', 'assets/js/clarity.js'],
     'kontakt.html': defaultPageScripts,
     'polityka-prywatnosci.html': defaultPageScripts,
@@ -913,6 +1067,19 @@ function main() {
       else errors.push(...checkJsonLd(pageRel, parsed.jsonLd[0], ldSpec, actualMap));
     }
 
+    // VideoObject: czas i wymiary z nagłówka pliku MP4 (każda strona z filmem w danych strukturalnych)
+    errors.push(...sprawdzWideoMp4(pageRel, html, actualMap));
+    // Strona główna (T-047): FAQPage = widoczne pytania 1:1, pliki VideoObject istnieją
+    if (pageRel === 'index.html') {
+      const { widoczne, faq } = pytaniaStrony(html);
+      if (!widoczne.length) errors.push('index.html: brak widocznych pytań FAQ (.qa)');
+      errors.push(...porownajPytania(widoczne, faq).map((b) => `index.html: ${b}`));
+      for (const v of plikiVideoObject(html)) {
+        if (v.rel === null) errors.push(`index.html: VideoObject.${v.pole} nie jest adresem URL (${v.adres})`);
+        else if (!actualMap.has(v.rel)) errors.push(`index.html: VideoObject.${v.pole} wskazuje na nieistniejący plik ${v.rel}`);
+      }
+    }
+
     // Porównanie pełnego kontraktu DOM (bez localRefs i JSON-LD, które porównujemy osobno)
     const { localRefs: _a, jsonLd: _c, ...actualDom } = extractHtmlContract(comparisonHtml);
     const { localRefs: _b, jsonLd: _d, ...baselineDom } = expectedDom;
@@ -943,6 +1110,8 @@ function main() {
   }
 
   errors.push(...checkGeneratedFiles(targetDir, generatedFiles, actualMap));
+  errors.push(...sprawdzDatySitemapy(targetDir, actualMap));
+  errors.push(...sprawdzGrafGlownej(targetDir, actualMap));
 
   if (manifestArg) {
     const outPath = path.resolve(manifestArg.slice('--manifest-out='.length));

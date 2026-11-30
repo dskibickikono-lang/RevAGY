@@ -1,121 +1,172 @@
 {
-  "etap": "T-045-wydajnosc-wcag-polpak",
-  "opis": "T-045: (1) przycisk wstrzymania filmu pulpitu (WCAG 2.2.2): <video> w .card-video dostaje id=\"dashboard-video\", po nim nowy <button class=\"film-toggle card-toggle\" data-video-pause=\"dashboard-video\" aria-label=\"Wstrzymaj film pulpitu\" aria-pressed=\"false\"> z ikonami jak w hero; (2) wydajność: w <head> preload krojów Onest latin-ext i Instrument Sans latin/latin-ext (jak na podstronach, T-039), preload plakatu hero z fetchpriority=high i plakatów pulpitu i agent-demo z fetchpriority=low. Komparator dopasowuje znaczniki pozycyjnie, więc pierwszy nowy preload (Onest latin-ext) widzi jako zmianę atrybutów dotychczasowego <link rel=stylesheet> w tym miejscu, a arkusz styles.css jako dodany niżej; w HTML arkusz stoi bez zmian zaraz po preloadach, zmienia się tylko jego skrót treści ?v= (zmiany CSS: kontrast i przycisk); nowy skrót app.js (pierwsze odczyty geometrii w requestAnimationFrame); (3) film agent-demo z POLPAK Sp. z o.o. (D-027): nowe skróty treści plakatu, webm i mp4. Teksty bez zmian. Geometria sekcji równa bazie (test dymny 1280×800 i 390×844), więc lista sekcji geometrii jest pusta.",
+  "etap": "T-047-seo-aeo-glowna-llms-ci",
+  "opis": "T-047 (optymalizacja SEO i AEO strony głównej bez zmiany wyglądu; zgoda właściciela z 30.11.2026, D-058): (1) <title>, meta description, og:title i og:description z właściwości strony (zamiast tekstów wpisanych na stałe) oraz nowe twitter:title i twitter:description; (2) dane strukturalne: Organization z katalogiem ofert (OfferCatalog z węzłami Service podstron), WebSite, WebPage, FAQPage z tej samej listy pytań co sekcja #faq i VideoObject filmu agent-demo; (3) opisy aria-label filmów hero i pulpitu; (4) data-llms-ignore na poglądowych makietach (aside.hero-feed, .story-stage) i taśmie logotypów .marquee (D-050), żeby nie trafiały do llms-full.txt; (5) sekcja #faq z komponentu Pytania (ta sama struktura .faq[data-faq] > .qa) z dwoma odnośnikami pod odpowiedziami: do poradnika „Jak wybrać pierwszy proces” i do „Porównania rozwiązań” (L7); (6) stopka: zamiast powielonych kotwic odnośniki do podstron (dla-firm, integracja-systemow, produkcja-i-logistyka, dane-i-bezpieczenstwo, wdrozenia) i obu poradników oraz profil LinkedIn (D-011). Nawigacja (header), kotwice i kolejność sekcji bez zmian. Geometria: #faq wyższa o akapit z odnośnikiem pod otwartą pierwszą odpowiedzią (+51,5 px na 1280×800 i 390×844), stopka na telefonie wyższa o wiersz w kolumnach (+77,5 px na 390×844; na 1280×800 i 1440×900 bez zmian). Pozostałe sekcje i nagłówek równe bazie.",
   "strona-glowna": {
-    "teksty": [],
+    "teksty": [
+      {
+        "bylo": "REVAGY — automatyzacja i AI dla firm B2B",
+        "jest": "Automatyzacja procesów i agenci AI dla firm B2B | REVAGY",
+        "razy": 1
+      },
+      {
+        "bylo": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Organization\",\"@id\":\"https://revagy.pl/#organizacja\",\"name\":\"REVAGY\",\"url\":\"https://revagy.pl/\",\"description\":\"Procesy, które robią się same. W REVAGY projektujemy i wdrażamy automatyzacje procesów oraz agentów AI dla firm B2B. Łączymy Twój CRM, ERP i skrzynki w jeden obieg, a powtarzalną pracę oddajemy agentom AI.\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"foundingDate\":\"2021\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://revagy.pl/assets/img/icon-512.png\",\"width\":512,\"height\":512},\"image\":\"https://revagy.pl/assets/img/og.jpg\",\"taxID\":\"7441749535\",\"identifier\":[{\"@type\":\"PropertyValue\",\"propertyID\":\"REGON\",\"value\":\"389229155\"}],\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"ul. Gabriela Narutowicza 7/7\",\"postalCode\":\"14-200\",\"addressLocality\":\"Iława\",\"addressCountry\":\"PL\"},\"founder\":{\"@type\":\"Person\",\"name\":\"Dawid Skibicki\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"},\"knowsAbout\":[\"automatyzacja procesów biznesowych\",\"wdrożenia AI w firmach B2B\",\"integracje CRM i ERP\",\"automatyzacja kadr i rekrutacji\",\"automatyzacja dla agencji pracy\",\"obieg dokumentów\"],\"contactPoint\":{\"@type\":\"ContactPoint\",\"contactType\":\"sales\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"availableLanguage\":[\"pl\"]},\"sameAs\":[\"https://www.linkedin.com/company/revagy/\"]},{\"@type\":\"WebSite\",\"@id\":\"https://revagy.pl/#strona\",\"url\":\"https://revagy.pl/\",\"name\":\"REVAGY\",\"inLanguage\":\"pl-PL\",\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"}}]}",
+        "jest": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Organization\",\"@id\":\"https://revagy.pl/#organizacja\",\"name\":\"REVAGY\",\"url\":\"https://revagy.pl/\",\"description\":\"Procesy, które robią się same. W REVAGY projektujemy i wdrażamy automatyzacje procesów oraz agentów AI dla firm B2B. Łączymy Twój CRM, ERP i skrzynki w jeden obieg, a powtarzalną pracę oddajemy agentom AI.\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"foundingDate\":\"2021\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://revagy.pl/assets/img/icon-512.png\",\"width\":512,\"height\":512},\"image\":\"https://revagy.pl/assets/img/og.jpg\",\"taxID\":\"7441749535\",\"identifier\":[{\"@type\":\"PropertyValue\",\"propertyID\":\"REGON\",\"value\":\"389229155\"}],\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"ul. Gabriela Narutowicza 7/7\",\"postalCode\":\"14-200\",\"addressLocality\":\"Iława\",\"addressCountry\":\"PL\"},\"founder\":{\"@type\":\"Person\",\"name\":\"Dawid Skibicki\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"},\"knowsAbout\":[\"automatyzacja procesów biznesowych\",\"agenci AI dla firm\",\"wdrożenia AI w firmach B2B\",\"integracje CRM i ERP\",\"automatyzacja finansów i faktur KSeF\",\"automatyzacja kadr i płac\",\"automatyzacja sprzedaży B2B\",\"automatyzacja kadr i rekrutacji\",\"automatyzacja dla agencji pracy\",\"obieg dokumentów\"],\"contactPoint\":{\"@type\":\"ContactPoint\",\"contactType\":\"sales\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"availableLanguage\":[\"pl\"]},\"sameAs\":[\"https://www.linkedin.com/company/revagy/\"],\"hasOfferCatalog\":{\"@type\":\"OfferCatalog\",\"@id\":\"https://revagy.pl/#oferta\",\"name\":\"Usługi REVAGY\",\"itemListElement\":[{\"@type\":\"Offer\",\"position\":1,\"url\":\"https://revagy.pl/integracja-systemow.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/integracja-systemow.html#usluga\",\"name\":\"Integracja systemów bez przepisywania danych\",\"description\":\"Łączenie systemów, na których firma już pracuje, przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy. Dane przechodzą kontrolę przed zapisem, a każdy zapis trafia do dziennika.\",\"serviceType\":\"Integracja systemów\",\"url\":\"https://revagy.pl/integracja-systemow.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":2,\"url\":\"https://revagy.pl/dla-firm.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/dla-firm.html#usluga\",\"name\":\"Automatyzacja procesów i wdrożenia AI dla firm od 5 do 250 osób\",\"description\":\"Łączenie systemów, na których firma już pracuje, i automatyzacja powtarzalnej pracy w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pakiety Start i Scale, a na początek bezpłatna konsultacja jednego procesu.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/dla-firm.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":3,\"url\":\"https://revagy.pl/sprzedaz.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\",\"name\":\"Automatyzacja procesów w dziale sprzedaży\",\"description\":\"Automatyzacja kwalifikacji zapytań, przygotowania ofert i follow-upów. Dane trafiają do CRM bez przepisywania, a rozmowa z klientem, cena i akceptacja oferty zostają w zespole sprzedaży.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":4,\"url\":\"https://revagy.pl/finanse.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/finanse.html#usluga\",\"name\":\"Automatyzacja procesów w dziale finansów\",\"description\":\"Automatyzacja obiegu faktur kosztowych, przypomnień o należnościach i uzgodnień z bankiem. Dane trafiają do programu księgowego bez przepisywania, a akceptacja i wyjątki zostają po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/finanse.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":5,\"url\":\"https://revagy.pl/kadry-i-place.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\",\"name\":\"Automatyzacja przepływu danych do kadr i płac\",\"description\":\"Godziny, premie i dane z umów trafiają z arkuszy albo z systemu HR do programu kadrowo-płacowego bez ręcznego wpisywania. Dane przechodzą kontrolę przed zapisem, a wyjątki zatwierdza osoba po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":6,\"url\":\"https://revagy.pl/produkcja-i-logistyka.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/produkcja-i-logistyka.html#usluga\",\"name\":\"Pilot automatyzacji raportowania i przepływu danych w produkcji i logistyce\",\"description\":\"Płatny pilot na jednej linii albo jednej zmianie: 14 dni, jeden proces, kryterium sukcesu zapisane w umowie przed startem i stała cena. Cenę pakietu podajemy po pilocie.\",\"serviceType\":\"Pilot automatyzacji\",\"url\":\"https://revagy.pl/produkcja-i-logistyka.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}}]}},{\"@type\":\"WebSite\",\"@id\":\"https://revagy.pl/#strona\",\"url\":\"https://revagy.pl/\",\"name\":\"REVAGY\",\"inLanguage\":\"pl-PL\",\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"}},{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/#glowna\",\"url\":\"https://revagy.pl/\",\"name\":\"Automatyzacja procesów i agenci AI dla firm B2B\",\"headline\":\"Automatyzacja procesów i agenci AI dla firm B2B | REVAGY\",\"description\":\"Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"about\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-30\",\"video\":{\"@id\":\"https://revagy.pl/#film-agent-demo\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#glowna\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Od czego zacząć, jeśli nigdy nie automatyzowaliśmy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład wprowadzania zamówień albo faktur kosztowych. Audyt pokaże, który z Waszych procesów zwróci się najszybciej.\"}},{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać CRM albo ERP?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Pracujemy na obecnych systemach i łączymy je przez API, webhooki lub pliki wymiany. Wymianę systemu doradzamy tylko wtedy, gdy blokuje on integrację.\"}},{\"@type\":\"Question\",\"name\":\"Ile trwa wdrożenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Pierwsza automatyzacja działa po 14 dniach roboczych od dnia, w którym mamy dostęp do systemów. Wdrożenie dla całego działu to najczęściej 6–10 tygodni, prowadzone w dwutygodniowych sprintach.\"}},{\"@type\":\"Question\",\"name\":\"Co się dzieje, gdy agent AI się pomyli?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Agent działa w ustalonych granicach. Sprawy niepewne lub powyżej progu trafiają do człowieka. Każde działanie jest zapisane w dzienniku, więc błąd da się odnaleźć i cofnąć.\"}},{\"@type\":\"Question\",\"name\":\"Gdzie przetwarzane są nasze dane?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Umowę powierzenia przygotowujemy pod Waszą organizację przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane.\"}},{\"@type\":\"Question\",\"name\":\"Ile kosztuje audyt?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Dostajecie po niej jednostronicową kartę procesu. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/#film-agent-demo\",\"name\":\"Zapytanie ofertowe obsłużone przez agenta AI\",\"description\":\"Agent AI czyta wiadomość z zapytaniem, sprawdza stan w systemie ERP, przygotowuje ofertę i prosi człowieka o akceptację. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/agent-demo.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/agent-demo.mp4\",\"uploadDate\":\"2026-11-29\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#glowna\"}}]}",
+        "razy": 1
+      },
+      {
+        "bylo": "Integracje",
+        "jest": "Integracja systemów",
+        "razy": 1
+      },
+      {
+        "bylo": "Analityka",
+        "jest": "Produkcja i logistyka",
+        "razy": 1
+      },
+      {
+        "bylo": "Pakiety",
+        "jest": "Jak wybrać pierwszy proces",
+        "razy": 1
+      },
+      {
+        "bylo": "Bezpieczeństwo",
+        "jest": "Porównanie rozwiązań",
+        "razy": 1
+      }
+    ],
     "atrybuty": [
       {
-        "znacznik": "link",
-        "atrybut": "rel",
-        "bylo": "stylesheet",
-        "jest": "preload",
+        "znacznik": "meta",
+        "atrybut": "content",
+        "bylo": "REVAGY automatyzuje procesy i wdraża AI w firmach B2B: sprzedaż, finanse, obsługa klienta i operacje. Zacznij od bezpłatnej konsultacji jednego procesu.",
+        "jest": "Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja.",
         "razy": 1
       },
       {
-        "znacznik": "link",
+        "znacznik": "meta",
+        "atrybut": "content",
+        "bylo": "REVAGY — procesy, które robią się same",
+        "jest": "Automatyzacja procesów i agenci AI dla firm B2B | REVAGY",
+        "razy": 1
+      },
+      {
+        "znacznik": "meta",
+        "atrybut": "content",
+        "bylo": "Automatyzacja procesów i wdrożenia AI dla firm B2B. Łączymy CRM, ERP i skrzynki w jeden obieg.",
+        "jest": "Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja.",
+        "razy": 1
+      },
+      {
+        "znacznik": "video",
+        "atrybut": "aria-label",
+        "bylo": null,
+        "jest": "Animacja w tle: formularz, e-mail i zamówienie PDF przechodzą przez agenta AI do CRM, oferty, ERP i magazynu",
+        "razy": 1
+      },
+      {
+        "znacznik": "aside",
+        "atrybut": "data-llms-ignore",
+        "bylo": null,
+        "jest": "true",
+        "razy": 1
+      },
+      {
+        "znacznik": "video",
+        "atrybut": "aria-label",
+        "bylo": null,
+        "jest": "Animacja: pulpit zarządczy z odzyskanymi godzinami i wykonanymi zadaniami, dane poglądowe",
+        "razy": 1
+      },
+      {
+        "znacznik": "div",
+        "atrybut": "data-llms-ignore",
+        "bylo": null,
+        "jest": "true",
+        "razy": 2
+      },
+      {
+        "znacznik": "a",
         "atrybut": "href",
-        "bylo": "assets/css/styles.css?v=b141e5be",
-        "jest": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+        "bylo": "#mozliwosci",
+        "jest": "dla-firm.html",
         "razy": 1
       },
       {
-        "znacznik": "link",
-        "atrybut": "as",
-        "bylo": null,
-        "jest": "font",
+        "znacznik": "a",
+        "atrybut": "href",
+        "bylo": "#integracje",
+        "jest": "integracja-systemow.html",
         "razy": 1
       },
       {
-        "znacznik": "link",
-        "atrybut": "type",
-        "bylo": null,
-        "jest": "font/woff2",
+        "znacznik": "a",
+        "atrybut": "href",
+        "bylo": "#mozliwosci",
+        "jest": "produkcja-i-logistyka.html",
         "razy": 1
       },
       {
-        "znacznik": "link",
-        "atrybut": "crossorigin",
-        "bylo": null,
-        "jest": "",
+        "znacznik": "a",
+        "atrybut": "href",
+        "bylo": "#pakiety",
+        "jest": "jak-wybrac-pierwszy-proces.html",
         "razy": 1
       },
       {
-        "znacznik": "video",
-        "atrybut": "id",
-        "bylo": null,
-        "jest": "dashboard-video",
-        "razy": 1
-      },
-      {
-        "znacznik": "video",
-        "atrybut": "poster",
-        "bylo": "assets/video/agent-demo.jpg?v=cfadd0d2",
-        "jest": "assets/video/agent-demo.jpg?v=278efb80",
-        "razy": 1
-      },
-      {
-        "znacznik": "source",
-        "atrybut": "src",
-        "bylo": "assets/video/agent-demo.webm?v=bcb5fb8f",
-        "jest": "assets/video/agent-demo.webm?v=8fa4b48b",
-        "razy": 1
-      },
-      {
-        "znacznik": "source",
-        "atrybut": "src",
-        "bylo": "assets/video/agent-demo.mp4?v=bb7b4a16",
-        "jest": "assets/video/agent-demo.mp4?v=c8fd0f77",
-        "razy": 1
-      },
-      {
-        "znacznik": "script",
-        "atrybut": "src",
-        "bylo": "assets/js/app.js?v=7dacc552",
-        "jest": "assets/js/app.js?v=1dba11f0",
+        "znacznik": "a",
+        "atrybut": "href",
+        "bylo": "#bezpieczenstwo",
+        "jest": "porownanie-rozwiazan.html",
         "razy": 1
       }
     ],
     "dodane": [
       {
-        "znacznik": "link",
-        "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+        "znacznik": "meta",
+        "razy": 2
+      },
+      {
+        "znacznik": "p",
+        "tekst": "Zobacz, jak wybrać pierwszy proces",
         "razy": 1
       },
       {
-        "znacznik": "link",
-        "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+        "znacznik": "p",
+        "tekst": "Porównaj integrację, automat i wymianę systemu",
         "razy": 1
       },
       {
-        "znacznik": "link",
-        "href": "assets/video/hero-flow.jpg?v=ba755d3b",
+        "znacznik": "a",
+        "href": "dane-i-bezpieczenstwo.html",
+        "tekst": "Dane i bezpieczeństwo",
         "razy": 1
       },
       {
-        "znacznik": "link",
-        "href": "assets/video/dashboard.jpg?v=a7bef08e",
+        "znacznik": "a",
+        "href": "wdrozenia.html",
+        "tekst": "Wdrożenia",
         "razy": 1
       },
       {
-        "znacznik": "link",
-        "href": "assets/video/agent-demo.jpg?v=278efb80",
-        "razy": 1
-      },
-      {
-        "znacznik": "link",
-        "href": "assets/css/styles.css?v=14d58b56",
-        "razy": 1
-      },
-      {
-        "znacznik": "button",
-        "klasa": "film-toggle card-toggle",
+        "znacznik": "a",
+        "href": "https://www.linkedin.com/company/revagy/",
+        "tekst": "LinkedIn",
         "razy": 1
       }
     ],
     "usuniete": []
   },
   "geometria": {
-    "sekcje": [],
+    "sekcje": [
+      {
+        "selektor": "#faq",
+        "opis": "Akapit z odnośnikiem do poradnika „Jak wybrać pierwszy proces” pod otwartą na starcie pierwszą odpowiedzią FAQ (L7): +51,5 px na 1280×800 i 390×844."
+      },
+      {
+        "selektor": "footer",
+        "opis": "Kolumny stopki mają po pięć pozycji (odnośniki do podstron, poradników i LinkedIn): na 390×844 siatka 2×2 wyższa o jeden wiersz (+77,5 px); na 1280×800 i 1440×900 wysokość bez zmian."
+      }
+    ],
     "opis": "Klucze jak w pomiarze testu dymnego (tools/lib/smoke.cjs): header, #id sekcji albo main > section:nth-of-type(n) dla sekcji bez id, footer."
   }
 }

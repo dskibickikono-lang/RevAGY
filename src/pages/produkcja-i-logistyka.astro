@@ -3,6 +3,7 @@
 // Bez nazw własnych systemów (D-033). Cena pilota i warunki, które poda właściciel, są w src/data/oferta.mjs; dane jedynego pilotażu w produkcji w src/data/dowody.mjs
 // (klucz „pilotaz-produkcja”). Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
 import OpisWdrozenia from '../components/OpisWdrozenia.astro';
@@ -62,11 +63,7 @@ const pytania = [
   opis="Płatny pilot na jednej linii albo zmianie: 14 dni, kryterium sukcesu ustalone przed startem, stała cena. Umów bezpłatną konsultację."
   okruszek="Produkcja i logistyka"
   aktualizacja={aktualizacja}
-  usluga={{
-    nazwa: 'Pilot automatyzacji raportowania i przepływu danych w produkcji i logistyce',
-    opis: 'Płatny pilot na jednej linii albo jednej zmianie: 14 dni, jeden proces, kryterium sukcesu zapisane w umowie przed startem i stała cena. Cenę pakietu podajemy po pilocie.',
-    rodzaj: 'Pilot automatyzacji',
-  }}
+  usluga={usluga('produkcja-i-logistyka.html')}
   pytania={pytania}
   film="produkcja-i-logistyka"
 >
