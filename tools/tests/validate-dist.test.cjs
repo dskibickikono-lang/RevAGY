@@ -85,3 +85,12 @@ przypadek('index.html: VideoObject.duration niezgodny z plikiem MP4', (d) => zam
 przypadek('index.html: og:title różny od <title>', (d) => zamien(d, 'index.html', (s) => s.replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="Inny tytuł">')), /index\.html: og:title różni się od <title>/);
 przypadek('index.html: OfferCatalog różny od Service podstrony', (d) => zamien(d, 'index.html', (s) => s.replace('"name":"Automatyzacja procesów w dziale finansów"', '"name":"Finanse"')), /index\.html: OfferCatalog finanse\.html: Service\.name różni się/);
 przypadek('sitemap.xml: <lastmod> różny od WebPage.dateModified', (d) => zamien(d, 'sitemap.xml', (s) => s.replace('<loc>https://revagy.pl/</loc><lastmod>2026-11-30</lastmod>', '<loc>https://revagy.pl/</loc><lastmod>2026-12-01</lastmod>')), /index\.html: WebPage\.dateModified 2026-11-30, a <lastmod> w sitemap\.xml 2026-12-01/);
+
+// ---------- T-048: lustra Markdown, pliki JSON dla agentów ----------
+przypadek('lustro Markdown: adres różny od kanonicznego', (d) => zamien(d, 'finanse.html.md', (s) => s.replace('- Adres: https://revagy.pl/finanse.html', '- Adres: https://revagy.pl/inna.html')), /finanse\.html\.md: „- Adres:” https:\/\/revagy\.pl\/inna\.html różni się/);
+przypadek('lustro Markdown: data różna od <lastmod>', (d) => zamien(d, 'kontakt.html.md', (s) => s.replace('- Aktualizacja: 2026-11-21', '- Aktualizacja: 2026-12-01')), /kontakt\.html\.md: „- Aktualizacja:” 2026-12-01, a <lastmod>/);
+przypadek('lustro Markdown: brak pytania FAQ', (d) => zamien(d, 'index.html.md', (s) => s.replace('#### Ile trwa wdrożenie?', '#### Jak długo?')), /index\.html\.md: pytanie 3/);
+przypadek('strona bez <link rel="alternate"> do lustra', (d) => zamien(d, 'finanse.html', (s) => s.replace(/<link rel="alternate" type="text\/markdown"[^>]*>/, '')), /finanse\.html: brak <link rel="alternate" type="text\/markdown" href="finanse\.html\.md">/);
+przypadek('llms.txt bez lustra jednej strony', (d) => zamien(d, 'llms.txt', (s) => s.replace(/^- \[[^\]]*\]\(https:\/\/revagy\.pl\/sprzedaz\.html\.md\)\n/m, '')), /llms\.txt: brak luster Markdown: https:\/\/revagy\.pl\/sprzedaz\.html\.md/);
+przypadek('plik JSON dla agentów nie jest poprawnym JSON', (d) => zamien(d, 'api-static/facts.json', (s) => s.replace('{', '{,')), /api-static\/facts\.json: niepoprawny JSON/);
+przypadek('brak pliku generowanego (lustro)', (d) => fs.unlinkSync(path.join(d, 'kontakt.html.md')), /Brak wymaganego pliku: kontakt\.html\.md/);

@@ -1,5 +1,7 @@
 import { defineConfig, envField } from 'astro/config';
+import sitemap from './integrations/sitemap.mjs';
 import llmsTxt from './integrations/llms-txt.mjs';
+import agenticWeb, { ZASOBY_AGENTOW } from './integrations/agentic-web.mjs';
 import { MARKA } from './src/config/marka.mjs';
 
 export default defineConfig({
@@ -16,5 +18,8 @@ export default defineConfig({
       PUBLIC_TURNSTILE_SITEKEY: envField.string({ context: 'client', access: 'public', optional: true, max: 64 }),
     },
   },
-  integrations: [llmsTxt()],
+  // Kolejność ma znaczenie (T-048): sitemap() tworzy dist/sitemap.xml ze zbudowanych stron, llmsTxt() czyta go
+  // i zapisuje llms.txt, llms-full.txt oraz lustra *.html.md, agenticWeb() zapisuje pliki dla agentów AI i narzędzi
+  // (api-static/*.json, .well-known/*.json, openapi.json).
+  integrations: [sitemap(), llmsTxt({ zasobyAgentow: ZASOBY_AGENTOW }), agenticWeb()],
 });

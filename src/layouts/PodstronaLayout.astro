@@ -4,6 +4,9 @@
 // menu mobilne, pełna stopka). Pozycje menu i stopki prowadzą do sekcji strony głównej (./#sekcja),
 // z wyjątkiem „Sprzedaż” (sprzedaz.html, T-032), „Finanse” (finanse.html, T-021) i „Kadry i płace” (kadry-i-place.html, T-034).
 // Stopka (T-047, L7): te same kolumny co na stronie głównej — podstrony ofertowe, poradniki i profil LinkedIn (D-011).
+// Lustro Markdown strony (T-048): <link rel="alternate" type="text/markdown" href="<plik>.md">; plik generuje
+// integrations/llms-txt.mjs z tej samej treści <main> co llms-full.txt.
+// Poradnik (właściwość `artykul`, T-048, L11): węzeł Article zamiast Service.
 // Adres kanoniczny, dane do udostępnień i dane strukturalne powstają z właściwości,
 // więc strona nie wpisuje ich ręcznie.
 import { MARKA, jsonDoSkryptu } from '../config/marka.mjs';
@@ -23,6 +26,11 @@ interface Usluga {
   rodzaj?: string;
 }
 
+interface Artykul {
+  // Rodzaj tekstu do Article.articleSection, np. 'Poradnik'.
+  dzial: string;
+}
+
 interface Props {
   // Nazwa pliku wynikowego, np. 'integracja-systemow.html'. Z niej powstaje adres strony.
   plik: string;
@@ -36,6 +44,9 @@ interface Props {
   aktualizacja: string;
   // Opis usługi do danych strukturalnych (Service). Pomiń na stronach bez usługi.
   usluga?: Usluga;
+  // Poradnik: węzeł Article (headline = tytuł, description = opis, dateModified = aktualizacja,
+  // autor i wydawca = organizacja). Nie łączyć z `usluga`.
+  artykul?: Artykul;
   // Ta sama lista, którą strona przekazuje do <Pytania>. Z niej powstaje FAQPage.
   pytania?: Pytanie[];
   // Nazwa miejsca na film z src/config/filmy.mjs. VideoObject pojawia się tylko w stanie „film”.
@@ -43,7 +54,8 @@ interface Props {
   robots?: string;
 }
 
-const { plik, tytul, opis, okruszek, aktualizacja, usluga, pytania = [], film, robots } = Astro.props;
+const { plik, tytul, opis, okruszek, aktualizacja, usluga, artykul, pytania = [], film, robots } = Astro.props;
+if (usluga && artykul) throw new Error(`PodstronaLayout (${plik}): strona ma albo „usluga” (Service), albo „artykul” (Article), nie oba.`);
 
 for (const [pole, wartosc] of Object.entries({ tytul, opis, okruszek })) {
   if (typeof wartosc !== 'string' || !wartosc.trim()) throw new Error(`PodstronaLayout (${plik}): puste pole „${pole}”.`);
@@ -68,6 +80,7 @@ const graf: Record<string, unknown>[] = [
     dateModified: aktualizacja,
     breadcrumb: { '@id': `${adres}#okruszki` },
     ...(usluga ? { about: { '@id': `${adres}#usluga` } } : {}),
+    ...(artykul ? { mainEntity: { '@id': `${adres}#artykul` } } : {}),
   },
   {
     '@type': 'BreadcrumbList',
@@ -88,6 +101,23 @@ if (usluga) {
     url: adres,
     provider: organizacja,
     areaServed: { '@type': 'Country', name: 'Polska' },
+  });
+}
+if (artykul) {
+  if (typeof artykul.dzial !== 'string' || !artykul.dzial.trim()) throw new Error(`PodstronaLayout (${plik}): „artykul.dzial” jest puste.`);
+  graf.push({
+    '@type': 'Article',
+    '@id': `${adres}#artykul`,
+    headline: tytul,
+    description: opis,
+    articleSection: artykul.dzial,
+    inLanguage: 'pl-PL',
+    url: adres,
+    mainEntityOfPage: { '@id': `${adres}#strona` },
+    dateModified: aktualizacja,
+    author: organizacja,
+    publisher: organizacja,
+    image: MARKA.obraz,
   });
 }
 if (pytania.length) {
@@ -130,6 +160,7 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content={tytul}>
 <meta name="twitter:description" content={opis}>
+<link rel="alternate" type="text/markdown" href={`${plik}.md`} title="Treść strony w Markdown">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">

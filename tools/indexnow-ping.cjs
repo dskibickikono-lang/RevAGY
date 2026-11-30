@@ -5,7 +5,7 @@
    Użycie:
      node tools/indexnow-ping.cjs              # sprawdza plik klucza na produkcji i wysyła listę adresów
      node tools/indexnow-ping.cjs --dry-run    # tylko wypisuje, co zostałoby wysłane (bez sieci)
-     node tools/indexnow-ping.cjs --sitemap=dist/sitemap.xml
+     node tools/indexnow-ping.cjs --sitemap=<plik>   # domyślnie dist/sitemap.xml
 
    Klucz: jedyny plik public/<32 znaki hex>.txt, którego treść jest równa nazwie. Plik jest publiczny
    z definicji (wyszukiwarka pobiera go z https://revagy.pl/<klucz>.txt), więc nie jest sekretem.
@@ -57,7 +57,9 @@ async function main(argv = process.argv.slice(2)) {
   }
   const dryRun = argv.includes('--dry-run');
   const sitemapArg = argv.find((a) => a.startsWith('--sitemap='));
-  const sitemap = sitemapArg ? path.resolve(sitemapArg.slice('--sitemap='.length)) : path.join(ROOT, 'public', 'sitemap.xml');
+  // Mapa witryny powstaje przy buildzie (integrations/sitemap.mjs, T-048), więc domyślnie dist/sitemap.xml.
+  const sitemap = sitemapArg ? path.resolve(sitemapArg.slice('--sitemap='.length)) : path.join(ROOT, 'dist', 'sitemap.xml');
+  if (!fs.existsSync(sitemap)) throw new Error(`brak mapy witryny ${sitemap} (uruchom build albo podaj --sitemap=<plik>)`);
 
   const klucz = znajdzKlucz(path.join(ROOT, 'public'));
   const urlList = adresyZMapy(fs.readFileSync(sitemap, 'utf8'));

@@ -1,6 +1,7 @@
 ---
 import { TURNSTILE_SITEKEY } from '../config/kontakt';
-import { grafOrganizacji, jsonDoSkryptu } from '../config/marka.mjs';
+import { MARKA, grafOrganizacji, jsonDoSkryptu } from '../config/marka.mjs';
+import { sprawdzDate } from '../config/podstrony.mjs';
 import Clarity from '../components/Clarity.astro';
 import { zasob } from '../config/zasoby.mjs';
 
@@ -13,6 +14,9 @@ import { zasob } from '../config/zasoby.mjs';
 // a kolumna „Kontakt” ma profil LinkedIn (D-011, ten sam adres co sameAs). Te same kolumny ma PodstronaLayout.astro.
 // Pasek nawigacji (header) i kotwice sekcji bez zmian.
 // Dane do udostępnień (og:*, twitter:*) czytają tytuł i opis strony z właściwości, więc nie rozjeżdżają się z <title>.
+// Lustro Markdown (T-048): <link rel="alternate" type="text/markdown"> na stronie głównej (index.html.md) i stronach
+// „subpage” (<plik>.md); pliki generuje integrations/llms-txt.mjs. Strony „subpage” (kontakt, polityka; T-048, L12) mają
+// dane do udostępnień i JSON-LD (ContactPage albo WebPage + BreadcrumbList) z właściwości okruszek, aktualizacja, typStrony.
 // wejscie.js (S-04): zapis pierwszego wejścia także na stronie kontaktu, polityce prywatności i stronie 404 — po kontakt.js
 // (na stronach z formularzem kontakt.js jest pierwszym skryptem, tools/validate-dist.cjs), przed analytics.js.
 
@@ -25,15 +29,58 @@ interface Props {
   hasForm?: boolean;
   // Graf danych strukturalnych strony głównej (grafStronyGlownej z src/config/marka.mjs). Bez niego: Organization i WebSite.
   graf?: Record<string, unknown>;
+  // Strony „subpage” (wymagane): nazwa w ścieżce nawigacji, data ostatniej zmiany treści RRRR-MM-DD (dateModified
+  // i <lastmod> w sitemap.xml) oraz typ węzła strony.
+  okruszek?: string;
+  aktualizacja?: string;
+  typStrony?: 'WebPage' | 'ContactPage';
 }
 
-const { title, description, canonical, robots, variant, hasForm = false, graf } = Astro.props;
+const { title, description, canonical, robots, variant, hasForm = false, graf, okruszek, aktualizacja, typStrony = 'WebPage' } = Astro.props;
 const isHome = variant === 'home';
 const is404 = variant === '404';
 const base = is404 ? '/' : '';
 const loadKontaktScript = Boolean(hasForm && TURNSTILE_SITEKEY);
-// Dane strukturalne marki tylko na stronie głównej (tam jest kanoniczny opis organizacji)
-const jsonLd = isHome ? jsonDoSkryptu(graf ?? grafOrganizacji()) : null;
+const isSubpage = variant === 'subpage';
+// Plik lustra Markdown z adresu kanonicznego: https://revagy.pl/ → index.html.md, …/kontakt.html → kontakt.html.md
+const lustro = canonical ? `${new URL(canonical).pathname.replace(/^\//, '') || 'index.html'}.md` : null;
+let grafPodstrony = null;
+if (isSubpage) {
+  for (const [pole, w] of Object.entries({ canonical, description, okruszek })) {
+    if (typeof w !== 'string' || !w.trim()) throw new Error(`BaseLayout (${title}): strona „subpage” wymaga pola „${pole}”.`);
+  }
+  sprawdzDate(aktualizacja, 'aktualizacja');
+  const organizacja = { '@id': `${MARKA.url}#organizacja` };
+  grafPodstrony = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': typStrony,
+        '@id': `${canonical}#strona`,
+        url: canonical,
+        name: okruszek,
+        headline: title,
+        description,
+        inLanguage: 'pl-PL',
+        isPartOf: { '@id': `${MARKA.url}#strona` },
+        publisher: organizacja,
+        ...(typStrony === 'ContactPage' ? { about: organizacja } : {}),
+        dateModified: aktualizacja,
+        breadcrumb: { '@id': `${canonical}#okruszki` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#okruszki`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Strona główna', item: MARKA.url },
+          { '@type': 'ListItem', position: 2, name: okruszek, item: canonical },
+        ],
+      },
+    ],
+  };
+}
+// Dane strukturalne marki tylko na stronie głównej (tam jest kanoniczny opis organizacji); strony „subpage”: strona i okruszki
+const jsonLd = isHome ? jsonDoSkryptu(graf ?? grafOrganizacji()) : grafPodstrony ? jsonDoSkryptu(grafPodstrony) : null;
 ---
 <!doctype html>
 <html lang="pl">
@@ -59,6 +106,23 @@ const jsonLd = isHome ? jsonDoSkryptu(graf ?? grafOrganizacji()) : null;
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content={title}>
     <meta name="twitter:description" content={description}>
+    <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">
+  </>
+)}{/* blok „subpage” w tej samej linii: strona 404 bez dodatkowej pustej linii */}{isSubpage && (
+  <>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="REVAGY">
+    <meta property="og:locale" content="pl_PL">
+    <meta property="og:url" content={canonical}>
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:image" content={MARKA.obraz}>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content={title}>
+    <meta name="twitter:description" content={description}>
+    <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">
   </>
 )}
 <link rel="icon" href={`${base}favicon.ico`} sizes="32x32">
