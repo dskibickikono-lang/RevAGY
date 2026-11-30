@@ -8,7 +8,10 @@
       Każda różnica musi pasować do wpisu w tools/etapy/zmiana-strony-glownej.json,
       a każdy wpis musi zostać zużyty dokładnie `razy` razy.
    3. Lista zmian trafia na wyjście, a przy --raport albo GITHUB_STEP_SUMMARY także do tabeli w Markdownie.
-   Kody: 0 zgodnie, 1 różnica spoza listy / niezużyty wpis / migawka różna od builda, 2 zły sposób wywołania. */
+   Wskazana baza (REVAGY_BAZA_PLIK, REVAGY_BAZA_REF, GITHUB_BASE_REF), której nie da się wczytać, to błąd
+   z kodem 1, bez cichego użycia tools/baseline/index.baza.html (T-03, tools/lib/baza.cjs).
+   Kody: 0 zgodnie, 1 różnica spoza listy / niezużyty wpis / migawka różna od builda / niedostępna baza,
+   2 zły sposób wywołania. */
 'use strict';
 
 const fs = require('node:fs');
@@ -62,7 +65,7 @@ function main(argv = process.argv.slice(2), env = process.env, repoRoot = path.j
   try {
     baza = wczytajBaze({ repoRoot, env, log: (m) => console.log(`compare-home: ${m}`) });
   } catch (e) {
-    console.error(`BŁĄD: ${e.message}`);
+    console.error(`BŁĄD: compare-home: wskazana baza jest niedostępna: ${e.message}`);
     return 1;
   }
   if (!baza) {
@@ -108,6 +111,6 @@ function zapiszRaport(tresc, raportArg, env) {
   if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, tresc + '\n');
 }
 
-if (require.main === module) process.exit(main());
+if (require.main === module) process.exitCode = main();
 
 module.exports = { main };

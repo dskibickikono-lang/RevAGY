@@ -381,14 +381,18 @@ if (require.main === module) (async () => {
   const podstrony = wczytajPodstrony(path.join(__dirname, 'podstrony.json'));
   let baza = null;
   let bazaPomin = '';
+  let bladBazy = '';
   if (serveArg) {
+    // Wskazana, a niedostępna baza to błąd testu, nie pominięcie (T-03). Wynik zapisujemy, a check() wywołujemy
+    // po uruchomieniu przeglądarki, razem z pozostałymi kontrolami.
     try {
       baza = wczytajBaze({ repoRoot, log: (m) => console.log(`baza: ${m}`) });
     } catch (e) {
-      bazaPomin = `nie udało się wczytać bazy: ${e.message}`;
+      bladBazy = e.message;
     }
     const distIndex = path.join(path.resolve(serveArg.slice('--serve='.length)), 'index.html');
-    if (!baza && !bazaPomin) bazaPomin = 'brak bazy (REVAGY_BAZA_PLIK, REVAGY_BAZA_REF / GITHUB_BASE_REF, tools/baseline/index.baza.html)';
+    if (bladBazy) bazaPomin = `wczytanie bazy nie powiodło się: ${bladBazy}`;
+    else if (!baza && !bazaPomin) bazaPomin = 'brak bazy (REVAGY_BAZA_PLIK, REVAGY_BAZA_REF / GITHUB_BASE_REF, tools/baseline/index.baza.html)';
     else if (baza && fs.existsSync(distIndex) && fs.readFileSync(distIndex, 'utf8') === baza.html) bazaPomin = `baza (${baza.zrodlo}) jest identyczna z bieżącą stroną główną`;
     if (bazaPomin) baza = null;
     harness = await startLocalHarness(serveArg.slice('--serve='.length), { bazaHtml: baza ? baza.html : null });
@@ -791,6 +795,24 @@ if (require.main === module) (async () => {
         skip('własna strona 404', 'ten serwer nie ma skonfigurowanej strony 404 (sprawdzane na nginx / --serve)');
       }
 
+      // S-04 (T-047): pierwsze wejście z kampanii przez stronę 404 i politykę prywatności zapisuje fg_first_touch,
+      // a przejście na stronę główną go nie nadpisuje (formularz wyśle źródło pierwszego wejścia).
+      for (const [adres, sciezka] of [['/nie/ma/takiej-strony?utm_source=smoke-404', '/nie/ma/takiej-strony'], ['/polityka-prywatnosci.html?utm_source=smoke-polityka', '/polityka-prywatnosci.html']]) {
+        const { context: ctxW, page: pw } = await newPage(browser, { width: 1280, height: 900 }, {}, { enforceIsolation });
+        const czytaj = () => pw.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('fg_first_touch')); } catch (e) { return `błąd: ${e.message}`; } });
+        await pw.goto(`${base}${adres}`, { waitUntil: 'load' });
+        await pw.waitForTimeout(300);
+        const pierwszy = await czytaj();
+        await pw.goto(`${base}/?utm_source=drugie-wejscie`, { waitUntil: 'load' });
+        await pw.waitForTimeout(300);
+        const poGlownej = await czytaj();
+        const zrodlo = new URL(adres, 'https://x').searchParams.get('utm_source');
+        check(`${sciezka}: wejście z utm_source zapisuje fg_first_touch, strona główna go nie nadpisuje (S-04)`,
+          Boolean(pierwszy && pierwszy.utm_source === zrodlo && pierwszy.landing_path === sciezka) && JSON.stringify(poGlownej) === JSON.stringify(pierwszy),
+          JSON.stringify({ pierwszy, poGlownej }));
+        await ctxW.close();
+      }
+
       const seoChecks = await page.evaluate(async () => {
         const get = async (u, hdrs) => {
           const r = await fetch(u, hdrs ? { headers: hdrs } : undefined);
@@ -884,6 +906,8 @@ if (require.main === module) (async () => {
         check(`geometria ${viewport.width}×${viewport.height}: wysokości nagłówka, sekcji i stopki równe bazie (${baza.zrodlo})${wynik.pominiete.length ? `, pominięte: ${wynik.pominiete.join(', ')}` : ''}`,
           wynik.problemy.length === 0, wynik.problemy.slice(0, 10).join(' | '));
       }
+    } else if (harness && bladBazy) {
+      check('geometria strony głównej: wczytanie bazy', false, bladBazy);
     } else if (harness) {
       skip('geometria strony głównej względem bazy', bazaPomin);
     }

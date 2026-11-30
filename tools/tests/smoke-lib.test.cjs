@@ -128,14 +128,12 @@ test('baza: kolejność źródeł REVAGY_BAZA_PLIK → git → index.baza.html �
   execFileSync('git', ['-C', repo, 'add', 'tools/baseline/index.html'], { env });
   execFileSync('git', ['-C', repo, 'commit', '-q', '-m', 'x'], { env });
   assert.deepEqual(wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_REF: 'HEAD' } }), { html: 'z gita', zrodlo: 'git HEAD:tools/baseline/index.html' });
-  // ref bez migawki: przejście do pliku lokalnego
-  const logi = [];
-  assert.equal(wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_REF: 'nie-ma-takiego' }, log: (m) => logi.push(m) }).html, 'lokalna');
-  assert.equal(logi.length, 1);
-  // GITHUB_BASE_REF bez zdalnego origin: fetch zawodzi, show zawodzi, zostaje plik lokalny
-  const logi2 = [];
-  assert.equal(wczytajBaze({ repoRoot: repo, env: { GITHUB_BASE_REF: 'main' }, log: (m) => logi2.push(m) }).html, 'lokalna');
-  assert.match(logi2[0], /git fetch origin main/);
+  // T-03 (fail-closed): wskazana baza, której nie da się wczytać, to błąd — bez cichego przejścia do index.baza.html
+  assert.throws(() => wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_REF: 'nie-ma-takiego' } }), /REVAGY_BAZA_REF.*nie-ma-takiego/s);
+  // GITHUB_BASE_REF bez zdalnego origin: fetch zawodzi → błąd, nie plik lokalny
+  assert.throws(() => wczytajBaze({ repoRoot: repo, env: { GITHUB_BASE_REF: 'main' } }), /git fetch.*origin main/s);
+  // GITHUB_BASE_REF z pustą wartością = brak zmiennej (zdarzenie push): plik lokalny
+  assert.equal(wczytajBaze({ repoRoot: repo, env: { GITHUB_BASE_REF: '' } }).html, 'lokalna');
 });
 
 test('film: ocena ramki dla strony z filmem i bez filmu ("film": null)', () => {
