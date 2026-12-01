@@ -4,12 +4,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { tmp, zapisz, uruchom, TOOLS } = require('./pomoc.cjs');
-const { sprawdzStrone, sprawdzRejestr, sprawdzFilm, sprawdzWyjatki } = require('../lib/tresc.cjs');
+const { sprawdzStrone, sprawdzRejestr, sprawdzFilm, sprawdzWyjatki, sprawdzOdmiany, wszystkieNazwy, jsonLdStrony, jestDataKalendarzowa } = require('../lib/tresc.cjs');
 const { parse } = require('../lib/html.cjs');
 
 const SKRYPT = path.join(TOOLS, 'check-tresc.cjs');
 const LISTA_NAZW = JSON.parse(fs.readFileSync(path.join(TOOLS, 'nazwy-systemow.json'), 'utf8'));
 const NAZWY = LISTA_NAZW.nazwy;
+const WSZYSTKIE = wszystkieNazwy(LISTA_NAZW);
 const FRAZY = JSON.parse(fs.readFileSync(path.join(TOOLS, 'zakazane-frazy.json'), 'utf8')).frazy;
 const REJESTR = JSON.parse(fs.readFileSync(path.join(TOOLS, 'rejestr-twierdzen.json'), 'utf8'));
 
@@ -128,9 +129,9 @@ test('check-tresc (CLI): wpis z "film": null w podstrony.json', () => {
   zapisz(dir, 'dist/jak-wybrac-pierwszy-proces.html', strona({ film: '' }));
   const zNull = zapisz(dir, 'podstrony-null.json', { strony: [{ plik: 'jak-wybrac-pierwszy-proces.html', film: null, skrypty: ['assets/js/analytics.js?v=4'] }] });
   const bezPola = zapisz(dir, 'podstrony-bez.json', { strony: [{ plik: 'jak-wybrac-pierwszy-proces.html' }] });
-  const ok = uruchom([SKRYPT, `--dist=${path.join(dir, 'dist')}`, `--podstrony=${zNull}`]);
+  const ok = uruchom([SKRYPT, `--dist=${path.join(dir, 'dist')}`, `--podstrony=${zNull}`, '--tylko-podstrony']);
   assert.equal(ok.kod, 0, ok.out + ok.err);
-  const zle = uruchom([SKRYPT, `--dist=${path.join(dir, 'dist')}`, `--podstrony=${bezPola}`]);
+  const zle = uruchom([SKRYPT, `--dist=${path.join(dir, 'dist')}`, `--podstrony=${bezPola}`, '--tylko-podstrony']);
   assert.equal(zle.kod, 1, zle.out + zle.err);
   assert.match(zle.err, /brak pola "film"/);
 });
@@ -162,7 +163,8 @@ test('check-tresc: KSeF to udokumentowany wyjątek (T-021), nazwa dostawcy dalej
   assert.deepEqual(sprawdzWyjatki(LISTA_NAZW.wyjatki, NAZWY), []);
   assert.deepEqual(sprawdz(strona({ main: '<p>Faktura z KSeF ma ustaloną strukturę.</p>' })), []);
   const b = sprawdz(strona({ main: '<p>Faktury z KSeF trafiają do Comarch ERP.</p>' }));
-  assert.equal(b.length, 1, b.join('\n'));
+  // „Comarch ERP” i (od T-047) sama nazwa producenta „Comarch”: oba trafienia dotyczą dostawcy, żadne nie dotyczy KSeF
+  assert.ok(b.length >= 1 && b.every((x) => /„Comarch( ERP)?” w: treść <main>/.test(x)), b.join('\n'));
   assert.match(b[0], /„Comarch ERP” w: treść <main>/);
   // wyjątek nie może jednocześnie stać na liście nazw, a wpis musi mieć uzasadnienie i źródło
   assert.ok(sprawdzWyjatki([{ nazwa: 'KSeF', uzasadnienie: 'x', zrodlo: 'T-021' }], ['KSeF']).some((x) => /jednocześnie na liście/.test(x)));
@@ -199,7 +201,7 @@ test('check-tresc: reguła nagłówków nie dotyczy stron spoza tools/podstrony.
   const pod = zapisz(dir, 'podstrony.json', { strony: [{ plik: 'integracja-systemow.html', film: 'integracja-systemow', skrypty: ['app.js'] }] });
   zapisz(dir, 'dist/integracja-systemow.html', strona({ film: FILM }));
   zapisz(dir, 'dist/index.html', strona({ main: '<h2>Sekcja</h2><h4>Przeskok</h4>' }));
-  const r = uruchom([SKRYPT, `--dist=${path.join(dir, 'dist')}`, `--podstrony=${pod}`]);
+  const r = uruchom([SKRYPT, `--dist=${path.join(dir, 'dist')}`, `--podstrony=${pod}`, '--tylko-podstrony']);
   assert.equal(r.kod, 0, r.err);
   assert.doesNotMatch(r.out + r.err, /index\.html/);
 });
@@ -207,7 +209,7 @@ test('check-tresc: reguła nagłówków nie dotyczy stron spoza tools/podstrony.
 test('check-tresc CLI: pusta lista podstron — kod 0', () => {
   const dir = tmp();
   const pod = zapisz(dir, 'podstrony.json', { strony: [] });
-  const r = uruchom([SKRYPT, `--dist=${dir}`, `--podstrony=${pod}`]);
+  const r = uruchom([SKRYPT, `--dist=${dir}`, `--podstrony=${pod}`, '--tylko-podstrony']);
   assert.equal(r.kod, 0, r.err);
   assert.match(r.out, /pusta/);
 });
@@ -219,7 +221,8 @@ test('check-tresc CLI: domyślne pliki repozytorium wczytują się bez błędów
   if (!strony.length) { assert.equal(r.kod, 0, r.err); return; }
   assert.equal(r.kod, 1, r.out);
   const bledy = r.err.split('\n').filter((l) => l.startsWith('  - '));
-  assert.equal(bledy.length, strony.length, r.err);
+  // + 3 stałe profile (index.html, kontakt.html, polityka-prywatnosci.html; T-047)
+  assert.equal(bledy.length, strony.length + 3, r.err);
   for (const b of bledy) assert.match(b, /: brak pliku w /);
 });
 
@@ -227,15 +230,103 @@ test('check-tresc CLI: strona z błędem i strona poprawna', () => {
   const dir = tmp();
   const pod = zapisz(dir, 'podstrony.json', { strony: [{ plik: 'integracja-systemow.html', film: 'integracja-systemow', skrypty: ['app.js'] }] });
   zapisz(dir, 'dist/integracja-systemow.html', strona({ film: FILM }));
-  const ok = uruchom([SKRYPT, `--dist=${path.join(dir, 'dist')}`, `--podstrony=${pod}`]);
+  const ok = uruchom([SKRYPT, `--dist=${path.join(dir, 'dist')}`, `--podstrony=${pod}`, '--tylko-podstrony']);
   assert.equal(ok.kod, 0, ok.err);
   zapisz(dir, 'dist/integracja-systemow.html', strona({ main: '<p>Łączymy HubSpot w 48 godzin.</p>' }));
-  const zle = uruchom([SKRYPT, `--dist=${path.join(dir, 'dist')}`, `--podstrony=${pod}`]);
+  const zle = uruchom([SKRYPT, `--dist=${path.join(dir, 'dist')}`, `--podstrony=${pod}`, '--tylko-podstrony']);
   assert.equal(zle.kod, 1);
   assert.match(zle.err, /integracja-systemow\.html: nazwa własna systemu „HubSpot”/);
   assert.match(zle.err, /liczba „48” bez wpisu/);
-  const brak = uruchom([SKRYPT, `--dist=${tmp()}`, `--podstrony=${pod}`]);
+  const brak = uruchom([SKRYPT, `--dist=${tmp()}`, `--podstrony=${pod}`, '--tylko-podstrony']);
   assert.equal(brak.kod, 1);
   assert.match(brak.err, /brak pliku/);
   assert.equal(uruchom([SKRYPT]).kod, 2);
+});
+
+// ---------- T-047: dane strukturalne, odmiany, tryby stron spoza tools/podstrony.json ----------
+
+const zLd = (graf, html = strona()) => html.replace('</head>', `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graf })}</script></head>`);
+
+test('check-tresc: nazwa systemu i liczba bez wpisu w opisie VideoObject są błędem (T-06)', () => {
+  const b = sprawdz(zLd([{ '@type': 'VideoObject', name: 'Film', description: 'Dane z SAP w 5 minut.', uploadDate: '2026-11-22' }]));
+  assert.ok(b.some((x) => /„SAP” w: dane strukturalne .*VideoObject.*description/.test(x)), b.join('\n'));
+  assert.ok(b.some((x) => /dane strukturalne: liczba „5” bez wpisu/.test(x)), b.join('\n'));
+});
+
+test('check-tresc: JSON-LD — zaślepki, nieistniejąca data, pola Organization poza kontrolą nazw', () => {
+  const b = sprawdz(zLd([
+    { '@type': 'WebPage', name: 'Strona', description: 'undefined', dateModified: '2026-02-31' },
+    { '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Pytanie {{x}}', acceptedAnswer: { '@type': 'Answer', text: 'TODO' } }] },
+    { '@type': 'Organization', name: 'REVAGY', telephone: '+48504037538', knowsAbout: ['integracje CRM i ERP'] },
+  ]));
+  assert.ok(b.some((x) => /WebPage.*description: niewypełnione miejsce „undefined”/.test(x)), b.join('\n'));
+  assert.ok(b.some((x) => /dateModified: „2026-02-31” nie jest datą/.test(x)), b.join('\n'));
+  assert.ok(b.some((x) => /Question.*name: niewypełnione miejsce „\{\{”/.test(x)), b.join('\n'));
+  assert.ok(b.some((x) => /Answer.*text: niewypełnione miejsce „TODO”/.test(x)), b.join('\n'));
+  assert.ok(!b.some((x) => /48504037538|„504”/.test(x)), 'pola rejestrowe Organization nie są treścią strony');
+  const ok = jsonLdStrony(parse(zLd([{ '@type': 'Organization', hasOfferCatalog: { '@type': 'OfferCatalog', itemListElement: [{ '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Usługa', description: 'Opis' } }] } }])));
+  assert.deepEqual(ok.teksty.map(([g]) => g.replace(/.*\./, '')), ['name', 'description']);
+});
+
+test('check-tresc: daty kalendarzowe (S-09)', () => {
+  assert.equal(jestDataKalendarzowa('2026-11-30'), true);
+  assert.equal(jestDataKalendarzowa('2028-02-29'), true);
+  for (const zla of ['2026-02-31', '2026-13-01', '2026-11-3', '30.11.2026', '', null]) assert.equal(jestDataKalendarzowa(zla), false, String(zla));
+});
+
+test('check-tresc: polskie odmiany nazw systemów (D-033) i format pola "odmiany"', () => {
+  assert.ok(WSZYSTKIE.includes('Symfonii'));
+  const b = sprawdzStrone({ plik: 'integracja-systemow.html', html: strona({ main: '<p>Dane z Symfonii i Subiekta trafiają do CRM.</p>' }), strona: { film: 'integracja-systemow' }, nazwy: WSZYSTKIE, frazy: FRAZY, rejestr: REJESTR });
+  assert.ok(b.some((x) => /„Symfonii”/.test(x)) && b.some((x) => /„Subiekta”/.test(x)), b.join('\n'));
+  assert.deepEqual(sprawdzOdmiany(LISTA_NAZW.odmiany, NAZWY), []);
+  assert.ok(sprawdzOdmiany({ Nieznana: ['x'] }, NAZWY).some((x) => /nie ma na liście/.test(x)));
+  assert.ok(sprawdzOdmiany({ Symfonia: [] }, NAZWY).some((x) => /niepustą tablicą/.test(x)));
+});
+
+function glowna(main) {
+  return `<!doctype html><html lang="pl"><head><title>Automatyzacja procesów | REVAGY</title><meta name="description" content="Łączymy CRM i ERP."></head>
+<body><main id="start"><section><h1>Procesy</h1>${main}</section></main><footer><h4 aria-level="2">Stopka</h4></footer></body></html>`;
+}
+const sprawdzTryb = (tryb, html, plik) => sprawdzStrone({ plik, html, tryb, nazwy: WSZYSTKIE, frazy: FRAZY, rejestr: REJESTR });
+
+test('check-tresc tryb „glowna”: taśma .marquee, makiety data-llms-ignore, aria-hidden, <form> i <time> poza kontrolą; reszta <main> sprawdzana', () => {
+  const ok = glowna('<div class="marquee" data-llms-ignore="true"><ul><li>SAP</li><li>HubSpot</li></ul></div>'
+    + '<aside data-llms-ignore="true"><p>Faktura FV/11/0412</p></aside><div aria-hidden="true">4 812</div>'
+    + '<form><select><option>50–200</option></select></form><p>Audyt kosztuje 1 990 zł.</p><time>12:00</time><h2>A</h2><h4>bez reguły nagłówków</h4>');
+  assert.deepEqual(sprawdzTryb('glowna', ok, 'index.html'), []);
+  const zle = sprawdzTryb('glowna', glowna('<p>Łączymy SAP z CRM w 48 godzin.</p>'), 'index.html');
+  assert.ok(zle.some((x) => /„SAP”/.test(x)) && zle.some((x) => /liczba „48”/.test(x)), zle.join('\n'));
+});
+
+test('check-tresc tryb „kontakt”: formularz #kontakt-form poza kontrolą, nagłówki sprawdzane', () => {
+  const html = glowna('<form id="kontakt-form"><p>0 / 4000 znaków</p><p>Attio</p></form><p>Wrócimy z terminem.</p>');
+  assert.deepEqual(sprawdzTryb('kontakt', html, 'kontakt.html'), []);
+  assert.ok(sprawdzTryb('kontakt', glowna('<h3>Przeskok</h3>'), 'kontakt.html').some((x) => /przeskok/.test(x)));
+});
+
+test('check-tresc tryb „dokument-prawny”: wykaz podmiotów i okresy bez D-033 i rejestru, frazy i nagłówki sprawdzane', () => {
+  const html = glowna('<h2>Komu przekazujemy dane</h2><ul><li>Attio — CRM, 3 lata</li></ul>');
+  assert.deepEqual(sprawdzTryb('dokument-prawny', html, 'polityka-prywatnosci.html'), []);
+  assert.ok(sprawdzTryb('dokument-prawny', glowna('<p>Wkrótce {{data}}</p>'), 'polityka-prywatnosci.html').length >= 2);
+  assert.match(sprawdzTryb('nieznany', html, 'x.html')[0], /nieznany tryb/);
+});
+
+test('check-tresc CLI: stałe profile index.html, kontakt.html i polityka-prywatnosci.html (fail-closed bez pliku)', () => {
+  const dir = tmp();
+  const pod = zapisz(dir, 'podstrony.json', { strony: [] });
+  const dist = path.join(dir, 'dist');
+  zapisz(dir, 'dist/index.html', glowna('<p>Audyt kosztuje 1 990 zł.</p>'));
+  zapisz(dir, 'dist/kontakt.html', glowna('<p>Wrócimy z terminem.</p>'));
+  const brak = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`]);
+  assert.equal(brak.kod, 1, brak.out);
+  assert.match(brak.err, /polityka-prywatnosci\.html: brak pliku/);
+  zapisz(dir, 'dist/polityka-prywatnosci.html', glowna('<h2>Kto odpowiada</h2><p>Attio</p>'));
+  const ok = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`]);
+  assert.equal(ok.kod, 0, ok.err);
+  assert.match(ok.out, /OK: index\.html \(glowna\)/);
+  assert.match(ok.out, /OK: polityka-prywatnosci\.html \(dokument-prawny\)/);
+  zapisz(dir, 'dist/kontakt.html', glowna('<p>Napisz, łączymy Pipedrive.</p>'));
+  const zle = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`]);
+  assert.equal(zle.kod, 1);
+  assert.match(zle.err, /kontakt\.html: nazwa własna systemu „Pipedrive”/);
 });

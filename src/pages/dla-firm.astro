@@ -3,6 +3,7 @@
 // Ceny i warunki, które poda właściciel, są w src/data/oferta.mjs (null: kafel pokazuje „Wycena po audycie”, a zdanie z warunkiem znika).
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
@@ -67,11 +68,7 @@ const pytania = [
   opis={opis}
   okruszek="Dla firm"
   aktualizacja={aktualizacja}
-  usluga={{
-    nazwa: 'Automatyzacja procesów i wdrożenia AI dla firm od 5 do 250 osób',
-    opis: 'Łączenie systemów, na których firma już pracuje, i automatyzacja powtarzalnej pracy w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pakiety Start i Scale, a na początek bezpłatna konsultacja jednego procesu.',
-    rodzaj: 'Automatyzacja procesów',
-  }}
+  usluga={usluga('dla-firm.html')}
   pytania={pytania}
   film="dla-firm"
 >

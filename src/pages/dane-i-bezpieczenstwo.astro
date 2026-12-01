@@ -6,6 +6,7 @@
 // pokazuje się dopiero wtedy, gdy pole ma wartość. „Stan na dzień” to data aktualizacji strony.
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
@@ -64,10 +65,7 @@ const pytania = [
   opis="Zakres dostępu, dziennik zapisów, umowa powierzenia i ubezpieczenie. Co dziś obowiązuje i czego nie publikujemy. Umów bezpłatną konsultację."
   okruszek="Dane i bezpieczeństwo"
   aktualizacja={aktualizacja}
-  usluga={{
-    nazwa: 'Bezpieczeństwo danych we wdrożeniach automatyzacji i integracji systemów',
-    opis: 'Każda integracja dostaje minimalny zakres dostępu, każdy zapis ma wpis w dzienniku, a wyjątki zatwierdza osoba po stronie klienta. Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej miejsce przetwarzania danych.',
-  }}
+  usluga={usluga('dane-i-bezpieczenstwo.html')}
   pytania={pytania}
   film="dane-i-bezpieczenstwo"
 >

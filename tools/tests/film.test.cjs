@@ -166,6 +166,26 @@ test('compare-film: plik etapu z repozytorium jest poprawny; CLI z bazą z pliku
   assert.match(bezBazy.out, /brak kontraktu bazowego/);
 });
 
+test('compare-film: wskazana baza, której nie da się wczytać, kończy się kodem 1 (T-03, fail-closed)', () => {
+  const dir = tmp();
+  const teraz = zapisz(dir, 'teraz.json', wStanieFilm());
+  const etapy = path.join(dir, 'etapy');
+  zapisz(etapy, 'film-x.json', ETAP);
+  const cli = (env) => uruchom([path.join(TOOLS, 'compare-film.cjs'), `--etapy=${etapy}`, `--kontrakt=${teraz}`], { env, cwd: dir });
+  const przypadki = [
+    [{ GITHUB_BASE_REF: 'nie-ma-takiej-galezi' }, /BŁĄD: .*git fetch/s],
+    [{ REVAGY_BAZA_REF: 'nie-ma-takiego-refa' }, /BŁĄD: .*REVAGY_BAZA_REF/s],
+    [{ REVAGY_BAZA_KONTRAKT: path.join(dir, 'nie-ma.json') }, /BŁĄD: .*REVAGY_BAZA_KONTRAKT/s],
+    [{ REVAGY_BAZA_KONTRAKT: zapisz(dir, 'zly.json', '{ to nie json') }, /BŁĄD: .*REVAGY_BAZA_KONTRAKT/s],
+  ];
+  for (const [env, wzor] of przypadki) {
+    const r = cli(env);
+    assert.equal(r.kod, 1, `${JSON.stringify(env)}: ${r.out}${r.err}`);
+    assert.match(r.err, wzor);
+    assert.doesNotMatch(r.out, /pomijam/);
+  }
+});
+
 // ---------- VideoObject ----------
 test('VideoObject: lokalne pliki z thumbnailUrl i contentUrl; walidator zgłasza brak pliku', () => {
   const ld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'VideoObject', thumbnailUrl: 'https://revagy.pl/assets/video/x.jpg', contentUrl: 'https://revagy.pl/assets/video/x.mp4', embedUrl: 'https://example.com/v' }] };

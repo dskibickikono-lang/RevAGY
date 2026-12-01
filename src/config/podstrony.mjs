@@ -2,9 +2,9 @@
 // i komponenty z src/components/. Plik .mjs, żeby dało się go sprawdzić zwykłym `node`.
 
 import { MARKA } from './marka.mjs';
+import { jestDataKalendarzowa } from './daty.mjs';
 
 const PLIK = /^[a-z0-9]+(?:-[a-z0-9]+)*\.html$/;
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 // Pełny adres podstrony z nazwy pliku, np. 'integracja-systemow.html'
 // → 'https://revagy.pl/integracja-systemow.html'. Z niego powstają adres kanoniczny i og:url.
@@ -15,9 +15,10 @@ export function adresStrony(plik) {
   return new URL(plik, MARKA.url).href;
 }
 
-// Data w formacie RRRR-MM-DD; błąd builda przy złym zapisie.
+// Data w formacie RRRR-MM-DD, istniejąca w kalendarzu; błąd builda przy złym zapisie
+// (także '2026-02-31', które Date.parse zamienia po cichu na 3 marca — S-09).
 export function sprawdzDate(data, pole) {
-  if (typeof data !== 'string' || !DATA.test(data) || Number.isNaN(Date.parse(`${data}T00:00:00Z`))) {
+  if (!jestDataKalendarzowa(data)) {
     throw new Error(`Podstrona: pole „${pole}” musi mieć postać RRRR-MM-DD (jest: ${JSON.stringify(data)}).`);
   }
   return data;

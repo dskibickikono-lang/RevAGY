@@ -6,6 +6,7 @@
 // wpisuje ich dane raz: 'agencja-pracy-umowy' i 'stan-zalogi'.
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
 import OpisWdrozenia from '../components/OpisWdrozenia.astro';
@@ -62,10 +63,7 @@ const pytania = [
   opis="Cztery wdrożenia: sytuacja, połączone systemy i wynik w liczbach. Zacznij od bezpłatnej konsultacji jednego procesu."
   okruszek="Wdrożenia"
   aktualizacja={aktualizacja}
-  usluga={{
-    nazwa: 'Automatyzacja procesów i integracja systemów firmy',
-    opis: 'Automatyzacja procesów i łączenie systemów, na których firma już pracuje: dane z umów, raportów, terminów i zgłoszeń trafiają tam, gdzie mają trafić, bez ręcznego przepisywania.',
-  }}
+  usluga={usluga('wdrozenia.html')}
   pytania={pytania}
   film="wdrozenia"
 >

@@ -7,6 +7,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { jestDataKalendarzowa } from './daty.mjs';
 
 export const FILMY = {
   'integracja-systemow': {
@@ -107,8 +108,31 @@ export const FILMY = {
   },
 };
 
+// Filmy strony głównej (T-047). Nie są miejscami na film podstron (D-022), więc nie ma ich w FILMY:
+// render-media i tools/media-plan.cjs ich nie obejmują. Główny film demonstracyjny (sekcja #film) ma węzeł
+// VideoObject w danych strukturalnych strony głównej; hero i pulpit mają tylko opis dla czytników (aria-label).
+// Czas i wymiary sprawdza walidator z nagłówka pliku MP4 (tools/lib/mp4.cjs), data to dzień commita
+// z bieżącą wersją pliku (8219d0d, T-045, D-027).
+export const FILMY_GLOWNEJ = {
+  'agent-demo': {
+    etykieta: 'Animacja: agent AI obsługuje zapytanie ofertowe',
+    tytul: 'Zapytanie ofertowe obsłużone przez agenta AI',
+    opis: 'Agent AI czyta wiadomość z zapytaniem, sprawdza stan w systemie ERP, przygotowuje ofertę i prosi człowieka o akceptację. Dane na ekranach są poglądowe.',
+    czasSekundy: 14,
+    dataPublikacji: '2026-11-29',
+    poster: 'assets/video/agent-demo.jpg',
+    mp4: 'assets/video/agent-demo.mp4',
+    stan: 'film',
+  },
+  'hero-flow': {
+    etykieta: 'Animacja w tle: formularz, e-mail i zamówienie PDF przechodzą przez agenta AI do CRM, oferty, ERP i magazynu',
+  },
+  'dashboard': {
+    etykieta: 'Animacja: pulpit zarządczy z odzyskanymi godzinami i wykonanymi zadaniami, dane poglądowe',
+  },
+};
+
 const NAZWA = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 export const WYMIARY_KADRU = { szerokosc: 1600, wysokosc: 900 };
 
@@ -150,7 +174,7 @@ export function stanFilmu(nazwa, katalog = katalogFilmow()) {
     if (!Number.isInteger(meta.czasSekundy) || meta.czasSekundy <= 0) {
       throw new Error(`Miejsce na film „${nazwa}”: pliki filmu są w public/assets/video/, ale w src/config/filmy.mjs brakuje „czasSekundy” (liczba całkowita sekund).`);
     }
-    if (typeof meta.dataPublikacji !== 'string' || !DATA.test(meta.dataPublikacji) || Number.isNaN(Date.parse(`${meta.dataPublikacji}T00:00:00Z`))) {
+    if (!jestDataKalendarzowa(meta.dataPublikacji)) {
       throw new Error(`Miejsce na film „${nazwa}”: pliki filmu są w public/assets/video/, ale w src/config/filmy.mjs brakuje „dataPublikacji” w postaci RRRR-MM-DD.`);
     }
     return { nazwa, stan: 'film', ...meta, ...pliki };
@@ -166,12 +190,13 @@ export function stanFilmu(nazwa, katalog = katalogFilmow()) {
 
 // Węzeł VideoObject do grafu danych strukturalnych — tylko w stanie „film”, inaczej null.
 // adresBazowy: MARKA.url, np. 'https://revagy.pl/'.
-export function videoObject(film, adresBazowy, adresStrony) {
+// id: identyfikator węzła (domyślnie <adres strony>#film); idStrony: @id węzła WebPage, do którego film należy.
+export function videoObject(film, adresBazowy, adresStrony, { id = `${adresStrony}#film`, idStrony = `${adresStrony}#strona` } = {}) {
   if (!film || film.stan !== 'film') return null;
   const abs = (rel) => new URL(rel, adresBazowy).href;
   return {
     '@type': 'VideoObject',
-    '@id': `${adresStrony}#film`,
+    '@id': id,
     name: film.tytul,
     description: film.opis,
     thumbnailUrl: abs(film.poster),
@@ -181,6 +206,6 @@ export function videoObject(film, adresBazowy, adresStrony) {
     width: WYMIARY_KADRU.szerokosc,
     height: WYMIARY_KADRU.wysokosc,
     inLanguage: 'pl-PL',
-    isPartOf: { '@id': `${adresStrony}#strona` },
+    isPartOf: { '@id': idStrony },
   };
 }

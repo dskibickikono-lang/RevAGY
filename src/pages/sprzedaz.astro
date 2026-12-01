@@ -10,6 +10,7 @@
 // (wiersz sp-wd-trzy-opisy w tools/rejestr-twierdzen.json); pola rodzajFirmy w dowody.mjs zostają null.
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
 import OpisWdrozenia from '../components/OpisWdrozenia.astro';
@@ -57,11 +58,7 @@ const pytania = [
   opis="Zapytania, oferty i przypomnienia o dalszym kroku bez ręcznego przepisywania do CRM. Rozmowa z klientem i cena zostają u Was. Umów bezpłatną konsultację."
   okruszek="Sprzedaż"
   aktualizacja={aktualizacja}
-  usluga={{
-    nazwa: 'Automatyzacja procesów w dziale sprzedaży',
-    opis: 'Automatyzacja kwalifikacji zapytań, przygotowania ofert i follow-upów. Dane trafiają do CRM bez przepisywania, a rozmowa z klientem, cena i akceptacja oferty zostają w zespole sprzedaży.',
-    rodzaj: 'Automatyzacja procesów',
-  }}
+  usluga={usluga('sprzedaz.html')}
   pytania={pytania}
   film="sprzedaz"
 >

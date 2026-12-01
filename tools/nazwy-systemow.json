@@ -1,9 +1,115 @@
 {
-  "opis": "Nazwy własne systemów, których nie podajemy na podstronach (D-033). Start: pasek integracji strony głównej (src/pages/index.astro:356-359), bez pozycji ogólnych. Nazwy z listy \"wyjatki\" nie są nazwami dostawców: wolno je podawać i nie mogą wrócić na listę \"nazwy\".",
+  "opis": "Nazwy własne systemów, których nie podajemy na stronach (D-033): podstrony, strona główna poza taśmą logotypów (D-050), strona kontaktu, dane strukturalne i pliki maszynowe. Start: pasek integracji strony głównej (src/pages/index.astro, sekcja .marquee), bez pozycji ogólnych; T-047 dopisało słownik systemów popularnych w firmach B2B (ERP, CRM, kadry i płace, automatyzacja) oraz \"odmiany\": polskie formy fleksyjne, których nie łapie dopasowanie całego słowa (np. „Symfonii”, „Subiekta”). Kontrola jest bez względu na wielkość liter i na całe słowa, więc nie dopisujemy słów pospolitych (np. „Płatnik”, „Insert”, „Rewizor”). Nazwy z listy \"wyjatki\" nie są nazwami dostawców: wolno je podawać i nie mogą wrócić na listę \"nazwy\". Polityka prywatności (wykaz podmiotów przetwarzających, art. 13 RODO) nie podlega tej kontroli.",
   "nazwy": [
-    "Pipedrive", "HubSpot", "Salesforce", "Asana", "Slack", "Microsoft 365", "Google Workspace", "n8n", "Make", "Comarch ERP", "SAP",
-    "BaseLinker", "Shopify", "WooCommerce", "enova365", "Subiekt", "Jira", "Notion", "Teams", "PostgreSQL"
+    "Pipedrive",
+    "HubSpot",
+    "Salesforce",
+    "Asana",
+    "Slack",
+    "Microsoft 365",
+    "Google Workspace",
+    "n8n",
+    "Make",
+    "Comarch ERP",
+    "SAP",
+    "BaseLinker",
+    "Shopify",
+    "WooCommerce",
+    "enova365",
+    "Subiekt",
+    "Jira",
+    "Notion",
+    "Teams",
+    "PostgreSQL",
+    "Symfonia",
+    "Comarch",
+    "Optima",
+    "Sage",
+    "Gratyfikant",
+    "Wapro",
+    "Streamsoft",
+    "Microsoft Dynamics",
+    "Dynamics 365",
+    "Oracle",
+    "NetSuite",
+    "Odoo",
+    "Zoho",
+    "Bitrix24",
+    "Livespace",
+    "Attio",
+    "Zapier",
+    "Power Automate",
+    "UiPath",
+    "Automation Anywhere",
+    "Blue Prism",
+    "Airtable",
+    "monday.com",
+    "ClickUp",
+    "Trello"
   ],
+  "odmiany": {
+    "Symfonia": [
+      "Symfonii",
+      "Symfonię",
+      "Symfonią"
+    ],
+    "Subiekt": [
+      "Subiekta",
+      "Subiektem",
+      "Subiekcie",
+      "Subiektu"
+    ],
+    "Optima": [
+      "Optimy",
+      "Optimie",
+      "Optimę",
+      "Optimą"
+    ],
+    "Comarch": [
+      "Comarchu",
+      "Comarchem",
+      "Comarcha"
+    ],
+    "Gratyfikant": [
+      "Gratyfikanta",
+      "Gratyfikantem",
+      "Gratyfikancie"
+    ],
+    "HubSpot": [
+      "HubSpota",
+      "HubSpotem",
+      "HubSpocie"
+    ],
+    "BaseLinker": [
+      "BaseLinkera",
+      "BaseLinkerem",
+      "BaseLinkerze"
+    ],
+    "Asana": [
+      "Asany",
+      "Asanie",
+      "Asanę",
+      "Asaną"
+    ],
+    "Slack": [
+      "Slacka",
+      "Slacku",
+      "Slackiem"
+    ],
+    "Jira": [
+      "Jiry",
+      "Jirze",
+      "Jirę",
+      "Jirą"
+    ],
+    "Salesforce": [
+      "Salesforce’a",
+      "Salesforce’em"
+    ],
+    "Shopify": [
+      "Shopify’a"
+    ]
+  },
   "wyjatki": [
     {
       "nazwa": "KSeF",

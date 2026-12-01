@@ -1,8 +1,8 @@
 ---
-// Pytania i odpowiedzi w znacznikach FAQ strony głównej (src/pages/index.astro:455-480).
+// Pytania i odpowiedzi w znacznikach FAQ (.faq[data-faq] > .qa) — na podstronach i na stronie głównej (T-047).
 // Obsługę rozwijania daje istniejący app.js (selektor [data-faq] .qa).
-// Tę samą listę strona przekazuje do PodstronaLayout (właściwość `pytania`),
-// który buduje z niej FAQPage w danych strukturalnych. Dzięki temu oba miejsca są zgodne.
+// Tę samą listę strona przekazuje do PodstronaLayout (właściwość `pytania`) albo do grafStronyGlownej
+// (src/config/marka.mjs), które budują z niej FAQPage w danych strukturalnych. Dzięki temu oba miejsca są zgodne.
 
 interface Pytanie {
   pytanie: string;

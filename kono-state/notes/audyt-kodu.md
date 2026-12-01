@@ -338,3 +338,11 @@ zmienia HTML wszystkich stron i wymaga aktualizacji kontraktu.
 - D-01: zamknięte. Odczyt produkcji 22.11.2026 po wydaniu 7cd0f71: CSP zawiera hosty `clarity.ms`, nagłówki zgodne z repo (`npm run check:prod`, 33 sprawdzenia).
 - S-03 (film w hero), S-08, S-11, T-02, T-04: karta T-031. Film pulpitu zostaje bez przycisku (D-046 dotyczy hero).
 - Nowe ustalenie z T-031: Lighthouse strony głównej, wydajność 73–75 (LCP 4,1 s, czas blokowania 560 ms).
+
+## 13. Stan po T-047 (aktualizacja 30.11.2026)
+
+- I-01..I-09: zamknięte w T-047 (`integrations/llms-txt.mjs`, testy `tools/tests/llms-txt.test.cjs`, kontrola `tools/lib/llms-kontrola.cjs`). `dist/llms-full.txt`: 0 pustych nagłówków (było 72), parytet 72/72 pytań FAQ z HTML i `FAQPage`, tabele GFM, makiety poza plikiem.
+- S-04: `wejscie.js` na 404, `kontakt.html` i polityce; test E2E 404 → formularz i polityka → formularz.
+- T-03: porównania z bazą fail-closed (`tools/lib/baza.cjs`, `compare-film.cjs`, `compare-home.cjs`, test dymny); testy negatywne.
+- T-06: `check-tresc` sprawdza teksty JSON-LD (D-033 z odmianami, frazy, rejestr liczb, zaślepki) i obejmuje `index.html`, `kontakt.html` i politykę prywatności.
+- S-09: ścisła data RRRR-MM-DD (`src/config/daty.mjs`) w buildzie i w kontroli JSON-LD.

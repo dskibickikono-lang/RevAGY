@@ -1,25 +1,43 @@
 // Integracja Astro: po buildzie generuje dist/llms.txt i dist/llms-full.txt
-// (format z https://llmstxt.org) z gotowych stron HTML.
+// (format z https://llmstxt.org) z gotowych stron HTML (D-013).
 //
 // - Lista i kolejność stron pochodzi z dist/sitemap.xml, więc nowa podstrona albo wpis
-//   na blogu trafia do llms.txt, gdy tylko pojawi się w sitemapie.
+//   na blogu trafia do llms.txt, gdy tylko pojawi się w sitemapie. Adres spoza MARKA.url
+//   albo brak poprawnej daty <lastmod> zatrzymuje build (I-09).
 // - Tytuł, opis i treść są czytane z wygenerowanego HTML (<title>, meta description, <main>),
 //   więc pliki nie rozjeżdżają się ze stroną.
-// - Z treści pomijane są elementy niewidoczne dla czytelnika i elementy interfejsu:
-//   aria-hidden="true", hidden, <script>, <style>, <svg>, <form>, <video>, <button> itd.
+// - Z treści pomijane są elementy niewidoczne dla czytelnika, elementy interfejsu i poglądowe makiety:
+//   aria-hidden="true", hidden, data-llms-ignore, <aside>, <script>, <style>, <svg>, <form>, <video>, <nav>,
+//   przyciski (<button> i <a class="btn">) itd. Wyjątki treściowe przycisków: przycisk wewnątrz nagłówka
+//   (pytanie FAQ w <h3><button>, I-01) i śródtekstowy przycisk ustawień prywatności (data-consent-open).
+// - Tabele trafiają do pliku jako tabele GFM, listy z zakładkami trybów (role="tablist", data-mode)
+//   dostają etykiety trybów, odnośniki śródtekstowe mają pełne adresy (I-07).
+// - Pusty nagłówek po ekstrakcji to błąd builda, a nie wiersz usuwany po fakcie.
 // - Strony z meta robots "noindex" są pomijane.
-// Bez zależności zewnętrznych: HTML strony jest nasz i przewidywalny, wystarcza prosty tokenizer.
+// Bez zależności zewnętrznych: HTML strony jest nasz i przewidywalny, wystarcza własny tokenizer
+// z pełnym rozbiorem atrybutów i obsługą „>” w cudzysłowach (I-03, I-05).
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MARKA } from '../src/config/marka.mjs';
+import { jestDataKalendarzowa } from '../src/config/daty.mjs';
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
-const POMIJANE = new Set(['script', 'style', 'svg', 'template', 'noscript', 'form', 'video', 'audio', 'canvas', 'button', 'select', 'textarea', 'iframe', 'nav']);
-const BLOKOWE = new Set(['p', 'div', 'section', 'article', 'header', 'footer', 'aside', 'ul', 'ol', 'table', 'tr', 'blockquote', 'figure', 'figcaption', 'details', 'summary', 'dl', 'dt', 'dd']);
+const POMIJANE = new Set(['script', 'style', 'svg', 'template', 'noscript', 'form', 'video', 'audio', 'canvas', 'button', 'select', 'textarea', 'iframe', 'nav', 'aside']);
+const BLOKOWE = new Set(['p', 'div', 'section', 'article', 'header', 'footer', 'main', 'address', 'figure', 'figcaption', 'details', 'dl', 'dt', 'dd', 'fieldset', 'legend', 'hr']);
 // Strony pomocnicze: w llms.txt trafiają do sekcji „Opcjonalne”
 const OPCJONALNE = new Set(['polityka-prywatnosci.html']);
+
+// Znaczniki pomocnicze w buforze wyniku (usuwane przed zapisem; z tekstu strony są wycinane wcześniej):
+// MIEKKA — granica elementu liniowego: znika przy interpunkcji i na brzegu wiersza, inaczej zamienia się w spację
+// (<span>24</span>/7 → 24/7, <span>DOC</span><span>APT</span> → DOC APT);
+// DWUKROPEK — miejsce przed <output> (etykieta suwaka kalkulatora: „… zadania: 8”).
+const MIEKKA = '\u0000';
+const DWUKROPEK = '\uE000';
+const STERUJACE = /[\u0000-\u0008\u000b-\u001f\u007f\uE000]/g;
+const OTWIERAJACE = /[(\[„«"'‘“/–-]/;
+const ZAMYKAJACE = /[.,;:!?)\]%»”"'’/…–-]/;
 
 const ENCJE = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", shy: '', ndash: '–', mdash: '—', hellip: '…', bdquo: '„', rdquo: '”', ldquo: '“', rarr: '→', larr: '←', middot: '·', times: '×',
   copy: '©', reg: '®', trade: '™', sect: '§', para: '¶', euro: '€', deg: '°', plusmn: '±', le: '≤', ge: '≥', ne: '≠', asymp: '≈',
@@ -30,106 +48,342 @@ export function dekoduj(s) {
   return s.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (m, e) => {
     if (e[0] === '#') {
       const kod = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return Number.isFinite(kod) ? String.fromCodePoint(kod) : m;
+      return Number.isFinite(kod) && kod <= 0x10ffff ? String.fromCodePoint(kod) : m;
     }
     return Object.prototype.hasOwnProperty.call(ENCJE, e.toLowerCase()) ? ENCJE[e.toLowerCase()] : m;
   });
 }
 
-function atrybut(attrs, nazwa) {
-  const m = attrs.match(new RegExp(`(?:^|\\s)${nazwa}(?:\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+)))?`, 'i'));
-  if (!m) return null;
-  return m[2] ?? m[3] ?? m[4] ?? '';
-}
-
-function metaZawartosc(html, nazwa) {
-  for (const m of html.matchAll(/<meta\b([^>]*)>/gi)) {
-    if ((atrybut(m[1], 'name') || '').toLowerCase() === nazwa) return dekoduj(atrybut(m[1], 'content') || '');
+// Pełny rozbiór atrybutów na pary nazwa–wartość (I-03): „hidden” w wartości aria-label nie jest atrybutem hidden.
+export function atrybuty(surowe) {
+  const out = new Map();
+  const re = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  for (const m of surowe.matchAll(re)) {
+    const nazwa = m[1].toLowerCase();
+    if (!out.has(nazwa)) out.set(nazwa, dekoduj(m[2] ?? m[3] ?? m[4] ?? ''));
   }
-  return null;
+  return out;
 }
 
-// <main> → zwykły tekst z nagłówkami i listami w składni Markdown
-export function tekstZHtml(html) {
-  const start = html.search(/<main\b/i);
-  // ostatnie zamknięcie </main>, bez względu na wielkość liter (symetrycznie do otwarcia)
-  let koniec = -1;
-  for (const m of html.matchAll(/<\/main\s*>/gi)) koniec = m.index;
-  if (start < 0 || koniec < 0) return '';
-  const zrodlo = html.slice(start, koniec).replace(/<!--[\s\S]*?-->/g, '');
-
-  const wynik = [];
-  const stos = []; // { tag, pomin }
-  let pomijanie = 0;
-  const re = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)([^>]*?)(\/?)>|([^<]+)/g;
-  for (const m of zrodlo.matchAll(re)) {
-    if (m[5] !== undefined) {
-      if (!pomijanie) wynik.push(m[5].replace(/\s+/g, ' '));
+// Tokeny HTML: tekst, znacznik otwierający (z atrybutami), zamykający. Koniec znacznika szukany
+// z pominięciem „>” w cudzysłowach (I-05). Komentarze są pomijane.
+function* tokeny(html) {
+  let i = 0;
+  const n = html.length;
+  while (i < n) {
+    const lt = html.indexOf('<', i);
+    if (lt === -1) { yield { typ: 'tekst', tekst: html.slice(i) }; return; }
+    if (lt > i) yield { typ: 'tekst', tekst: html.slice(i, lt) };
+    if (html.startsWith('<!--', lt)) {
+      const koniec = html.indexOf('-->', lt + 4);
+      i = koniec === -1 ? n : koniec + 3;
       continue;
     }
-    const zamyka = m[1] === '/';
-    const tag = m[2].toLowerCase();
-    const attrs = m[3] || '';
-    if (!zamyka) {
-      if (VOID.has(tag) || m[4] === '/') {
-        if (!pomijanie && tag === 'br') wynik.push('\n');
-        continue;
-      }
-      const pomin =
-        POMIJANE.has(tag) ||
-        atrybut(attrs, 'aria-hidden') === 'true' ||
-        atrybut(attrs, 'hidden') !== null;
-      stos.push({ tag, pomin });
-      if (pomin) { pomijanie++; continue; }
-      if (pomijanie) continue;
-      const h = tag.match(/^h([1-6])$/);
-      if (h) wynik.push(`\n\n${'#'.repeat(Math.min(6, Number(h[1]) + 1))} `);
-      else if (tag === 'li') wynik.push('\n- ');
-      else if (tag === 'td' || tag === 'th') wynik.push(' | ');
-      else if (BLOKOWE.has(tag)) wynik.push('\n');
-      else wynik.push(' '); // granica elementu liniowego: „<span>DOC</span><span>APT</span>” ≠ „DOCAPT”
-    } else {
-      // zamknij do najbliższego pasującego tagu (toleruje niedomknięte elementy)
-      let i = stos.length - 1;
-      while (i >= 0 && stos[i].tag !== tag) i--;
-      if (i < 0) continue;
-      const zdjete = stos.splice(i);
-      for (const z of zdjete) if (z.pomin) pomijanie--;
-      if (pomijanie) continue;
-      if (/^h[1-6]$/.test(tag)) wynik.push('\n\n');
-      else if (BLOKOWE.has(tag) || tag === 'li') wynik.push('\n');
-      else wynik.push(' ');
+    const m = /^<(\/?)([a-zA-Z][a-zA-Z0-9-]*)/.exec(html.slice(lt, lt + 64));
+    if (!m) { yield { typ: 'tekst', tekst: '<' }; i = lt + 1; continue; }
+    let k = lt + m[0].length;
+    let cudzyslow = null;
+    while (k < n) {
+      const c = html[k];
+      if (cudzyslow) { if (c === cudzyslow) cudzyslow = null; } else if (c === '"' || c === "'") cudzyslow = c; else if (c === '>') break;
+      k++;
     }
+    const wnetrze = html.slice(lt + m[0].length, k);
+    i = k + 1;
+    const tag = m[2].toLowerCase();
+    if (m[1] === '/') yield { typ: 'koniec', tag };
+    else yield { typ: 'start', tag, attrs: atrybuty(wnetrze.replace(/\/\s*$/, '')), samozamykajacy: /\/\s*$/.test(wnetrze) };
   }
+}
 
-  return dekoduj(wynik.join(''))
+const klasy = (attrs) => (attrs.get('class') || '').split(/\s+/).filter(Boolean);
+
+// Granice elementów liniowych: patrz MIEKKA.
+function miekkieGranice(s) {
+  return s
+    .replace(/[ \t\u00a0\n\u0000]*\uE000[ \t\u00a0\n\u0000]*/g, ': ')
+    .replace(/[ \t\u00a0]*\u0000[\u0000 \t\u00a0]*/g, (m, od, cale) => {
+      const przed = cale[od - 1];
+      const po = cale[od + m.length];
+      if (przed === undefined || po === undefined || przed === '\n' || po === '\n') return '';
+      if (/[ \t\u00a0]/.test(m)) return ' ';
+      if (ZAMYKAJACE.test(po) || OTWIERAJACE.test(przed)) return '';
+      return ' ';
+    });
+}
+
+// Treść jednego wiersza (nagłówek, pozycja listy, komórka tabeli, odnośnik): bez nowych linii.
+function wLinii(czesci) {
+  return miekkieGranice(czesci.join('').replace(/\n+/g, ' ')).replace(/[ \t\u00a0]+/g, ' ').trim();
+}
+
+// Treść blokowa: akapity rozdzielone pustym wierszem, białe znaki zwinięte w każdym wierszu.
+function wBloku(czesci) {
+  return miekkieGranice(czesci.join(''))
     .split('\n')
-    .map((l) => l.replace(/[ \t ]+/g, ' ').trim())
-    .map((l) => l.replace(/ ([.,;:!?)%])/g, '$1').replace(/([(„]) /g, '$1'))
-    .filter((l) => !(l === '-' || l === '|'))
+    .map((l) => l.replace(/[ \t\u00a0]+/g, ' ').trim())
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
-    .replace(/^(- .*)\n\n(?=- )/gm, '$1\n')
-    .replace(/^(- .*)\n\n(?=- )/gm, '$1\n')
-    .replace(/^(#+ .*)\n(?!\n)/gm, '$1\n\n')
     .trim();
 }
 
+const komorka = (s) => s.replace(/\|/g, '\\|');
+
+function tabelaGfm(t) {
+  const wiersze = t.wiersze.filter((w) => w.komorki.length);
+  if (!wiersze.length) return '';
+  const kolumny = Math.max(...wiersze.map((w) => w.komorki.length));
+  const pelny = (w) => [...w.komorki, ...Array(kolumny - w.komorki.length).fill('')];
+  const idxNaglowka = Math.max(0, wiersze.findIndex((w) => w.naglowek));
+  const naglowek = pelny(wiersze[idxNaglowka]);
+  const reszta = wiersze.filter((_, i) => i !== idxNaglowka).map(pelny);
+  const wiersz = (k) => `| ${k.join(' | ')} |`;
+  return [wiersz(naglowek), `| ${Array(kolumny).fill('---').join(' | ')} |`, ...reszta.map(wiersz)].join('\n');
+}
+
+// <main> → Markdown: nagłówki, akapity, listy, tabele GFM, odnośniki i kod w linii.
+// adresStrony: adres strony, względem którego rozwijane są odnośniki śródtekstowe.
+export function tekstZHtml(html, adresStrony = MARKA.url) {
+  const start = html.search(/<main\b/i);
+  // ostatnie zamknięcie </main>, bez względu na wielkość liter (symetrycznie do otwarcia)
+  let koniecMain = -1;
+  for (const m of html.matchAll(/<\/main\s*>/gi)) koniecMain = m.index;
+  if (start < 0 || koniecMain < 0) return '';
+  const zrodlo = html.slice(start, koniecMain);
+  const lista = [...tokeny(zrodlo)];
+
+  // Zaznaczone pola wyboru (aktywny próg kalkulatora): etykieta <label for=…> dostaje pogrubienie.
+  const zaznaczone = new Set(lista.filter((t) => t.typ === 'start' && t.tag === 'input' && t.attrs.has('checked') && t.attrs.get('id')).map((t) => t.attrs.get('id')));
+  const zakladki = new Map(); // data-mode → etykieta zakładki
+  let przechwyt = null; // { tryb, czesci } — tekst zakładki role="tab" zbierany mimo pomijania paska
+
+  const korzen = { rodzaj: 'korzen', czesci: [] };
+  const konteksty = [korzen];
+  const bufor = () => {
+    for (let i = konteksty.length - 1; i >= 0; i--) if (konteksty[i].czesci) return konteksty[i].czesci;
+    return korzen.czesci;
+  };
+  const pisz = (s) => bufor().push(s);
+  const stos = []; // { tag, pomin, kontekst }
+  let pomijanie = 0;
+  let naglowki = 0;
+
+  for (const t of lista) {
+    if (t.typ === 'tekst') {
+      // białe znaki źródła HTML (także nowe linie) to jedna spacja; wiersze wyniku tworzą tylko bloki i <br>
+      const tekst = dekoduj(t.tekst.replace(/[ \t\n\r\f]+/g, ' ')).replace(STERUJACE, '');
+      if (przechwyt) przechwyt.czesci.push(tekst);
+      if (pomijanie) continue;
+      // białe znaki między wierszami i komórkami tabeli nie są treścią
+      if (konteksty[konteksty.length - 1].rodzaj === 'tabela' && !tekst.trim()) continue;
+      pisz(tekst.replace(/<(?=[A-Za-z/!?])/g, '\\<'));
+      continue;
+    }
+
+    const { tag } = t;
+    if (t.typ === 'start') {
+      const a = t.attrs;
+      if (tag === 'button' && a.get('role') === 'tab' && a.has('data-mode')) przechwyt = { tryb: a.get('data-mode'), czesci: [] };
+      if (VOID.has(tag) || t.samozamykajacy) {
+        if (!pomijanie && tag === 'br') pisz('\n');
+        continue;
+      }
+      const przyciskTresci = tag === 'button' && !pomijanie && (naglowki > 0 || a.has('data-consent-open'));
+      const pomin =
+        (POMIJANE.has(tag) && !przyciskTresci) ||
+        a.get('aria-hidden') === 'true' ||
+        a.has('hidden') ||
+        a.has('data-llms-ignore') ||
+        a.get('role') === 'tablist' ||
+        (tag === 'a' && klasy(a).includes('btn'));
+      const wpis = { tag, pomin, kontekst: null };
+      stos.push(wpis);
+      if (pomin) { pomijanie++; continue; }
+      if (pomijanie) continue;
+
+      const h = tag.match(/^h([1-6])$/);
+      if (h) {
+        naglowki++;
+        wpis.kontekst = { rodzaj: 'naglowek', poziom: Math.min(6, Number(h[1]) + 1), czesci: [] };
+      } else if (tag === 'ul' || tag === 'ol') {
+        const tryb = klasy(a).map((k) => /^m-(.+)$/.exec(k)).find(Boolean);
+        pisz('\n\n');
+        if (tryb && zakladki.has(tryb[1])) pisz(`**${zakladki.get(tryb[1])}:**\n\n`);
+        wpis.kontekst = { rodzaj: 'lista', numerowana: tag === 'ol', n: 0 };
+      } else if (tag === 'li') {
+        wpis.kontekst = { rodzaj: 'pozycja', czesci: [] };
+      } else if (tag === 'table') {
+        wpis.kontekst = { rodzaj: 'tabela', wiersze: [], wNaglowku: false };
+      } else if (tag === 'thead') {
+        const tab = konteksty.findLast((k) => k.rodzaj === 'tabela');
+        if (tab) tab.wNaglowku = true;
+      } else if (tag === 'tbody' || tag === 'tfoot') {
+        // bez znacznika w wyniku: wiersze zbiera kontekst tabeli
+      } else if (tag === 'tr') {
+        const tab = konteksty.findLast((k) => k.rodzaj === 'tabela');
+        if (tab) tab.wiersze.push({ naglowek: tab.wNaglowku, komorki: [] });
+      } else if (tag === 'td' || tag === 'th' || tag === 'caption') {
+        wpis.kontekst = { rodzaj: tag === 'caption' ? 'podpis' : 'komorka', czesci: [] };
+      } else if (tag === 'summary' || tag === 'blockquote' || tag === 'code') {
+        wpis.kontekst = { rodzaj: tag, czesci: [] };
+      } else if (tag === 'a') {
+        wpis.kontekst = { rodzaj: 'odnosnik', href: a.get('href') || '', czesci: [] };
+      } else if (tag === 'label' && zaznaczone.has(a.get('for'))) {
+        pisz(' **');
+        wpis.kontekst = { rodzaj: 'pogrubienie' };
+      } else if (tag === 'output') {
+        pisz(DWUKROPEK);
+      } else if (BLOKOWE.has(tag)) {
+        pisz('\n\n');
+      } else {
+        pisz(MIEKKA);
+      }
+      if (wpis.kontekst) konteksty.push(wpis.kontekst);
+      continue;
+    }
+
+    // znacznik zamykający: zamknij do najbliższego pasującego (toleruje niedomknięte elementy)
+    if (przechwyt && tag === 'button') {
+      zakladki.set(przechwyt.tryb, wLinii(przechwyt.czesci));
+      przechwyt = null;
+    }
+    let i = stos.length - 1;
+    while (i >= 0 && stos[i].tag !== tag) i--;
+    if (i < 0) continue;
+    const zdjete = stos.splice(i).reverse();
+    for (const z of zdjete) {
+      if (z.pomin) { pomijanie--; continue; }
+      if (pomijanie) continue;
+      zamknij(z);
+    }
+  }
+  while (stos.length) {
+    const z = stos.pop();
+    if (z.pomin) pomijanie--; else if (!pomijanie) zamknij(z);
+  }
+  return wBloku(korzen.czesci);
+
+  function zamknij(z) {
+    const k = z.kontekst;
+    if (k) konteksty.splice(konteksty.lastIndexOf(k), 1);
+    const tag = z.tag;
+    if (!k) {
+      if (tag === 'output') pisz(MIEKKA);
+      else if (BLOKOWE.has(tag)) pisz('\n\n');
+      else if (!['thead', 'tbody', 'tfoot', 'tr'].includes(tag)) pisz(MIEKKA);
+      if (tag === 'thead') {
+        const tab = konteksty.findLast((x) => x.rodzaj === 'tabela');
+        if (tab) tab.wNaglowku = false;
+      }
+      return;
+    }
+    switch (k.rodzaj) {
+      case 'naglowek': {
+        naglowki--;
+        const tekst = wLinii(k.czesci);
+        if (!tekst) throw new Error(`llms-txt: pusty nagłówek <${tag}> w ${adresStrony} (treść nagłówka jest ukryta albo pominięta)`);
+        pisz(`\n\n${'#'.repeat(k.poziom)} ${tekst}\n\n`);
+        // pozycja listy z nagłówkiem (np. krok procesu: ol > li > h3) jest wypisywana blokami, bez znacznika listy
+        const pozycja = konteksty.findLast((x) => x.rodzaj === 'pozycja');
+        if (pozycja) pozycja.blokowa = true;
+        break;
+      }
+      case 'lista':
+        pisz('\n\n');
+        break;
+      case 'pozycja': {
+        if (k.blokowa) {
+          pisz(`\n\n${wBloku(k.czesci)}\n\n`);
+          break;
+        }
+        const tekst = wLinii(k.czesci);
+        const lista = konteksty.findLast((x) => x.rodzaj === 'lista');
+        if (tekst) pisz(`\n${lista && lista.numerowana ? `${++lista.n}.` : '-'} ${tekst}`);
+        break;
+      }
+      case 'tabela':
+        pisz(`\n\n${tabelaGfm(k)}\n\n`);
+        break;
+      case 'komorka': {
+        const tab = konteksty.findLast((x) => x.rodzaj === 'tabela');
+        if (tab && tab.wiersze.length) tab.wiersze[tab.wiersze.length - 1].komorki.push(komorka(wLinii(k.czesci)));
+        break;
+      }
+      case 'podpis': {
+        const tekst = wLinii(k.czesci);
+        if (tekst) pisz(`\n\n**${tekst}**\n\n`);
+        break;
+      }
+      case 'summary': {
+        const tekst = wLinii(k.czesci);
+        if (tekst) pisz(`\n\n**${tekst}**\n\n`);
+        break;
+      }
+      case 'blockquote': {
+        const tekst = wBloku(k.czesci);
+        if (tekst) pisz(`\n\n${tekst.split('\n').map((l) => (l ? `> ${l}` : '>')).join('\n')}\n\n`);
+        break;
+      }
+      case 'code': {
+        const tekst = wLinii(k.czesci);
+        if (tekst) pisz(`${MIEKKA}\`${tekst.replace(/\\</g, '<')}\`${MIEKKA}`);
+        break;
+      }
+      case 'odnosnik': {
+        const tekst = wLinii(k.czesci);
+        if (!tekst) break;
+        pisz(MIEKKA);
+        const href = k.href.trim();
+        if (!href || /^(#|mailto:|tel:|javascript:)/i.test(href)) pisz(tekst);
+        else pisz(`[${tekst.replace(/([[\]])/g, '\\$1')}](${new URL(href, adresStrony).href})`);
+        pisz(MIEKKA);
+        break;
+      }
+      case 'pogrubienie':
+        pisz('** ');
+        break;
+      default:
+        break;
+    }
+  }
+}
+
 // Adres z sitemapy → plik w dist/. Ścieżka katalogowa (np. przyszłe /blog/) → <katalog>/index.html.
-function plikDlaAdresu(adres) {
+export function plikDlaAdresu(adres) {
   const p = decodeURIComponent(new URL(adres).pathname);
   if (p === '/' || p === '') return 'index.html';
   const rel = p.replace(/^\//, '');
   return rel.endsWith('/') ? `${rel}index.html` : rel;
 }
 
-export function zbierzStrony(distDir) {
-  const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
-  const adresy = [...sitemap.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
-  if (adresy.length === 0) throw new Error('llms-txt: sitemap.xml nie zawiera żadnego <loc>');
+// Wpisy sitemapy: adres i data <lastmod>. Adres spoza MARKA.url albo brak poprawnej daty to błąd (I-09).
+export function wpisySitemapy(sitemap, m = MARKA) {
+  const origin = new URL(m.url).origin;
+  const wpisy = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((u) => ({
+    adres: ((u[1].match(/<loc>\s*([^<\s]+)\s*<\/loc>/) || [])[1]) || '',
+    aktualizacja: ((u[1].match(/<lastmod>\s*([^<\s]+)\s*<\/lastmod>/) || [])[1]) || '',
+  }));
+  if (wpisy.length === 0) throw new Error('llms-txt: sitemap.xml nie zawiera żadnego <url><loc>');
+  for (const w of wpisy) {
+    let u;
+    try { u = new URL(w.adres); } catch { throw new Error(`llms-txt: niepoprawny adres w sitemap.xml: ${JSON.stringify(w.adres)}`); }
+    if (u.origin !== origin) throw new Error(`llms-txt: adres z sitemapy ${w.adres} spoza ${m.url}`);
+    if (!jestDataKalendarzowa(w.aktualizacja)) throw new Error(`llms-txt: adres z sitemapy ${w.adres} nie ma poprawnej daty <lastmod> RRRR-MM-DD (jest: ${JSON.stringify(w.aktualizacja)})`);
+  }
+  return wpisy;
+}
 
+function metaZawartosc(html, nazwa) {
+  for (const t of tokeny(html.slice(0, Math.max(0, html.search(/<body\b/i)) || html.length))) {
+    if (t.typ === 'start' && t.tag === 'meta' && (t.attrs.get('name') || '').toLowerCase() === nazwa) return t.attrs.get('content') || '';
+  }
+  return null;
+}
+
+export function zbierzStrony(distDir, m = MARKA) {
+  const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
   const strony = [];
-  for (const adres of adresy) {
+  for (const { adres, aktualizacja } of wpisySitemapy(sitemap, m)) {
     const plik = plikDlaAdresu(adres);
     const pelna = path.join(distDir, plik);
     if (!fs.existsSync(pelna) || !fs.statSync(pelna).isFile()) {
@@ -138,11 +392,11 @@ export function zbierzStrony(distDir) {
     const html = fs.readFileSync(pelna, 'utf8');
     const robots = (metaZawartosc(html, 'robots') || '').toLowerCase();
     if (robots.includes('noindex')) continue;
-    const tytul = dekoduj((html.match(/<title>([\s\S]*?)<\/title>/i) || [, ''])[1]).trim();
+    const tytul = dekoduj((html.match(/<title>([\s\S]*?)<\/title>/i) || [, ''])[1]).replace(/\s+/g, ' ').trim();
     const opis = (metaZawartosc(html, 'description') || '').trim();
-    const tekst = tekstZHtml(html);
+    const tekst = tekstZHtml(html, adres);
     if (!tytul || !tekst) throw new Error(`llms-txt: strona ${plik} nie ma tytułu albo treści <main>`);
-    strony.push({ adres, plik, tytul, opis, tekst, opcjonalna: OPCJONALNE.has(plik) });
+    strony.push({ adres, plik, tytul, opis, tekst, aktualizacja, opcjonalna: OPCJONALNE.has(plik) });
   }
   return strony;
 }
@@ -155,6 +409,7 @@ function naglowek(m) {
     `> ${m.opis}`,
     '',
     `- Strona: ${m.url}`,
+    `- Identyfikator encji: ${m.url}#organizacja`,
     `- Kontakt: ${m.email} · tel. ${m.telefonCzytelny}`,
     `- Firma: ${m.nazwa}, ${m.wlasciciel}, ${a.ulica}, ${a.kod} ${a.miasto} · NIP ${m.nip} · REGON ${m.regon} · od ${m.rokZalozenia}`,
     ...m.profile.map((p) => `- Profil: ${p}`),
@@ -181,10 +436,10 @@ export function zbudujLlmsTxt(strony, m = MARKA) {
 export function zbudujLlmsFull(strony, m = MARKA) {
   const czesci = [...naglowek(m), ''];
   for (const s of strony) {
-    czesci.push('---', '', `## ${s.tytul}`, '', `Adres: ${s.adres}`, '');
+    czesci.push('---', '', `## ${s.tytul}`, '', `Adres: ${s.adres}`, `Aktualizacja: ${s.aktualizacja}`, '');
     if (s.opis) czesci.push(`> ${s.opis}`, '');
-    // nagłówki z treści o jeden poziom niżej niż tytuł strony
-    czesci.push(s.tekst.replace(/^(#+) /gm, '#$1 '), '');
+    // nagłówki z treści o jeden poziom niżej niż tytuł strony, najwyżej 6 znaków # (I-08)
+    czesci.push(s.tekst.replace(/^(#{1,6}) /gm, (_, h) => `${'#'.repeat(Math.min(6, h.length + 1))} `), '');
   }
   return czesci.join('\n');
 }

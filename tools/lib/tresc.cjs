@@ -1,6 +1,16 @@
 'use strict';
-/* Reguły treści podstron: nazwy własne systemów (D-033), zakazane frazy, niewypełnione {{…}},
-   pokrycie liczb rejestrem twierdzeń, kolejność nagłówków w całym dokumencie oraz miejsce na film (plan 3.8, reguła filmSlots). */
+/* Reguły treści stron: nazwy własne systemów (D-033, z odmianami), zakazane frazy, niewypełnione {{…}},
+   pokrycie liczb rejestrem twierdzeń, kolejność nagłówków w całym dokumencie oraz miejsce na film (plan 3.8, reguła filmSlots).
+   Tryby (T-047, T-06, S-09):
+   - 'podstrona' (domyślny): strony z tools/podstrony.json — wszystkie reguły,
+   - 'glowna': index.html — tytuł, meta, JSON-LD i <main> bez <form>, <time>, [aria-hidden="true"] i [data-llms-ignore]
+     (poglądowe makiety i taśma logotypów D-050); bez reguły nagłówków i miejsca na film,
+   - 'kontakt': kontakt.html — jak 'glowna', bez #kontakt-form i <time>, z regułą nagłówków,
+   - 'dokument-prawny': polityka-prywatnosci.html — nagłówki, zakazane frazy i {{…}}; bez D-033 (wykaz podmiotów
+     przetwarzających, art. 13 RODO) i bez rejestru liczb (okresy przechowywania, podstawy prawne).
+   Dane strukturalne (JSON-LD): pola tekstowe węzłów z białej listy typów przechodzą te same reguły co treść
+   (D-033, zakazane frazy, liczby z rejestru), każda wartość tekstowa — kontrolę niewypełnionych miejsc
+   (TODO, undefined, null, NaN, {{, ${), a pola dat — kontrolę istnienia daty w kalendarzu. */
 
 const { parse, find, findAll, hasClass, has, textOf, collapse } = require('./html.cjs');
 
@@ -8,6 +18,13 @@ const RODZAJE = new Set(['warunek-oferty', 'wynik-wdrozenia', 'fakt']);
 const STATUSY = new Set(['potwierdzone', 'do-potwierdzenia']);
 const ATRYBUTY_TRESCI = ['alt', 'aria-label', 'title', 'placeholder'];
 const BLOK = '\u2029';
+const TRYBY = new Set(['podstrona', 'glowna', 'kontakt', 'dokument-prawny']);
+// Węzły JSON-LD, których pola tekstowe są treścią strony (Organization i WebSite: dane rejestrowe, sprawdza walidator).
+const TYPY_TRESCI = new Set(['WebPage', 'ContactPage', 'AboutPage', 'CollectionPage', 'BreadcrumbList', 'ListItem', 'Service', 'OfferCatalog', 'Offer',
+  'FAQPage', 'Question', 'Answer', 'VideoObject', 'Article', 'BlogPosting', 'HowTo', 'HowToStep']);
+const POLA_TRESCI = ['name', 'headline', 'alternativeHeadline', 'description', 'text', 'caption', 'abstract', 'serviceType'];
+const POLA_DAT = ['dateModified', 'datePublished', 'dateCreated', 'uploadDate'];
+const ZASLEPKA = /(?<![\p{L}\p{N}_])(TODO|FIXME|undefined|null|NaN)(?![\p{L}\p{N}_])|\{\{|\$\{/u;
 // Domyślnie pomijane przez textOf (tools/lib/html.cjs).
 const POMIJANE = ['script', 'style', 'template', 'noscript'];
 
@@ -18,6 +35,74 @@ const frazaRe = (fraza, { slowo = false } = {}) => {
   const body = collapse(spacje(fraza)).split(' ').map(escapeRe).join(' +');
   return new RegExp(slowo ? `(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])` : body, 'giu');
 };
+
+/** Data RRRR-MM-DD istniejąca w kalendarzu (ta sama reguła co src/config/daty.mjs, S-09). */
+function jestDataKalendarzowa(data) {
+  if (typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return false;
+  const czas = Date.parse(`${data}T00:00:00Z`);
+  return !Number.isNaN(czas) && new Date(czas).toISOString().slice(0, 10) === data;
+}
+
+/** Wszystkie nazwy z tools/nazwy-systemow.json: "nazwy" i ich polskie odmiany z "odmiany" ({ nazwa: [forma, …] }). */
+function wszystkieNazwy(lista) {
+  const nazwy = Array.isArray(lista && lista.nazwy) ? lista.nazwy : [];
+  const odm = (lista && lista.odmiany) || {};
+  return [...nazwy, ...Object.values(odm).flat()];
+}
+
+/** Format pola "odmiany": obiekt nazwa → niepusta tablica form; nazwa musi być na liście "nazwy". */
+function sprawdzOdmiany(odmiany, nazwy = []) {
+  if (odmiany === undefined) return [];
+  if (!odmiany || typeof odmiany !== 'object' || Array.isArray(odmiany)) return ['nazwy-systemow.json: "odmiany" musi być obiektem { "Nazwa": ["forma", …] }'];
+  const bledy = [];
+  for (const [n, formy] of Object.entries(odmiany)) {
+    if (!nazwy.includes(n)) bledy.push(`nazwy-systemow.json: odmiany „${n}” — tej nazwy nie ma na liście "nazwy"`);
+    if (!Array.isArray(formy) || !formy.length || !formy.every((x) => typeof x === 'string' && x.trim())) bledy.push(`nazwy-systemow.json: odmiany „${n}” muszą być niepustą tablicą tekstów`);
+  }
+  return bledy;
+}
+
+/**
+ * Dane strukturalne strony: pola tekstowe węzłów z białej listy, wartości dat i błędy (zły JSON, zaślepki, daty).
+ * @returns {{ teksty: [string, string][], bledy: string[] }} teksty: [gdzie, tekst]
+ */
+function jsonLdStrony(doc) {
+  const teksty = [];
+  const bledy = [];
+  const bloki = findAll(doc, (e) => e.name === 'script' && (e.attrs.type || '').trim().toLowerCase() === 'application/ld+json');
+  bloki.forEach((b, nr) => {
+    let dane;
+    try { dane = JSON.parse(b.children.map((c) => c.text || '').join('')); } catch (e) { bledy.push(`dane strukturalne (blok ${nr + 1}): niepoprawny JSON (${e.message})`); return; }
+    const odwiedz = (w, sciezka, wTresci) => {
+      if (Array.isArray(w)) { w.forEach((x, i) => odwiedz(x, `${sciezka}[${i}]`, wTresci)); return; }
+      if (!w || typeof w !== 'object') return;
+      const typy = w['@type'] === undefined ? [] : [].concat(w['@type']);
+      const tresc = wTresci || typy.some((t) => TYPY_TRESCI.has(t));
+      const nazwa = typy.length ? `${sciezka}<${typy.join(',')}>` : sciezka;
+      for (const [k, v] of Object.entries(w)) {
+        if (typeof v === 'string') {
+          if (ZASLEPKA.test(v)) bledy.push(`dane strukturalne ${nazwa}.${k}: niewypełnione miejsce „${v.match(ZASLEPKA)[0]}”`);
+          if (POLA_DAT.includes(k) && !jestDataKalendarzowa(v)) bledy.push(`dane strukturalne ${nazwa}.${k}: „${v}” nie jest datą RRRR-MM-DD istniejącą w kalendarzu`);
+          if (tresc && POLA_TRESCI.includes(k)) teksty.push([`dane strukturalne ${nazwa}.${k}`, collapse(v)]);
+        } else if (v === null && POLA_TRESCI.concat(POLA_DAT).includes(k)) {
+          bledy.push(`dane strukturalne ${nazwa}.${k}: wartość null`);
+        } else {
+          odwiedz(v, `${nazwa}.${k}`, tresc && k !== 'provider' && k !== 'publisher');
+        }
+      }
+    };
+    odwiedz(dane, '', false);
+  });
+  return { teksty, bledy };
+}
+
+/** Kopia drzewa bez elementów spełniających warunek (do pominięcia formularza, makiet i <time> w kontroli treści). */
+function przytnij(node, pomin) {
+  return {
+    ...node,
+    children: (node.children || []).filter((c) => !(c.type === 'element' && pomin(c))).map((c) => (c.type === 'element' ? przytnij(c, pomin) : c)),
+  };
+}
 
 function atrybutyTresci(node) {
   const out = [];
@@ -169,37 +254,54 @@ function sprawdzLiczby(segmenty, wpisy, plik) {
 }
 
 /**
- * @param {{ plik: string, html: string, strona: object, nazwy: string[], frazy: string[], rejestr: object }} a
+ * @param {{ plik: string, html: string, strona: object, nazwy: string[], frazy: string[], rejestr: object, tryb?: string }} a
+ *   strona.tryb (albo a.tryb): 'podstrona' (domyślnie), 'glowna', 'kontakt', 'dokument-prawny' — patrz opis pliku
  * @returns {string[]} błędy
  */
-function sprawdzStrone({ plik, html, strona = {}, nazwy = [], frazy = [], rejestr = { twierdzenia: [] } }) {
+function sprawdzStrone({ plik, html, strona = {}, nazwy = [], frazy = [], rejestr = { twierdzenia: [] }, tryb }) {
   const bledy = [];
+  const t = tryb || strona.tryb || 'podstrona';
+  if (!TRYBY.has(t)) return [`nieznany tryb kontroli „${t}” (dozwolone: ${[...TRYBY].join(', ')})`];
   const doc = parse(html);
-  const main = findAll(doc, (e) => e.name === 'main');
-  if (main.length !== 1) bledy.push(`oczekiwany dokładnie jeden <main>, jest ${main.length}`);
+  const mainy = findAll(doc, (e) => e.name === 'main');
+  if (mainy.length !== 1) bledy.push(`oczekiwany dokładnie jeden <main>, jest ${mainy.length}`);
+  // Elementy pomijane w kontroli treści <main> zależnie od trybu (formularz, poglądowe makiety, daty w <time>).
+  const pomin = {
+    podstrona: () => false,
+    glowna: (e) => e.name === 'form' || e.name === 'time' || e.attrs['aria-hidden'] === 'true' || has(e, 'data-llms-ignore') || hasClass(e, 'marquee'),
+    kontakt: (e) => e.attrs.id === 'kontakt-form' || e.name === 'time',
+    'dokument-prawny': () => false,
+  }[t];
+  const main = mainy.length ? przytnij(mainy[0], pomin) : null;
+  const ld = jsonLdStrony(doc);
+  bledy.push(...ld.bledy);
+  const sprawdzajNazwy = t !== 'dokument-prawny';
+  const sprawdzajLiczby = t !== 'dokument-prawny';
 
-  // 1. nazwy własne systemów: tytuł, opis, treść i atrybuty <main>
-  const titleEl = find(doc, (e) => e.name === 'title');
-  const naglowkowe = [
-    ['tytuł', titleEl ? textOf(titleEl, { skip: [] }) : ''],
-    ['opis', meta(doc, 'name', 'description')],
-    ['og:title', meta(doc, 'property', 'og:title')],
-    ['og:description', meta(doc, 'property', 'og:description')],
-    ['twitter:title', meta(doc, 'name', 'twitter:title')],
-    ['twitter:description', meta(doc, 'name', 'twitter:description')],
-  ].filter(([, t]) => t).map(([g, t]) => [g, collapse(t)]);
-  // Granice bloków jako U+2029, żeby frazy i liczby nie łączyły się ponad akapitami i pozycjami list.
-  const tresciMain = main.length ? [textOf(main[0], { blok: BLOK }), ...atrybutyTresci(main[0])] : [];
-  const miejscaNazw = [...naglowkowe, ...tresciMain.map((t) => ['treść <main>', t])];
-  for (const nazwa of nazwy) {
-    const re = frazaRe(nazwa, { slowo: true });
-    for (const [gdzie, t] of miejscaNazw) {
-      const m = spacje(t).match(re);
-      if (m) bledy.push(`nazwa własna systemu „${m[0]}” w: ${gdzie} (D-033: tylko kategorie, np. „system ERP”)`);
+  // 1. nazwy własne systemów: tytuł, opis, dane do udostępnień, treść i atrybuty <main>, teksty JSON-LD
+  if (sprawdzajNazwy) {
+    const titleEl = find(doc, (e) => e.name === 'title');
+    const naglowkowe = [
+      ['tytuł', titleEl ? textOf(titleEl, { skip: [] }) : ''],
+      ['opis', meta(doc, 'name', 'description')],
+      ['og:title', meta(doc, 'property', 'og:title')],
+      ['og:description', meta(doc, 'property', 'og:description')],
+      ['twitter:title', meta(doc, 'name', 'twitter:title')],
+      ['twitter:description', meta(doc, 'name', 'twitter:description')],
+    ].filter(([, x]) => x).map(([g, x]) => [g, collapse(x)]);
+    // Granice bloków jako U+2029, żeby frazy i liczby nie łączyły się ponad akapitami i pozycjami list.
+    const tresciMain = main ? [textOf(main, { blok: BLOK }), ...atrybutyTresci(main)] : [];
+    const miejscaNazw = [...naglowkowe, ...tresciMain.map((x) => ['treść <main>', x]), ...ld.teksty];
+    for (const nazwa of nazwy) {
+      const re = frazaRe(nazwa, { slowo: true });
+      for (const [gdzie, x] of miejscaNazw) {
+        const m = spacje(x).match(re);
+        if (m) bledy.push(`nazwa własna systemu „${m[0]}” w: ${gdzie} (D-033: tylko kategorie, np. „system ERP”)`);
+      }
     }
   }
 
-  // 2. zakazane frazy w całym dokumencie (teksty, atrybuty treści, meta, adresy mailto) i niewypełnione {{…}}
+  // 2. zakazane frazy w całym dokumencie (teksty, atrybuty treści, meta, adresy mailto, JSON-LD) i niewypełnione {{…}}
   const calosc = textOf(doc, { skip: ['style'], blok: BLOK }).split(BLOK);
   for (const el of findAll(doc, () => true)) {
     for (const a of [...ATRYBUTY_TRESCI, 'content', 'value', 'href']) {
@@ -211,23 +313,25 @@ function sprawdzStrone({ plik, html, strona = {}, nazwy = [], frazy = [], rejest
   }
   for (const fraza of frazy) {
     const re = frazaRe(fraza);
-    const traf = calosc.map((t) => spacje(t).match(re)).find(Boolean);
+    const traf = calosc.map((x) => spacje(x).match(re)).find(Boolean);
     if (traf) bledy.push(`zakazana fraza „${traf[0]}”`);
   }
   for (const m of html.matchAll(/\{\{[\s\S]*?\}\}/g)) bledy.push(`niewypełnione miejsce ${m[0].slice(0, 60)}`);
 
-  // 3. liczby w <main>; zawartość <time> (np. data aktualizacji w linii autora) nie jest twierdzeniem i jest pomijana
-  if (main.length) {
-    const tresciLiczb = [textOf(main[0], { blok: BLOK, skip: [...POMIJANE, 'time'] }), ...atrybutyTresci(main[0])];
+  // 3. liczby w <main> i w tekstach JSON-LD; zawartość <time> (np. data aktualizacji w linii autora) nie jest twierdzeniem
+  if (main && sprawdzajLiczby) {
+    const bezCzasu = przytnij(main, (e) => e.name === 'time');
+    const tresciLiczb = [textOf(bezCzasu, { blok: BLOK, skip: POMIJANE }), ...atrybutyTresci(bezCzasu)];
     bledy.push(...sprawdzLiczby(tresciLiczb, (rejestr && rejestr.twierdzenia) || [], plik));
+    bledy.push(...sprawdzLiczby(ld.teksty.map(([, x]) => x), (rejestr && rejestr.twierdzenia) || [], plik).map((b) => `dane strukturalne: ${b}`));
   }
 
-  // 4. kolejność nagłówków w całym dokumencie podstrony, pierwszy i jedyny h1 w <main>
-  if (main.length === 1) bledy.push(...sprawdzNaglowki(doc, main[0]));
+  // 4. kolejność nagłówków w całym dokumencie, pierwszy i jedyny h1 w <main>
+  if (mainy.length === 1 && t !== 'glowna') bledy.push(...sprawdzNaglowki(doc, mainy[0]));
 
-  // 5. miejsce na film
-  bledy.push(...sprawdzFilm(doc, strona.film));
+  // 5. miejsce na film (tylko podstrony z tools/podstrony.json)
+  if (t === 'podstrona') bledy.push(...sprawdzFilm(doc, strona.film));
   return bledy;
 }
 
-module.exports = { sprawdzStrone, sprawdzRejestr, sprawdzFilm, sprawdzLiczby, sprawdzNaglowki, poziomNaglowka, sprawdzWyjatki, frazaRe, spacje };
+module.exports = { sprawdzStrone, sprawdzRejestr, sprawdzFilm, sprawdzLiczby, sprawdzNaglowki, poziomNaglowka, sprawdzWyjatki, sprawdzOdmiany, wszystkieNazwy, jsonLdStrony, jestDataKalendarzowa, frazaRe, spacje, TRYBY };

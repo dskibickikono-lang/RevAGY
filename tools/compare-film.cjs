@@ -5,7 +5,9 @@
    node tools/compare-film.cjs [--etapy=tools/etapy] [--kontrakt=tools/dom-contract.json]
 
    Kontrakt bazowy: plik z REVAGY_BAZA_KONTRAKT albo `git show <ref>:tools/dom-contract.json`
-   (ref: REVAGY_BAZA_REF albo origin/$GITHUB_BASE_REF). Brak bazy: komunikat i kod 0.
+   (ref: REVAGY_BAZA_REF albo origin/$GITHUB_BASE_REF, tools/lib/baza.cjs). Brak wskazania bazy: komunikat i kod 0.
+   Wskazana baza, której nie da się wczytać (błąd git fetch, brak pliku w refie, brak albo zły plik
+   REVAGY_BAZA_KONTRAKT): „BŁĄD: …” i kod 1, bez pomijania porównania (T-03, fail-closed).
    Pliki etapów: tools/etapy/film-<nazwa>.json, np.
      { "etap": "film-integracja-systemow", "film": "integracja-systemow", "strona": "integracja-systemow.html",
        "polaStrony": ["videos", "keyedElements", "localRefs", "jsonLd"] }
@@ -21,12 +23,13 @@
      - htmlBaseline: zmienia się tylko <strona>,
      - pages: zmienia się tylko <strona>, i tylko w polach z polaStrony,
      - pozostałe pola kontraktu bez zmian.
-   Kody: 0 zgodnie albo brak bazy, 1 różnica spoza listy, 2 zły sposób wywołania lub zły plik etapu. */
+   Kody: 0 zgodnie albo brak wskazania bazy, 1 różnica spoza listy albo niedostępna wskazana baza,
+   2 zły sposób wywołania lub zły plik etapu. */
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { refBazy, plikZRefa } = require('./lib/baza.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const POLA_DOZWOLONE = new Set(['videos', 'keyedElements', 'localRefs', 'jsonLd']);
@@ -129,23 +132,21 @@ function ocen(baza, teraz, etapy) {
   return { ok: !p.length, etap, problemy: p, dotyczy: true };
 }
 
-function wczytajBazeKontraktu(repoRoot, env, log) {
+/** Kontrakt bazowy albo null, gdy nic nie wskazuje bazy. Wskazana, a niedostępna baza rzuca wyjątek (T-03). */
+function wczytajBazeKontraktu(repoRoot, env) {
   if (env.REVAGY_BAZA_KONTRAKT) {
     const p = path.resolve(repoRoot, env.REVAGY_BAZA_KONTRAKT);
-    return { kontrakt: JSON.parse(fs.readFileSync(p, 'utf8')), zrodlo: `plik ${env.REVAGY_BAZA_KONTRAKT} (REVAGY_BAZA_KONTRAKT)` };
+    let tekst;
+    try { tekst = fs.readFileSync(p, 'utf8'); } catch (e) { throw new Error(`REVAGY_BAZA_KONTRAKT: nie można odczytać ${p} (${e.code || e.message})`); }
+    try { return { kontrakt: JSON.parse(tekst), zrodlo: `plik ${env.REVAGY_BAZA_KONTRAKT} (REVAGY_BAZA_KONTRAKT)` }; } catch (e) { throw new Error(`REVAGY_BAZA_KONTRAKT: ${p} nie jest poprawnym JSON (${e.message})`); }
   }
-  let ref = env.REVAGY_BAZA_REF || '';
-  const git = (args) => execFileSync('git', ['-C', repoRoot, ...args], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
-  if (!ref && env.GITHUB_BASE_REF) {
-    ref = `origin/${env.GITHUB_BASE_REF}`;
-    try { git(['fetch', '--depth=1', 'origin', `${env.GITHUB_BASE_REF}:refs/remotes/origin/${env.GITHUB_BASE_REF}`]); } catch (e) { log(`git fetch nie powiódł się: ${String(e.stderr || e.message).trim()}`); }
-  }
-  if (!ref) return null;
+  const wskazanie = refBazy(repoRoot, env);
+  if (!wskazanie.ref) return null;
+  const tekst = plikZRefa(repoRoot, wskazanie, 'tools/dom-contract.json');
   try {
-    return { kontrakt: JSON.parse(git(['show', `${ref}:tools/dom-contract.json`]).toString('utf8')), zrodlo: `git ${ref}:tools/dom-contract.json` };
+    return { kontrakt: JSON.parse(tekst), zrodlo: `git ${wskazanie.ref}:tools/dom-contract.json` };
   } catch (e) {
-    log(`Brak tools/dom-contract.json w ${ref}: ${String(e.stderr || e.message).trim().split('\n')[0]}`);
-    return null;
+    throw new Error(`tools/dom-contract.json w ${wskazanie.ref} (${wskazanie.zmienna}) nie jest poprawnym JSON (${e.message})`);
   }
 }
 
@@ -164,7 +165,13 @@ function main(argv = process.argv.slice(2), env = process.env, repoRoot = ROOT) 
   }
   if (bledy.length) { for (const b of bledy) console.error(`BŁĄD: ${b}`); return 2; }
   if (!etapy.length) { console.log('compare-film: brak plików tools/etapy/film-*.json — nie ma czego sprawdzać.'); return 0; }
-  const baza = wczytajBazeKontraktu(repoRoot, env, (m) => console.log(`compare-film: ${m}`));
+  let baza;
+  try {
+    baza = wczytajBazeKontraktu(repoRoot, env);
+  } catch (e) {
+    console.error(`BŁĄD: compare-film: wskazany kontrakt bazowy jest niedostępny: ${e.message}`);
+    return 1;
+  }
   if (!baza) { console.log('compare-film: brak kontraktu bazowego (REVAGY_BAZA_KONTRAKT, REVAGY_BAZA_REF, GITHUB_BASE_REF) — pomijam.'); return 0; }
   const teraz = JSON.parse(fs.readFileSync(kontraktPlik, 'utf8'));
   const w = ocen(baza.kontrakt, teraz, etapy);
@@ -179,6 +186,6 @@ function main(argv = process.argv.slice(2), env = process.env, repoRoot = ROOT) 
   return 1;
 }
 
-if (require.main === module) process.exit(main());
+if (require.main === module) process.exitCode = main();
 
 module.exports = { porownajKontraktFilmu, ocen, sprawdzEtap, main };

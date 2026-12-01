@@ -238,66 +238,66 @@
       "size": 428
     },
     "sitemap.xml": {
-      "sha256": "725b98d1fc5b4031d0b60e496587c7feff54db6ca556b9d7b2542babb732f187",
+      "sha256": "eba342a65fdf29bb74ed88be17056b67d10027a8462395dd83a085c0e2c5f2ec",
       "size": 1285
     }
   },
   "htmlBaseline": {
     "404.html": {
-      "sha256": "866f9e39df9cc4ef58965c4449145da7ead075566dce1d70d422ccbcf7a7632e",
-      "size": 1831
+      "sha256": "40ebd46d3ca31cf64329c410b88021cd00fd4cb129138f64cf62a11cdc493a04",
+      "size": 1894
     },
     "dane-i-bezpieczenstwo.html": {
-      "sha256": "4e04161f159d0680ac0b453d72613cbd414cb7f597ac9b1e5dc5dbd9405100bd",
-      "size": 25317
+      "sha256": "df2ef0dda9cefc9908bb27e2c8e89488bff4e349ffba01e922853a5406bcc022",
+      "size": 25873
     },
     "dla-firm.html": {
-      "sha256": "bd9f2c610eb6166240fe69e3a08709de76a20eecc0da6cdec3f4ff7561479adb",
-      "size": 25822
+      "sha256": "2428c9c701c70e860f317435c0c32cf0629f886785ce88920ac0f1dfe05c22ef",
+      "size": 26389
     },
     "finanse.html": {
-      "sha256": "538903f366b9f85165da340cbc9dbb428b4fdf186c7fc8b1d725574fcf946b80",
-      "size": 26809
+      "sha256": "2fa40ddaaffa70830b08cb231deec98d387d2ee15ff9ade53457843afa1e00af",
+      "size": 27417
     },
     "index.html": {
-      "sha256": "8c3a6a1baa3ed03d572aedc065fff914dacd354e32dc96f9d1bc25b6c04c6e49",
-      "size": 48447
+      "sha256": "823061cfa5f78c21de9f64efc98826e171705dac3d055610a1764aaca46b9fbe",
+      "size": 56681
     },
     "integracja-systemow.html": {
-      "sha256": "0fb1904ec859f62390badfa94ab38ac12c85ce09590d18ed7691074044398ca6",
-      "size": 28801
+      "sha256": "6dd59d32cac5dcdf4128f38137e7a6ec055ffaf551c87a0961673d5ff724bb67",
+      "size": 29414
     },
     "jak-wybrac-pierwszy-proces.html": {
-      "sha256": "54a991229d1f72f567fb298aeafa447eace7f04897e33c2a43d14675968e5251",
-      "size": 24987
+      "sha256": "2b7513034719231f9f681dc841e573cc882ec1e70882ef527cedbaf0f9a9e681",
+      "size": 25543
     },
     "kadry-i-place.html": {
-      "sha256": "c71ed2f9c4131d0e454be9064fcc3edc7bd62ee574c23931dcbd50632351bdb2",
-      "size": 29755
+      "sha256": "471786bbfcd436b8edb4cee2bf9d96642a02e0d04a6ca691b2fc394b04523270",
+      "size": 30352
     },
     "kontakt.html": {
-      "sha256": "54a98dac50b0dfc05bde61a3b59e03acf1023f6bc097a7e3f0c38112f8c05ec8",
-      "size": 8783
+      "sha256": "a017d376acd6c588ef96f44d7cfb7cadd6708e2759a34869f12c3c80bb13a679",
+      "size": 8845
     },
     "polityka-prywatnosci.html": {
-      "sha256": "594198e0ba6b943afd7c2f493a279e66c383b922117237f02969b615ef562f7f",
-      "size": 9920
+      "sha256": "bff57015a5bc40b4852df245dce8ebc5eda0ab9fb16b87e6ef034a543c027c75",
+      "size": 9982
     },
     "porownanie-rozwiazan.html": {
-      "sha256": "5c021900b1ef53e374236a1e2293c47c55a578a7d3250a5471ae4a432f46a761",
-      "size": 24517
+      "sha256": "481e1b51f017947c296e473ac481656098bb76e2d0e4666a2c2d67868a31d272",
+      "size": 25091
     },
     "produkcja-i-logistyka.html": {
-      "sha256": "4e538bb9ed9b97c696070e4ce4ef3a248965c08167f06c5e0dfc5713c020392c",
-      "size": 27256
+      "sha256": "47666a45e157a776405c71e323e2e15833772eb953edc9d49f336f5c9648746c",
+      "size": 27808
     },
     "sprzedaz.html": {
-      "sha256": "c0d76c4f339177d116ce693505f0e718ce89f74cde756215c070b703f59edd88",
-      "size": 29474
+      "sha256": "206381442e996081159ac05e3ed4c6a54949b7ed288ffd8d573ae1c85257d3ff",
+      "size": 30063
     },
     "wdrozenia.html": {
-      "sha256": "587ae42b4a6cbcb994dba419827b8add5463266099399827b71921866c021fcd",
-      "size": 26105
+      "sha256": "332d5c8ea1c9d1c9049722e725552c2135bef2449f0979ef7bc136b09bb57686",
+      "size": 26635
     }
   },
   "pages": {
@@ -359,6 +359,13 @@
         }
       ],
       "scripts": [
+        {
+          "src": "/assets/js/wejscie.js?v=bca815f5",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
         {
           "src": "/assets/js/analytics.js?v=d0c6c610",
           "defer": true,
@@ -511,6 +518,11 @@
         {
           "tag": "script",
           "attr": "src",
+          "val": "/assets/js/wejscie.js?v=bca815f5"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
           "val": "/assets/js/analytics.js?v=d0c6c610"
         },
         {
@@ -610,6 +622,18 @@
           "name": "twitter:card",
           "property": null,
           "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Dane i bezpieczeństwo we wdrożeniach | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Zakres dostępu, dziennik zapisów, umowa powierzenia i ubezpieczenie. Co dziś obowiązuje i czego nie publikujemy. Umów bezpłatną konsultację."
         }
       ],
       "links": [
@@ -1823,7 +1847,7 @@
           "text": "REVAGY"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "dla-firm.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
@@ -1837,18 +1861,25 @@
           "text": "Agenci AI"
         },
         {
-          "href": "./#integracje",
+          "href": "integracja-systemow.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Integracje"
+          "text": "Integracja systemów"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "produkcja-i-logistyka.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Analityka"
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
         },
         {
           "href": "sprzedaz.html",
@@ -1886,6 +1917,13 @@
           "text": "Logistyka"
         },
         {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
           "href": "./#proces",
           "class": null,
           "dataTrack": null,
@@ -1893,18 +1931,18 @@
           "text": "Jak wdrażamy"
         },
         {
-          "href": "./#pakiety",
+          "href": "jak-wybrac-pierwszy-proces.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Pakiety"
+          "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "./#bezpieczenstwo",
+          "href": "porownanie-rozwiazan.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Bezpieczeństwo"
+          "text": "Porównanie rozwiązań"
         },
         {
           "href": "./#faq",
@@ -1940,6 +1978,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
         },
         {
           "href": "polityka-prywatnosci.html",
@@ -2191,7 +2236,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "dla-firm.html"
         },
         {
           "tag": "a",
@@ -2201,12 +2246,17 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#integracje"
+          "val": "integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
@@ -2236,17 +2286,22 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "./#proces"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#pakiety"
+          "val": "jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#bezpieczenstwo"
+          "val": "porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -2272,6 +2327,11 @@
           "tag": "a",
           "attr": "href",
           "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
         },
         {
           "tag": "a",
@@ -2402,6 +2462,18 @@
           "name": "twitter:card",
           "property": null,
           "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Automatyzacja dla firm 5–250 osób: pakiety | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Pakiety Start i Scale, audyt wliczony we wdrożenie, pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Umów bezpłatną konsultację."
         }
       ],
       "links": [
@@ -3554,7 +3626,7 @@
           "text": "REVAGY"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "dla-firm.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
@@ -3568,18 +3640,25 @@
           "text": "Agenci AI"
         },
         {
-          "href": "./#integracje",
+          "href": "integracja-systemow.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Integracje"
+          "text": "Integracja systemów"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "produkcja-i-logistyka.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Analityka"
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
         },
         {
           "href": "sprzedaz.html",
@@ -3617,6 +3696,13 @@
           "text": "Logistyka"
         },
         {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
           "href": "./#proces",
           "class": null,
           "dataTrack": null,
@@ -3624,18 +3710,18 @@
           "text": "Jak wdrażamy"
         },
         {
-          "href": "./#pakiety",
+          "href": "jak-wybrac-pierwszy-proces.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Pakiety"
+          "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "./#bezpieczenstwo",
+          "href": "porownanie-rozwiazan.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Bezpieczeństwo"
+          "text": "Porównanie rozwiązań"
         },
         {
           "href": "./#faq",
@@ -3671,6 +3757,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
         },
         {
           "href": "polityka-prywatnosci.html",
@@ -3947,7 +4040,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "dla-firm.html"
         },
         {
           "tag": "a",
@@ -3957,12 +4050,17 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#integracje"
+          "val": "integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
@@ -3992,17 +4090,22 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "./#proces"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#pakiety"
+          "val": "jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#bezpieczenstwo"
+          "val": "porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -4028,6 +4131,11 @@
           "tag": "a",
           "attr": "href",
           "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
         },
         {
           "tag": "a",
@@ -4158,6 +4266,18 @@
           "name": "twitter:card",
           "property": null,
           "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Automatyzacja w dziale finansów: faktury, windykacja, uzgodnienia | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Faktury kosztowe, przypomnienia o należnościach i uzgodnienia z bankiem bez ręcznego przepisywania. Akceptacja i wyjątki zostają u Was. Umów bezpłatną konsultację."
         }
       ],
       "links": [
@@ -5338,7 +5458,7 @@
           "text": "REVAGY"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "dla-firm.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
@@ -5352,18 +5472,25 @@
           "text": "Agenci AI"
         },
         {
-          "href": "./#integracje",
+          "href": "integracja-systemow.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Integracje"
+          "text": "Integracja systemów"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "produkcja-i-logistyka.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Analityka"
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
         },
         {
           "href": "sprzedaz.html",
@@ -5401,6 +5528,13 @@
           "text": "Logistyka"
         },
         {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
           "href": "./#proces",
           "class": null,
           "dataTrack": null,
@@ -5408,18 +5542,18 @@
           "text": "Jak wdrażamy"
         },
         {
-          "href": "./#pakiety",
+          "href": "jak-wybrac-pierwszy-proces.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Pakiety"
+          "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "./#bezpieczenstwo",
+          "href": "porownanie-rozwiazan.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Bezpieczeństwo"
+          "text": "Porównanie rozwiązań"
         },
         {
           "href": "./#faq",
@@ -5455,6 +5589,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
         },
         {
           "href": "polityka-prywatnosci.html",
@@ -5716,7 +5857,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "dla-firm.html"
         },
         {
           "tag": "a",
@@ -5726,12 +5867,17 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#integracje"
+          "val": "integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
@@ -5761,17 +5907,22 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "./#proces"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#pakiety"
+          "val": "jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#bezpieczenstwo"
+          "val": "porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -5797,6 +5948,11 @@
           "tag": "a",
           "attr": "href",
           "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
         },
         {
           "tag": "a",
@@ -5841,7 +5997,7 @@
     "index.html": {
       "doctype": "html",
       "htmlLang": "pl",
-      "title": "REVAGY — automatyzacja i AI dla firm B2B",
+      "title": "Automatyzacja procesów i agenci AI dla firm B2B | REVAGY",
       "canonical": "https://revagy.pl/",
       "meta": [
         {
@@ -5860,7 +6016,7 @@
           "charset": null,
           "name": "description",
           "property": null,
-          "content": "REVAGY automatyzuje procesy i wdraża AI w firmach B2B: sprzedaż, finanse, obsługa klienta i operacje. Zacznij od bezpłatnej konsultacji jednego procesu."
+          "content": "Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja."
         },
         {
           "charset": null,
@@ -5896,13 +6052,13 @@
           "charset": null,
           "name": null,
           "property": "og:title",
-          "content": "REVAGY — procesy, które robią się same"
+          "content": "Automatyzacja procesów i agenci AI dla firm B2B | REVAGY"
         },
         {
           "charset": null,
           "name": null,
           "property": "og:description",
-          "content": "Automatyzacja procesów i wdrożenia AI dla firm B2B. Łączymy CRM, ERP i skrzynki w jeden obieg."
+          "content": "Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja."
         },
         {
           "charset": null,
@@ -5927,6 +6083,18 @@
           "name": "twitter:card",
           "property": null,
           "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Automatyzacja procesów i agenci AI dla firm B2B | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja."
         }
       ],
       "links": [
@@ -6323,7 +6491,9 @@
           "data": {
             "data-autoplay": ""
           },
-          "aria": {}
+          "aria": {
+            "aria-label": "Animacja w tle: formularz, e-mail i zamówienie PDF przechodzą przez agenta AI do CRM, oferty, ERP i magazynu"
+          }
         },
         {
           "tag": "div",
@@ -6350,7 +6520,9 @@
           "id": null,
           "name": null,
           "for": null,
-          "data": {},
+          "data": {
+            "data-llms-ignore": "true"
+          },
           "aria": {
             "aria-label": "Przykładowy podgląd pracy automatyzacji"
           }
@@ -6504,7 +6676,9 @@
           "data": {
             "data-autoplay": ""
           },
-          "aria": {}
+          "aria": {
+            "aria-label": "Animacja: pulpit zarządczy z odzyskanymi godzinami i wykonanymi zadaniami, dane poglądowe"
+          }
         },
         {
           "tag": "button",
@@ -6812,6 +6986,16 @@
           "aria": {}
         },
         {
+          "tag": "div",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-llms-ignore": "true"
+          },
+          "aria": {}
+        },
+        {
           "tag": "b",
           "id": null,
           "name": null,
@@ -7008,7 +7192,9 @@
           "id": null,
           "name": null,
           "for": null,
-          "data": {},
+          "data": {
+            "data-llms-ignore": "true"
+          },
           "aria": {
             "aria-label": "Przykładowe systemy, z którymi integrujemy"
           }
@@ -8009,6 +8195,20 @@
           "text": "Zobacz, jak chronimy dane"
         },
         {
+          "href": "jak-wybrac-pierwszy-proces.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Zobacz, jak wybrać pierwszy proces"
+        },
+        {
+          "href": "porownanie-rozwiazan.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Porównaj integrację, automat i wymianę systemu"
+        },
+        {
           "href": "mailto:kontakt@revagy.pl?subject=Bezp%C5%82atna%20konsultacja",
           "class": "cta-mail",
           "dataTrack": "E-mail: adres",
@@ -8030,7 +8230,7 @@
           "text": "REVAGY"
         },
         {
-          "href": "#mozliwosci",
+          "href": "dla-firm.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
@@ -8044,18 +8244,25 @@
           "text": "Agenci AI"
         },
         {
-          "href": "#integracje",
+          "href": "integracja-systemow.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Integracje"
+          "text": "Integracja systemów"
         },
         {
-          "href": "#mozliwosci",
+          "href": "produkcja-i-logistyka.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Analityka"
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
         },
         {
           "href": "sprzedaz.html",
@@ -8093,6 +8300,13 @@
           "text": "Logistyka"
         },
         {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
           "href": "#proces",
           "class": null,
           "dataTrack": null,
@@ -8100,18 +8314,18 @@
           "text": "Jak wdrażamy"
         },
         {
-          "href": "#pakiety",
+          "href": "jak-wybrac-pierwszy-proces.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Pakiety"
+          "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "#bezpieczenstwo",
+          "href": "porownanie-rozwiazan.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Bezpieczeństwo"
+          "text": "Porównanie rozwiązań"
         },
         {
           "href": "#faq",
@@ -8149,6 +8363,13 @@
           "text": "Kalkulator zwrotu"
         },
         {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
+        },
+        {
           "href": "polityka-prywatnosci.html",
           "class": null,
           "dataTrack": null,
@@ -8170,7 +8391,7 @@
           "preload": "metadata",
           "dataAutoplay": true,
           "dataMainVideo": false,
-          "ariaLabel": null,
+          "ariaLabel": "Animacja w tle: formularz, e-mail i zamówienie PDF przechodzą przez agenta AI do CRM, oferty, ERP i magazynu",
           "sources": [
             {
               "src": "assets/video/hero-flow.webm?v=5499a456",
@@ -8188,7 +8409,7 @@
           "preload": "none",
           "dataAutoplay": true,
           "dataMainVideo": false,
-          "ariaLabel": null,
+          "ariaLabel": "Animacja: pulpit zarządczy z odzyskanymi godzinami i wykonanymi zadaniami, dane poglądowe",
           "sources": [
             {
               "src": "assets/video/dashboard.webm?v=ebe239ce",
@@ -8708,6 +8929,16 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "jak-wybrac-pierwszy-proces.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "porownanie-rozwiazan.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "mailto:kontakt@revagy.pl?subject=Bezp%C5%82atna%20konsultacja"
         },
         {
@@ -8723,7 +8954,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "#mozliwosci"
+          "val": "dla-firm.html"
         },
         {
           "tag": "a",
@@ -8733,12 +8964,17 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "#integracje"
+          "val": "integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "#mozliwosci"
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
@@ -8768,17 +9004,22 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "#proces"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "#pakiety"
+          "val": "jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "#bezpieczenstwo"
+          "val": "porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -8808,6 +9049,11 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "polityka-prywatnosci.html"
         },
         {
@@ -8833,7 +9079,7 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Organization\",\"@id\":\"https://revagy.pl/#organizacja\",\"name\":\"REVAGY\",\"url\":\"https://revagy.pl/\",\"description\":\"Procesy, które robią się same. W REVAGY projektujemy i wdrażamy automatyzacje procesów oraz agentów AI dla firm B2B. Łączymy Twój CRM, ERP i skrzynki w jeden obieg, a powtarzalną pracę oddajemy agentom AI.\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"foundingDate\":\"2021\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://revagy.pl/assets/img/icon-512.png\",\"width\":512,\"height\":512},\"image\":\"https://revagy.pl/assets/img/og.jpg\",\"taxID\":\"7441749535\",\"identifier\":[{\"@type\":\"PropertyValue\",\"propertyID\":\"REGON\",\"value\":\"389229155\"}],\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"ul. Gabriela Narutowicza 7/7\",\"postalCode\":\"14-200\",\"addressLocality\":\"Iława\",\"addressCountry\":\"PL\"},\"founder\":{\"@type\":\"Person\",\"name\":\"Dawid Skibicki\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"},\"knowsAbout\":[\"automatyzacja procesów biznesowych\",\"wdrożenia AI w firmach B2B\",\"integracje CRM i ERP\",\"automatyzacja kadr i rekrutacji\",\"automatyzacja dla agencji pracy\",\"obieg dokumentów\"],\"contactPoint\":{\"@type\":\"ContactPoint\",\"contactType\":\"sales\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"availableLanguage\":[\"pl\"]},\"sameAs\":[\"https://www.linkedin.com/company/revagy/\"]},{\"@type\":\"WebSite\",\"@id\":\"https://revagy.pl/#strona\",\"url\":\"https://revagy.pl/\",\"name\":\"REVAGY\",\"inLanguage\":\"pl-PL\",\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"}}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Organization\",\"@id\":\"https://revagy.pl/#organizacja\",\"name\":\"REVAGY\",\"url\":\"https://revagy.pl/\",\"description\":\"Procesy, które robią się same. W REVAGY projektujemy i wdrażamy automatyzacje procesów oraz agentów AI dla firm B2B. Łączymy Twój CRM, ERP i skrzynki w jeden obieg, a powtarzalną pracę oddajemy agentom AI.\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"foundingDate\":\"2021\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://revagy.pl/assets/img/icon-512.png\",\"width\":512,\"height\":512},\"image\":\"https://revagy.pl/assets/img/og.jpg\",\"taxID\":\"7441749535\",\"identifier\":[{\"@type\":\"PropertyValue\",\"propertyID\":\"REGON\",\"value\":\"389229155\"}],\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"ul. Gabriela Narutowicza 7/7\",\"postalCode\":\"14-200\",\"addressLocality\":\"Iława\",\"addressCountry\":\"PL\"},\"founder\":{\"@type\":\"Person\",\"name\":\"Dawid Skibicki\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"},\"knowsAbout\":[\"automatyzacja procesów biznesowych\",\"agenci AI dla firm\",\"wdrożenia AI w firmach B2B\",\"integracje CRM i ERP\",\"automatyzacja finansów i faktur KSeF\",\"automatyzacja kadr i płac\",\"automatyzacja sprzedaży B2B\",\"automatyzacja kadr i rekrutacji\",\"automatyzacja dla agencji pracy\",\"obieg dokumentów\"],\"contactPoint\":{\"@type\":\"ContactPoint\",\"contactType\":\"sales\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"availableLanguage\":[\"pl\"]},\"sameAs\":[\"https://www.linkedin.com/company/revagy/\"],\"hasOfferCatalog\":{\"@type\":\"OfferCatalog\",\"@id\":\"https://revagy.pl/#oferta\",\"name\":\"Usługi REVAGY\",\"itemListElement\":[{\"@type\":\"Offer\",\"position\":1,\"url\":\"https://revagy.pl/integracja-systemow.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/integracja-systemow.html#usluga\",\"name\":\"Integracja systemów bez przepisywania danych\",\"description\":\"Łączenie systemów, na których firma już pracuje, przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy. Dane przechodzą kontrolę przed zapisem, a każdy zapis trafia do dziennika.\",\"serviceType\":\"Integracja systemów\",\"url\":\"https://revagy.pl/integracja-systemow.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":2,\"url\":\"https://revagy.pl/dla-firm.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/dla-firm.html#usluga\",\"name\":\"Automatyzacja procesów i wdrożenia AI dla firm od 5 do 250 osób\",\"description\":\"Łączenie systemów, na których firma już pracuje, i automatyzacja powtarzalnej pracy w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pakiety Start i Scale, a na początek bezpłatna konsultacja jednego procesu.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/dla-firm.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":3,\"url\":\"https://revagy.pl/sprzedaz.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\",\"name\":\"Automatyzacja procesów w dziale sprzedaży\",\"description\":\"Automatyzacja kwalifikacji zapytań, przygotowania ofert i follow-upów. Dane trafiają do CRM bez przepisywania, a rozmowa z klientem, cena i akceptacja oferty zostają w zespole sprzedaży.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":4,\"url\":\"https://revagy.pl/finanse.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/finanse.html#usluga\",\"name\":\"Automatyzacja procesów w dziale finansów\",\"description\":\"Automatyzacja obiegu faktur kosztowych, przypomnień o należnościach i uzgodnień z bankiem. Dane trafiają do programu księgowego bez przepisywania, a akceptacja i wyjątki zostają po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/finanse.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":5,\"url\":\"https://revagy.pl/kadry-i-place.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\",\"name\":\"Automatyzacja przepływu danych do kadr i płac\",\"description\":\"Godziny, premie i dane z umów trafiają z arkuszy albo z systemu HR do programu kadrowo-płacowego bez ręcznego wpisywania. Dane przechodzą kontrolę przed zapisem, a wyjątki zatwierdza osoba po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":6,\"url\":\"https://revagy.pl/produkcja-i-logistyka.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/produkcja-i-logistyka.html#usluga\",\"name\":\"Pilot automatyzacji raportowania i przepływu danych w produkcji i logistyce\",\"description\":\"Płatny pilot na jednej linii albo jednej zmianie: 14 dni, jeden proces, kryterium sukcesu zapisane w umowie przed startem i stała cena. Cenę pakietu podajemy po pilocie.\",\"serviceType\":\"Pilot automatyzacji\",\"url\":\"https://revagy.pl/produkcja-i-logistyka.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}}]}},{\"@type\":\"WebSite\",\"@id\":\"https://revagy.pl/#strona\",\"url\":\"https://revagy.pl/\",\"name\":\"REVAGY\",\"inLanguage\":\"pl-PL\",\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"}},{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/#glowna\",\"url\":\"https://revagy.pl/\",\"name\":\"Automatyzacja procesów i agenci AI dla firm B2B\",\"headline\":\"Automatyzacja procesów i agenci AI dla firm B2B | REVAGY\",\"description\":\"Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"about\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-30\",\"video\":{\"@id\":\"https://revagy.pl/#film-agent-demo\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#glowna\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Od czego zacząć, jeśli nigdy nie automatyzowaliśmy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład wprowadzania zamówień albo faktur kosztowych. Audyt pokaże, który z Waszych procesów zwróci się najszybciej.\"}},{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać CRM albo ERP?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Pracujemy na obecnych systemach i łączymy je przez API, webhooki lub pliki wymiany. Wymianę systemu doradzamy tylko wtedy, gdy blokuje on integrację.\"}},{\"@type\":\"Question\",\"name\":\"Ile trwa wdrożenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Pierwsza automatyzacja działa po 14 dniach roboczych od dnia, w którym mamy dostęp do systemów. Wdrożenie dla całego działu to najczęściej 6–10 tygodni, prowadzone w dwutygodniowych sprintach.\"}},{\"@type\":\"Question\",\"name\":\"Co się dzieje, gdy agent AI się pomyli?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Agent działa w ustalonych granicach. Sprawy niepewne lub powyżej progu trafiają do człowieka. Każde działanie jest zapisane w dzienniku, więc błąd da się odnaleźć i cofnąć.\"}},{\"@type\":\"Question\",\"name\":\"Gdzie przetwarzane są nasze dane?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Umowę powierzenia przygotowujemy pod Waszą organizację przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane.\"}},{\"@type\":\"Question\",\"name\":\"Ile kosztuje audyt?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Dostajecie po niej jednostronicową kartę procesu. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/#film-agent-demo\",\"name\":\"Zapytanie ofertowe obsłużone przez agenta AI\",\"description\":\"Agent AI czyta wiadomość z zapytaniem, sprawdza stan w systemie ERP, przygotowuje ofertę i prosi człowieka o akceptację. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/agent-demo.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/agent-demo.mp4\",\"uploadDate\":\"2026-11-29\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#glowna\"}}]}",
           "attrs": [
             "type"
           ]
@@ -8929,6 +9175,18 @@
           "name": "twitter:card",
           "property": null,
           "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Integracja systemów firmy bez przepisywania danych | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Łączymy systemy, na których już pracujesz. Dane wpisane raz trafiają do pozostałych automatycznie, z kontrolą i dziennikiem zapisów. Zacznij od bezpłatnej konsultacji jednego procesu."
         }
       ],
       "links": [
@@ -10207,7 +10465,7 @@
           "text": "REVAGY"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "dla-firm.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
@@ -10221,18 +10479,25 @@
           "text": "Agenci AI"
         },
         {
-          "href": "./#integracje",
+          "href": "integracja-systemow.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Integracje"
+          "text": "Integracja systemów"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "produkcja-i-logistyka.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Analityka"
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
         },
         {
           "href": "sprzedaz.html",
@@ -10270,6 +10535,13 @@
           "text": "Logistyka"
         },
         {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
           "href": "./#proces",
           "class": null,
           "dataTrack": null,
@@ -10277,18 +10549,18 @@
           "text": "Jak wdrażamy"
         },
         {
-          "href": "./#pakiety",
+          "href": "jak-wybrac-pierwszy-proces.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Pakiety"
+          "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "./#bezpieczenstwo",
+          "href": "porownanie-rozwiazan.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Bezpieczeństwo"
+          "text": "Porównanie rozwiązań"
         },
         {
           "href": "./#faq",
@@ -10324,6 +10596,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
         },
         {
           "href": "polityka-prywatnosci.html",
@@ -10570,7 +10849,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "dla-firm.html"
         },
         {
           "tag": "a",
@@ -10580,12 +10859,17 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#integracje"
+          "val": "integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
@@ -10615,17 +10899,22 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "./#proces"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#pakiety"
+          "val": "jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#bezpieczenstwo"
+          "val": "porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -10651,6 +10940,11 @@
           "tag": "a",
           "attr": "href",
           "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
         },
         {
           "tag": "a",
@@ -10781,6 +11075,18 @@
           "name": "twitter:card",
           "property": null,
           "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Jak wybrać pierwszy proces do automatyzacji | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Kryteria wyboru pierwszego procesu, pomiar stanu wyjściowego przed startem i co przygotować. Umów bezpłatną konsultację jednego procesu."
         }
       ],
       "links": [
@@ -11879,7 +12185,7 @@
           "text": "REVAGY"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "dla-firm.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
@@ -11893,18 +12199,25 @@
           "text": "Agenci AI"
         },
         {
-          "href": "./#integracje",
+          "href": "integracja-systemow.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Integracje"
+          "text": "Integracja systemów"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "produkcja-i-logistyka.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Analityka"
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
         },
         {
           "href": "sprzedaz.html",
@@ -11942,6 +12255,13 @@
           "text": "Logistyka"
         },
         {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
           "href": "./#proces",
           "class": null,
           "dataTrack": null,
@@ -11949,18 +12269,18 @@
           "text": "Jak wdrażamy"
         },
         {
-          "href": "./#pakiety",
+          "href": "jak-wybrac-pierwszy-proces.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Pakiety"
+          "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "./#bezpieczenstwo",
+          "href": "porownanie-rozwiazan.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Bezpieczeństwo"
+          "text": "Porównanie rozwiązań"
         },
         {
           "href": "./#faq",
@@ -11996,6 +12316,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
         },
         {
           "href": "polityka-prywatnosci.html",
@@ -12228,7 +12555,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "dla-firm.html"
         },
         {
           "tag": "a",
@@ -12238,12 +12565,17 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#integracje"
+          "val": "integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
@@ -12273,17 +12605,22 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "./#proces"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#pakiety"
+          "val": "jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#bezpieczenstwo"
+          "val": "porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -12309,6 +12646,11 @@
           "tag": "a",
           "attr": "href",
           "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
         },
         {
           "tag": "a",
@@ -12439,6 +12781,18 @@
           "name": "twitter:card",
           "property": null,
           "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Kadry i płace bez ręcznego wpisywania | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdza osoba z Waszych kadr. Umów bezpłatną konsultację."
         }
       ],
       "links": [
@@ -13686,7 +14040,7 @@
           "text": "REVAGY"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "dla-firm.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
@@ -13700,18 +14054,25 @@
           "text": "Agenci AI"
         },
         {
-          "href": "./#integracje",
+          "href": "integracja-systemow.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Integracje"
+          "text": "Integracja systemów"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "produkcja-i-logistyka.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Analityka"
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
         },
         {
           "href": "sprzedaz.html",
@@ -13749,6 +14110,13 @@
           "text": "Logistyka"
         },
         {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
           "href": "./#proces",
           "class": null,
           "dataTrack": null,
@@ -13756,18 +14124,18 @@
           "text": "Jak wdrażamy"
         },
         {
-          "href": "./#pakiety",
+          "href": "jak-wybrac-pierwszy-proces.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Pakiety"
+          "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "./#bezpieczenstwo",
+          "href": "porownanie-rozwiazan.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Bezpieczeństwo"
+          "text": "Porównanie rozwiązań"
         },
         {
           "href": "./#faq",
@@ -13803,6 +14171,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
         },
         {
           "href": "polityka-prywatnosci.html",
@@ -14064,7 +14439,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "dla-firm.html"
         },
         {
           "tag": "a",
@@ -14074,12 +14449,17 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#integracje"
+          "val": "integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
@@ -14109,17 +14489,22 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "./#proces"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#pakiety"
+          "val": "jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#bezpieczenstwo"
+          "val": "porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -14145,6 +14530,11 @@
           "tag": "a",
           "attr": "href",
           "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
         },
         {
           "tag": "a",
@@ -14292,6 +14682,13 @@
         }
       ],
       "scripts": [
+        {
+          "src": "assets/js/wejscie.js?v=bca815f5",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
         {
           "src": "assets/js/analytics.js?v=d0c6c610",
           "defer": true,
@@ -14580,6 +14977,11 @@
         {
           "tag": "script",
           "attr": "src",
+          "val": "assets/js/wejscie.js?v=bca815f5"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
           "val": "assets/js/analytics.js?v=d0c6c610"
         },
         {
@@ -14696,6 +15098,13 @@
         }
       ],
       "scripts": [
+        {
+          "src": "assets/js/wejscie.js?v=bca815f5",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
         {
           "src": "assets/js/analytics.js?v=d0c6c610",
           "defer": true,
@@ -14979,6 +15388,11 @@
         {
           "tag": "script",
           "attr": "src",
+          "val": "assets/js/wejscie.js?v=bca815f5"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
           "val": "assets/js/analytics.js?v=d0c6c610"
         },
         {
@@ -15078,6 +15492,18 @@
           "name": "twitter:card",
           "property": null,
           "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Integracja, automat czy nowy system? Porównanie | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Cztery sposoby na przepisywanie danych między systemami: kiedy każdy ma sens, gdzie się kończy, co robi po aktualizacji. Umów bezpłatną konsultację."
         }
       ],
       "links": [
@@ -16099,7 +16525,7 @@
           "text": "REVAGY"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "dla-firm.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
@@ -16113,18 +16539,25 @@
           "text": "Agenci AI"
         },
         {
-          "href": "./#integracje",
+          "href": "integracja-systemow.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Integracje"
+          "text": "Integracja systemów"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "produkcja-i-logistyka.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Analityka"
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
         },
         {
           "href": "sprzedaz.html",
@@ -16162,6 +16595,13 @@
           "text": "Logistyka"
         },
         {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
           "href": "./#proces",
           "class": null,
           "dataTrack": null,
@@ -16169,18 +16609,18 @@
           "text": "Jak wdrażamy"
         },
         {
-          "href": "./#pakiety",
+          "href": "jak-wybrac-pierwszy-proces.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Pakiety"
+          "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "./#bezpieczenstwo",
+          "href": "porownanie-rozwiazan.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Bezpieczeństwo"
+          "text": "Porównanie rozwiązań"
         },
         {
           "href": "./#faq",
@@ -16216,6 +16656,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
         },
         {
           "href": "polityka-prywatnosci.html",
@@ -16443,7 +16890,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "dla-firm.html"
         },
         {
           "tag": "a",
@@ -16453,12 +16900,17 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#integracje"
+          "val": "integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
@@ -16488,17 +16940,22 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "./#proces"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#pakiety"
+          "val": "jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#bezpieczenstwo"
+          "val": "porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -16524,6 +16981,11 @@
           "tag": "a",
           "attr": "href",
           "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
         },
         {
           "tag": "a",
@@ -16654,6 +17116,18 @@
           "name": "twitter:card",
           "property": null,
           "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Automatyzacja w produkcji i logistyce: pilot | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Płatny pilot na jednej linii albo zmianie: 14 dni, kryterium sukcesu ustalone przed startem, stała cena. Umów bezpłatną konsultację."
         }
       ],
       "links": [
@@ -17836,7 +18310,7 @@
           "text": "REVAGY"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "dla-firm.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
@@ -17850,18 +18324,25 @@
           "text": "Agenci AI"
         },
         {
-          "href": "./#integracje",
+          "href": "integracja-systemow.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Integracje"
+          "text": "Integracja systemów"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "produkcja-i-logistyka.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Analityka"
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
         },
         {
           "href": "sprzedaz.html",
@@ -17899,6 +18380,13 @@
           "text": "Logistyka"
         },
         {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
           "href": "./#proces",
           "class": null,
           "dataTrack": null,
@@ -17906,18 +18394,18 @@
           "text": "Jak wdrażamy"
         },
         {
-          "href": "./#pakiety",
+          "href": "jak-wybrac-pierwszy-proces.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Pakiety"
+          "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "./#bezpieczenstwo",
+          "href": "porownanie-rozwiazan.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Bezpieczeństwo"
+          "text": "Porównanie rozwiązań"
         },
         {
           "href": "./#faq",
@@ -17953,6 +18441,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
         },
         {
           "href": "polityka-prywatnosci.html",
@@ -18209,7 +18704,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "dla-firm.html"
         },
         {
           "tag": "a",
@@ -18219,12 +18714,17 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#integracje"
+          "val": "integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
@@ -18254,17 +18754,22 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "./#proces"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#pakiety"
+          "val": "jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#bezpieczenstwo"
+          "val": "porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -18290,6 +18795,11 @@
           "tag": "a",
           "attr": "href",
           "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
         },
         {
           "tag": "a",
@@ -18420,6 +18930,18 @@
           "name": "twitter:card",
           "property": null,
           "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Automatyzacja w dziale sprzedaży: leady, oferty, follow-upy | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Zapytania, oferty i przypomnienia o dalszym kroku bez ręcznego przepisywania do CRM. Rozmowa z klientem i cena zostają u Was. Umów bezpłatną konsultację."
         }
       ],
       "links": [
@@ -19652,7 +20174,7 @@
           "text": "REVAGY"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "dla-firm.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
@@ -19666,18 +20188,25 @@
           "text": "Agenci AI"
         },
         {
-          "href": "./#integracje",
+          "href": "integracja-systemow.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Integracje"
+          "text": "Integracja systemów"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "produkcja-i-logistyka.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Analityka"
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
         },
         {
           "href": "sprzedaz.html",
@@ -19715,6 +20244,13 @@
           "text": "Logistyka"
         },
         {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
           "href": "./#proces",
           "class": null,
           "dataTrack": null,
@@ -19722,18 +20258,18 @@
           "text": "Jak wdrażamy"
         },
         {
-          "href": "./#pakiety",
+          "href": "jak-wybrac-pierwszy-proces.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Pakiety"
+          "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "./#bezpieczenstwo",
+          "href": "porownanie-rozwiazan.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Bezpieczeństwo"
+          "text": "Porównanie rozwiązań"
         },
         {
           "href": "./#faq",
@@ -19769,6 +20305,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
         },
         {
           "href": "polityka-prywatnosci.html",
@@ -20030,7 +20573,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "dla-firm.html"
         },
         {
           "tag": "a",
@@ -20040,12 +20583,17 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#integracje"
+          "val": "integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
@@ -20075,17 +20623,22 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "./#proces"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#pakiety"
+          "val": "jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#bezpieczenstwo"
+          "val": "porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -20111,6 +20664,11 @@
           "tag": "a",
           "attr": "href",
           "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
         },
         {
           "tag": "a",
@@ -20241,6 +20799,18 @@
           "name": "twitter:card",
           "property": null,
           "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Wdrożenia automatyzacji: cztery procesy | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Cztery wdrożenia: sytuacja, połączone systemy i wynik w liczbach. Zacznij od bezpłatnej konsultacji jednego procesu."
         }
       ],
       "links": [
@@ -21355,7 +21925,7 @@
           "text": "REVAGY"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "dla-firm.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
@@ -21369,18 +21939,25 @@
           "text": "Agenci AI"
         },
         {
-          "href": "./#integracje",
+          "href": "integracja-systemow.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Integracje"
+          "text": "Integracja systemów"
         },
         {
-          "href": "./#mozliwosci",
+          "href": "produkcja-i-logistyka.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Analityka"
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
         },
         {
           "href": "sprzedaz.html",
@@ -21418,6 +21995,13 @@
           "text": "Logistyka"
         },
         {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
           "href": "./#proces",
           "class": null,
           "dataTrack": null,
@@ -21425,18 +22009,18 @@
           "text": "Jak wdrażamy"
         },
         {
-          "href": "./#pakiety",
+          "href": "jak-wybrac-pierwszy-proces.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Pakiety"
+          "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "./#bezpieczenstwo",
+          "href": "porownanie-rozwiazan.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Bezpieczeństwo"
+          "text": "Porównanie rozwiązań"
         },
         {
           "href": "./#faq",
@@ -21472,6 +22056,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
         },
         {
           "href": "polityka-prywatnosci.html",
@@ -21723,7 +22314,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "dla-firm.html"
         },
         {
           "tag": "a",
@@ -21733,12 +22324,17 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#integracje"
+          "val": "integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#mozliwosci"
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
@@ -21768,17 +22364,22 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "./#proces"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#pakiety"
+          "val": "jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#bezpieczenstwo"
+          "val": "porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -21804,6 +22405,11 @@
           "tag": "a",
           "attr": "href",
           "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
         },
         {
           "tag": "a",
@@ -21854,7 +22460,10 @@
     "index.html": {
       "types": [
         "Organization",
-        "WebSite"
+        "WebSite",
+        "WebPage",
+        "FAQPage",
+        "VideoObject"
       ],
       "organization": {
         "name": "REVAGY",
@@ -21881,7 +22490,8 @@
         "NIP 7441749535",
         "https://www.linkedin.com/company/revagy/",
         "(https://revagy.pl/llms-full.txt)",
-        "tel. +48 504 037 538"
+        "tel. +48 504 037 538",
+        "- Identyfikator encji: https://revagy.pl/#organizacja"
       ],
       "linksMatchSitemap": true
     },
@@ -21890,9 +22500,12 @@
       "minBytes": 5000,
       "maxBytes": 2000000,
       "mustContain": [
-        "NIP 7441749535"
+        "NIP 7441749535",
+        "- Identyfikator encji: https://revagy.pl/#organizacja",
+        "\nAktualizacja: "
       ],
-      "sectionsMatchSitemap": true
+      "sectionsMatchSitemap": true,
+      "faqParity": true
     }
   },
   "mediaBudget": {

@@ -403,6 +403,29 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(subpageTouch.requests[0].body.utm_campaign, 'hr');
     assert.equal(subpageTouch.requests[0].body.landing_path, '/');
     assert.equal(subpageTouch.requests[0].body.company, 'Firma Testowa');
+    // S-04 (T-047): wejście z kampanii przez stronę błędu 404 albo politykę prywatności, potem formularz na stronie głównej.
+    // wejscie.js zapisuje źródło na pierwszej stronie, więc lead dochodzi do CRM z UTM i ścieżką pierwszego wejścia.
+    for (const [wejscie, landing, zrodlo] of [
+      ['/nie/ma/takiej-strony?utm_source=wejscie_404&utm_campaign=kampania_404', '/nie/ma/takiej-strony', 'wejscie_404'],
+      ['/polityka-prywatnosci.html?utm_source=wejscie_polityka&utm_campaign=kampania_polityka', '/polityka-prywatnosci.html', 'wejscie_polityka'],
+    ]) {
+      const t = await setup();
+      t.state.code = 202;
+      t.state.data = { ok: true, lead_id: leadId };
+      await t.page.goto(harness.tlsBase + wejscie);
+      await t.page.waitForFunction(() => Boolean(sessionStorage.getItem('fg_first_touch')));
+      await t.page.goto(harness.tlsBase + '/#kontakt');
+      await t.page.locator('#kontakt-name').fill('Osoba Testowa');
+      await t.page.locator('#kontakt-email').fill('test@example.com');
+      await t.page.locator('#kontakt-company').fill('Firma Testowa');
+      await t.page.locator('#kontakt-topic').selectOption('audyt');
+      await t.page.locator('#kontakt-form [type=submit]').click();
+      await t.page.waitForFunction(() => document.querySelector('#kontakt-form [type=submit]').getAttribute('aria-busy') === 'false');
+      assert.equal(t.requests.length, 1, `${wejscie}: brak wysłanego formularza`);
+      assert.equal(t.requests[0].body.utm_source, zrodlo, `${wejscie}: utm_source`);
+      assert.equal(t.requests[0].body.landing_path, landing, `${wejscie}: landing_path`);
+    }
+    ok('UTM i ścieżka pierwszego wejścia przez stronę 404 i politykę prywatności dochodzą z formularza (wejscie.js, S-04)');
     const privateTab = await setup();
     await privateTab.context.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('Test zablokowanej pamięci'); }; });
     await privateTab.page.goto(harness.tlsBase + '/#kontakt');
@@ -418,14 +441,14 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(privateTab.requests[0].body.message, '');
     ok('brak JavaScript/fetch, błąd ładowania Turnstile + ponowienie z asynchronicznym callbackiem, UTM z podstrony i zablokowana pamięć przeglądarki');
 
-    for (const jsRel of ['public/assets/js/kontakt.js', 'public/assets/js/app.js', 'public/assets/js/analytics.js', 'public/assets/js/clarity.js']) {
+    for (const jsRel of ['public/assets/js/kontakt.js', 'public/assets/js/app.js', 'public/assets/js/wejscie.js', 'public/assets/js/analytics.js', 'public/assets/js/clarity.js']) {
       const jsCode = fs.readFileSync(path.join(root, jsRel), 'utf8');
       const ast = babelParser.parse(jsCode, { sourceType: 'script' });
       const hits = [];
       findForbiddenSyntax(ast.program, jsRel, hits);
       assert.deepEqual(hits, [], `${jsRel}: wykryto niedozwoloną składnię ES2020+: ${hits.join(', ')}`);
     }
-    ok('zgodność składniowa AST app.js, kontakt.js, analytics.js i clarity.js (ES2018 / Safari 13)');
+    ok('zgodność składniowa AST app.js, kontakt.js, wejscie.js, analytics.js i clarity.js (ES2018 / Safari 13)');
 
     const challengeErr = await setup();
     await challengeErr.context.addInitScript(() => { window.__failTurnstileErrorCallback = true; });

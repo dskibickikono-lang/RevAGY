@@ -5,6 +5,7 @@
 // wdrożenia u klienta (BEZPIECZENSTWO.wdrozenieUKlienta). Opis wdrożenia pochodzi z innego działu (stan-zalogi, D-034),
 // z treścią i liczbami jak na /wdrozenia.html. Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
 import OpisWdrozenia from '../components/OpisWdrozenia.astro';
@@ -48,11 +49,7 @@ const pytania = [
   opis="Faktury kosztowe, przypomnienia o należnościach i uzgodnienia z bankiem bez ręcznego przepisywania. Akceptacja i wyjątki zostają u Was. Umów bezpłatną konsultację."
   okruszek="Finanse"
   aktualizacja={aktualizacja}
-  usluga={{
-    nazwa: 'Automatyzacja procesów w dziale finansów',
-    opis: 'Automatyzacja obiegu faktur kosztowych, przypomnień o należnościach i uzgodnień z bankiem. Dane trafiają do programu księgowego bez przepisywania, a akceptacja i wyjątki zostają po stronie klienta.',
-    rodzaj: 'Automatyzacja procesów',
-  }}
+  usluga={usluga('finanse.html')}
   pytania={pytania}
   film="finanse"
 >

@@ -119,6 +119,21 @@ test('compare-home: baza z git show <REVAGY_BAZA_REF>:tools/baseline/index.html'
   assert.equal(z.kod, 0, z.err);
 });
 
+test('compare-home: wskazana baza, której nie da się wczytać, to kod 1 bez cichego użycia index.baza.html (T-03)', () => {
+  const { repo, distDir } = repoZMigawka(MALA);
+  // plik lokalny istnieje i jest identyczny z migawką — przed T-03 porównanie po cichu kończyło się na nim kodem 0
+  zapisz(repo, 'tools/baseline/index.baza.html', MALA);
+  for (const [env, wzor] of [
+    [{ GITHUB_BASE_REF: 'nie-ma-takiej-galezi' }, /BŁĄD: .*git fetch/s],
+    [{ REVAGY_BAZA_REF: 'nie-ma-takiego-refa' }, /BŁĄD: .*REVAGY_BAZA_REF/s],
+    [{ REVAGY_BAZA_PLIK: path.join(repo, 'nie-ma.html') }, /BŁĄD: .*REVAGY_BAZA_PLIK/s],
+  ]) {
+    const r = compareHome(repo, [`--dist=${distDir}`], env);
+    assert.equal(r.kod, 1, `${JSON.stringify(env)}: ${r.out}${r.err}`);
+    assert.match(r.err, wzor);
+  }
+});
+
 test('porownanie: dodany odnośnik, zmieniony atrybut i usunięty akapit', () => {
   const baza = MALA.replace('</h2>', '</h2><p>Usuń mnie</p>');
   const nowa = MALA

@@ -3,6 +3,7 @@
 // Nagłówek i stopka to kopia znaczników strony głównej z BaseLayout.astro (pełne menu,
 // menu mobilne, pełna stopka). Pozycje menu i stopki prowadzą do sekcji strony głównej (./#sekcja),
 // z wyjątkiem „Sprzedaż” (sprzedaz.html, T-032), „Finanse” (finanse.html, T-021) i „Kadry i płace” (kadry-i-place.html, T-034).
+// Stopka (T-047, L7): te same kolumny co na stronie głównej — podstrony ofertowe, poradniki i profil LinkedIn (D-011).
 // Adres kanoniczny, dane do udostępnień i dane strukturalne powstają z właściwości,
 // więc strona nie wpisuje ich ręcznie.
 import { MARKA, jsonDoSkryptu } from '../config/marka.mjs';
@@ -127,6 +128,8 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={tytul}>
+<meta name="twitter:description" content={opis}>
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -219,7 +222,7 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
       </div>
       <nav aria-label="Rozwiązania">
         <h4 aria-level="2">Rozwiązania</h4>
-        <a href="./#mozliwosci">Automatyzacja procesów</a><a href="./#mozliwosci">Agenci AI</a><a href="./#integracje">Integracje</a><a href="./#mozliwosci">Analityka</a>
+        <a href="dla-firm.html">Automatyzacja procesów</a><a href="./#mozliwosci">Agenci AI</a><a href="integracja-systemow.html">Integracja systemów</a><a href="produkcja-i-logistyka.html">Produkcja i logistyka</a><a href="dane-i-bezpieczenstwo.html">Dane i bezpieczeństwo</a>
       </nav>
       <nav aria-label="Dla działów">
         <h4 aria-level="2">Dla działów</h4>
@@ -227,11 +230,11 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
       </nav>
       <nav aria-label="Firma">
         <h4 aria-level="2">Firma</h4>
-        <a href="./#proces">Jak wdrażamy</a><a href="./#pakiety">Pakiety</a><a href="./#bezpieczenstwo">Bezpieczeństwo</a><a href="./#faq">FAQ</a>
+        <a href="wdrozenia.html">Wdrożenia</a><a href="./#proces">Jak wdrażamy</a><a href="jak-wybrac-pierwszy-proces.html">Jak wybrać pierwszy proces</a><a href="porownanie-rozwiazan.html">Porównanie rozwiązań</a><a href="./#faq">FAQ</a>
       </nav>
       <nav aria-label="Kontakt">
         <h4 aria-level="2">Kontakt</h4>
-        <a href="./#kontakt">Umów konsultację</a><a href="mailto:kontakt@revagy.pl">kontakt@revagy.pl</a><a href="tel:+48504037538">+48 504 037 538</a><a href="./#kalkulator">Kalkulator zwrotu</a>
+        <a href="./#kontakt">Umów konsultację</a><a href="mailto:kontakt@revagy.pl">kontakt@revagy.pl</a><a href="tel:+48504037538">+48 504 037 538</a><a href="./#kalkulator">Kalkulator zwrotu</a><a href="https://www.linkedin.com/company/revagy/" rel="me">LinkedIn</a>
       </nav>
     </div>
     <div class="footer-legal">

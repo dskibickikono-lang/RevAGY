@@ -5,6 +5,7 @@
 // Opis wdrożenia to agencja-pracy-umowy (D-034), z treścią i liczbami jak na /wdrozenia.html.
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
 import OpisWdrozenia from '../components/OpisWdrozenia.astro';
@@ -57,11 +58,7 @@ const pytania = [
   opis="Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdza osoba z Waszych kadr. Umów bezpłatną konsultację."
   okruszek="Kadry i płace"
   aktualizacja={aktualizacja}
-  usluga={{
-    nazwa: 'Automatyzacja przepływu danych do kadr i płac',
-    opis: 'Godziny, premie i dane z umów trafiają z arkuszy albo z systemu HR do programu kadrowo-płacowego bez ręcznego wpisywania. Dane przechodzą kontrolę przed zapisem, a wyjątki zatwierdza osoba po stronie klienta.',
-    rodzaj: 'Automatyzacja procesów',
-  }}
+  usluga={usluga('kadry-i-place.html')}
   pytania={pytania}
   film="kadry-i-place"
 >

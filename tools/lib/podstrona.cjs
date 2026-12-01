@@ -155,4 +155,4 @@ function plikiVideoObject(html) {
   return out;
 }
 
-module.exports = { sprawdzPodstrone, widocznePytania, plikiVideoObject, STYL_DOZWOLONY };
+module.exports = { sprawdzPodstrone, widocznePytania, porownajPytania, plikiVideoObject, STYL_DOZWOLONY };

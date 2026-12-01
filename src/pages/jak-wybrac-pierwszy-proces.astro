@@ -4,6 +4,7 @@
 // Liczby w sekcji „rachunek” są poglądowe i tak opisane w tekście.
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import { usluga } from '../data/uslugi.mjs';
 import Pytania from '../components/Pytania.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 
@@ -40,10 +41,7 @@ const pytania = [
   opis="Kryteria wyboru pierwszego procesu, pomiar stanu wyjściowego przed startem i co przygotować. Umów bezpłatną konsultację jednego procesu."
   okruszek="Jak wybrać pierwszy proces"
   aktualizacja={aktualizacja}
-  usluga={{
-    nazwa: 'Konsultacja jednego procesu',
-    opis: 'Bezpłatna konsultacja jednego procesu, 25 minut. Po niej jednostronicowa karta procesu z metryką bazową, możliwą drogą łączenia i zakresem pierwszego kroku, która zostaje u klienta.',
-  }}
+  usluga={usluga('jak-wybrac-pierwszy-proces.html')}
   pytania={pytania}
 >
 <main id="start">

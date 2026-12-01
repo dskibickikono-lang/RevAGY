@@ -1,14 +1,71 @@
 ---
+// Strona główna. Optymalizacja SEO i AEO bez zmiany wyglądu (T-047): tytuł i opis pod frazy oferty,
+// graf danych strukturalnych z tych samych danych, które strona pokazuje (pytania FAQ, katalog ofert, film),
+// opisy filmów dla czytników ekranu, poglądowe makiety oznaczone data-llms-ignore (poza llms-full.txt).
+// Każda zmiana wypisanego HTML wymaga aktualizacji migawki i listy zmian (tools/baseline, tools/etapy).
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Pytania from '../components/Pytania.astro';
 import { TURNSTILE_SITEKEY, KONTAKT_NOTICE } from '../config/kontakt';
 import { zasob } from '../config/zasoby.mjs';
+import { MARKA, grafStronyGlownej } from '../config/marka.mjs';
+import { FILMY_GLOWNEJ, videoObject } from '../config/filmy.mjs';
+import { USLUGI, KATALOG_OFERT } from '../data/uslugi.mjs';
+import { sprawdzDate } from '../config/podstrony.mjs';
+
+// Data ostatniej zmiany treści strony głównej (WebPage.dateModified i <lastmod> w sitemap.xml). Bez new Date().
+const aktualizacja = sprawdzDate('2026-11-30', 'aktualizacja');
+const tytul = 'Automatyzacja procesów i agenci AI dla firm B2B | REVAGY';
+const opis = 'Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja.';
+
+// Jedno źródło pytań: sekcja #faq (<Pytania>) i FAQPage w danych strukturalnych.
+// Odnośnik pod odpowiedzią nie trafia do FAQPage (tylko tekst odpowiedzi).
+const pytania = [
+  {
+    pytanie: 'Od czego zacząć, jeśli nigdy nie automatyzowaliśmy?',
+    odpowiedz: 'Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład wprowadzania zamówień albo faktur kosztowych. Audyt pokaże, który z Waszych procesów zwróci się najszybciej.',
+    odnosnik: { href: 'jak-wybrac-pierwszy-proces.html', tekst: 'Zobacz, jak wybrać pierwszy proces' },
+  },
+  {
+    pytanie: 'Czy musimy zmieniać CRM albo ERP?',
+    odpowiedz: 'Nie. Pracujemy na obecnych systemach i łączymy je przez API, webhooki lub pliki wymiany. Wymianę systemu doradzamy tylko wtedy, gdy blokuje on integrację.',
+    odnosnik: { href: 'porownanie-rozwiazan.html', tekst: 'Porównaj integrację, automat i wymianę systemu' },
+  },
+  {
+    pytanie: 'Ile trwa wdrożenie?',
+    odpowiedz: 'Pierwsza automatyzacja działa po 14 dniach roboczych od dnia, w którym mamy dostęp do systemów. Wdrożenie dla całego działu to najczęściej 6–10 tygodni, prowadzone w dwutygodniowych sprintach.',
+  },
+  {
+    pytanie: 'Co się dzieje, gdy agent AI się pomyli?',
+    odpowiedz: 'Agent działa w ustalonych granicach. Sprawy niepewne lub powyżej progu trafiają do człowieka. Każde działanie jest zapisane w dzienniku, więc błąd da się odnaleźć i cofnąć.',
+  },
+  {
+    pytanie: 'Gdzie przetwarzane są nasze dane?',
+    odpowiedz: 'Umowę powierzenia przygotowujemy pod Waszą organizację przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane.',
+  },
+  {
+    pytanie: 'Ile kosztuje audyt?',
+    odpowiedz: 'Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Dostajecie po niej jednostronicową kartę procesu. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie.',
+  },
+];
+
+const filmDemo = FILMY_GLOWNEJ['agent-demo'];
+const graf = grafStronyGlownej({
+  tytul,
+  nazwa: 'Automatyzacja procesów i agenci AI dla firm B2B',
+  opis,
+  aktualizacja,
+  pytania,
+  uslugi: KATALOG_OFERT.map((plik) => ({ plik, ...USLUGI[plik] })),
+  wideo: videoObject(filmDemo, MARKA.url, MARKA.url, { id: `${MARKA.url}#film-agent-demo`, idStrony: `${MARKA.url}#glowna` }),
+});
 ---
 <BaseLayout
-  title="REVAGY — automatyzacja i AI dla firm B2B"
-  description="REVAGY automatyzuje procesy i wdraża AI w firmach B2B: sprzedaż, finanse, obsługa klienta i operacje. Zacznij od bezpłatnej konsultacji jednego procesu."
+  title={tytul}
+  description={opis}
   canonical="https://revagy.pl/"
   variant="home"
   hasForm={Boolean(TURNSTILE_SITEKEY)}
+  graf={graf}
 >
 <main id="start">
 
@@ -16,7 +73,7 @@ import { zasob } from '../config/zasoby.mjs';
   <section class="hero-outer">
     <div class="hero" data-hero>
       <div class="hero-media" data-parallax>
-        <video class="hero-video" id="hero-video" data-autoplay muted loop playsinline preload="metadata" poster={zasob('assets/video/hero-flow.jpg')}>
+        <video class="hero-video" id="hero-video" aria-label={FILMY_GLOWNEJ['hero-flow'].etykieta} data-autoplay muted loop playsinline preload="metadata" poster={zasob('assets/video/hero-flow.jpg')}>
           <source src={zasob('assets/video/hero-flow.webm')} type="video/webm">
           <source src={zasob('assets/video/hero-flow.mp4')} type="video/mp4">
         </video>
@@ -36,7 +93,7 @@ import { zasob } from '../config/zasoby.mjs';
         </div>
       </div>
 
-      <aside class="hero-feed load-in" style="--d:420ms" aria-label="Przykładowy podgląd pracy automatyzacji">
+      <aside class="hero-feed load-in" style="--d:420ms" aria-label="Przykładowy podgląd pracy automatyzacji" data-llms-ignore="true">
         <div class="feed-head"><span class="pulse" aria-hidden="true"></span>Na żywo w Twojej firmie<span class="feed-tag">przykład</span></div>
         <ul class="feed-list" data-feed>
           <li><span class="feed-ico i-doc"></span><span><b>Faktura FV/11/0412</b> odczytana i zaksięgowana</span><time>teraz</time></li>
@@ -136,7 +193,7 @@ import { zasob } from '../config/zasoby.mjs';
       </article>
 
       <article class="card card-video span-7 reveal" style="--d:80ms">
-        <video id="dashboard-video" data-autoplay muted loop playsinline preload="none" poster={zasob('assets/video/dashboard.jpg')}>
+        <video id="dashboard-video" aria-label={FILMY_GLOWNEJ.dashboard.etykieta} data-autoplay muted loop playsinline preload="none" poster={zasob('assets/video/dashboard.jpg')}>
           <source src={zasob('assets/video/dashboard.webm')} type="video/webm">
           <source src={zasob('assets/video/dashboard.mp4')} type="video/mp4">
         </video>
@@ -233,7 +290,7 @@ import { zasob } from '../config/zasoby.mjs';
           </li>
         </ol>
 
-        <div class="story-stage">
+        <div class="story-stage" data-llms-ignore="true">
           <div class="device">
             <div class="device-bar"><span></span><span></span><span></span><em>revagy.app / <b data-story-title>audyt</b></em><i>widok przykładowy</i></div>
             <div class="device-screen">
@@ -361,7 +418,7 @@ import { zasob } from '../config/zasoby.mjs';
       <h2 class="h2">Pracujemy na tym, co już macie</h2>
       <p class="lead">Nie wymieniamy systemów. Łączymy je tak, żeby dane przechodziły między nimi bez udziału ludzi. <a class="link-btn" href="integracja-systemow.html">Zobacz, jak łączymy systemy</a></p>
     </header>
-    <div class="marquee" aria-label="Przykładowe systemy, z którymi integrujemy">
+    <div class="marquee" aria-label="Przykładowe systemy, z którymi integrujemy" data-llms-ignore="true">
       <ul class="marquee-row" data-marquee>
         <li>Pipedrive</li><li>HubSpot</li><li>Salesforce</li><li>Asana</li><li>Slack</li><li>Microsoft 365</li><li>Google Workspace</li><li>n8n</li><li>Make</li><li>Comarch ERP</li><li>SAP</li>
       </ul>
@@ -379,7 +436,7 @@ import { zasob } from '../config/zasoby.mjs';
     </header>
     <div class="film-outer">
       <div class="film" data-scale>
-        <video data-autoplay data-main-video muted loop playsinline preload="none" poster={zasob('assets/video/agent-demo.jpg')} aria-label="Animacja: agent AI obsługuje zapytanie ofertowe">
+        <video data-autoplay data-main-video muted loop playsinline preload="none" poster={zasob('assets/video/agent-demo.jpg')} aria-label={filmDemo.etykieta}>
           <source src={zasob('assets/video/agent-demo.webm')} type="video/webm">
           <source src={zasob('assets/video/agent-demo.mp4')} type="video/mp4">
         </video>
@@ -462,32 +519,7 @@ import { zasob } from '../config/zasoby.mjs';
       <h2 class="h2">Najczęstsze pytania</h2>
       <p class="lead">Nie ma tu Twojego? Zadaj je na konsultacji, jest bezpłatna.</p>
     </header>
-    <div class="faq" data-faq>
-      <div class="qa is-open">
-        <h3><button type="button" aria-expanded="true" aria-controls="qa-1" id="qb-1">Od czego zacząć, jeśli nigdy nie automatyzowaliśmy?<span class="plus" aria-hidden="true"></span></button></h3>
-        <div class="qa-body" id="qa-1" role="region" aria-labelledby="qb-1"><div><p>Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład wprowadzania zamówień albo faktur kosztowych. Audyt pokaże, który z Waszych procesów zwróci się najszybciej.</p></div></div>
-      </div>
-      <div class="qa">
-        <h3><button type="button" aria-expanded="false" aria-controls="qa-2" id="qb-2">Czy musimy zmieniać CRM albo ERP?<span class="plus" aria-hidden="true"></span></button></h3>
-        <div class="qa-body" id="qa-2" role="region" aria-labelledby="qb-2"><div><p>Nie. Pracujemy na obecnych systemach i łączymy je przez API, webhooki lub pliki wymiany. Wymianę systemu doradzamy tylko wtedy, gdy blokuje on integrację.</p></div></div>
-      </div>
-      <div class="qa">
-        <h3><button type="button" aria-expanded="false" aria-controls="qa-3" id="qb-3">Ile trwa wdrożenie?<span class="plus" aria-hidden="true"></span></button></h3>
-        <div class="qa-body" id="qa-3" role="region" aria-labelledby="qb-3"><div><p>Pierwsza automatyzacja działa po 14 dniach roboczych od dnia, w którym mamy dostęp do systemów. Wdrożenie dla całego działu to najczęściej 6–10 tygodni, prowadzone w dwutygodniowych sprintach.</p></div></div>
-      </div>
-      <div class="qa">
-        <h3><button type="button" aria-expanded="false" aria-controls="qa-4" id="qb-4">Co się dzieje, gdy agent AI się pomyli?<span class="plus" aria-hidden="true"></span></button></h3>
-        <div class="qa-body" id="qa-4" role="region" aria-labelledby="qb-4"><div><p>Agent działa w ustalonych granicach. Sprawy niepewne lub powyżej progu trafiają do człowieka. Każde działanie jest zapisane w dzienniku, więc błąd da się odnaleźć i cofnąć.</p></div></div>
-      </div>
-      <div class="qa">
-        <h3><button type="button" aria-expanded="false" aria-controls="qa-5" id="qb-5">Gdzie przetwarzane są nasze dane?<span class="plus" aria-hidden="true"></span></button></h3>
-        <div class="qa-body" id="qa-5" role="region" aria-labelledby="qb-5"><div><p>Umowę powierzenia przygotowujemy pod Waszą organizację przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane.</p></div></div>
-      </div>
-      <div class="qa">
-        <h3><button type="button" aria-expanded="false" aria-controls="qa-6" id="qb-6">Ile kosztuje audyt?<span class="plus" aria-hidden="true"></span></button></h3>
-        <div class="qa-body" id="qa-6" role="region" aria-labelledby="qb-6"><div><p>Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Dostajecie po niej jednostronicową kartę procesu. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie.</p></div></div>
-      </div>
-    </div>
+    <Pytania pytania={pytania} />
   </section>
 
   <!-- CTA -->

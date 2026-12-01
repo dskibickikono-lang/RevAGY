@@ -8,7 +8,13 @@ import { zasob } from '../config/zasoby.mjs';
 // ekranu na poziomie 2, więc po ostatnim h2 w <main> nie ma przeskoku poziomu (T-021). Znacznik h4 zostaje dla
 // stylu .site-footer h4 ze styles.css. Komentarz stoi tutaj, a nie przy stopce, żeby nie zmieniać wypisanego HTML.
 // Pozycje „Sprzedaż” (panel „Dla działów” w menu i kolumna „Dla działów” w stopce) prowadzą do sprzedaz.html (T-032),
-// tak jak „Finanse” do finanse.html (T-021) i „Kadry i płace” do kadry-i-place.html (T-034). Pozostałe pozycje prowadzą do #zastosowania.
+// tak jak „Finanse” do finanse.html (T-021) i „Kadry i płace” do kadry-i-place.html (T-034). Pozostałe pozycje menu prowadzą do #zastosowania.
+// Stopka (T-047, L7): kolumny prowadzą do istniejących podstron ofertowych i poradników zamiast powielonych kotwic,
+// a kolumna „Kontakt” ma profil LinkedIn (D-011, ten sam adres co sameAs). Te same kolumny ma PodstronaLayout.astro.
+// Pasek nawigacji (header) i kotwice sekcji bez zmian.
+// Dane do udostępnień (og:*, twitter:*) czytają tytuł i opis strony z właściwości, więc nie rozjeżdżają się z <title>.
+// wejscie.js (S-04): zapis pierwszego wejścia także na stronie kontaktu, polityce prywatności i stronie 404 — po kontakt.js
+// (na stronach z formularzem kontakt.js jest pierwszym skryptem, tools/validate-dist.cjs), przed analytics.js.
 
 interface Props {
   title: string;
@@ -17,15 +23,17 @@ interface Props {
   robots?: string;
   variant: 'home' | 'subpage' | '404';
   hasForm?: boolean;
+  // Graf danych strukturalnych strony głównej (grafStronyGlownej z src/config/marka.mjs). Bez niego: Organization i WebSite.
+  graf?: Record<string, unknown>;
 }
 
-const { title, description, canonical, robots, variant, hasForm = false } = Astro.props;
+const { title, description, canonical, robots, variant, hasForm = false, graf } = Astro.props;
 const isHome = variant === 'home';
 const is404 = variant === '404';
 const base = is404 ? '/' : '';
 const loadKontaktScript = Boolean(hasForm && TURNSTILE_SITEKEY);
 // Dane strukturalne marki tylko na stronie głównej (tam jest kanoniczny opis organizacji)
-const jsonLd = isHome ? jsonDoSkryptu(grafOrganizacji()) : null;
+const jsonLd = isHome ? jsonDoSkryptu(graf ?? grafOrganizacji()) : null;
 ---
 <!doctype html>
 <html lang="pl">
@@ -43,12 +51,14 @@ const jsonLd = isHome ? jsonDoSkryptu(grafOrganizacji()) : null;
     <meta property="og:site_name" content="REVAGY">
     <meta property="og:locale" content="pl_PL">
     <meta property="og:url" content="https://revagy.pl/">
-    <meta property="og:title" content="REVAGY — procesy, które robią się same">
-    <meta property="og:description" content="Automatyzacja procesów i wdrożenia AI dla firm B2B. Łączymy CRM, ERP i skrzynki w jeden obieg.">
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
     <meta property="og:image" content="https://revagy.pl/assets/img/og.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content={title}>
+    <meta name="twitter:description" content={description}>
   </>
 )}
 <link rel="icon" href={`${base}favicon.ico`} sizes="32x32">
@@ -177,7 +187,7 @@ const jsonLd = isHome ? jsonDoSkryptu(grafOrganizacji()) : null;
       </div>
       <nav aria-label="Rozwiązania">
         <h4 aria-level="2">Rozwiązania</h4>
-        <a href="#mozliwosci">Automatyzacja procesów</a><a href="#mozliwosci">Agenci AI</a><a href="#integracje">Integracje</a><a href="#mozliwosci">Analityka</a>
+        <a href="dla-firm.html">Automatyzacja procesów</a><a href="#mozliwosci">Agenci AI</a><a href="integracja-systemow.html">Integracja systemów</a><a href="produkcja-i-logistyka.html">Produkcja i logistyka</a><a href="dane-i-bezpieczenstwo.html">Dane i bezpieczeństwo</a>
       </nav>
       <nav aria-label="Dla działów">
         <h4 aria-level="2">Dla działów</h4>
@@ -185,11 +195,11 @@ const jsonLd = isHome ? jsonDoSkryptu(grafOrganizacji()) : null;
       </nav>
       <nav aria-label="Firma">
         <h4 aria-level="2">Firma</h4>
-        <a href="#proces">Jak wdrażamy</a><a href="#pakiety">Pakiety</a><a href="#bezpieczenstwo">Bezpieczeństwo</a><a href="#faq">FAQ</a>
+        <a href="wdrozenia.html">Wdrożenia</a><a href="#proces">Jak wdrażamy</a><a href="jak-wybrac-pierwszy-proces.html">Jak wybrać pierwszy proces</a><a href="porownanie-rozwiazan.html">Porównanie rozwiązań</a><a href="#faq">FAQ</a>
       </nav>
       <nav aria-label="Kontakt">
         <h4 aria-level="2">Kontakt</h4>
-        <a href="#kontakt">Umów konsultację</a><a href="mailto:kontakt@revagy.pl">kontakt@revagy.pl</a><a href="tel:+48504037538">+48 504 037 538</a><a href="#kalkulator">Kalkulator zwrotu</a>
+        <a href="#kontakt">Umów konsultację</a><a href="mailto:kontakt@revagy.pl">kontakt@revagy.pl</a><a href="tel:+48504037538">+48 504 037 538</a><a href="#kalkulator">Kalkulator zwrotu</a><a href="https://www.linkedin.com/company/revagy/" rel="me">LinkedIn</a>
       </nav>
     </div>
     <div class="footer-legal">
@@ -213,6 +223,7 @@ const jsonLd = isHome ? jsonDoSkryptu(grafOrganizacji()) : null;
 )}
 
 {loadKontaktScript && <script is:inline src={`${base}${zasob('assets/js/kontakt.js')}`} defer></script>}
+{!isHome && <script is:inline src={`${base}${zasob('assets/js/wejscie.js')}`} defer></script>}
 {isHome && <script is:inline src={zasob('assets/js/app.js')} defer></script>}
 <script is:inline src={`${base}${zasob('assets/js/analytics.js')}`} defer></script>
 <Clarity base={base} />
