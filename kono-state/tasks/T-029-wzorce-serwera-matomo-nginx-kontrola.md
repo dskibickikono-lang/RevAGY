@@ -3,9 +3,9 @@ id: T-029
 title: "Etap 2 po audycie kodu: panel Matomo za hasłem, kopia Matomo, runbook bez danych hosta, test nginx w CI, kontrola produkcji"
 channel: pm-local
 requested_by: owner
-status: zmergowane
+status: wdrozone
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-01
 branch: skibiai/magical-mccarthy-unmqyo
 base: main (scalony do gałęzi bez rebase)
 depends_on: T-028 (audyt kodu)
@@ -60,4 +60,10 @@ D-02, D-03, D-04, D-06, D-12, D-13, D-17. Repo dostaje wzorce i testy. **Na serw
 
 ## Stan
 
-Wszystkie zgody na kroki serwerowe udzielone przez właściciela 22.11.2026 z warunkami bezpieczeństwa. PR #40 scalony do main (commit 7b6fc4c). Karta zamknięta.
+Wszystkie zgody na kroki serwerowe udzielone przez właściciela 22.11.2026 oraz ponownie 01.12.2026. PR #40 scalony do main (`7b6fc4c`). Karta wdrożona na serwerze 01.12.2026 (wydanie `T-050`):
+
+- Vhost `/etc/nginx/sites-available/revagy.pl.conf` zaktualizowany z backupem (`revagy.pl.conf.bak-20261201T004759Z`), po sprawdzeniu `/etc/nginx/revagy-logi.htpasswd` i `nginx -t` + `reload`: `https://stats.revagy.pl/` zwraca `401`, `/matomo.js` i `/matomo.php` zwracają `200`.
+- Zainstalowano `/usr/local/bin/revagy-matomo-kopia.sh` (`0750`) i `/etc/cron.d/revagy-matomo-kopia` (`17 3 * * *`).
+- Pierwsza kopia testowa: `/var/backups/revagy-matomo/matomo-20261201T004817Z.sql.gz` (`1 289 740 B` nieskompresowane, `369 839 B` `.sql.gz`).
+- Próba odtworzenia w tymczasowym kontenerze `mariadb:11.4` (01.12.2026): **`111`** wizyt, data ostatniej wizyty **`2026-11-30 20:03:26`** (kontener testowy usunięty po sprawdzeniu).
+- Do decyzji właściciela pozostaje wyłącznie replikacja `/var/backups/revagy-matomo/` poza serwer. Karta zamknięta.

@@ -5,7 +5,7 @@
 - Przy kilku sesjach naraz dwie karty mogą dostać ten sam numer. Wtedy zmienia numer karta scalona później,
   a w jej treści zostaje zdanie, pod jakim numerem występuje w starszych PR i commitach.
 
-## Stan na 30.11.2026
+## Stan na 01.12.2026
 
 Statusy: `w-toku` = PR otwarty, niescalony; `zmergowane` = PR scalony do main; `wdrozone` = karta ma dowód wydania na produkcję. W nawiasie SHA merge’a.
 
@@ -39,7 +39,7 @@ Statusy: `w-toku` = PR otwarty, niescalony; `zmergowane` = PR scalony do main; `
 | T-026 | Audyt designu i identyfikacji | zmergowane | #32 (2cd36d0), #34 (ccc9b71), #38 (a653e8a), #43 (db6ce54) | Założona jako T-024. D-050 wpisane. Karta zamknięta |
 | T-027 | astro.config: adres bazowy i schemat zmiennej | zmergowane | #37 (da8d1ae) |  |
 | T-028 | Audyt kodu strony | zmergowane | #35 (3e87a2e) | W PR #35 i #37 oraz w commitach występuje jako T-025 |
-| T-029 | Etap 2 po audycie kodu: Matomo, nginx, kontrola produkcji | zmergowane | #40 (7b6fc4c), #43 (db6ce54) | Kroki serwerowe czekają na wdrożenie na VPS. Karta zamknięta |
+| T-029 | Etap 2 po audycie kodu: Matomo, nginx, kontrola produkcji | wdrozone | #40 (7b6fc4c), #43 (db6ce54) | Vhost (Basic Auth Matomo) i cron kopii wdrożone 01.12.2026 (T-050); próba odtworzenia: 111 wizyt |
 | T-030 | Etap 3 po audycie kodu: skrót treści w adresach zasobów | zmergowane | #40 (7b6fc4c), #43 (db6ce54) | Karta zamknięta |
 | T-031 | Etap 5 po audycie kodu: formularz, dostępność, testy | zmergowane | #40 (7b6fc4c), #43 (db6ce54) | Karta zamknięta |
 | T-032 | Etap 9: sprzedaż | zmergowane | #41 (6a2efde), #45 (9173c09) | W pierwszych commitach jako T-027. Wszystkie 11 decyzji zamknięte 23.11.2026 w PR #45. D-053 wpisane. Karta zamknięta |
@@ -57,6 +57,7 @@ Statusy: `w-toku` = PR otwarty, niescalony; `zmergowane` = PR scalony do main; `
 | T-044 | Wydanie f81e13f na revagy.pl (PR #58, PR #59 — F7 i F8) | wdrozone | #60 (cc0e04c) | Wydanie 29.11.2026, 76/76 plików zgodne z manifestem, kontrola produkcji zielona |
 | T-045 | Wydajność strony głównej (LCP/TBT), WCAG (pauza pulpitu i kontrast), agent-demo POLPAK | wdrozone | #61 (85d0f66) | D-057; wydanie 85d0f66 (T-046) |
 | T-046 | Wydanie 85d0f66 na revagy.pl (PR #61 — T-045) | wdrozone |  | Wydanie 29.11.2026, 76/76 plików zgodne z manifestem, kontrola produkcji zielona |
-| T-047 | SEO i AEO strony głównej, llms-full.txt bez dziur, S-04, T-03, T-06, S-09 | w-toku | #63 | D-058; PR #1 programu T-047–T-049 |
-| T-048 | Static Agentic Web: lustra Markdown, JSON i OpenAPI dla agentów, serwer MCP, dynamiczna mapa witryny, Article i ContactPage | w-toku | #64 | PR #2 programu, baza: gałąź T-047 |
-| T-049 | Badanie nazw systemów (D-033) i projekt klastra „Agent AI do firmy” | w-toku |  | PR #3 programu, tylko dokumenty; czeka na decyzje właściciela |
+| T-047 | SEO i AEO strony głównej, llms-full.txt bez dziur, S-04, T-03, T-06, S-09 | wdrozone | #63 (0abdcbc) | D-058; wydanie e2218f0 (T-050) |
+| T-048 | Static Agentic Web: lustra Markdown, JSON i OpenAPI dla agentów, serwer MCP, dynamiczna mapa witryny, Article i ContactPage | wdrozone | #64 (e2218f0) | Wydanie e2218f0 (T-050) |
+| T-049 | Badanie nazw systemów (D-033) i projekt klastra „Agent AI do firmy” | zmergowane | #65 (29feefa) | PR #3 programu, tylko dokumenty; czeka na decyzje właściciela |
+| T-050 | Wydanie e2218f0 na revagy.pl (PR #63, PR #64), vhost nginx i kopia Matomo (T-029) | wdrozone |  | Wydanie 01.12.2026, 95/95 plików zgodnych z manifestem, Matomo 401 + kopia 111 wizyt |
