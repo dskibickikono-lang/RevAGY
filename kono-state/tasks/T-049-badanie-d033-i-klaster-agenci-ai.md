@@ -87,10 +87,10 @@ Pełny kontekst i uzasadnienie opcji: rozdział 5 notatki. Rozstrzygnięcia wła
 
 ## Notatka o lukach w kodzie dla agenta wykonawczego
 
-Przed wdrożeniem kolejnych kart wykonawczych (w szczególności `/agenci-ai.html` i aktualizacji `/sprzedaz.html`) agent musi zaopiekować poniższe braki wykryte w kodzie:
+Przed wdrożeniem kolejnych kart wykonawczych (w szczególności `/agenci-ai.html` i aktualizacji `/sprzedaz.html`) agent musi zaopiekować poniższe elementy:
 
-1. **`src/data/dowody.mjs` (wpisy sprzedaży — `'sprzedaz-oferty'` i `'sprzedaz-crm'`):** zidentyfikowano braki dla wpisów Sprzedaż (oferty i CRM — wszystkie pola są obecnie `null`). Uzupełnij brakujące dane: skalę, metodę pomiaru (`jakMierzone`) oraz szczegóły techniczne (`szczegolyTechniczne` / technologię) po potwierdzeniu z właścicielem.
-2. **Moduł Lead Engine (`D-053`, `D-060`):** wymaga technicznego discovery systemu (moduł zewnętrzny dla HR KONO), a następnie pełnej rejestracji w `tools/rejestr-twierdzen.json` oraz w `src/data/dowody.mjs` z zachowaniem wymogów ujawnienia (`D-055`).
+1. **Moduł Lead Engine (`D-053`, `D-060`) — DISCOVERY ZAKOŃCZONE (01.12.2026):** pełne, zweryfikowane dane produkcyjne z `leads.db` zapisane są w [`kono-state/notes/2026-12-01-discovery-lead-engine-i-sprzedaz.md`](../notes/2026-12-01-discovery-lead-engine-i-sprzedaz.md) (HR KONO / Grupa KONO ze zgodą na jawną publikację i `D-055`; **zero AI w przetwarzaniu** — 100% deterministyczny potok zgodny z `D-060`; od 29.06.2026, ok. 6 700 ogłoszeń/mies., ok. 830 zweryfikowanych leadów/mies. do CRM, 154/159 udanych uruchomień, poniżej 24 h). Agent rejestruje Lead Engine jako nowy wpis `'lead-engine'` w `src/data/dowody.mjs` (wyłącznie kategorie systemów z `D-033`), dodaje potwierdzone wiersze w `tools/rejestr-twierdzen.json` i publikuje sekcję dowodu na `/sprzedaz.html` z `<Ujawnienie />`.
+2. **`src/data/dowody.mjs` (pozostałe wpisy sprzedaży — `'sprzedaz-oferty'` i `'sprzedaz-crm'`):** nadal brak liczb skali i pomiaru dla obu opisów z `src/pages/sprzedaz.astro:209-236` (zostają anonimowe bez pól `skala`/`jakMierzone` do czasu dostarczenia danych; nie mylić `'sprzedaz-crm'` z osobnym porządkowaniem CRM `LE-00` opisanym w sekcji 2 notatki discovery!).
 3. **`src/pages/sprzedaz.astro` (linie 7 i 191):** usuń nieaktualne zdanie o statusie agentów „w pilotażu” (*„a to, co działa w pilotażu, jest tak oznaczone”* — status zdjęty decyzją 5 w `T-032`).
 4. **Pola danych do uzupełnienia zgodnie z decyzjami 5 i 11:**
    - `src/data/bezpieczenstwo.mjs` (`aiNaDanychKlienta`): jednoznaczne oświadczenie, że modele AI nie przetwarzają danych klientów;
