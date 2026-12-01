@@ -45,9 +45,23 @@
     "Airtable",
     "monday.com",
     "ClickUp",
-    "Trello"
+    "Trello",
+    "Signal",
+    "WhatsApp",
+    "Messenger",
+    "OLX",
+    "monitorfirm",
+    "rejestr.io",
+    "OpenAI",
+    "Anthropic",
+    "ChatGPT",
+    "Claude",
+    "Gemini"
   ],
   "odmiany": {
+    "Signal": ["Signalu", "Signalem", "Signala"],
+    "WhatsApp": ["WhatsAppie", "WhatsAppa", "WhatsAppem"],
+    "Messenger": ["Messengerze", "Messengera", "Messengerem"],
     "Symfonia": [
       "Symfonii",
       "Symfonię",

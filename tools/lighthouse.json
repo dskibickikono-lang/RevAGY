@@ -51,6 +51,38 @@
         "accessibility": 95,
         "seo": 100
       }
+    },
+    {
+      "plik": "dane-i-bezpieczenstwo.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "seo": 100
+      }
+    },
+    {
+      "plik": "polityka-prywatnosci.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "seo": 100
+      }
+    },
+    {
+      "plik": "koszt-recznego-przepisywania-danych.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "seo": 100
+      }
+    },
+    {
+      "plik": "ile-kosztuje-audyt-automatyzacji.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "seo": 100
+      }
     }
   ]
 }

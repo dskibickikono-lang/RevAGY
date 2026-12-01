@@ -14,7 +14,7 @@ import { dataSlownie } from '../config/podstrony.mjs';
 import { maWartosc } from '../data/dowody.mjs';
 import { BEZPIECZENSTWO } from '../data/bezpieczenstwo.mjs';
 
-const aktualizacja = '2026-11-21';
+const aktualizacja = '2026-12-01';
 
 const pytania = [
   {
@@ -39,7 +39,7 @@ const pytania = [
     odpowiedz: 'Dziennik przechowuje poprzednią wartość, więc wiadomo, co przywrócić. W kadrach i płacach zapis można wycofać do zamknięcia okresu płacowego, później robi się korektę według procedury Waszych kadr.',
   },
   ...(maWartosc(BEZPIECZENSTWO.aiNaDanychKlienta)
-    ? [{ pytanie: 'Czy integracja korzysta z modeli AI na naszych danych?', odpowiedz: BEZPIECZENSTWO.aiNaDanychKlienta }]
+    ? [{ pytanie: 'Czy integracje i agenci korzystają z modeli AI na naszych danych?', odpowiedz: BEZPIECZENSTWO.aiNaDanychKlienta }]
     : []),
   {
     pytanie: 'Z jakich dostawców korzystacie?',

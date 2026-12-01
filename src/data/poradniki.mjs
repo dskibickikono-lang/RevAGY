@@ -11,7 +11,8 @@ export const PORADNIKI = {
     // i dostęp do bazy danych. Pełne zdania, zwrot „Ty” jak na reszcie strony.
     // Jeśli REVAGY buduje takie automaty, sprawdź też ton sekcji „Droga 2. Automat klikający po ekranie”.
     // null: pytania nie ma na stronie ani w danych strukturalnych FAQPage.
-    odpowiedzAutomatEkranowy: null,
+    // Deklaracja właściciela z 01.12.2026 (D-062, decyzja 11): REVAGY nie dostarcza rozwiązań typu RPA.
+    odpowiedzAutomatEkranowy: 'Nie. REVAGY nie dostarcza rozwiązań typu RPA ani automatów klikających po ekranie. Łączymy systemy wyłącznie przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy — te trzy drogi przetrwają aktualizacje wyglądu programu.',
   },
 };
 

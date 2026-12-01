@@ -7,12 +7,14 @@
 // Każda liczba wpisana w pole wymaga wiersza w tools/rejestr-twierdzen.json.
 
 export const BEZPIECZENSTWO = {
-  // Odpowiedź w pytaniach na stronie: „Czy integracja korzysta z modeli AI na naszych danych?” (D-035).
+  // Odpowiedź w pytaniach na stronie: „Czy integracje i agenci korzystają z modeli AI na naszych danych?” (D-035, D-063).
   // Wpisz pełną odpowiedź: czy integracje i automatyzacje
   // przetwarzają dane klienta modelami AI, a jeśli tak, w jakim zakresie i na jakiej podstawie.
   // Jeśli przenoszenie pól działa bez modeli, odpowiedź ma to mówić wprost.
   // null: pytania nie ma na stronie ani w danych strukturalnych FAQPage.
-  aiNaDanychKlienta: null,
+  // Brzmienie zatwierdzone przez właściciela 01.12.2026 (D-063, korekta D-060): bez obietnic regionu ani retencji
+  // u dostawcy modelu, których nie potwierdzono dla obecnych profili. Ta sama treść w /agenci-ai.html (#dane).
+  aiNaDanychKlienta: 'Lead Engine i integracje oparte na regułach wykonują operacje bez użycia modeli językowych. W agentach konwersacyjnych model przetwarza polecenia oraz dane potrzebne do wykonania uzgodnionego zadania. Zakres danych, dostawców, region przetwarzania, retencję i warunki dotyczące trenowania określamy dla danego wdrożenia.',
 
   // Zdanie po „Jeśli Wasza firma ma własną ankietę, przyślijcie ją.” w sekcji „Czego jeszcze nie publikujemy”.
   // Propozycja brzmienia: 'Odpowiemy na konsultacji albo w dokumentach do umowy.'

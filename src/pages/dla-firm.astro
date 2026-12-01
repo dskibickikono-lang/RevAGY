@@ -9,14 +9,14 @@ import Pytania from '../components/Pytania.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import { OFERTA, maWartosc, zKropka, cenaPakietu } from '../data/oferta.mjs';
 
-const aktualizacja = '2026-11-21';
+const aktualizacja = '2026-12-01';
 
 const jestStart = maWartosc(OFERTA.cenaStartOd);
 const jestScale = maWartosc(OFERTA.cenaScaleOd);
 const jestCena = jestStart || jestScale;
 
 const opis = jestCena
-  ? 'Pakiety Start i Scale z ceną „od”, audyt wliczony we wdrożenie, pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Umów bezpłatną konsultację.'
+  ? 'Pakiety Start i Scale z ceną „od”, audyt wliczony we wdrożenie, pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja.'
   : 'Pakiety Start i Scale, audyt wliczony we wdrożenie, pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Umów bezpłatną konsultację.';
 
 const cenyPakietow = jestStart && jestScale
@@ -36,6 +36,7 @@ const pytania = [
   {
     pytanie: 'Ile to kosztuje?',
     odpowiedz: `Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i w całości wliczamy go we wdrożenie. ${cenyPakietow}`,
+    odnosnik: { href: 'ile-kosztuje-audyt-automatyzacji.html', tekst: 'Ile kosztuje audyt automatyzacji i co w nim jest' },
   },
   {
     pytanie: 'Co jeśli się rozmyślimy?',

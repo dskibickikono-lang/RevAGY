@@ -20,6 +20,22 @@
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap;
   src: url("../fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* Kroje zastępcze z dopasowanymi metrykami (T-051, L6, D-062): do czasu doczytania Onest i Instrument Sans tekst
+   malują lokalne kroje o metrykach Arial (Arial, Liberation Sans, Arimo, Helvetica) przeskalowane do szerokości
+   i wysokości krojów docelowych, więc podmiana kroju nie przesuwa układu. Wartości z pomiaru szerokości polskiej
+   próbki tekstu i metryk ascent/descent w Chromium; gdy żadnego z tych krojów nie ma, działa dalsza część stosu. */
+@font-face { font-family: "Onest Fallback"; font-style: normal; font-weight: 400;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"), local("Helvetica");
+  size-adjust: 105.2%; ascent-override: 92.2%; descent-override: 29.47%; line-gap-override: 0%; }
+@font-face { font-family: "Onest Fallback"; font-style: normal; font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold"), local("Helvetica Bold");
+  size-adjust: 101.77%; ascent-override: 95.31%; descent-override: 30.46%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Sans Fallback"; font-style: normal; font-weight: 400;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"), local("Helvetica");
+  size-adjust: 101.06%; ascent-override: 95.98%; descent-override: 24.74%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Sans Fallback"; font-style: normal; font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold"), local("Helvetica Bold");
+  size-adjust: 98.67%; ascent-override: 98.31%; descent-override: 25.34%; line-gap-override: 0%; }
 
 :root {
   color-scheme: light;
@@ -44,8 +60,8 @@
   --glass-light: rgba(255, 255, 255, .16);
   --ok: #19b77a;
   /* typografia */
-  --font-display: "Onest", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Instrument Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Onest", "Onest Fallback", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Instrument Sans", "Instrument Sans Fallback", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --fs-display: clamp(2.75rem, 6.6vw, 5.75rem);
   --fs-display-2: clamp(2.25rem, 5.2vw, 4.5rem);

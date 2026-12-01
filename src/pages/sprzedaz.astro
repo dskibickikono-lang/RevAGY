@@ -1,13 +1,16 @@
 ---
 // Etap 9 (T-032): podstrona działowa „Sprzedaż”. Trzy procesy w kolejności z menu: kwalifikacja leadów, oferty, follow-upy.
 // Bez nazw własnych systemów, także CRM (D-018, D-033). Automat działa według kryteriów i reguł klienta, a do człowieka
-// trafiają wyjątki i decyzje (spójnie ze stroną główną i /dla-firm.html). Strona nie rozstrzyga, czy dane klienta
-// przetwarzają modele AI (BEZPIECZENSTWO.aiNaDanychKlienta), i nie obiecuje wdrożenia u klienta
-// (BEZPIECZENSTWO.wdrozenieUKlienta).
-// Sekcja #wdrozenie: trzy opisy wdrożeń sprzedażowych, anonimowe (D-034); to, co działa w pilotażu, jest tak oznaczone.
-// Rodzaj firmy przy opisie, nazwa, etykieta powiązania, skala i cytat pochodzą wyłącznie z src/data/dowody.mjs.
+// trafiają wyjątki i decyzje (spójnie ze stroną główną i /dla-firm.html). Oświadczenie o modelach AI jest jedno,
+// w src/data/bezpieczenstwo.mjs (aiNaDanychKlienta, D-063) i na /dane-i-bezpieczenstwo.html; strona nie obiecuje
+// wdrożenia u klienta (BEZPIECZENSTWO.wdrozenieUKlienta).
+// Sekcja #wdrozenie (T-051): cztery opisy wdrożeń sprzedażowych. Pierwszy anonimowy (D-034), trzy kolejne z nazwą spółki
+// Grupy KONO, skalą i metodą pomiaru z discovery produkcyjnego z 01.12.2026 (D-063): Agent Ofert i Agent CRM
+// (KONO Sp. z o.o.) oraz Lead Engine (HR KONO). Zdanie ujawnienia D-055 pod ostatnim opisem.
+// Rodzaj firmy przy opisie, nazwa, etykieta powiązania, skala, „jak mierzone” i cytat pochodzą wyłącznie z src/data/dowody.mjs.
 // Wyjątek: ogólny rodzaj firmy w leadzie sekcji #wdrozenie („firmy usługowej B2B”) to brzmienie z poprawki 1
-// (wiersz sp-wd-trzy-opisy w tools/rejestr-twierdzen.json); pola rodzajFirmy w dowody.mjs zostają null.
+// (wiersz sp-wd-cztery-opisy w tools/rejestr-twierdzen.json); pola rodzajFirmy w dowody.mjs zostają null.
+// Czasy agentów to czasy techniczne z logów: bez porównania z pracą ręczną (D-063).
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
 import { usluga } from '../data/uslugi.mjs';
@@ -18,10 +21,11 @@ import Ujawnienie from '../components/Ujawnienie.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import { wdrozenie, maWartosc } from '../data/dowody.mjs';
 
-const aktualizacja = '2026-11-22';
+const aktualizacja = '2026-12-01';
 const zapytania = wdrozenie('sprzedaz-zapytania');
 const oferty = wdrozenie('sprzedaz-oferty');
 const crm = wdrozenie('sprzedaz-crm');
+const leadEngine = wdrozenie('lead-engine');
 
 const pytania = [
   {
@@ -54,7 +58,7 @@ const pytania = [
 ---
 <PodstronaLayout
   plik="sprzedaz.html"
-  tytul="Automatyzacja w dziale sprzedaży: leady, oferty, follow-upy | REVAGY"
+  tytul="Automatyzacja sprzedaży: leady, oferty, follow-upy | REVAGY"
   opis="Zapytania, oferty i przypomnienia o dalszym kroku bez ręcznego przepisywania do CRM. Rozmowa z klientem i cena zostają u Was. Umów bezpłatną konsultację."
   okruszek="Sprzedaż"
   aktualizacja={aktualizacja}
@@ -188,7 +192,7 @@ const pytania = [
   <section class="section wrap" id="wdrozenie">
     <header class="section-head reveal">
       <h2 class="h2">Wdrożenia w sprzedaży</h2>
-      <p class="lead">Trzy opisy z wdrożeń w zespole handlowym firmy usługowej B2B. Są anonimowe, a to, co działa w pilotażu, jest tak oznaczone. Pozostałe opisy są na stronie <a class="link-btn" href="wdrozenia.html">Wdrożenia</a>.</p>
+      <p class="lead">Cztery opisy z wdrożeń w sprzedaży. Pierwszy, z zespołu handlowego firmy usługowej B2B, jest anonimowy. Trzy kolejne pochodzą ze spółek Grupy KONO: podają nazwę spółki, skalę i to, jak mierzyliśmy liczby. Pozostałe opisy są na stronie <a class="link-btn" href="wdrozenia.html">Wdrożenia</a>.</p>
     </header>
   </section>
 
@@ -217,23 +221,48 @@ const pytania = [
         <li>mapa w kalkulatorze pokazuje podział terenu między handlowców i bieżące zapotrzebowanie klientów ładowane z arkusza</li>
         <li>handlowiec wpisuje w komunikatorze numer NIP, a agent, czyli program w komunikatorze zespołu, pobiera dane firmy z CRM, pyta o brakujące dane i zapisuje w CRM notatkę z parametrami oferty; stawki i warunki podaje handlowiec</li>
         <li>agent nie wysyła niczego klientowi: gotowy PDF wraca do wątku zespołu w komunikatorze, a ofertę klientowi wysyła handlowiec</li>
+        <li>cenę wylicza kod kalkulatora, nie model AI: stawki, marże i rabaty pochodzą wyłącznie z zatwierdzonych danych albo od handlowca</li>
+        <li>plik PDF powstaje lokalnie, a rejestr ofert wiąże handlowca, wersję danych wejściowych i plik PDF z jego sumą kontrolną</li>
       </ul>
+      <p>To moduł Agent Ofert produktu REVAGY Agent AI.</p>
     </OpisWdrozenia>
   </section>
 
   <section class="section section-tight wrap" id="wdrozenie-crm">
     <OpisWdrozenia id="sprzedaz-crm" tytul="Nowy lead i obsługa CRM z komunikatora zespołu">
       {maWartosc(crm.rodzajFirmy) && <p class="autor">{crm.rodzajFirmy}</p>}
-      <p><strong>Co połączyliśmy:</strong> CRM, komunikator zespołu, zapasowy SMS i pulpit czasu reakcji.</p>
+      <p><strong>Co połączyliśmy:</strong> CRM, komunikator zespołu, zapasowy SMS i pulpit czasu reakcji, a do wiadomości głosowych lokalny moduł transkrypcji.</p>
       <p><strong>Wynik:</strong></p>
       <ul class="ticks">
         <li>o nowym leadzie z formularza przypisany handlowiec dostaje wiadomość w komunikatorze, a gdy wysyłka się nie uda, SMS</li>
         <li>pulpit pokazuje czas reakcji handlowców na nowe leady w podziale na źródła leadów i regiony, a co miesiąc powstaje z niego raport</li>
         <li>handlowiec pisze albo nagrywa wiadomość głosową w komunikatorze, a agent zakłada w CRM firmę, osobę, leada albo zadanie z terminem i odpowiada numerem wpisu w CRM</li>
         <li>agent uzupełnia tylko puste pola, a przed założeniem firmy sprawdza ją po numerze NIP</li>
+        <li>wiadomość głosową zamienia na tekst lokalny moduł transkrypcji, zanim agent odczyta polecenie</li>
+        <li>każdy zapis do CRM ma klucz idempotencji, więc powtórzone polecenie nie tworzy duplikatu, a dziennik zapisuje rodzaj operacji, identyfikator wpisu, status, czas i rodzaj błędu</li>
+        <li>uprawnienia handlowca sprawdza kod: zmiana opiekuna wpisu wymaga uprawnień administratora, a operacja na wielu wpisach naraz wymaga podglądu i wyraźnego potwierdzenia</li>
+        <li>komunikator wybrał zespół; obsługa kanału jest oddzielona od operacji w CRM, więc ten sam agent może działać w innym komunikatorze, w czacie na stronie albo w poczcie</li>
+      </ul>
+      <p>To moduł Agent CRM produktu REVAGY Agent AI.</p>
+    </OpisWdrozenia>
+  </section>
+
+  <section class="section section-tight wrap" id="wdrozenie-lead-engine">
+    <OpisWdrozenia id="lead-engine" tytul="Lead Engine: nocny potok leadów z ogłoszeń i rejestrów publicznych">
+      {maWartosc(leadEngine.rodzajFirmy) && <p class="autor">{leadEngine.rodzajFirmy}</p>}
+      <p>Handlowcy sami przeglądali portale z ogłoszeniami i sprawdzali firmy w rejestrach. Przy ok. 220 ogłoszeniach dziennie codzienne przejrzenie całego rynku nie było wykonalne ręcznie.</p>
+      <p><strong>Co połączyliśmy:</strong> publiczny portal ofert pracy, portal ogłoszeń, moduły weryfikacji tożsamości firmy, rejestry publiczne firm (REGON, KRS), CRM i komunikator zespołu.</p>
+      <p><strong>Jak działa:</strong> to potok stałych reguł, bez modeli AI. Każdą decyzję, od dopasowania nazwy firmy po przypisanie handlowca, da się odtworzyć z zapisanej reguły.</p>
+      <p><strong>Wynik:</strong></p>
+      <ul class="ticks">
+        <li>każdej nocy system pobiera nowe ogłoszenia, ustala NIP firmy i uzupełnia dane z rejestrów publicznych, a handlowiec przed 7:00 ma gotowe leady w CRM i poranne podsumowanie w komunikatorze</li>
+        <li>154 z 159 nocnych uruchomień od 29 czerwca 2026 zakończyło się sukcesem, a w listopadzie 30 na 30 dni</li>
+        <li>nazwę firmy z ogłoszenia dopasowuje z uwzględnieniem polskiej odmiany i form prawnych, z progiem pewności 0,85; firma bez potwierdzonego NIP-u nie trafia do CRM, tylko do sekcji ręcznej weryfikacji w podsumowaniu</li>
+        <li>tej samej firmy nie wysyła ponownie przez 30 dni, odrzuca konkurencję według kodów PKD, a istniejącej firmy w CRM nie dubluje: uzupełnia tylko puste pola i nie nadpisuje ręcznych poprawek handlowca</li>
+        <li>region wyznacza z kodu TERC i według niego przypisuje handlowca; przy błędnej mapie regionów system się nie uruchamia, zamiast zgadywać</li>
       </ul>
     </OpisWdrozenia>
-    <Ujawnienie wdrozenia={['sprzedaz-zapytania', 'sprzedaz-oferty', 'sprzedaz-crm']} />
+    <Ujawnienie wdrozenia={['sprzedaz-zapytania', 'sprzedaz-oferty', 'sprzedaz-crm', 'lead-engine']} />
   </section>
 
   <section class="section wrap" id="dane">
