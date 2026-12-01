@@ -2,6 +2,7 @@
 /* tools/indexnow-ping.cjs bez sieci: klucz z public/, adresy z mapy witryny i treść zgłoszenia. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { tmp, zapisz } = require('./pomoc.cjs');
@@ -35,7 +36,12 @@ test('indexnow: zgłoszenie ma host, key, keyLocation i urlList', () => {
 test('indexnow: repozytorium ma ważny klucz, --dry-run obejmuje całą mapę witryny i nie łączy się z siecią', () => {
   const root = path.join(__dirname, '..', '..');
   const klucz = znajdzKlucz(path.join(root, 'public'));
-  const res = spawnSync(process.execPath, [path.join(root, 'tools', 'indexnow-ping.cjs'), '--dry-run'], { cwd: root, encoding: 'utf8' });
+  // Mapa witryny powstaje przy buildzie (T-048): test podaje własną, żeby działał także bez dist/.
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'revagy-indexnow-'));
+  const mapa = path.join(dir, 'sitemap.xml');
+  fs.writeFileSync(mapa, '<urlset><url><loc>https://revagy.pl/</loc><lastmod>2026-11-30</lastmod></url><url><loc>https://revagy.pl/kontakt.html</loc><lastmod>2026-11-21</lastmod></url></urlset>');
+  const res = spawnSync(process.execPath, [path.join(root, 'tools', 'indexnow-ping.cjs'), '--dry-run', `--sitemap=${mapa}`], { cwd: root, encoding: 'utf8' });
+  assert.match(res.stdout, /IndexNow: 2 adresów/);
   assert.equal(res.status, 0, res.stderr);
   assert.match(res.stdout, new RegExp(`"keyLocation": "https://revagy.pl/${klucz}.txt"`));
   assert.match(res.stdout, /nic nie zostało wysłane/);

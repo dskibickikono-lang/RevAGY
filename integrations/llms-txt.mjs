@@ -14,6 +14,10 @@
 //   dostają etykiety trybów, odnośniki śródtekstowe mają pełne adresy (I-07).
 // - Pusty nagłówek po ekstrakcji to błąd builda, a nie wiersz usuwany po fakcie.
 // - Strony z meta robots "noindex" są pomijane.
+// - Lustra Markdown (T-048): dla każdej strony z mapy plik dist/<plik>.md (np. index.html.md, kontakt.html.md)
+//   z nagłówkiem (tytuł, opis, adres, adres lustra, identyfikator encji, data) i tą samą treścią co w llms-full.txt.
+//   Strony wskazują je przez <link rel="alternate" type="text/markdown">. llms.txt ma ich listę oraz listę plików
+//   dla agentów (opcja zasobyAgentow z astro.config.mjs).
 // Bez zależności zewnętrznych: HTML strony jest nasz i przewidywalny, wystarcza własny tokenizer
 // z pełnym rozbiorem atrybutów i obsługą „>” w cudzysłowach (I-03, I-05).
 
@@ -416,7 +420,17 @@ function naglowek(m) {
   ];
 }
 
-export function zbudujLlmsTxt(strony, m = MARKA) {
+// Adres lustra Markdown strony: https://revagy.pl/ → https://revagy.pl/index.html.md
+export function adresLustra(adres, m = MARKA) {
+  return new URL(`${plikDlaAdresu(adres)}.md`, m.url).href;
+}
+
+/**
+ * @param {object[]} strony wynik zbierzStrony
+ * @param {object} m dane marki
+ * @param {{ tytul: string, sciezka: string }[]} zasobyAgentow pliki dla agentów i narzędzi (ścieżki względem MARKA.url)
+ */
+export function zbudujLlmsTxt(strony, m = MARKA, zasobyAgentow = []) {
   const wiersz = (s) => `- [${s.tytul}](${s.adres})${s.opis ? `: ${s.opis}` : ''}`;
   return [
     ...naglowek(m),
@@ -424,6 +438,16 @@ export function zbudujLlmsTxt(strony, m = MARKA) {
     '## Strony',
     '',
     ...strony.filter((s) => !s.opcjonalna).map(wiersz),
+    '',
+    '## Lustra Markdown',
+    '',
+    ...strony.map((s) => `- [${s.tytul}](${adresLustra(s.adres, m)})`),
+    ...(zasobyAgentow.length ? [
+      '',
+      '## Dla agentów i narzędzi',
+      '',
+      ...zasobyAgentow.map((z) => `- [${z.tytul}](${new URL(z.sciezka, m.url).href})`),
+    ] : []),
     '',
     '## Optional',
     '',
@@ -444,16 +468,43 @@ export function zbudujLlmsFull(strony, m = MARKA) {
   return czesci.join('\n');
 }
 
-export default function llmsTxt() {
+// Lustro Markdown jednej strony (T-048): nagłówek z danymi strony i encji, potem treść <main> jak w llms-full.txt
+// (nagłówki treści bez przesunięcia: h1 strony to „##”, bo „#” jest tytułem pliku).
+export function zbudujLustro(s, m = MARKA) {
+  return [
+    `# ${s.tytul}`,
+    '',
+    ...(s.opis ? [`> ${s.opis}`, ''] : []),
+    `- Adres: ${s.adres}`,
+    `- Lustro Markdown: ${adresLustra(s.adres, m)}`,
+    `- Identyfikator encji: ${m.url}#organizacja`,
+    `- Aktualizacja: ${s.aktualizacja}`,
+    `- Pełna treść witryny: ${new URL('llms-full.txt', m.url).href}`,
+    '',
+    '---',
+    '',
+    s.tekst,
+    '',
+  ].join('\n');
+}
+
+/** @param {{ zasobyAgentow?: { tytul: string, sciezka: string }[] }} opcje */
+export default function llmsTxt(opcje = {}) {
   return {
     name: 'revagy-llms-txt',
     hooks: {
       'astro:build:done': ({ dir, logger }) => {
         const distDir = fileURLToPath(dir);
         const strony = zbierzStrony(distDir);
-        fs.writeFileSync(path.join(distDir, 'llms.txt'), zbudujLlmsTxt(strony), { encoding: 'utf8', mode: 0o644 });
-        fs.writeFileSync(path.join(distDir, 'llms-full.txt'), zbudujLlmsFull(strony), { encoding: 'utf8', mode: 0o644 });
-        logger.info(`llms.txt i llms-full.txt: ${strony.length} stron`);
+        const zapisz = (rel, tresc) => fs.writeFileSync(path.join(distDir, rel), tresc, { encoding: 'utf8', mode: 0o644 });
+        zapisz('llms.txt', zbudujLlmsTxt(strony, MARKA, opcje.zasobyAgentow || []));
+        zapisz('llms-full.txt', zbudujLlmsFull(strony));
+        for (const s of strony) {
+          const rel = `${plikDlaAdresu(s.adres)}.md`;
+          fs.mkdirSync(path.dirname(path.join(distDir, rel)), { recursive: true });
+          zapisz(rel, zbudujLustro(s));
+        }
+        logger.info(`llms.txt, llms-full.txt i ${strony.length} luster Markdown`);
       },
     },
   };

@@ -1,4 +1,5 @@
 // Opisy usług do danych strukturalnych (Service) z jednego miejsca (T-047).
+// Poradniki (porownanie-rozwiazan.html, jak-wybrac-pierwszy-proces.html) od T-048 mają węzeł Article, nie Service (L11).
 // Czytają je podstrony (właściwość `usluga` układu PodstronaLayout → węzeł Service z @id <adres>#usluga)
 // oraz strona główna (Organization.hasOfferCatalog → OfferCatalog z tymi samymi węzłami Service),
 // dzięki czemu nazwa i opis usługi są identyczne w obu miejscach grafu encji.
@@ -43,14 +44,6 @@ export const USLUGI = {
     nazwa: 'Automatyzacja procesów w dziale sprzedaży',
     opis: 'Automatyzacja kwalifikacji zapytań, przygotowania ofert i follow-upów. Dane trafiają do CRM bez przepisywania, a rozmowa z klientem, cena i akceptacja oferty zostają w zespole sprzedaży.',
     rodzaj: 'Automatyzacja procesów',
-  },
-  'porownanie-rozwiazan.html': {
-    nazwa: 'Integracja systemów i automatyzacja procesów',
-    opis: 'Łączenie systemów, na których firma już pracuje, przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy, zamiast ręcznego przepisywania danych i wymiany systemów.',
-  },
-  'jak-wybrac-pierwszy-proces.html': {
-    nazwa: 'Konsultacja jednego procesu',
-    opis: 'Bezpłatna konsultacja jednego procesu, 25 minut. Po niej jednostronicowa karta procesu z metryką bazową, możliwą drogą łączenia i zakresem pierwszego kroku, która zostaje u klienta.',
   },
 };
 

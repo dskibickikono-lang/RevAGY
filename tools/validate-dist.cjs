@@ -599,9 +599,21 @@ function checkGeneratedFiles(targetDir, spec, actualMap) {
       for (const b of sprawdzMarkdown(txt, { istnieje: (r) => actualMap.has(r) })) errs.push(`${rel}: ${b}`);
     }
     if (rules.faqParity) errs.push(...sprawdzFaqLlms(rel, txt, targetDir, sitemapUrls));
+    if (rules.json) {
+      try { JSON.parse(txt); } catch (e) { errs.push(`${rel}: niepoprawny JSON (${e.message})`); }
+      if (!txt.endsWith('\n')) errs.push(`${rel}: brak znaku nowej linii na końcu pliku`);
+    }
+    if (rules.lustro) errs.push(...sprawdzLustro(rel, txt, targetDir));
     if (rules.linksMatchSitemap) {
       const links = [...txt.matchAll(/\]\((https:\/\/revagy\.pl\/[^)\s]*)\)/g)].map((m) => m[1]);
-      const pageLinks = links.filter((u) => !u.endsWith('.txt'));
+      const pageLinks = links.filter((u) => !/\.(txt|md|json)$/.test(u));
+      // Lustra Markdown (T-048): dokładnie jedno na każdą stronę z mapy witryny
+      const lustra = links.filter((u) => u.endsWith('.md'));
+      const oczekiwaneLustra = sitemapUrls.map((u) => `${new URL(`${new URL(u).pathname === '/' ? 'index.html' : new URL(u).pathname.slice(1)}.md`, 'https://revagy.pl/').href}`);
+      const brakLustra = oczekiwaneLustra.filter((u) => !lustra.includes(u));
+      const obceLustra = lustra.filter((u) => !oczekiwaneLustra.includes(u));
+      if (brakLustra.length) errs.push(`${rel}: brak luster Markdown: ${brakLustra.join(', ')}`);
+      if (obceLustra.length) errs.push(`${rel}: lustra spoza mapy witryny: ${obceLustra.join(', ')}`);
       const missing = sitemapUrls.filter((u) => !pageLinks.includes(u));
       const extra = pageLinks.filter((u) => !sitemapUrls.includes(u));
       if (missing.length) errs.push(`${rel}: brak stron z sitemapy: ${missing.join(', ')}`);
@@ -762,6 +774,33 @@ function sprawdzGrafGlownej(targetDir, actualMap) {
       if (usluga[pole] !== s[pole]) errs.push(`index.html: OfferCatalog ${rel}: Service.${pole} różni się od węzła na podstronie`);
     }
   }
+  return errs;
+}
+
+// Lustro Markdown strony (dist/<plik>.md, T-048): nagłówek zgodny ze stroną i mapą witryny, pytania FAQ 1:1.
+function sprawdzLustro(rel, txt, targetDir) {
+  const errs = [];
+  const plik = rel.replace(/\.md$/, '');
+  const p = path.join(targetDir, plik);
+  if (!fs.existsSync(p)) return [`${rel}: lustro strony, której nie ma w katalogu (${plik})`];
+  const html = fs.readFileSync(p, 'utf8');
+  const parsed = extractHtmlContract(html);
+  const pole = (nazwa) => ((txt.match(new RegExp(`^- ${nazwa}: (.+)$`, 'm')) || [])[1]) || null;
+  if (pole('Adres') !== parsed.canonical) errs.push(`${rel}: „- Adres:” ${pole('Adres')} różni się od adresu kanonicznego strony ${parsed.canonical}`);
+  const tytul = (txt.match(/^# (.+)$/m) || [])[1];
+  if (tytul !== parsed.title) errs.push(`${rel}: tytuł „${tytul}” różni się od <title> strony`);
+  const sitemapPath = path.join(targetDir, 'sitemap.xml');
+  const sm = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf8') : '';
+  const wpis = [...sm.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod><\/url>/g)].find((m) => m[1] === parsed.canonical);
+  if (!wpis) errs.push(`${rel}: strony ${parsed.canonical} nie ma w sitemap.xml`);
+  else if (pole('Aktualizacja') !== wpis[2]) errs.push(`${rel}: „- Aktualizacja:” ${pole('Aktualizacja')}, a <lastmod> w sitemap.xml ${wpis[2]}`);
+  const lustro = new URL(`${plik}.md`, 'https://revagy.pl/').href;
+  if (pole('Lustro Markdown') !== lustro) errs.push(`${rel}: „- Lustro Markdown:” ${pole('Lustro Markdown')}, oczekiwano ${lustro}`);
+  const link = parsed.links.find((l) => l.rel === 'alternate' && l.type === 'text/markdown');
+  if (!link || link.href !== `${plik}.md`) errs.push(`${plik}: brak <link rel="alternate" type="text/markdown" href="${plik}.md">`);
+  const { widoczne, faq } = pytaniaStrony(html);
+  errs.push(...sprawdzPytaniaLlms(txt, widoczne, `${rel}`));
+  if (faq.length) errs.push(...sprawdzPytaniaLlms(txt, faq, `${rel} (FAQPage)`));
   return errs;
 }
 

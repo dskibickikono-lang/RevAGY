@@ -221,9 +221,10 @@ test('check-tresc CLI: domyślne pliki repozytorium wczytują się bez błędów
   if (!strony.length) { assert.equal(r.kod, 0, r.err); return; }
   assert.equal(r.kod, 1, r.out);
   const bledy = r.err.split('\n').filter((l) => l.startsWith('  - '));
-  // + 3 stałe profile (index.html, kontakt.html, polityka-prywatnosci.html; T-047)
-  assert.equal(bledy.length, strony.length + 3, r.err);
-  for (const b of bledy) assert.match(b, /: brak pliku w /);
+  // strony z podstrony.json + 3 stałe profile (T-047), ich lustra Markdown, llms-full.txt i 6 plików JSON (T-048)
+  const n = strony.length + 3;
+  assert.equal(bledy.length, n + n + 1 + 6, r.err);
+  for (const b of bledy) assert.match(b, /: brak (pliku|lustra Markdown) w /);
 });
 
 test('check-tresc CLI: strona z błędem i strona poprawna', () => {
@@ -317,16 +318,21 @@ test('check-tresc CLI: stałe profile index.html, kontakt.html i polityka-prywat
   const dist = path.join(dir, 'dist');
   zapisz(dir, 'dist/index.html', glowna('<p>Audyt kosztuje 1 990 zł.</p>'));
   zapisz(dir, 'dist/kontakt.html', glowna('<p>Wrócimy z terminem.</p>'));
-  const brak = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`]);
+  const brak = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`, '--tylko-strony']);
   assert.equal(brak.kod, 1, brak.out);
   assert.match(brak.err, /polityka-prywatnosci\.html: brak pliku/);
   zapisz(dir, 'dist/polityka-prywatnosci.html', glowna('<h2>Kto odpowiada</h2><p>Attio</p>'));
-  const ok = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`]);
+  const ok = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`, '--tylko-strony']);
   assert.equal(ok.kod, 0, ok.err);
   assert.match(ok.out, /OK: index\.html \(glowna\)/);
   assert.match(ok.out, /OK: polityka-prywatnosci\.html \(dokument-prawny\)/);
   zapisz(dir, 'dist/kontakt.html', glowna('<p>Napisz, łączymy Pipedrive.</p>'));
-  const zle = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`]);
+  const zle = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`, '--tylko-strony']);
   assert.equal(zle.kod, 1);
   assert.match(zle.err, /kontakt\.html: nazwa własna systemu „Pipedrive”/);
+  // bez --tylko-strony brak lustra i plików JSON to błąd (fail-closed, T-048)
+  const pelna = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`]);
+  assert.equal(pelna.kod, 1);
+  assert.match(pelna.err, /index\.html\.md: brak lustra Markdown/);
+  assert.match(pelna.err, /api-static\/facts\.json: brak pliku/);
 });

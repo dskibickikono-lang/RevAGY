@@ -11,13 +11,20 @@
    - nagłówki i miejsce na film w stanie „kadr” albo „film” (plan 3.8).
    Do tego stałe profile (T-047, S-09, T-06; tools/lib/tresc.cjs): index.html (tryb „glowna”), kontakt.html („kontakt”)
    i polityka-prywatnosci.html („dokument-prawny”). Brak któregoś z tych plików to błąd (fail-closed).
-   --tylko-podstrony pomija stałe profile (testy na niepełnych katalogach).
+   Pliki maszynowe (T-048, tools/lib/tresc-maszynowe.cjs): lustro Markdown każdej sprawdzanej strony (<plik>.md),
+   jej sekcja w llms-full.txt (ten sam tryb co strona) oraz pliki JSON dla agentów (PLIKI_JSON). Brak pliku to błąd.
+   --tylko-podstrony pomija stałe profile i pliki maszynowe, --tylko-strony tylko pliki maszynowe
+   (testy na niepełnych katalogach).
    Pusta lista podstron bez stałych profili: kod 0. Błąd: kod 1. Zły sposób wywołania: kod 2. */
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
 const { sprawdzStrone, sprawdzRejestr, sprawdzWyjatki, sprawdzOdmiany, wszystkieNazwy } = require('./lib/tresc.cjs');
+const { sprawdzMarkdownTresc, sprawdzJsonTresc } = require('./lib/tresc-maszynowe.cjs');
+
+// Pliki JSON dla agentów i narzędzi (integrations/agentic-web.mjs).
+const PLIKI_JSON = ['api-static/facts.json', 'api-static/offerings.json', 'api-static/case-studies.json', '.well-known/agent.json', '.well-known/mcp.json', 'openapi.json'];
 
 // Strony spoza tools/podstrony.json (BaseLayout) i ich tryb kontroli.
 const PROFILE_STALE = [
@@ -77,6 +84,42 @@ function main(argv = process.argv.slice(2)) {
     if (!wynik.length) console.log(`OK: ${s.plik} (${s.tryb})`);
     bledy.push(...wynik.map((b) => `${s.plik}: ${b}`));
   }
+  // Pliki maszynowe (T-048)
+  if (!argv.includes('--tylko-podstrony') && !argv.includes('--tylko-strony')) {
+    const fullPath = path.join(dist, 'llms-full.txt');
+    const sekcje = new Map();
+    if (fs.existsSync(fullPath)) {
+      for (const sekcja of fs.readFileSync(fullPath, 'utf8').split(/^---$/m)) {
+        const m = sekcja.match(/^Adres: (\S+)$/m);
+        if (m) sekcje.set(m[1], sekcja);
+      }
+    } else bledy.push(`llms-full.txt: brak pliku w ${dist}`);
+    for (const s of strony) {
+      const argumenty = { tryb: s.tryb, plikStrony: s.plik, nazwy, frazy, rejestr };
+      const lustro = path.join(dist, `${s.plik}.md`);
+      if (!fs.existsSync(lustro)) bledy.push(`${s.plik}.md: brak lustra Markdown w ${dist}`);
+      else {
+        const w = sprawdzMarkdownTresc({ tekst: fs.readFileSync(lustro, 'utf8'), ...argumenty });
+        if (!w.length) console.log(`OK: ${s.plik}.md (${s.tryb})`);
+        bledy.push(...w.map((b) => `${s.plik}.md: ${b}`));
+      }
+      const adres = s.plik === 'index.html' ? 'https://revagy.pl/' : `https://revagy.pl/${s.plik}`;
+      if (fs.existsSync(fullPath)) {
+        if (!sekcje.has(adres)) bledy.push(`llms-full.txt: brak sekcji strony ${adres}`);
+        else bledy.push(...sprawdzMarkdownTresc({ tekst: sekcje.get(adres), ...argumenty }).map((b) => `llms-full.txt (${s.plik}): ${b}`));
+      }
+    }
+    for (const rel of PLIKI_JSON) {
+      const p = path.join(dist, rel);
+      if (!fs.existsSync(p)) { bledy.push(`${rel}: brak pliku w ${dist}`); continue; }
+      let dane;
+      try { dane = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { bledy.push(`${rel}: niepoprawny JSON (${e.message})`); continue; }
+      const w = sprawdzJsonTresc({ dane, nazwy, frazy, rejestr });
+      if (!w.length) console.log(`OK: ${rel}`);
+      bledy.push(...w.map((b) => `${rel}: ${b}`));
+    }
+  }
+
   for (const o of ostrzezenia) console.log(`OSTRZEŻENIE: ${o}`);
   if (bledy.length) {
     console.error(`BŁĄD: ${bledy.length} problem(ów) w treści stron:`);

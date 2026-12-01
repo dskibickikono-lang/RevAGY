@@ -1,0 +1,830 @@
+// Integracja Astro: po buildzie zapisuje pliki dla agentów AI i narzędzi CLI/IDE (T-048):
+//   dist/api-static/facts.json        — dane firmy, warunki oferty, zasady, kalkulator zwrotu,
+//   dist/api-static/offerings.json    — usługi z podstron, pakiety, ścieżka współpracy, tor produkcja i logistyka,
+//   dist/api-static/case-studies.json — opisy wdrożeń z src/data/dowody.mjs i ujawnienie (D-055),
+//   dist/.well-known/agent.json       — karta agenta w stylu A2A: katalog statyczny tylko do odczytu,
+//   dist/.well-known/mcp.json         — manifest lokalnego serwera MCP (tools/mcp-revagy) i zasobów statycznych,
+//   dist/openapi.json                 — OpenAPI 3.1 dla wszystkich powyższych adresów GET i luster Markdown.
+//
+// Zasady:
+// - Treść pochodzi ze źródeł prawdy strony: src/config/marka.mjs, src/data/*.mjs, gotowe strony w dist/
+//   (dane strukturalne WebPage i Service podstron) oraz zdania przepisane dosłownie ze stron (stałe niżej).
+//   Każde przepisane zdanie ma wskazaną stronę; przy buildzie integracja sprawdza, że nadal jest na tej stronie
+//   (sprawdzCytaty), a testy tools/tests/agentic-web.test.cjs — że jest w src/pages.
+// - Data modyfikacji to największy <lastmod> z dist/sitemap.xml. Bez bieżącego czasu i losowości:
+//   dwa buildy z tych samych źródeł dają identyczne bajty.
+// - Funkcje budujące są czyste i przyjmują dane jako argumenty (domyślnie źródła prawdy), żeby testy
+//   mogły podać własne dane bez builda.
+// Bez zależności zewnętrznych.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { MARKA } from '../src/config/marka.mjs';
+import { DOWODY, maWartosc } from '../src/data/dowody.mjs';
+import { OFERTA, cenaPakietu, zKropka, BEZ_CENY_PILOTA } from '../src/data/oferta.mjs';
+import { dekoduj } from './llms-txt.mjs';
+import { STALE_ROI, WERSJA_PROTOKOLU, obliczRoi, definicjeNarzedzi } from '../tools/mcp-revagy/definicje.mjs';
+
+export const REPOZYTORIUM = 'https://github.com/dskibickikono-lang/RevAGY';
+
+export const PLIKI = {
+  fakty: 'api-static/facts.json',
+  oferta: 'api-static/offerings.json',
+  wdrozenia: 'api-static/case-studies.json',
+  agent: '.well-known/agent.json',
+  mcp: '.well-known/mcp.json',
+  openapi: 'openapi.json',
+};
+
+// Lista plików dla agentów w llms.txt (sekcja „Dla agentów i narzędzi”, integrations/llms-txt.mjs).
+export const ZASOBY_AGENTOW = [
+  { tytul: 'Fakty o firmie i warunki oferty (JSON)', sciezka: PLIKI.fakty },
+  { tytul: 'Usługi, pakiety i tor produkcja i logistyka (JSON)', sciezka: PLIKI.oferta },
+  { tytul: 'Opisy wdrożeń z metodą pomiaru (JSON)', sciezka: PLIKI.wdrozenia },
+  { tytul: 'Opis statycznych adresów (OpenAPI 3.1)', sciezka: PLIKI.openapi },
+  { tytul: 'Karta agenta (katalog tylko do odczytu)', sciezka: PLIKI.agent },
+  { tytul: 'Manifest serwera MCP i zasobów', sciezka: PLIKI.mcp },
+];
+
+const DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+// ——— Zdania ze stron (dosłownie; strona i kotwica wskazują miejsce) ———
+
+// Warunki oferty. „rejestr”: wiersze tools/rejestr-twierdzen.json, które pokrywają liczby w zdaniu.
+export const WARUNKI_OFERTY = [
+  {
+    id: 'konsultacja',
+    nazwa: 'Bezpłatna konsultacja jednego procesu',
+    tekst: 'Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Dostajecie po niej jednostronicową kartę procesu.',
+    strona: 'index.html', kotwica: 'faq',
+    rejestr: ['konsultacja-czas'], decyzje: ['D-019', 'D-023'],
+  },
+  {
+    id: 'audyt',
+    nazwa: 'Płatny audyt procesu',
+    tekst: 'Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł, jest w całości wliczany we wdrożenie i daje 14 dni na rezygnację z pełnym zwrotem.',
+    strona: 'jak-wybrac-pierwszy-proces.html', kotwica: 'dalej',
+    rejestr: ['audyt-czas', 'audyt-cena', 'audyt-zwrot'], decyzje: ['D-019', 'D-028'],
+  },
+  {
+    id: 'pierwsza-automatyzacja',
+    nazwa: 'Pierwsza automatyzacja',
+    tekst: 'Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do systemów.',
+    strona: 'jak-wybrac-pierwszy-proces.html', kotwica: 'dalej',
+    rejestr: ['wdrozenie-czas'], decyzje: ['D-025'],
+  },
+  {
+    id: 'cena-wdrozenia',
+    nazwa: 'Cena wdrożenia po audycie',
+    tekst: 'Cena wdrożenia jest stała: podajemy ją po audycie, przed podpisaniem umowy, i nie rośnie w trakcie prac.',
+    strona: 'kadry-i-place.html', kotwica: 'pytania',
+    rejestr: [], decyzje: ['D-041'],
+  },
+];
+
+// Do kogo kierujemy ofertę — brzmienie ze stron (D-016; D-044: zakres „50–250 osób” jest dziś tylko na stronie kadr i płac).
+export const SEGMENT = {
+  firmy: {
+    zakres: '5–250 osób',
+    tekst: 'Automatyzacja dla firmy od 5 do 250 osób. Zaczynasz od jednego procesu.',
+    strona: 'dla-firm.html', kotwica: 'wstep',
+    rejestr: ['segment-firmy', 'df-segment-od-5-do-250'], decyzje: ['D-016'],
+  },
+  kadryIPlace: {
+    zakres: '50–250 osób',
+    tekst: 'Dla kierownika kadr i płac, dyrektora personalnego i właściciela firmy, która zatrudnia 50–250 osób.',
+    strona: 'kadry-i-place.html', kotwica: 'wstep',
+    rejestr: ['kp-segment-firmy'], decyzje: ['D-044', 'D-045'],
+  },
+  produkcjaILogistyka: {
+    tekst: 'Dla zakładów produkcyjnych i firm logistycznych mamy osobny tor. Zaczyna się od płatnego pilota z kryterium sukcesu ustalonym przed startem, a cenę pakietu podajemy po pilocie.',
+    strona: 'dla-firm.html', kotwica: 'enterprise',
+    rejestr: [], decyzje: ['D-016', 'D-030'],
+  },
+};
+
+export const ZASADY = [
+  {
+    id: 'czlowiek-zatwierdza-wyjatki',
+    nazwa: 'Człowiek zatwierdza wyjątki',
+    tekst: 'Ustalacie progi, powyżej których agent prosi o decyzję: kwota, rabat, nowy kontrahent, nietypowa treść.',
+    strona: 'index.html', kotwica: 'bezpieczenstwo',
+  },
+  {
+    id: 'dziennik-dzialan',
+    nazwa: 'Pełny dziennik działań',
+    tekst: 'Każde działanie automatu ma wpis: co zrobił, na jakich danych i kiedy. Przydaje się przy audycie i reklamacji.',
+    strona: 'index.html', kotwica: 'bezpieczenstwo',
+  },
+];
+
+export const DROGI_LACZENIA = {
+  tekst: 'Są trzy drogi: interfejs API, wymiana plików albo dostęp do bazy danych za zgodą dostawcy.',
+  strona: 'integracja-systemow.html', kotwica: 'drogi',
+  drogi: [
+    { nazwa: 'Interfejs API', kiedy: 'System udostępnia interfejs dla innych programów', warunek: 'Dostęp nadany przez administratora albo dostawcę', ograniczenie: 'Limity zapytań i zmiany wersji po stronie dostawcy' },
+    { nazwa: 'Wymiana plików', kiedy: 'System eksportuje i importuje pliki', warunek: 'Stały format i harmonogram', ograniczenie: 'Dane docierają przy kolejnym przebiegu, nie natychmiast' },
+    { nazwa: 'Dostęp do bazy danych', kiedy: 'Nie ma interfejsu ani eksportu', warunek: 'Pisemna zgoda dostawcy i licencja, która na to pozwala', ograniczenie: 'Tylko odczyt. Zapis wyłącznie drogą wspieraną przez dostawcę' },
+  ],
+};
+
+// Kalkulator ze strony głównej: suwaki i wartości domyślne z src/pages/index.astro (stawka domyślna: D-024),
+// wzór z public/assets/js/app.js. Zgodność pilnuje tools/tests/agentic-web.test.cjs.
+export const KALKULATOR = {
+  strona: 'index.html', kotwica: 'kalkulator',
+  nota: 'Wynik to szacunek, dokładne liczby ustalamy w audycie.',
+  wzorNaStronie: 'Wzór: osoby × godziny × 4,33 tygodnia × udział automatyzacji. Etat liczony jako 160 h miesięcznie.',
+  stale: STALE_ROI,
+  wzor: {
+    godzinyDzis: 'osoby × godziny × 4,33',
+    godzinyOdzyskane: 'godzinyDzis × udzial',
+    godzinyPoWdrozeniu: 'godzinyDzis − godzinyOdzyskane',
+    wartoscRoczna: 'godzinyOdzyskane × stawka × 12',
+    etaty: 'godzinyOdzyskane / 160',
+  },
+  zaokraglenia: {
+    godziny: 'do pełnej godziny',
+    wartoscRoczna: 'do pełnego tysiąca złotych',
+    etaty: 'do jednego miejsca po przecinku',
+  },
+  parametry: {
+    osoby: { etykieta: 'Osoby wykonujące powtarzalne zadania', jednostka: 'osoby', min: 1, max: 60, krok: 1, domyslnie: 8 },
+    godziny: { etykieta: 'Godziny tygodniowo na osobę', jednostka: 'h tygodniowo na osobę', min: 1, max: 30, krok: 1, domyslnie: 6 },
+    stawka: { etykieta: 'Koszt godziny pracy', jednostka: 'zł za godzinę', min: 40, max: 250, krok: 5, domyslnie: 65 },
+    udzial: { etykieta: 'Jaką część tej pracy automatyzujemy', jednostka: 'ułamek', dozwolone: [0.4, 0.6, 0.8], domyslnie: 0.6 },
+  },
+};
+
+// Pakiety ze strony głównej (sekcja #pakiety). Cena Start i Scale: cenaPakietu z src/data/oferta.mjs
+// (dziś „Wycena po audycie”, jak na stronie). Oznaczenia popularności pakietu nie przenosimy.
+export const PAKIETY = {
+  strona: 'index.html', kotwica: 'pakiety',
+  tekst: 'Wycenę podajemy po audycie, bo zależy od liczby procesów i systemów.',
+  szczegoly: { strona: 'dla-firm.html', kotwica: 'pakiety' },
+  modele: ['Wdrożenie', 'Stała opieka'],
+  lista: [
+    {
+      nazwa: 'Start',
+      dlaKogo: 'Dla firm, które chcą sprawdzić automatyzację na jednym procesie.',
+      cenaZOferty: 'cenaStartOd',
+      wdrozenie: ['Audyt jednego obszaru', '1 proces zautomatyzowany od początku do końca', 'Do 3 integracji', 'Szkolenie zespołu'],
+      stalaOpieka: ['Monitoring przepływów w dni robocze', 'Poprawki i drobne zmiany', 'Raport kwartalny', 'Czas reakcji zapisany w umowie'],
+    },
+    {
+      nazwa: 'Scale',
+      dlaKogo: 'Dla zespołów, które chcą zautomatyzować cały dział.',
+      cenaZOferty: 'cenaScaleOd',
+      wdrozenie: ['Audyt działu z mapą procesów', 'Do 5 procesów i agent AI', 'Integracje CRM, ERP i poczty', 'Pulpit zarządczy', 'Sprinty co 2 tygodnie'],
+      stalaOpieka: ['Monitoring przepływów z alertami', 'Rozwój: nowe przepływy co miesiąc', 'Raport miesięczny z liczbami', 'Krótszy czas reakcji, zapisany w umowie', 'Stały opiekun'],
+    },
+    {
+      nazwa: 'Enterprise',
+      dlaKogo: 'Dla organizacji z wieloma spółkami, działami i systemami.',
+      cena: 'Wycena indywidualna',
+      odnosnik: { tekst: 'Pilot dla produkcji i logistyki', strona: 'produkcja-i-logistyka.html' },
+      wdrozenie: ['Audyt całej organizacji', 'Program wdrożeń z kamieniami milowymi', 'Agenci AI na własnych danych', 'Wdrożenie w Waszej chmurze', 'Przegląd bezpieczeństwa'],
+      stalaOpieka: ['Monitoring w zakresie ustalonym w umowie', 'Dedykowany zespół', 'Gwarantowane czasy reakcji w umowie', 'Kwartalny przegląd z zarządem', 'Testy po każdej zmianie systemów'],
+    },
+  ],
+};
+
+// Kolejność współpracy (D-019) ze strony „Dla firm”, sekcja „Cztery kroki od rozmowy do działającej automatyzacji”.
+export const SCIEZKA_WSPOLPRACY = {
+  strona: 'dla-firm.html', kotwica: 'jak-zaczac',
+  naglowek: 'Cztery kroki od rozmowy do działającej automatyzacji',
+  kroki: [
+    { nazwa: 'Konsultacja', tekst: 'Bezpłatna konsultacja jednego procesu trwa 25 minut, a po niej dostajesz jednostronicową kartę procesu, która zostaje u Ciebie.' },
+    { nazwa: 'Audyt', tekst: 'Audyt procesu: 3–5 dni roboczych, 1 990 zł w całości wliczone w cenę wdrożenia i 14 dni na rezygnację z pełnym zwrotem.' },
+    { nazwa: 'Wdrożenie', tekst: 'Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do Twoich systemów.' },
+    { nazwa: 'Opieka', tekst: 'Monitorujemy przepływy po wdrożeniu, a zakres monitoringu i czas reakcji zapisujemy w umowie.' },
+  ],
+};
+
+// Tor produkcja i logistyka: płatny pilot z kryterium sukcesu (D-016, D-030), strona /produkcja-i-logistyka.html.
+// Wiersz „Cena” powstaje z src/data/oferta.mjs tak samo jak na stronie.
+export const PILOT = {
+  strona: 'produkcja-i-logistyka.html', kotwica: 'pilot',
+  tekst: 'W zakładzie produkcyjnym albo magazynie zaczynamy od płatnego pilota na jednej linii albo jednej zmianie. Kryterium sukcesu zapisujemy przed startem, a cena pilota jest stała.',
+  pilot: [
+    { parametr: 'Czas', ustalenie: '14 dni' },
+    { parametr: 'Zakres', ustalenie: 'Jedna linia albo jedna zmiana. Jeden proces, na przykład raport zmianowy albo przepływ danych z hali do systemu ERP.' },
+    { parametr: 'Kryterium sukcesu', ustalenie: 'Ustalone z Wami i zapisane w umowie przed startem.' },
+    { parametr: 'Cena', zOferty: true },
+    { parametr: 'Dane', ustalenie: 'Umowę powierzenia podpisujemy przed startem prac. Integracja dostaje minimalny zakres dostępu.' },
+    { parametr: 'Po pilocie', ustalenie: 'Oceniamy wynik według kryterium. Jeśli chcecie iść dalej, podajemy cenę pakietu.' },
+  ],
+  nieObejmuje: 'więcej niż jednej linii albo zmiany, wymiany systemów, pracy bez dostępu do systemów, których dotyczy proces.',
+  poPilocie: 'Cenę pakietu podajemy po pilocie, gdy znamy wynik i zakres dalszej pracy.',
+};
+
+// ——— Sitemapa i lustra Markdown ———
+
+/** Największy <lastmod> z sitemapy jako RRRR-MM-DD (data z czasem W3C: liczy się dzień). */
+export function najnowszyLastmod(xml) {
+  const daty = [...String(xml).matchAll(/<lastmod>\s*([^<\s]+)\s*<\/lastmod>/g)].map((m) => m[1]);
+  if (!daty.length) throw new Error('agentic-web: sitemap.xml nie zawiera żadnego <lastmod>');
+  const dni = daty.map((d) => {
+    if (!/^\d{4}-\d{2}-\d{2}(T[0-9:.]+(Z|[+-]\d{2}:\d{2})?)?$/.test(d)) {
+      throw new Error(`agentic-web: <lastmod>${d}</lastmod> w sitemap.xml nie ma postaci RRRR-MM-DD`);
+    }
+    return d.slice(0, 10);
+  });
+  return dni.reduce((a, b) => (b > a ? b : a));
+}
+
+/** Adresy <loc> z sitemapy w kolejności pliku. */
+export function adresyZSitemapy(xml) {
+  const adresy = [...String(xml).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
+  if (!adresy.length) throw new Error('agentic-web: sitemap.xml nie zawiera żadnego <loc>');
+  return adresy;
+}
+
+/** Strona X.html → lustro X.html.md; adres katalogu (np. /blog/) → blog/index.html.md; strona główna → index.html.md. */
+export function lustraMarkdown(adresy, bazowy = MARKA.url) {
+  const baza = new URL(bazowy);
+  return adresy.map((adres) => {
+    const u = new URL(adres);
+    if (u.origin !== baza.origin) throw new Error(`agentic-web: adres ${adres} spoza ${baza.origin} (oczekiwano revagy.pl)`);
+    const p = decodeURIComponent(u.pathname).replace(/^\//, '');
+    const strona = p === '' ? 'index.html' : p.endsWith('/') ? `${p}index.html` : p;
+    const plik = `${strona}.md`;
+    return { strona, adres, lustro: new URL(plik, baza).href, plik, uri: `revagy://page/${strona}` };
+  });
+}
+
+// ——— Podstrony z gotowego HTML ———
+
+function znanePodstronyZRepo() {
+  const p = fileURLToPath(new URL('../tools/podstrony.json', import.meta.url));
+  return JSON.parse(fs.readFileSync(p, 'utf8')).strony.map((s) => s.plik);
+}
+
+/**
+ * Tytuł, opis i usługa każdej podstrony z danych strukturalnych gotowej strony (WebPage i Service
+ * z src/layouts/PodstronaLayout.astro). Dzięki temu oferta mówi to samo co strona, bez parsowania .astro.
+ * @param {string} distDir katalog wynikowy builda
+ * @param {string[]} pliki nazwy plików podstron (domyślnie tools/podstrony.json)
+ */
+export function zbierzPodstrony(distDir, pliki = znanePodstronyZRepo()) {
+  return pliki.map((plik) => {
+    const pelna = path.join(distDir, plik);
+    if (!fs.existsSync(pelna)) throw new Error(`agentic-web: brak strony ${plik} w katalogu wynikowym`);
+    const html = fs.readFileSync(pelna, 'utf8');
+    const wezly = [];
+    for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+      let dane;
+      try { dane = JSON.parse(m[1]); } catch (e) { throw new Error(`agentic-web: ${plik}: niepoprawny JSON-LD (${e.message})`); }
+      wezly.push(...(Array.isArray(dane['@graph']) ? dane['@graph'] : [dane]));
+    }
+    const strona = wezly.find((w) => w['@type'] === 'WebPage');
+    const usluga = wezly.find((w) => w['@type'] === 'Service');
+    const artykul = wezly.find((w) => w['@type'] === 'Article');
+    if (!strona) throw new Error(`agentic-web: ${plik}: brak węzła WebPage w danych strukturalnych`);
+    // Podstrona ofertowa ma Service, poradnik ma Article (T-048, L11); inna strona to błąd.
+    if (!usluga && !artykul) throw new Error(`agentic-web: ${plik}: brak węzła Service ani Article w danych strukturalnych`);
+    return {
+      plik,
+      adres: strona.url,
+      tytul: strona.headline,
+      opis: strona.description,
+      okruszek: strona.name,
+      aktualizacja: strona.dateModified,
+      usluga: usluga ? { nazwa: usluga.name, opis: usluga.description } : null,
+      poradnik: Boolean(artykul),
+    };
+  });
+}
+
+// ——— Budowanie obiektów ———
+
+const adresZrodla = (strona, kotwica, m = MARKA) => {
+  const baza = strona === 'index.html' ? m.url : new URL(strona, m.url).href;
+  return kotwica ? `${baza}#${kotwica}` : baza;
+};
+
+const sprawdzDate = (zmodyfikowano) => {
+  if (typeof zmodyfikowano !== 'string' || !DATA.test(zmodyfikowano)) {
+    throw new Error(`agentic-web: data modyfikacji musi mieć postać RRRR-MM-DD (jest: ${JSON.stringify(zmodyfikowano)})`);
+  }
+  return zmodyfikowano;
+};
+
+export function zbudujFakty({
+  zmodyfikowano, marka = MARKA, warunki = WARUNKI_OFERTY, segment = SEGMENT, zasady = ZASADY, drogi = DROGI_LACZENIA, kalkulator = KALKULATOR,
+} = {}) {
+  sprawdzDate(zmodyfikowano);
+  const wpis = ({ strona, kotwica, ...reszta }) => ({ ...reszta, zrodlo: adresZrodla(strona, kotwica, marka) });
+  const domyslne = Object.fromEntries(Object.entries(kalkulator.parametry).map(([k, p]) => [k, p.domyslnie]));
+  return {
+    zmodyfikowano,
+    jezyk: 'pl-PL',
+    zrodlo: marka.url,
+    opis: 'Fakty o REVAGY do odczytu maszynowego. Treść pochodzi ze strony revagy.pl i z tych samych danych, z których powstaje strona; pole „zrodlo” wskazuje miejsce na stronie. Plik powstaje przy budowaniu strony.',
+    firma: {
+      '@id': `${marka.url}#organizacja`,
+      nazwa: marka.nazwa,
+      url: marka.url,
+      opis: marka.opis,
+      kontakt: { email: marka.email, telefon: marka.telefon, telefonCzytelny: marka.telefonCzytelny },
+      daneRejestrowe: { wlasciciel: marka.wlasciciel, nip: marka.nip, regon: marka.regon, adres: marka.adres },
+      rokZalozenia: marka.rokZalozenia,
+      profile: marka.profile,
+      logo: marka.logo,
+      obszarDzialania: 'Polska',
+      tematy: marka.tematy,
+    },
+    segment: Object.fromEntries(Object.entries(segment).map(([k, s]) => [k, wpis(s)])),
+    warunkiOferty: warunki.map(wpis),
+    zasady: zasady.map(wpis),
+    drogiLaczenia: { tekst: drogi.tekst, zrodlo: adresZrodla(drogi.strona, drogi.kotwica, marka), drogi: drogi.drogi },
+    kalkulatorRoi: {
+      zrodlo: adresZrodla(kalkulator.strona, kalkulator.kotwica, marka),
+      nota: kalkulator.nota,
+      wzorNaStronie: kalkulator.wzorNaStronie,
+      wzor: kalkulator.wzor,
+      stale: kalkulator.stale,
+      zaokraglenia: kalkulator.zaokraglenia,
+      parametry: kalkulator.parametry,
+      przykladDomyslny: { wejscie: domyslne, wynik: obliczRoi(domyslne, kalkulator.stale) },
+    },
+  };
+}
+
+export function zbudujOferte({
+  zmodyfikowano, podstrony, marka = MARKA, oferta = OFERTA, pakiety = PAKIETY, sciezka = SCIEZKA_WSPOLPRACY, pilot = PILOT,
+  znanePodstrony = znanePodstronyZRepo(),
+} = {}) {
+  sprawdzDate(zmodyfikowano);
+  if (!Array.isArray(podstrony) || !podstrony.length) {
+    throw new Error('agentic-web: zbudujOferte wymaga argumentu „podstrony” (lista z zbierzPodstrony dla katalogu wynikowego)');
+  }
+  const znane = new Set(znanePodstrony.map((p) => new URL(p, marka.url).href));
+  for (const p of podstrony) {
+    if (!znane.has(p.adres)) throw new Error(`agentic-web: adres ${p.adres} nie występuje w tools/podstrony.json`);
+  }
+  const produkcja = podstrony.find((p) => p.adres === new URL(pilot.strona, marka.url).href);
+  if (!produkcja) throw new Error(`agentic-web: na liście podstron brakuje ${pilot.strona} (tor produkcja i logistyka)`);
+  const cenaPilota = maWartosc(oferta.cenaPilota) ? `Stała: ${zKropka(oferta.cenaPilota)}` : `${BEZ_CENY_PILOTA}.`;
+
+  return {
+    zmodyfikowano,
+    jezyk: 'pl-PL',
+    zrodlo: marka.url,
+    opis: 'Oferta REVAGY do odczytu maszynowego: usługi z podstron, pakiety, ścieżka współpracy i tor produkcja i logistyka. Kwot pakietów nie podajemy: wycenę podajemy po audycie.',
+    uslugi: podstrony.filter((p) => p.usluga).map((p) => ({
+      adres: p.adres,
+      tytul: p.tytul,
+      opis: p.opis,
+      nazwaUslugi: p.usluga.nazwa,
+      opisUslugi: p.usluga.opis,
+      aktualizacja: p.aktualizacja,
+      lustroMarkdown: `${p.adres}.md`,
+    })),
+    poradniki: podstrony.filter((p) => p.poradnik).map((p) => ({
+      adres: p.adres,
+      tytul: p.tytul,
+      opis: p.opis,
+      aktualizacja: p.aktualizacja,
+      lustroMarkdown: `${p.adres}.md`,
+    })),
+    sciezkaWspolpracy: {
+      naglowek: sciezka.naglowek,
+      zrodlo: adresZrodla(sciezka.strona, sciezka.kotwica, marka),
+      kroki: sciezka.kroki,
+    },
+    pakiety: {
+      tekst: pakiety.tekst,
+      zrodlo: adresZrodla(pakiety.strona, pakiety.kotwica, marka),
+      szczegoly: adresZrodla(pakiety.szczegoly.strona, pakiety.szczegoly.kotwica, marka),
+      modele: pakiety.modele,
+      lista: pakiety.lista.map((p) => ({
+        nazwa: p.nazwa,
+        dlaKogo: p.dlaKogo,
+        cena: p.cenaZOferty ? cenaPakietu(oferta[p.cenaZOferty]) : p.cena,
+        ...(p.odnosnik ? { odnosnik: { tekst: p.odnosnik.tekst, adres: adresZrodla(p.odnosnik.strona, null, marka) } } : {}),
+        wdrozenie: p.wdrozenie,
+        stalaOpieka: p.stalaOpieka,
+      })),
+    },
+    torProdukcjaILogistyka: {
+      adres: produkcja.adres,
+      nazwaUslugi: produkcja.usluga.nazwa,
+      opisUslugi: produkcja.usluga.opis,
+      tekst: pilot.tekst,
+      zrodlo: adresZrodla(pilot.strona, pilot.kotwica, marka),
+      pilot: pilot.pilot.map((w) => ({ parametr: w.parametr, ustalenie: w.zOferty ? cenaPilota : w.ustalenie })),
+      nieObejmuje: pilot.nieObejmuje,
+      poPilocie: pilot.poPilocie,
+      lustroMarkdown: `${produkcja.adres}.md`,
+    },
+  };
+}
+
+const POLA_WDROZENIA = ['nazwaSpolki', 'rodzajFirmy', 'etykietaPowiazania', 'skala', 'jakMierzone', 'cytat', 'szczegolyTechniczne'];
+
+/** Opisy wdrożeń wyłącznie z src/data/dowody.mjs; pomija wpisy bez żadnej opublikowanej wartości. */
+export function zbudujWdrozenia({ zmodyfikowano, dowody = DOWODY, marka = MARKA } = {}) {
+  sprawdzDate(zmodyfikowano);
+  const zdanie = maWartosc(dowody.zdanieUjawnienia) ? dowody.zdanieUjawnienia : null;
+  const zGrupy = (w) => maWartosc(w.etykietaPowiazania) && String(w.etykietaPowiazania).includes('Grupa KONO');
+  const wdrozenia = Object.entries(dowody.wdrozenia)
+    .filter(([, w]) => POLA_WDROZENIA.some((p) => maWartosc(w[p])))
+    .map(([id, w]) => ({
+      id,
+      ...Object.fromEntries(POLA_WDROZENIA.map((p) => [p, maWartosc(w[p]) ? w[p] : null])),
+      ujawnienie: zdanie && zGrupy(w) ? zdanie : null,
+    }));
+  return {
+    zmodyfikowano,
+    jezyk: 'pl-PL',
+    zrodlo: new URL('wdrozenia.html', marka.url).href,
+    opis: 'Opisy wdrożeń opublikowane na stronie revagy.pl, wyłącznie z danych wprowadzonych przez właściciela za pisemną zgodą spółek. Pole „jakMierzone” opisuje metodę pomiaru; pole bez wartości oznacza, że opis jej nie podaje.',
+    ujawnienie: wdrozenia.some((w) => w.ujawnienie) ? zdanie : null,
+    wdrozenia,
+  };
+}
+
+const adresPliku = (rel, m = MARKA) => new URL(rel, m.url).href;
+
+export function zbudujKarteAgenta({ zmodyfikowano, lustra = [], marka = MARKA } = {}) {
+  sprawdzDate(zmodyfikowano);
+  const json = ['application/json'];
+  return {
+    zmodyfikowano,
+    name: marka.nazwa,
+    description: `${marka.opis} Ta karta opisuje statyczny katalog danych tylko do odczytu: nie ma punktu końcowego do wysyłania zadań ani wiadomości, a dane pobiera się zwykłym żądaniem GET z adresów podanych w umiejętnościach. Kontakt z firmą: ${marka.email}.`,
+    url: marka.url,
+    provider: { organization: marka.nazwa, url: marka.url },
+    version: zmodyfikowano,
+    documentationUrl: adresPliku(PLIKI.openapi, marka),
+    iconUrl: marka.logo,
+    capabilities: { streaming: false, pushNotifications: false, stateTransitionHistory: false },
+    supportsAuthenticatedExtendedCard: false,
+    defaultInputModes: [],
+    defaultOutputModes: ['application/json', 'text/markdown'],
+    skills: [
+      {
+        id: 'fakty',
+        name: 'Fakty o firmie',
+        description: `Dane firmy, warunki oferty, zasady pracy i kalkulator zwrotu. Odczyt: GET ${adresPliku(PLIKI.fakty, marka)}`,
+        tags: ['fakty', 'firma', 'warunki oferty'],
+        inputModes: [],
+        outputModes: json,
+      },
+      {
+        id: 'oferta',
+        name: 'Oferta',
+        description: `Usługi z podstron, pakiety Start, Scale i Enterprise, ścieżka współpracy i tor produkcja i logistyka. Odczyt: GET ${adresPliku(PLIKI.oferta, marka)}`,
+        tags: ['oferta', 'pakiety', 'usługi'],
+        inputModes: [],
+        outputModes: json,
+      },
+      {
+        id: 'wdrozenia',
+        name: 'Opisy wdrożeń',
+        description: `Opisy wdrożeń ze skalą, metodą pomiaru i ujawnieniem powiązań. Odczyt: GET ${adresPliku(PLIKI.wdrozenia, marka)}`,
+        tags: ['wdrożenia', 'dowody'],
+        inputModes: [],
+        outputModes: json,
+      },
+      {
+        id: 'kalkulator-roi',
+        name: 'Kalkulator zwrotu',
+        description: `Wzór, stałe i zakresy kalkulatora ze strony głównej (pole „kalkulatorRoi” w ${adresPliku(PLIKI.fakty, marka)}). Wynik to szacunek; dokładne liczby ustala audyt. Wyliczenie lokalnie: narzędzie calculate_roi_estimate serwera MCP (${adresPliku(PLIKI.mcp, marka)}).`,
+        tags: ['kalkulator', 'szacunek'],
+        inputModes: [],
+        outputModes: json,
+      },
+      {
+        id: 'lustra-markdown',
+        name: 'Strony w Markdown',
+        description: `Treść stron w Markdown, jeden plik na stronę. Odczyt: GET ${lustra.map((l) => l.lustro).join(', ')}`,
+        tags: ['markdown', 'treść stron'],
+        inputModes: [],
+        outputModes: ['text/markdown'],
+      },
+    ],
+  };
+}
+
+export function zbudujManifestMcp({ zmodyfikowano, lustra = [], marka = MARKA, kalkulator = KALKULATOR } = {}) {
+  sprawdzDate(zmodyfikowano);
+  const narzedzia = definicjeNarzedzi(kalkulator.parametry, lustra.map((l) => l.strona));
+  const api = [
+    { uri: 'revagy://api/facts.json', name: 'facts.json', title: 'Fakty o REVAGY', plik: PLIKI.fakty },
+    { uri: 'revagy://api/offerings.json', name: 'offerings.json', title: 'Oferta REVAGY', plik: PLIKI.oferta },
+    { uri: 'revagy://api/case-studies.json', name: 'case-studies.json', title: 'Opisy wdrożeń', plik: PLIKI.wdrozenia },
+  ];
+  return {
+    zmodyfikowano,
+    name: 'revagy',
+    title: 'REVAGY — fakty, oferta i wdrożenia (tylko do odczytu)',
+    description: 'Lokalny serwer MCP tylko do odczytu i statyczne pliki strony revagy.pl dla narzędzi CLI i IDE. Serwer czyta pliki zbudowanej strony (katalog dist), więc mówi to samo co strona; niczego nie wysyła i nie łączy się z siecią.',
+    version: zmodyfikowano,
+    website: marka.url,
+    readOnly: true,
+    servers: [
+      {
+        name: 'revagy',
+        transport: 'stdio',
+        protocolVersion: WERSJA_PROTOKOLU,
+        command: 'node',
+        args: ['tools/mcp-revagy/server.mjs', '--dist=dist'],
+        cwd: 'katalog główny sklonowanego repozytorium',
+        repository: { url: REPOZYTORIUM, source: 'github', subfolder: 'tools/mcp-revagy' },
+        setup: [`git clone ${REPOZYTORIUM}.git`, 'cd RevAGY', 'npm ci', 'npm run build'],
+        documentation: `${REPOZYTORIUM}/blob/main/tools/mcp-revagy/README.md`,
+        tools: narzedzia.map((t) => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema })),
+        resources: [
+          ...api.map((r) => ({ uri: r.uri, name: r.name, title: r.title, mimeType: 'application/json' })),
+          ...lustra.map((l) => ({ uri: l.uri, name: l.strona, title: `Strona ${l.adres} w Markdown`, mimeType: 'text/markdown' })),
+        ],
+      },
+    ],
+    pageMirrors: lustra.map((l) => ({ page: l.strona, url: l.adres, mirror: l.lustro, file: l.plik, uri: l.uri })),
+    staticResources: [
+      { url: adresPliku('llms.txt', marka), mimeType: 'text/plain', description: 'Spis stron w formacie llms.txt.' },
+      { url: adresPliku('llms-full.txt', marka), mimeType: 'text/plain', description: 'Pełna treść wszystkich stron w jednym pliku.' },
+      ...api.map((r) => ({ url: adresPliku(r.plik, marka), mimeType: 'application/json', description: r.title })),
+      { url: adresPliku(PLIKI.openapi, marka), mimeType: 'application/json', description: 'Opis wszystkich adresów GET w OpenAPI 3.1.' },
+      { url: adresPliku(PLIKI.agent, marka), mimeType: 'application/json', description: 'Karta agenta: katalog statyczny tylko do odczytu.' },
+      { url: adresPliku(PLIKI.mcp, marka), mimeType: 'application/json', description: 'Ten manifest.' },
+      ...lustra.map((l) => ({ url: l.lustro, mimeType: 'text/markdown', description: `Strona ${l.adres} w Markdown.` })),
+    ],
+  };
+}
+
+// ——— OpenAPI 3.1 ———
+
+const S = {
+  tekst: { type: 'string', minLength: 1 },
+  url: { type: 'string', pattern: '^https://' },
+  data: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
+  teksty: { type: 'array', items: { type: 'string', minLength: 1 } },
+  tekstLubNull: { type: ['string', 'null'] },
+};
+const obiekt = (properties, { wymagane = Object.keys(properties), opis } = {}) => ({
+  type: 'object',
+  ...(opis ? { description: opis } : {}),
+  required: wymagane,
+  properties,
+  additionalProperties: false,
+});
+const ref = (n) => ({ $ref: `#/components/schemas/${n}` });
+
+function schematy() {
+  const parametrSuwaka = obiekt({
+    etykieta: S.tekst, jednostka: S.tekst, min: { type: 'number' }, max: { type: 'number' }, krok: { type: 'number' }, domyslnie: { type: 'number' },
+  });
+  const wpisZeZrodlem = obiekt({
+    zakres: S.tekst, tekst: S.tekst, zrodlo: S.url, rejestr: S.teksty, decyzje: { type: 'array', items: { type: 'string', pattern: '^D-\\d{3}$' } },
+  }, { wymagane: ['tekst', 'zrodlo', 'rejestr', 'decyzje'] });
+  const wynikRoi = obiekt({
+    godzinyDzis: { type: 'number' }, godzinyOdzyskane: { type: 'number' }, godzinyPoWdrozeniu: { type: 'number' }, wartoscRoczna: { type: 'number' }, etaty: { type: 'number' },
+  });
+  return {
+    WarunekOferty: obiekt({
+      id: S.tekst, nazwa: S.tekst, tekst: S.tekst, zrodlo: S.url, rejestr: S.teksty, decyzje: { type: 'array', items: { type: 'string', pattern: '^D-\\d{3}$' } },
+    }, { opis: 'Warunek oferty: zdanie ze strony (pole „zrodlo”), wiersze rejestru twierdzeń i decyzje właściciela.' }),
+    WpisSegmentu: wpisZeZrodlem,
+    WynikRoi: wynikRoi,
+    Fakty: obiekt({
+      zmodyfikowano: S.data,
+      jezyk: S.tekst,
+      zrodlo: S.url,
+      opis: S.tekst,
+      firma: obiekt({
+        '@id': S.url, nazwa: S.tekst, url: S.url, opis: S.tekst,
+        kontakt: obiekt({ email: S.tekst, telefon: S.tekst, telefonCzytelny: S.tekst }),
+        daneRejestrowe: obiekt({
+          wlasciciel: S.tekst, nip: S.tekst, regon: S.tekst,
+          adres: obiekt({ ulica: S.tekst, kod: S.tekst, miasto: S.tekst, kraj: S.tekst }),
+        }),
+        rokZalozenia: S.tekst, profile: { type: 'array', items: S.url }, logo: S.url, obszarDzialania: S.tekst, tematy: S.teksty,
+      }),
+      segment: obiekt({ firmy: ref('WpisSegmentu'), kadryIPlace: ref('WpisSegmentu'), produkcjaILogistyka: ref('WpisSegmentu') }),
+      warunkiOferty: { type: 'array', minItems: 1, items: ref('WarunekOferty') },
+      zasady: { type: 'array', items: obiekt({ id: S.tekst, nazwa: S.tekst, tekst: S.tekst, zrodlo: S.url }) },
+      drogiLaczenia: obiekt({
+        tekst: S.tekst, zrodlo: S.url,
+        drogi: { type: 'array', items: obiekt({ nazwa: S.tekst, kiedy: S.tekst, warunek: S.tekst, ograniczenie: S.tekst }) },
+      }),
+      kalkulatorRoi: obiekt({
+        zrodlo: S.url, nota: S.tekst, wzorNaStronie: S.tekst,
+        wzor: obiekt({ godzinyDzis: S.tekst, godzinyOdzyskane: S.tekst, godzinyPoWdrozeniu: S.tekst, wartoscRoczna: S.tekst, etaty: S.tekst }),
+        stale: obiekt({ tygodniWMiesiacu: { type: 'number' }, godzinEtatu: { type: 'number' }, miesiecyWRoku: { type: 'number' } }),
+        zaokraglenia: obiekt({ godziny: S.tekst, wartoscRoczna: S.tekst, etaty: S.tekst }),
+        parametry: obiekt({
+          osoby: parametrSuwaka, godziny: parametrSuwaka, stawka: parametrSuwaka,
+          udzial: obiekt({ etykieta: S.tekst, jednostka: S.tekst, dozwolone: { type: 'array', items: { type: 'number' } }, domyslnie: { type: 'number' } }),
+        }),
+        przykladDomyslny: obiekt({
+          wejscie: obiekt({ osoby: { type: 'number' }, godziny: { type: 'number' }, stawka: { type: 'number' }, udzial: { type: 'number' } }),
+          wynik: ref('WynikRoi'),
+        }),
+      }, { opis: 'Kalkulator zwrotu ze strony głównej. Wynik to szacunek; dokładne liczby ustala audyt.' }),
+    }, { opis: 'Zawartość /api-static/facts.json.' }),
+    Oferta: obiekt({
+      zmodyfikowano: S.data,
+      jezyk: S.tekst,
+      zrodlo: S.url,
+      opis: S.tekst,
+      uslugi: {
+        type: 'array',
+        items: obiekt({ adres: S.url, tytul: S.tekst, opis: S.tekst, nazwaUslugi: S.tekst, opisUslugi: S.tekst, aktualizacja: S.data, lustroMarkdown: S.url }),
+      },
+      poradniki: {
+        type: 'array',
+        items: obiekt({ adres: S.url, tytul: S.tekst, opis: S.tekst, aktualizacja: S.data, lustroMarkdown: S.url }),
+      },
+      sciezkaWspolpracy: obiekt({ naglowek: S.tekst, zrodlo: S.url, kroki: { type: 'array', items: obiekt({ nazwa: S.tekst, tekst: S.tekst }) } }),
+      pakiety: obiekt({
+        tekst: S.tekst, zrodlo: S.url, szczegoly: S.url, modele: S.teksty,
+        lista: {
+          type: 'array',
+          items: obiekt({
+            nazwa: S.tekst, dlaKogo: S.tekst, cena: S.tekst, odnosnik: obiekt({ tekst: S.tekst, adres: S.url }), wdrozenie: S.teksty, stalaOpieka: S.teksty,
+          }, { wymagane: ['nazwa', 'dlaKogo', 'cena', 'wdrozenie', 'stalaOpieka'] }),
+        },
+      }),
+      torProdukcjaILogistyka: obiekt({
+        adres: S.url, nazwaUslugi: S.tekst, opisUslugi: S.tekst, tekst: S.tekst, zrodlo: S.url,
+        pilot: { type: 'array', items: obiekt({ parametr: S.tekst, ustalenie: S.tekst }) },
+        nieObejmuje: S.tekst, poPilocie: S.tekst, lustroMarkdown: S.url,
+      }),
+    }, { opis: 'Zawartość /api-static/offerings.json.' }),
+    Wdrozenia: obiekt({
+      zmodyfikowano: S.data,
+      jezyk: S.tekst,
+      zrodlo: S.url,
+      opis: S.tekst,
+      ujawnienie: S.tekstLubNull,
+      wdrozenia: {
+        type: 'array',
+        items: obiekt({
+          id: S.tekst,
+          nazwaSpolki: S.tekstLubNull,
+          rodzajFirmy: S.tekstLubNull,
+          etykietaPowiazania: S.tekstLubNull,
+          skala: S.tekstLubNull,
+          jakMierzone: { type: ['string', 'null'], description: 'Metoda pomiaru; bez wartości, gdy opis jej nie podaje.' },
+          cytat: { type: ['object', 'null'], required: ['tresc', 'osoba', 'rola'], properties: { tresc: S.tekst, osoba: S.tekst, rola: S.tekst }, additionalProperties: false },
+          szczegolyTechniczne: { type: ['array', 'null'], items: obiekt({ kategoria: S.tekst, droga: S.tekst, kierunek: S.tekst }) },
+          ujawnienie: S.tekstLubNull,
+        }),
+      },
+    }, { opis: 'Zawartość /api-static/case-studies.json.' }),
+  };
+}
+
+export function zbudujOpenApi({ zmodyfikowano, lustra = [], marka = MARKA } = {}) {
+  sprawdzDate(zmodyfikowano);
+  const jsonOdp = (opis, schemat) => ({ description: opis, content: { 'application/json': { schema: schemat } } });
+  const get = (operationId, summary, odpowiedz, extra = {}) => ({ get: { operationId, summary, ...extra, responses: { 200: odpowiedz } } });
+  const tekstOdp = (opis, typ) => ({ description: opis, content: { [typ]: { schema: { type: 'string' } } } });
+  const plaskie = lustra.filter((l) => !l.plik.includes('/'));
+  return {
+    openapi: '3.1.0',
+    info: {
+      title: 'REVAGY — statyczne dane dla agentów i narzędzi (tylko do odczytu)',
+      version: zmodyfikowano,
+      description: 'Statyczne pliki strony revagy.pl generowane przy budowaniu strony. Tylko żądania GET, bez uwierzytelniania i bez zapisu. Treść jest zgodna ze stroną z tej samej wersji.',
+      contact: { name: marka.nazwa, url: marka.url, email: marka.email },
+      'x-zmodyfikowano': zmodyfikowano,
+    },
+    servers: [{ url: new URL(marka.url).origin, description: 'Strona revagy.pl' }],
+    paths: {
+      [`/${PLIKI.fakty}`]: get('pobierzFakty', 'Fakty o firmie, warunki oferty i kalkulator zwrotu', jsonOdp('Fakty o REVAGY.', ref('Fakty'))),
+      [`/${PLIKI.oferta}`]: get('pobierzOferte', 'Usługi, pakiety i tor produkcja i logistyka', jsonOdp('Oferta REVAGY.', ref('Oferta'))),
+      [`/${PLIKI.wdrozenia}`]: get('pobierzWdrozenia', 'Opisy wdrożeń z metodą pomiaru i ujawnieniem', jsonOdp('Opisy wdrożeń.', ref('Wdrozenia'))),
+      [`/${PLIKI.agent}`]: get('pobierzKarteAgenta', 'Karta agenta (katalog statyczny tylko do odczytu)', jsonOdp('Karta agenta.', { type: 'object' })),
+      [`/${PLIKI.mcp}`]: get('pobierzManifestMcp', 'Manifest lokalnego serwera MCP i zasobów statycznych', jsonOdp('Manifest MCP.', { type: 'object' })),
+      [`/${PLIKI.openapi}`]: get('pobierzOpenApi', 'Ten dokument', jsonOdp('Dokument OpenAPI 3.1.', { type: 'object' })),
+      '/llms.txt': get('pobierzLlmsTxt', 'Spis stron w formacie llms.txt', tekstOdp('Spis stron.', 'text/plain')),
+      '/llms-full.txt': get('pobierzLlmsFullTxt', 'Pełna treść wszystkich stron', tekstOdp('Pełna treść stron.', 'text/plain')),
+      '/{strona}.html.md': {
+        get: {
+          operationId: 'pobierzLustroMarkdown',
+          summary: 'Treść jednej strony w Markdown',
+          parameters: [{
+            name: 'strona',
+            in: 'path',
+            required: true,
+            description: 'Nazwa strony bez rozszerzenia; strona główna to „index”.',
+            schema: { type: 'string', enum: plaskie.map((l) => l.plik.replace(/\.html\.md$/, '')) },
+          }],
+          responses: {
+            200: tekstOdp('Lustro Markdown strony.', 'text/markdown'),
+            404: { description: 'Nie ma takiej strony.' },
+          },
+        },
+      },
+    },
+    components: { schemas: schematy() },
+  };
+}
+
+/** Wszystkie pliki: ścieżka względna w dist → obiekt. */
+export function zbudujWszystko({ zmodyfikowano, podstrony, lustra = [], marka = MARKA, ...reszta } = {}) {
+  sprawdzDate(zmodyfikowano);
+  const fakty = zbudujFakty({ zmodyfikowano, marka, ...pick(reszta, ['warunki', 'segment', 'zasady', 'drogi', 'kalkulator']) });
+  return {
+    [PLIKI.fakty]: fakty,
+    [PLIKI.oferta]: zbudujOferte({ zmodyfikowano, podstrony, marka, ...pick(reszta, ['oferta', 'pakiety', 'sciezka', 'pilot', 'znanePodstrony']) }),
+    [PLIKI.wdrozenia]: zbudujWdrozenia({ zmodyfikowano, marka, ...pick(reszta, ['dowody']) }),
+    [PLIKI.agent]: zbudujKarteAgenta({ zmodyfikowano, lustra, marka }),
+    [PLIKI.mcp]: zbudujManifestMcp({ zmodyfikowano, lustra, marka, ...pick(reszta, ['kalkulator']) }),
+    [PLIKI.openapi]: zbudujOpenApi({ zmodyfikowano, lustra, marka }),
+  };
+}
+
+function pick(obj, klucze) {
+  return Object.fromEntries(klucze.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
+}
+
+export const serializuj = (obj) => `${JSON.stringify(obj, null, 2)}\n`;
+
+/** Zapisuje pliki do katalogu wynikowego: katalogi 0755, pliki 0644. */
+export function zapiszPliki(distDir, pliki) {
+  for (const [rel, obj] of Object.entries(pliki)) {
+    const pelna = path.join(distDir, rel);
+    const katalog = path.dirname(pelna);
+    if (!fs.existsSync(katalog)) {
+      fs.mkdirSync(katalog, { recursive: true, mode: 0o755 });
+      fs.chmodSync(katalog, 0o755);
+    }
+    fs.writeFileSync(pelna, serializuj(obj), { encoding: 'utf8', mode: 0o644 });
+    fs.chmodSync(pelna, 0o644);
+  }
+}
+
+// ——— Kontrola cytatów przy buildzie ———
+
+/** Zdania przepisane ze stron: [{ plik, tekst }]. Każde musi występować na wskazanej stronie. */
+export function wymaganeCytaty() {
+  const c = [];
+  const dodaj = (plik, ...teksty) => { for (const t of teksty) if (t) c.push({ plik, tekst: t }); };
+  for (const w of WARUNKI_OFERTY) dodaj(w.strona, w.tekst);
+  for (const s of Object.values(SEGMENT)) dodaj(s.strona, s.tekst);
+  for (const z of ZASADY) dodaj(z.strona, z.nazwa, z.tekst);
+  dodaj(DROGI_LACZENIA.strona, DROGI_LACZENIA.tekst);
+  for (const d of DROGI_LACZENIA.drogi) dodaj(DROGI_LACZENIA.strona, d.nazwa, d.kiedy, d.warunek, d.ograniczenie);
+  dodaj(KALKULATOR.strona, KALKULATOR.nota, KALKULATOR.wzorNaStronie, ...Object.values(KALKULATOR.parametry).map((p) => p.etykieta));
+  dodaj(PAKIETY.strona, PAKIETY.tekst);
+  for (const p of PAKIETY.lista) dodaj(PAKIETY.strona, p.nazwa, p.dlaKogo, ...p.wdrozenie, ...p.stalaOpieka, p.odnosnik && p.odnosnik.tekst);
+  dodaj(SCIEZKA_WSPOLPRACY.strona, SCIEZKA_WSPOLPRACY.naglowek, ...SCIEZKA_WSPOLPRACY.kroki.map((k) => k.tekst));
+  dodaj(PILOT.strona, PILOT.tekst, PILOT.nieObejmuje, PILOT.poPilocie);
+  for (const w of PILOT.pilot) if (!w.zOferty) dodaj(PILOT.strona, w.parametr, w.ustalenie);
+  return c;
+}
+
+const normalizuj = (s) => String(s).replace(/[\u00a0\u2007\u202f\u2009\u200a\u2002\u2003]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** Tekst gotowej strony: bez znaczników, z rozwiniętymi encjami, ze zwykłymi spacjami. */
+function tekstStrony(html) {
+  return normalizuj(dekoduj(html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]*>/g, ' ')));
+}
+
+/** Zwraca listę błędów: zdania, których nie ma już na wskazanej stronie w katalogu wynikowym. */
+export function sprawdzCytaty(distDir, cytaty = wymaganeCytaty()) {
+  const bledy = [];
+  const teksty = new Map();
+  for (const { plik, tekst } of cytaty) {
+    if (!teksty.has(plik)) {
+      const p = path.join(distDir, plik);
+      teksty.set(plik, fs.existsSync(p) ? tekstStrony(fs.readFileSync(p, 'utf8')) : null);
+    }
+    const t = teksty.get(plik);
+    if (t === null) bledy.push(`${plik}: brak strony w katalogu wynikowym`);
+    else if (!t.includes(normalizuj(tekst))) bledy.push(`${plik}: na stronie nie ma już zdania „${tekst}”`);
+  }
+  return bledy;
+}
+
+// ——— Integracja Astro ———
+
+/**
+ * @param {{ podstrony?: string[] }} opcje podstrony: nazwy plików podstron ofertowych (domyślnie tools/podstrony.json)
+ */
+export default function agenticWeb(opcje = {}) {
+  return {
+    name: 'revagy-agentic-web',
+    hooks: {
+      'astro:build:done': ({ dir, logger }) => {
+        const distDir = fileURLToPath(dir);
+        const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
+        const zmodyfikowano = najnowszyLastmod(sitemap);
+        const lustra = lustraMarkdown(adresyZSitemapy(sitemap));
+        const podstrony = zbierzPodstrony(distDir, opcje.podstrony);
+        const bledy = sprawdzCytaty(distDir);
+        if (bledy.length) {
+          throw new Error(`agentic-web: treść stron różni się od plików dla agentów (popraw stałe w integrations/agentic-web.mjs albo stronę):\n  - ${bledy.join('\n  - ')}`);
+        }
+        const pliki = zbudujWszystko({ zmodyfikowano, podstrony, lustra });
+        zapiszPliki(distDir, pliki);
+        logger.info(`pliki dla agentów: ${Object.keys(pliki).length} (data ${zmodyfikowano}, ${podstrony.length} podstron, ${lustra.length} luster Markdown)`);
+      },
+    },
+  };
+}
