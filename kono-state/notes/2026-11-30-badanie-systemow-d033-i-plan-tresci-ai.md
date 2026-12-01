@@ -807,6 +807,8 @@ Proponowana kolejność (osobna karta, bez zmian w tej):
 
 ## 5. Decyzje do podjęcia przez właściciela
 
+> **Aktualizacja 01.12.2026:** Wszystkie 13 decyzji poniżej zostało rozstrzygniętych przez właściciela i zapisanych w karcie [`T-049`](../tasks/T-049-badanie-d033-i-klaster-agenci-ai.md) oraz w rejestrze decyzji (`D-059`–`D-062`). Lista poniżej zachowuje oryginalne pytania i rekomendacje z badania z 30.11.2026.
+
 1. **Wariant D-033.** Rekomendacja: Wariant 0 teraz; Wariant 1 po potwierdzeniu pozycji z Koszyka B; Wariant 2 nie
    teraz (rozdz. 1.5).
 2. **Koszyk B: potwierdzenie 20 nazw z taśmy.** Dla każdej: było wdrożenie czy nie, droga, zgoda klienta na wzmiankę.

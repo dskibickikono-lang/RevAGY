@@ -59,5 +59,5 @@ Statusy: `w-toku` = PR otwarty, niescalony; `zmergowane` = PR scalony do main; `
 | T-046 | Wydanie 85d0f66 na revagy.pl (PR #61 — T-045) | wdrozone |  | Wydanie 29.11.2026, 76/76 plików zgodne z manifestem, kontrola produkcji zielona |
 | T-047 | SEO i AEO strony głównej, llms-full.txt bez dziur, S-04, T-03, T-06, S-09 | wdrozone | #63 (0abdcbc) | D-058; wydanie e2218f0 (T-050) |
 | T-048 | Static Agentic Web: lustra Markdown, JSON i OpenAPI dla agentów, serwer MCP, dynamiczna mapa witryny, Article i ContactPage | wdrozone | #64 (e2218f0) | Wydanie e2218f0 (T-050) |
-| T-049 | Badanie nazw systemów (D-033) i projekt klastra „Agent AI do firmy” | zmergowane | #65 (29feefa) | PR #3 programu, tylko dokumenty; czeka na decyzje właściciela |
+| T-049 | Badanie nazw systemów (D-033) i projekt klastra „Agent AI do firmy” | zmergowane | #65 (29feefa) | Decyzje 1–13 podjęte 01.12.2026 (D-059–D-062) + notatka o lukach dla agenta; karta zamknięta |
 | T-050 | Wydanie e2218f0 na revagy.pl (PR #63, PR #64), vhost nginx i kopia Matomo (T-029) | wdrozone |  | Wydanie 01.12.2026, 95/95 plików zgodnych z manifestem, Matomo 401 + kopia 111 wizyt |

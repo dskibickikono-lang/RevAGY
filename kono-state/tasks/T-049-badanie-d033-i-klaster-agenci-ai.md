@@ -3,20 +3,19 @@ id: T-049
 title: Badanie nazw systemów (D-033) i projekt klastra „Agent AI do firmy” (/agenci-ai.html i 3 artykuły)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: zmergowane
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 branch: docs/t049-d033-systemy-klaster-ai
 base: feat/t048-agentic-web-mcp-aeo (PR #64; badanie na stanie main 79324f2)
 depends_on: T-025, T-032, T-035, T-047, T-048
-pr: (uzupełnia commit z numerem PR)
-decisions: [D-015, D-018, D-019, D-021, D-022, D-027, D-028, D-033, D-034, D-038, D-041, D-044, D-050, D-052, D-053, D-055]
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/65 (scalony do main, 29feefa; decyzje 1–13 dopisane 01.12.2026)
+decisions: [D-015, D-018, D-019, D-021, D-022, D-027, D-028, D-033, D-034, D-038, D-041, D-044, D-050, D-052, D-053, D-055, D-059, D-060, D-061, D-062]
 ---
 
 # T-049 — Nazwy systemów (D-033) i klaster „Agent AI do firmy”
 
-Status `w-toku` oznacza tu: dokumenty gotowe, czekają na decyzje właściciela. PR #3 programu T-047–T-049 zawiera wyłącznie
-dokumenty (`kono-state/`): niczego nie zmienia w kodzie ani na stronie.
+Wszystkie 13 decyzji właściciela zostało podjętych 01.12.2026 (`D-059`–`D-062`). PR #65 oraz PR z aktualizacją decyzji zawierają wyłącznie dokumenty (`kono-state/`); realizacja zmian w kodzie i treściach przechodzi do kolejnych kart wykonawczych według ustalonej kolejności.
 
 ## Cel
 
@@ -68,29 +67,39 @@ dokumenty (`kono-state/`): niczego nie zmienia w kodzie ani na stronie.
 - Na `/sprzedaz.html` zostało zdanie „to, co działa w pilotażu, jest tak oznaczone”, choć właściciel 23.11.2026 zdjął
   oznaczenie „w pilotażu” z obu agentów (T-032, decyzja 5).
 
-## Decyzje do podjęcia przez właściciela
+## Decyzje właściciela 1–13 (rozstrzygnięte 01.12.2026; rejestr: D-059–D-062)
 
-Pełna lista z rekomendacjami: rozdział 5 notatki. W skrócie:
+Pełny kontekst i uzasadnienie opcji: rozdział 5 notatki. Rozstrzygnięcia właściciela:
 
-1. Wariant D-033 — rekomendacja: Wariant 0 teraz, Wariant 1 po potwierdzeniu pozycji z Koszyka B, Wariant 2 nie teraz.
-2. Potwierdzenie 20 nazw z taśmy (wdrożenie, droga, zgoda klienta na wzmiankę).
-3. Brzmienie atrybutu taśmy „z którymi integrujemy” albo ograniczenie taśmy do nazw potwierdzonych.
-4. Lead Engine: u kogo działa, czy zawiera AI, czy potrzebne zdanie ujawnienia (D-055).
-5. Odpowiedź o modelach AI na danych klienta (`aiNaDanychKlienta`).
-6. Utworzenie `/agenci-ai.html` i odstępstwo od zasady tonu nr 4 (fraza „agent AI” w tytule i H1).
-7. Odnośnik do `/agenci-ai.html` ze strony głównej (wyjątek od D-015).
-8. Audyt 1 990 zł: netto czy brutto, lista elementów raportu, czy wizyta u klienta (D-052) jest częścią audytu.
-9. Pliki maszynowe (`llms.txt`, `llms-full.txt`) a D-033.
-10. Autor w danych strukturalnych `Article`: organizacja czy osoba.
-11. Czy REVAGY buduje automaty klikające po ekranie (`odpowiedzAutomatEkranowy`).
-12. L13 — przyjęcie skrótów; L6 — najpierw pomiar, zmiana `styles.css` tylko po pomiarze.
-13. Kolejność publikacji — rekomendacja: artykuły (b) i (a) przed `/agenci-ai.html`.
+1. **Wariant D-033 (`D-059`):** Wdrażamy **Wariant 0** (tylko kategorie); **Wariant 1** (biała lista per strona) aktywowany po zweryfikowaniu Koszyka B; **Wariant 2** (jawne partnerstwa) odrzucony.
+2. **Potwierdzenie 20 nazw z taśmy (`D-059`):** Wszystkie 20 nazw z taśmy strony głównej (Koszyk B) zostaje potwierdzonych produkcyjnie ze zgodami klientów.
+3. **Atrybut taśmy (`D-059`, `D-050`):** Zostawiamy obecny opis „z którymi integrujemy”.
+4. **Lead Engine (`D-060`, `D-053`, `D-055`):** Moduł zewnętrzny dla HR KONO; wymaga discovery systemu przez agenta w celu pełnego opisu marketingowego z zachowaniem `D-055` i wymogów ujawnienia.
+5. **Modele AI na danych klienta (`D-060`):** Wpisujemy do `src/data/bezpieczenstwo.mjs` (`aiNaDanychKlienta`) jednoznaczne oświadczenie: modele AI nie przetwarzają danych klientów.
+6. **Strona `/agenci-ai.html` (`D-060`):** Wyrażamy zgodę na utworzenie strony oraz użycie frazy „agent AI” w tytule i `H1` (odstępstwo od zasady tonu nr 4).
+7. **Linkowanie ze strony głównej (`D-060`):** Dodajemy jeden odnośnik do podstrony agentów (`/agenci-ai.html`) ze strony głównej (wyjątek od `D-015` w tym jednym punkcie).
+8. **Audyt 1 990 zł (`D-061`, `D-028`, `D-052`):** Wyceniamy jako kwotę **netto**. W skład raportu wchodzi discovery procesu do automatyzacji wraz z estymacją oszczędności. Wizyta w siedzibie klienta jest w cenie.
+9. **Pliki maszynowe (`D-059`):** Zapisujemy w rejestrze zasadę, że pliki maszynowe (`llms.txt`, `llms-full.txt`, lustra `*.html.md`, pliki JSON dla agentów) dziedziczą reguły strony (taśma `D-050` pozostaje wyłącznie w HTML strony głównej).
+10. **Autor `Article` (`D-062`):** Pozostawiamy organizację (`REVAGY`) jako autora w danych strukturalnych (zgodnie z wdrożeniem z `T-048`).
+11. **Automaty ekranowe / RPA (`D-062`):** Deklarujemy w `src/data/poradniki.mjs` (`odpowiedzAutomatEkranowy`), że REVAGY nie dostarcza rozwiązań typu RPA.
+12. **Optymalizacja L13 / L6 (`D-062`):** Przyjmujemy skrócenie tytułów i opisów (`L13`); przesunięcia układu (`L6` / CLS) badamy pomiarem przed ewentualnymi zmianami we fontach (`styles.css`).
+13. **Kolejność publikacji (`D-062`):** Publikujemy najpierw artykuły **(b)** (koszt ręcznego przepisywania danych) i **(a)** (koszt i zawartość audytu 1 990 zł netto), a następnie podstronę **`/agenci-ai.html`**.
+
+## Notatka o lukach w kodzie dla agenta wykonawczego
+
+Przed wdrożeniem kolejnych kart wykonawczych (w szczególności `/agenci-ai.html` i aktualizacji `/sprzedaz.html`) agent musi zaopiekować poniższe braki wykryte w kodzie:
+
+1. **`src/data/dowody.mjs` (wpisy sprzedaży — `'sprzedaz-oferty'` i `'sprzedaz-crm'`):** zidentyfikowano braki dla wpisów Sprzedaż (oferty i CRM — wszystkie pola są obecnie `null`). Uzupełnij brakujące dane: skalę, metodę pomiaru (`jakMierzone`) oraz szczegóły techniczne (`szczegolyTechniczne` / technologię) po potwierdzeniu z właścicielem.
+2. **Moduł Lead Engine (`D-053`, `D-060`):** wymaga technicznego discovery systemu (moduł zewnętrzny dla HR KONO), a następnie pełnej rejestracji w `tools/rejestr-twierdzen.json` oraz w `src/data/dowody.mjs` z zachowaniem wymogów ujawnienia (`D-055`).
+3. **`src/pages/sprzedaz.astro` (linie 7 i 191):** usuń nieaktualne zdanie o statusie agentów „w pilotażu” (*„a to, co działa w pilotażu, jest tak oznaczone”* — status zdjęty decyzją 5 w `T-032`).
+4. **Pola danych do uzupełnienia zgodnie z decyzjami 5 i 11:**
+   - `src/data/bezpieczenstwo.mjs` (`aiNaDanychKlienta`): jednoznaczne oświadczenie, że modele AI nie przetwarzają danych klientów;
+   - `src/data/poradniki.mjs` (`porownanie-rozwiazan.odpowiedzAutomatEkranowy`): deklaracja, że REVAGY nie dostarcza rozwiązań typu RPA.
 
 ## Czego NIE zmieniono
 
 - D-033 i D-018 obowiązują bez zmian; D-050 (taśma na stronie głównej) bez zmian.
-- Żadnych zmian na stronie, w kodzie, w `tools/`, w rejestrze decyzji ani w rejestrze twierdzeń. Wpisy rejestru
-  w notatce to propozycje ze statusem „do-potwierdzenia”.
+- W samym PR #65 z 30.11.2026 nie zmieniano kodu, treści ani rejestru; decyzje właściciela 1–13 dopisano do rejestru decyzji (`D-059`–`D-062`) 01.12.2026 — nadal bez zmian w kodzie, `tools/` ani w rejestrze twierdzeń. Wpisy rejestru twierdzeń w notatce czekają na realizację w kartach wykonawczych.
 - Badanie nie uruchamiało builda ani testów (odczyt repozytorium i sieci); PR #3 zawiera tylko dokumenty.
 
 ## Stan po T-047 i T-048 (aktualizacja 30.11.2026)
@@ -119,5 +128,4 @@ atrybut taśmy „z którymi integrujemy”, L13 dla `finanse`, `integracja-syst
 
 ## Stan
 
-Dokumenty gotowe 30.11.2026. Czeka na decyzje właściciela (lista wyżej). Następna karta (wykonawcza) powstaje dopiero po
-decyzjach 1, 4, 5 i 6.
+Wszystkie 13 decyzji właściciela zatwierdzone 01.12.2026 i zapisane w rejestrze decyzji (`D-059`–`D-062`). PR #65 scalony do `main` (`29feefa`). Karta zamknięta — otwiera drogę do kart wykonawczych według kolejności z decyzji 13 (najpierw artykuły (b) i (a) oraz L13/L6 i uzupełnienie danych, następnie discovery Lead Engine i podstrona `/agenci-ai.html`).
