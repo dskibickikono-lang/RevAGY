@@ -110,30 +110,64 @@ export const DOWODY = {
       szczegolyTechniczne: null,
     },
     // Podstrona /sprzedaz.html, sekcja #wdrozenie-oferty („Oferta z kalkulatora i z komunikatora zespołu”).
+    // REVAGY Agent AI, moduł Agent Ofert (D-063). Discovery produkcyjne z 01.12.2026
+    // (kono-state/notes/2026-12-01-discovery-agenci-ai-crm-oferty-zakupy.md): baza sesji, rejestr ofert i plików PDF,
+    // logi wykonania. Czasy są techniczne (z logów); bez porównawczego pomiaru pracy ręcznej, skuteczności spraw
+    // ani odsetka korekt handlowca — nie dopisywać ich. Liczba wiadomości obejmuje doprecyzowania.
     'sprzedaz-oferty': {
-      // Rodzaj firmy, np. 'Firma usługowa'. Do potwierdzenia przez właściciela; bez wartości linia się nie pokazuje.
+      // Rodzaj firmy: bez wartości linia się nie pokazuje (podpis ma nazwę spółki).
       rodzajFirmy: null,
-      // Pozostałe pola wpisuje właściciel, tylko po pisemnej zgodzie spółki (D-034). Każda liczba wymaga
-      // wiersza w tools/rejestr-twierdzen.json; cytat tylko prawdziwy, z pisemną zgodą osoby.
-      nazwaSpolki: null,
-      etykietaPowiazania: null,
-      skala: null,
-      jakMierzone: null,
+      nazwaSpolki: 'KONO Sp. z o.o.',
+      etykietaPowiazania: 'Grupa KONO',
+      // Każda liczba ma wiersz w tools/rejestr-twierdzen.json (sp-oferty-skala).
+      skala: '52 wiadomości w sesjach, 9 rekordów ofert z wygenerowanym PDF-em (10 udanych renderów PDF); mediana czasu technicznego tury 17,3 s, mediana generowania pliku PDF od zapisania danych wejściowych 9,4 s',
+      jakMierzone: 'Odczyt bazy sesji, rejestru ofert i plików PDF oraz logów wykonania (1 grudnia 2026) za okres od pierwszej zachowanej wiadomości 23 września 2026 (pierwszy PDF 1 października 2026) do 2 listopada 2026. Mediana tury policzona na 24 dopasowaniach, mediana generowania PDF na 10 udanych renderach. To czasy techniczne wykonania: nie mierzyliśmy porównawczo czasu pracy ręcznej.',
+      // Nie zebrano pisemnego cytatu.
       cytat: null,
-      szczegolyTechniczne: null,
+      // Kategorie systemów bez nazw własnych (D-033, D-059).
+      szczegolyTechniczne: [
+        { kategoria: 'Komunikator zespołu', droga: 'Interfejs API / moduł kanału', kierunek: 'Przyjmuje polecenia tekstowe i parametry, odsyła gotowy plik PDF do wątku zespołu' },
+        { kategoria: 'System CRM', droga: 'Interfejs API', kierunek: 'Odczyt danych firmy po NIP, zapis notatki z parametrami oferty' },
+        { kategoria: 'Kalkulator ofertowy i generator PDF', droga: 'Wywołanie lokalne', kierunek: 'Wylicza ofertę w kodzie, generuje PDF i zapisuje sumę kontrolną pliku w rejestrze' },
+      ],
     },
     // Podstrona /sprzedaz.html, sekcja #wdrozenie-crm („Nowy lead i obsługa CRM z komunikatora zespołu”).
+    // REVAGY Agent AI, moduł Agent CRM (D-063). Discovery produkcyjne z 01.12.2026: baza sesji, dziennik operacji CRM,
+    // logi wykonania. Nie mieszać z porządkowaniem CRM (LE-00): to osobne wdrożenie, bez wpisu w tym pliku.
+    // Liczba wiadomości obejmuje doprecyzowania (nie jest liczbą poleceń); liczba nadawców nie jest liczbą handlowców.
     'sprzedaz-crm': {
-      // Rodzaj firmy, np. 'Firma usługowa'. Do potwierdzenia przez właściciela; bez wartości linia się nie pokazuje.
       rodzajFirmy: null,
-      // Pozostałe pola wpisuje właściciel, tylko po pisemnej zgodzie spółki (D-034). Każda liczba wymaga
-      // wiersza w tools/rejestr-twierdzen.json; cytat tylko prawdziwy, z pisemną zgodą osoby.
-      nazwaSpolki: null,
-      etykietaPowiazania: null,
-      skala: null,
-      jakMierzone: null,
+      nazwaSpolki: 'KONO Sp. z o.o.',
+      etykietaPowiazania: 'Grupa KONO',
+      // Każda liczba ma wiersz w tools/rejestr-twierdzen.json (sp-crm-skala).
+      skala: '373 wiadomości w sesjach (także doprecyzowania); w dzienniku operacji 61 utworzonych organizacji, 167 kontaktów, 21 leadów, 7 szans sprzedaży i 567 aktywności; mediana czasu technicznego tury 9,5 s',
+      jakMierzone: 'Odczyt bazy sesji, dziennika operacji CRM i logów wykonania (1 grudnia 2026) za okres od pierwszej zachowanej operacji 26 września 2026 do 1 grudnia 2026. Mediana czasu technicznego tury (9,5 s) to przybliżony czas od zapisanej wiadomości do końca tury w logu, policzony na 361 dopasowaniach. To czas techniczny wykonania: nie mierzyliśmy porównawczo czasu pracy ręcznej.',
       cytat: null,
-      szczegolyTechniczne: null,
+      szczegolyTechniczne: [
+        { kategoria: 'Komunikator zespołu', droga: 'Interfejs API / moduł kanału', kierunek: 'Przyjmuje polecenia tekstowe i głosowe, odsyła potwierdzenie z numerem wpisu' },
+        { kategoria: 'Lokalny moduł transkrypcji', droga: 'Wywołanie lokalne', kierunek: 'Zamienia wiadomość głosową na tekst przed analizą polecenia' },
+        { kategoria: 'System CRM', droga: 'Interfejs API (z kluczem idempotencji i dziennikiem)', kierunek: 'Odczyt po NIP, dopisywanie wyłącznie pustych pól, zapis firm, kontaktów, leadów, notatek i aktywności' },
+      ],
+    },
+    // Podstrona /sprzedaz.html, sekcja #wdrozenie-lead-engine. Lead Engine (D-053, D-060, D-063): deterministyczny
+    // potok reguł bez modeli AI, wdrożony w HR KONO. Discovery produkcyjne z 01.12.2026
+    // (kono-state/notes/2026-12-01-discovery-lead-engine-i-sprzedaz.md), zgoda właściciela na nazwę i liczby.
+    'lead-engine': {
+      rodzajFirmy: null,
+      nazwaSpolki: 'HR KONO',
+      etykietaPowiazania: 'Grupa KONO',
+      // Każda liczba ma wiersz w tools/rejestr-twierdzen.json (le-skala).
+      skala: 'ok. 6 700 ogłoszeń miesięcznie, ok. 1 840 leadów miesięcznie na komunikator zespołu i ok. 830 zweryfikowanych NIP-em leadów miesięcznie do CRM; 8 710 unikalnych firm od 29 czerwca 2026 (3 274 w CRM)',
+      jakMierzone: 'Odczyt produkcyjnej bazy systemu w trybie tylko do odczytu (1 grudnia 2026): ogłoszenia i dostawy za okres 1 września–30 listopada 2026; stabilność (154 z 159 uruchomień zakończonych sukcesem, w listopadzie 30 na 30 dni) i liczba unikalnych firm za okres 29 czerwca–1 grudnia 2026; czas dostawy (poniżej 24 h, gotowe przed 7:00) z harmonogramu i dziennika uruchomień.',
+      cytat: null,
+      szczegolyTechniczne: [
+        { kategoria: 'Publiczny portal ofert pracy', droga: 'Interfejs API', kierunek: 'Wysyła nowe ogłoszenia do silnika leadów' },
+        { kategoria: 'Portal ogłoszeń', droga: 'Moduł poboru we wspólnym kontrakcie JSON', kierunek: 'Wysyła nowe ogłoszenia do silnika leadów' },
+        { kategoria: 'Moduły weryfikacji tożsamości firmy', droga: 'Interfejs API i moduły wymienne z limitem kosztu', kierunek: 'Odbierają nazwę firmy, zwracają zweryfikowany NIP' },
+        { kategoria: 'Rejestry publiczne firm (REGON, KRS)', droga: 'Interfejs API', kierunek: 'Zwracają dane rejestrowe, PKD, adres i kapitał' },
+        { kategoria: 'System CRM', droga: 'Interfejs API', kierunek: 'Odczyt do kontroli duplikatów, zapis zweryfikowanego leada' },
+        { kategoria: 'Komunikator zespołu', droga: 'Interfejs API', kierunek: 'Przyjmuje poranne podsumowanie leadów per handlowiec' },
+      ],
     },
   },
 

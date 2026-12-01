@@ -14,8 +14,8 @@
       "size": 5593
     },
     "assets/css/styles.css": {
-      "sha256": "14d58b564473b08337e316070c4eb54b1c210f1ea8adbe3f0815e022938aefa3",
-      "size": 61434
+      "sha256": "ff33cd60dee730b55f537f320a3609fa6d8c2f9e5ca3fb18fa726090398a8dac",
+      "size": 63271
     },
     "assets/fonts/LICENSE-instrument-sans.txt": {
       "sha256": "c27a3c53c3beed7f5c26853afa15991478ff7145d3754a36b0382f84e10c0d03",
@@ -229,6 +229,14 @@
       "sha256": "178abad3d3efee6f6dbc87fb6264286323106f9dfac51ad45122ab8a8b1eafae",
       "size": 4314
     },
+    "ile-kosztuje-audyt-automatyzacji.html.md": {
+      "sha256": "7683060082fb100fdb6d7a17733de5ec9a249feb198c9f16ea4a2cf57254809f",
+      "size": 5791
+    },
+    "koszt-recznego-przepisywania-danych.html.md": {
+      "sha256": "4cfb55ba7dce8bf8a9218f7132b1a1ee3ab6c48e34d3c49e0f25e46dd5f0ccef",
+      "size": 8415
+    },
     "robots.txt": {
       "sha256": "9a2996e790aeab1a05d45a3aad915f9adb83851a8b8d0198539696824aac21aa",
       "size": 1101
@@ -240,59 +248,67 @@
   },
   "htmlBaseline": {
     "404.html": {
-      "sha256": "40ebd46d3ca31cf64329c410b88021cd00fd4cb129138f64cf62a11cdc493a04",
+      "sha256": "34c1d66db0129b8f3b24568bf20cf8441386de99afdec757e795df8bdd0d7b58",
       "size": 1894
     },
     "dane-i-bezpieczenstwo.html": {
-      "sha256": "d25399836efd596e21113bf7a08251b26419ed08b2d743f80cecfc140d918650",
-      "size": 25988
+      "sha256": "c0b87b2c9536b9234e11192106803b25bd02dfcd8205cb25dff5ed5f6a3cf557",
+      "size": 27127
     },
     "dla-firm.html": {
-      "sha256": "49ec8889dbbe210241f6ff256a891efb3a99bcc38bb419e32a7304a84684ae1e",
-      "size": 26491
+      "sha256": "4d4cf0f2c49093f4b466f350ddab82096c132f4d45ee6fed0166983c569846fc",
+      "size": 26615
     },
     "finanse.html": {
-      "sha256": "6f5e2a1a45dbd8fd730c998ac81c739eba25f3c242ea4eb5745f6cf6f2cc094b",
-      "size": 27518
+      "sha256": "6efba7c8dc1f9b267cd1a098ef4d47fda332b8d3b401cb2e5924f874d7b1a7a2",
+      "size": 27402
+    },
+    "ile-kosztuje-audyt-automatyzacji.html": {
+      "sha256": "9a7d176816f51236c0775345f9e3a70f685565157b2ab41554e887f18a9f46ed",
+      "size": 21875
     },
     "index.html": {
-      "sha256": "10010c133665e0e63d146dd037cb11c4e5bf688d2cb2729daa97e3eed4772da2",
+      "sha256": "de9ab5b7ef2bb9ddd0a9ff42cdc0ce64ad08f034feb09d2c4325744a1efa55bd",
       "size": 56784
     },
     "integracja-systemow.html": {
-      "sha256": "5207f28820e13bf0762baa7b0155084df36505ebc5cc8d3c4e8584444954fc01",
-      "size": 29527
+      "sha256": "e7ef173ecf0a66f813de9aae78e4658ed5778aa5d4362e3e63b49220c7385ac8",
+      "size": 29403
     },
     "jak-wybrac-pierwszy-proces.html": {
-      "sha256": "3c69b95d18132a0d6d0872eea3cc57582ed9e1d74ff3d46131cfc1160037319e",
-      "size": 25863
+      "sha256": "e5556c9546ad8c6119eb68eec00a67829bbb77fa4cc59a3011b24747629a78db",
+      "size": 26093
     },
     "kadry-i-place.html": {
-      "sha256": "b7972583ab3c57fee4a4cbbd6ddc664909038a4c4b790436d2c547fab21dabad",
-      "size": 30459
+      "sha256": "4c25b3f87016de81571b71285e9f0af5fdf3bb777b3a0249fbae11305502d1e9",
+      "size": 30427
     },
     "kontakt.html": {
-      "sha256": "a968d017039402987ca7d6c0a604df9ed2a4c896331439a48d366984c34d6fa5",
+      "sha256": "46e3f20263a314f4f5d1b9817b893e3dfefbacfd5f6724b4ca80c275c01d0a60",
       "size": 10734
     },
+    "koszt-recznego-przepisywania-danych.html": {
+      "sha256": "ebacde61f93d2482a320212c81b4a1deb3cc7aba3bad3dabaaea276d8f5faa0a",
+      "size": 25411
+    },
     "polityka-prywatnosci.html": {
-      "sha256": "645228bcbd8e8deda742b1d41e7ed8a447e67808cb7641ad6af5f3cfe3ca4fb7",
+      "sha256": "c107e5cc6b55d1e13df3acd96dd502a512a7061ebaa4ef933c982cf43df23a11",
       "size": 11994
     },
     "porownanie-rozwiazan.html": {
-      "sha256": "ae2aa65e89063acdc7a26b32de8e01fc2875725ded0d087bfa51838c7ae4a93d",
-      "size": 25389
+      "sha256": "e7d0f15460eb7ddbf2cf4a2b00071015341febb2cb2448d1ce9b18deeb07035e",
+      "size": 26353
     },
     "produkcja-i-logistyka.html": {
-      "sha256": "807622bb35ab18d2ed4c0294a8c8035eec606964e5f6f913d25f9576fc9729eb",
+      "sha256": "1a86e638e062e8f2d371850b3fab4ca86720e4999b551682876935e0336c8e84",
       "size": 27923
     },
     "sprzedaz.html": {
-      "sha256": "a2d89683ede4f3a4200d78bbf1749fbee25be84ef2e5ff21bbab66edb1dee928",
-      "size": 30165
+      "sha256": "f4dc030ebe27876180d1a27589a951ffc12bc5f25a739448607f72e405bb82ab",
+      "size": 38210
     },
     "wdrozenia.html": {
-      "sha256": "b12247e32963d95489dd64594457e5367d2fa45a4fac417f4ffdaaf4d336843c",
+      "sha256": "3f0c16fc70fa1169217a8ab75f0570f72a9b2ec473915323f48df80774da8ab8",
       "size": 26738
     }
   },
@@ -347,7 +363,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "/assets/css/styles.css?v=14d58b56",
+          "href": "/assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -489,7 +505,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "/assets/css/styles.css?v=14d58b56"
+          "val": "/assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "a",
@@ -707,7 +723,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -1391,6 +1407,37 @@
           }
         },
         {
+          "tag": "button",
+          "id": "qb-10",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-10"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-10",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-10"
+          }
+        },
+        {
           "tag": "section",
           "id": "wezwanie",
           "name": null,
@@ -1599,6 +1646,11 @@
           "tag": "h3",
           "id": null,
           "text": "Czy zapis da się cofnąć?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czy integracje i agenci korzystają z modeli AI na naszych danych?"
         },
         {
           "tag": "h3",
@@ -2070,7 +2122,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "link",
@@ -2375,7 +2427,7 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#strona\",\"url\":\"https://revagy.pl/dane-i-bezpieczenstwo.html\",\"name\":\"Dane i bezpieczeństwo\",\"headline\":\"Dane i bezpieczeństwo we wdrożeniach | REVAGY\",\"description\":\"Zakres dostępu, dziennik zapisów, umowa powierzenia i ubezpieczenie. Co dziś obowiązuje i czego nie publikujemy. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-21\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Dane i bezpieczeństwo\",\"item\":\"https://revagy.pl/dane-i-bezpieczenstwo.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#usluga\",\"name\":\"Bezpieczeństwo danych we wdrożeniach automatyzacji i integracji systemów\",\"description\":\"Każda integracja dostaje minimalny zakres dostępu, każdy zapis ma wpis w dzienniku, a wyjątki zatwierdza osoba po stronie klienta. Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej miejsce przetwarzania danych.\",\"url\":\"https://revagy.pl/dane-i-bezpieczenstwo.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Gdzie będą przetwarzane nasze dane?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Wskazujemy to w umowie powierzenia, którą podpisujemy przed startem prac.\"}},{\"@type\":\"Question\",\"name\":\"Jakich uprawnień potrzebujecie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tylko tych, których wymaga dana integracja. Dostęp do bazy danych jest tylko do odczytu.\"}},{\"@type\":\"Question\",\"name\":\"Czy zobaczymy, co integracja zmieniła?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tak. Każdy zapis ma wpis w dzienniku: co, skąd, kiedy i jaka była poprzednia wartość.\"}},{\"@type\":\"Question\",\"name\":\"Kto decyduje w nietypowych przypadkach?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Osoba po Waszej stronie. Progi, powyżej których integracja czeka na decyzję, ustalamy z Wami.\"}},{\"@type\":\"Question\",\"name\":\"Czy zapis da się cofnąć?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Dziennik przechowuje poprzednią wartość, więc wiadomo, co przywrócić. W kadrach i płacach zapis można wycofać do zamknięcia okresu płacowego, później robi się korektę według procedury Waszych kadr.\"}},{\"@type\":\"Question\",\"name\":\"Z jakich dostawców korzystacie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Listy nie publikujemy na stronie. Miejsce przetwarzania Waszych danych wskazujemy w umowie powierzenia.\"}},{\"@type\":\"Question\",\"name\":\"Jak szybko reagujecie na awarię?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Monitoring i czas reakcji zapisujemy w umowie.\"}},{\"@type\":\"Question\",\"name\":\"Czy macie ubezpieczenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tak, ubezpieczenie odpowiedzialności zawodowej na 1 mln zł.\"}},{\"@type\":\"Question\",\"name\":\"Co się dzieje z danymi, które wpisuję w formularz na revagy.pl?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"To dane strony, nie wdrożenia. Opisują je polityka prywatności i informacja pod formularzem, razem z listą odbiorców.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#film\",\"name\":\"Dostęp tylko do potrzebnych pól, wyjątek u człowieka\",\"description\":\"Rekord przechodzi z systemu źródłowego do docelowego przez integrację, która widzi tylko uzgodnione pola. Wartość powyżej progu czeka na decyzję osoby po stronie klienta, a zapis trafia do dziennika z poprzednią wartością. Miejsce przetwarzania wskazuje umowa powierzenia. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/dane-i-bezpieczenstwo.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/dane-i-bezpieczenstwo.mp4\",\"uploadDate\":\"2026-11-22\",\"duration\":\"PT12S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#strona\"}}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#strona\",\"url\":\"https://revagy.pl/dane-i-bezpieczenstwo.html\",\"name\":\"Dane i bezpieczeństwo\",\"headline\":\"Dane i bezpieczeństwo we wdrożeniach | REVAGY\",\"description\":\"Zakres dostępu, dziennik zapisów, umowa powierzenia i ubezpieczenie. Co dziś obowiązuje i czego nie publikujemy. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Dane i bezpieczeństwo\",\"item\":\"https://revagy.pl/dane-i-bezpieczenstwo.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#usluga\",\"name\":\"Bezpieczeństwo danych we wdrożeniach automatyzacji i integracji systemów\",\"description\":\"Każda integracja dostaje minimalny zakres dostępu, każdy zapis ma wpis w dzienniku, a wyjątki zatwierdza osoba po stronie klienta. Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej miejsce przetwarzania danych.\",\"url\":\"https://revagy.pl/dane-i-bezpieczenstwo.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Gdzie będą przetwarzane nasze dane?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Wskazujemy to w umowie powierzenia, którą podpisujemy przed startem prac.\"}},{\"@type\":\"Question\",\"name\":\"Jakich uprawnień potrzebujecie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tylko tych, których wymaga dana integracja. Dostęp do bazy danych jest tylko do odczytu.\"}},{\"@type\":\"Question\",\"name\":\"Czy zobaczymy, co integracja zmieniła?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tak. Każdy zapis ma wpis w dzienniku: co, skąd, kiedy i jaka była poprzednia wartość.\"}},{\"@type\":\"Question\",\"name\":\"Kto decyduje w nietypowych przypadkach?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Osoba po Waszej stronie. Progi, powyżej których integracja czeka na decyzję, ustalamy z Wami.\"}},{\"@type\":\"Question\",\"name\":\"Czy zapis da się cofnąć?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Dziennik przechowuje poprzednią wartość, więc wiadomo, co przywrócić. W kadrach i płacach zapis można wycofać do zamknięcia okresu płacowego, później robi się korektę według procedury Waszych kadr.\"}},{\"@type\":\"Question\",\"name\":\"Czy integracje i agenci korzystają z modeli AI na naszych danych?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Lead Engine i integracje oparte na regułach wykonują operacje bez użycia modeli językowych. W agentach konwersacyjnych model przetwarza polecenia oraz dane potrzebne do wykonania uzgodnionego zadania. Zakres danych, dostawców, region przetwarzania, retencję i warunki dotyczące trenowania określamy dla danego wdrożenia.\"}},{\"@type\":\"Question\",\"name\":\"Z jakich dostawców korzystacie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Listy nie publikujemy na stronie. Miejsce przetwarzania Waszych danych wskazujemy w umowie powierzenia.\"}},{\"@type\":\"Question\",\"name\":\"Jak szybko reagujecie na awarię?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Monitoring i czas reakcji zapisujemy w umowie.\"}},{\"@type\":\"Question\",\"name\":\"Czy macie ubezpieczenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tak, ubezpieczenie odpowiedzialności zawodowej na 1 mln zł.\"}},{\"@type\":\"Question\",\"name\":\"Co się dzieje z danymi, które wpisuję w formularz na revagy.pl?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"To dane strony, nie wdrożenia. Opisują je polityka prywatności i informacja pod formularzem, razem z listą odbiorców.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#film\",\"name\":\"Dostęp tylko do potrzebnych pól, wyjątek u człowieka\",\"description\":\"Rekord przechodzi z systemu źródłowego do docelowego przez integrację, która widzi tylko uzgodnione pola. Wartość powyżej progu czeka na decyzję osoby po stronie klienta, a zapis trafia do dziennika z poprzednią wartością. Miejsce przetwarzania wskazuje umowa powierzenia. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/dane-i-bezpieczenstwo.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/dane-i-bezpieczenstwo.mp4\",\"uploadDate\":\"2026-11-22\",\"duration\":\"PT12S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/dane-i-bezpieczenstwo.html#strona\"}}]}",
           "attrs": [
             "type"
           ]
@@ -2560,7 +2612,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -3615,6 +3667,13 @@
           "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
+          "href": "ile-kosztuje-audyt-automatyzacji.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Ile kosztuje audyt automatyzacji i co w nim jest"
+        },
+        {
           "href": "integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
@@ -3862,7 +3921,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "link",
@@ -4042,6 +4101,11 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "ile-kosztuje-audyt-automatyzacji.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "integracja-systemow.html"
         },
         {
@@ -4192,7 +4256,7 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/dla-firm.html#strona\",\"url\":\"https://revagy.pl/dla-firm.html\",\"name\":\"Dla firm\",\"headline\":\"Automatyzacja dla firm 5–250 osób: pakiety | REVAGY\",\"description\":\"Pakiety Start i Scale, audyt wliczony we wdrożenie, pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-21\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/dla-firm.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/dla-firm.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/dla-firm.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Dla firm\",\"item\":\"https://revagy.pl/dla-firm.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/dla-firm.html#usluga\",\"name\":\"Automatyzacja procesów i wdrożenia AI dla firm od 5 do 250 osób\",\"description\":\"Łączenie systemów, na których firma już pracuje, i automatyzacja powtarzalnej pracy w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pakiety Start i Scale, a na początek bezpłatna konsultacja jednego procesu.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/dla-firm.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/dla-firm.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/dla-firm.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Od czego zacząć?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład wprowadzania zamówień albo faktur kosztowych. Na bezpłatnej konsultacji sprawdzamy, czy da się go zautomatyzować i od czego zacząć.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i w całości wliczamy go we wdrożenie. Cenę pakietu podajemy po audycie.\"}},{\"@type\":\"Question\",\"name\":\"Co jeśli się rozmyślimy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Po konsultacji nic nie płacisz, a karta procesu zostaje u Ciebie. Z audytu możesz zrezygnować w ciągu 14 dni z pełnym zwrotem.\"}},{\"@type\":\"Question\",\"name\":\"Czy trzeba wymieniać systemy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy te, na których pracujesz, na jeden z trzech sposobów: przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy. Kiedy się nie da: program bez eksportu, którego dostawca nie zgadza się na dostęp do danych. Mówimy to na konsultacji, przed audytem. Więcej na stronie integracji systemów.\"}},{\"@type\":\"Question\",\"name\":\"Kto po naszej stronie musi mieć czas?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Na konsultację wystarczy osoba, która zna proces. W audycie przechodzimy przez codzienną pracę z ludźmi, którzy ten proces wykonują. Do wdrożenia potrzebny jest ktoś, kto nada nam dostęp do systemów, oraz osoba, która zatwierdza wyjątki.\"}},{\"@type\":\"Question\",\"name\":\"Ile trwa pierwsze wdrożenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do Twoich systemów.\"}},{\"@type\":\"Question\",\"name\":\"Co z danymi osobowymi?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane. Każda integracja dostaje minimalny zakres dostępu. Więcej na stronie dane i bezpieczeństwo.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/dla-firm.html#film\",\"name\":\"Cztery kroki współpracy: od konsultacji do opieki\",\"description\":\"Konsultacja kończy się kartą procesu, audyt raportem z zakresem wdrożenia, wdrożenie działającym przepływem między systemami, a opieka monitoringiem i raportem okresowym. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/dla-firm.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/dla-firm.mp4\",\"uploadDate\":\"2026-11-22\",\"duration\":\"PT12S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/dla-firm.html#strona\"}}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/dla-firm.html#strona\",\"url\":\"https://revagy.pl/dla-firm.html\",\"name\":\"Dla firm\",\"headline\":\"Automatyzacja dla firm 5–250 osób: pakiety | REVAGY\",\"description\":\"Pakiety Start i Scale, audyt wliczony we wdrożenie, pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/dla-firm.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/dla-firm.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/dla-firm.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Dla firm\",\"item\":\"https://revagy.pl/dla-firm.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/dla-firm.html#usluga\",\"name\":\"Automatyzacja procesów i wdrożenia AI dla firm od 5 do 250 osób\",\"description\":\"Łączenie systemów, na których firma już pracuje, i automatyzacja powtarzalnej pracy w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pakiety Start i Scale, a na początek bezpłatna konsultacja jednego procesu.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/dla-firm.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/dla-firm.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/dla-firm.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Od czego zacząć?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład wprowadzania zamówień albo faktur kosztowych. Na bezpłatnej konsultacji sprawdzamy, czy da się go zautomatyzować i od czego zacząć.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i w całości wliczamy go we wdrożenie. Cenę pakietu podajemy po audycie.\"}},{\"@type\":\"Question\",\"name\":\"Co jeśli się rozmyślimy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Po konsultacji nic nie płacisz, a karta procesu zostaje u Ciebie. Z audytu możesz zrezygnować w ciągu 14 dni z pełnym zwrotem.\"}},{\"@type\":\"Question\",\"name\":\"Czy trzeba wymieniać systemy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy te, na których pracujesz, na jeden z trzech sposobów: przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy. Kiedy się nie da: program bez eksportu, którego dostawca nie zgadza się na dostęp do danych. Mówimy to na konsultacji, przed audytem. Więcej na stronie integracji systemów.\"}},{\"@type\":\"Question\",\"name\":\"Kto po naszej stronie musi mieć czas?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Na konsultację wystarczy osoba, która zna proces. W audycie przechodzimy przez codzienną pracę z ludźmi, którzy ten proces wykonują. Do wdrożenia potrzebny jest ktoś, kto nada nam dostęp do systemów, oraz osoba, która zatwierdza wyjątki.\"}},{\"@type\":\"Question\",\"name\":\"Ile trwa pierwsze wdrożenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do Twoich systemów.\"}},{\"@type\":\"Question\",\"name\":\"Co z danymi osobowymi?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane. Każda integracja dostaje minimalny zakres dostępu. Więcej na stronie dane i bezpieczeństwo.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/dla-firm.html#film\",\"name\":\"Cztery kroki współpracy: od konsultacji do opieki\",\"description\":\"Konsultacja kończy się kartą procesu, audyt raportem z zakresem wdrożenia, wdrożenie działającym przepływem między systemami, a opieka monitoringiem i raportem okresowym. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/dla-firm.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/dla-firm.mp4\",\"uploadDate\":\"2026-11-22\",\"duration\":\"PT12S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/dla-firm.html#strona\"}}]}",
           "attrs": [
             "type"
           ]
@@ -4202,7 +4266,7 @@
     "finanse.html": {
       "doctype": "html",
       "htmlLang": "pl",
-      "title": "Automatyzacja w dziale finansów: faktury, windykacja, uzgodnienia | REVAGY",
+      "title": "Faktury, windykacja, uzgodnienia: automatyzacja | REVAGY",
       "canonical": "https://revagy.pl/finanse.html",
       "meta": [
         {
@@ -4221,7 +4285,7 @@
           "charset": null,
           "name": "description",
           "property": null,
-          "content": "Faktury kosztowe, przypomnienia o należnościach i uzgodnienia z bankiem bez ręcznego przepisywania. Akceptacja i wyjątki zostają u Was. Umów bezpłatną konsultację."
+          "content": "Faktury kosztowe, przypomnienia o należnościach i uzgodnienia z bankiem bez przepisywania. Akceptacja i wyjątki zostają u Was. Umów bezpłatną konsultację."
         },
         {
           "charset": null,
@@ -4257,13 +4321,13 @@
           "charset": null,
           "name": null,
           "property": "og:title",
-          "content": "Automatyzacja w dziale finansów: faktury, windykacja, uzgodnienia | REVAGY"
+          "content": "Faktury, windykacja, uzgodnienia: automatyzacja | REVAGY"
         },
         {
           "charset": null,
           "name": null,
           "property": "og:description",
-          "content": "Faktury kosztowe, przypomnienia o należnościach i uzgodnienia z bankiem bez ręcznego przepisywania. Akceptacja i wyjątki zostają u Was. Umów bezpłatną konsultację."
+          "content": "Faktury kosztowe, przypomnienia o należnościach i uzgodnienia z bankiem bez przepisywania. Akceptacja i wyjątki zostają u Was. Umów bezpłatną konsultację."
         },
         {
           "charset": null,
@@ -4293,13 +4357,13 @@
           "charset": null,
           "name": "twitter:title",
           "property": null,
-          "content": "Automatyzacja w dziale finansów: faktury, windykacja, uzgodnienia | REVAGY"
+          "content": "Faktury, windykacja, uzgodnienia: automatyzacja | REVAGY"
         },
         {
           "charset": null,
           "name": "twitter:description",
           "property": null,
-          "content": "Faktury kosztowe, przypomnienia o należnościach i uzgodnienia z bankiem bez ręcznego przepisywania. Akceptacja i wyjątki zostają u Was. Umów bezpłatną konsultację."
+          "content": "Faktury kosztowe, przypomnienia o należnościach i uzgodnienia z bankiem bez przepisywania. Akceptacja i wyjątki zostają u Was. Umów bezpłatną konsultację."
         }
       ],
       "links": [
@@ -4377,7 +4441,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -5707,7 +5771,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "link",
@@ -6022,7 +6086,1629 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/finanse.html#strona\",\"url\":\"https://revagy.pl/finanse.html\",\"name\":\"Finanse\",\"headline\":\"Automatyzacja w dziale finansów: faktury, windykacja, uzgodnienia | REVAGY\",\"description\":\"Faktury kosztowe, przypomnienia o należnościach i uzgodnienia z bankiem bez ręcznego przepisywania. Akceptacja i wyjątki zostają u Was. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-22\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/finanse.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/finanse.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/finanse.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Finanse\",\"item\":\"https://revagy.pl/finanse.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/finanse.html#usluga\",\"name\":\"Automatyzacja procesów w dziale finansów\",\"description\":\"Automatyzacja obiegu faktur kosztowych, przypomnień o należnościach i uzgodnień z bankiem. Dane trafiają do programu księgowego bez przepisywania, a akceptacja i wyjątki zostają po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/finanse.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/finanse.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/finanse.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy to zastąpi księgową?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Automatyzacja przejmuje zbieranie, przepisywanie i porównywanie danych. Akceptacja opisu i dekretacji, decyzje o eskalacji należności i wyjaśnianie różnic zostają u księgowej i u osób, które wskażecie.\"}},{\"@type\":\"Question\",\"name\":\"Co z fakturami w KSeF?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Faktura z KSeF ma ustaloną strukturę, więc jej pól nie trzeba odczytywać z obrazu. Którą drogą faktury trafią do programu księgowego i co robimy z fakturami spoza KSeF, ustalamy w audycie.\"}},{\"@type\":\"Question\",\"name\":\"Nasz program księgowy nie ma API. Co wtedy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sprawdzamy wymianę plików, potem dostęp do bazy danych za zgodą dostawcy. Jeśli program nie ma eksportu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.\"}},{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać program księgowy albo bank?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy systemy, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Od którego procesu zacząć?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład obiegu faktur kosztowych. Na bezpłatnej konsultacji sprawdzamy, czy da się go zautomatyzować i od czego zacząć.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/finanse.html#film\",\"name\":\"Faktura kosztowa od odbioru do akceptacji\",\"description\":\"Faktura kosztowa trafia do jednej kolejki, jej pola są odczytane i sprawdzone, a propozycja opisu i dekretacji czeka na akceptację osoby po stronie klienta. Po akceptacji faktura trafia do programu księgowego. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/finanse.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/finanse.mp4\",\"uploadDate\":\"2026-11-22\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/finanse.html#strona\"}}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/finanse.html#strona\",\"url\":\"https://revagy.pl/finanse.html\",\"name\":\"Finanse\",\"headline\":\"Faktury, windykacja, uzgodnienia: automatyzacja | REVAGY\",\"description\":\"Faktury kosztowe, przypomnienia o należnościach i uzgodnienia z bankiem bez przepisywania. Akceptacja i wyjątki zostają u Was. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/finanse.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/finanse.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/finanse.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Finanse\",\"item\":\"https://revagy.pl/finanse.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/finanse.html#usluga\",\"name\":\"Automatyzacja procesów w dziale finansów\",\"description\":\"Automatyzacja obiegu faktur kosztowych, przypomnień o należnościach i uzgodnień z bankiem. Dane trafiają do programu księgowego bez przepisywania, a akceptacja i wyjątki zostają po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/finanse.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/finanse.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/finanse.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy to zastąpi księgową?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Automatyzacja przejmuje zbieranie, przepisywanie i porównywanie danych. Akceptacja opisu i dekretacji, decyzje o eskalacji należności i wyjaśnianie różnic zostają u księgowej i u osób, które wskażecie.\"}},{\"@type\":\"Question\",\"name\":\"Co z fakturami w KSeF?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Faktura z KSeF ma ustaloną strukturę, więc jej pól nie trzeba odczytywać z obrazu. Którą drogą faktury trafią do programu księgowego i co robimy z fakturami spoza KSeF, ustalamy w audycie.\"}},{\"@type\":\"Question\",\"name\":\"Nasz program księgowy nie ma API. Co wtedy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sprawdzamy wymianę plików, potem dostęp do bazy danych za zgodą dostawcy. Jeśli program nie ma eksportu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.\"}},{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać program księgowy albo bank?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy systemy, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Od którego procesu zacząć?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład obiegu faktur kosztowych. Na bezpłatnej konsultacji sprawdzamy, czy da się go zautomatyzować i od czego zacząć.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/finanse.html#film\",\"name\":\"Faktura kosztowa od odbioru do akceptacji\",\"description\":\"Faktura kosztowa trafia do jednej kolejki, jej pola są odczytane i sprawdzone, a propozycja opisu i dekretacji czeka na akceptację osoby po stronie klienta. Po akceptacji faktura trafia do programu księgowego. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/finanse.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/finanse.mp4\",\"uploadDate\":\"2026-11-22\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/finanse.html#strona\"}}]}",
+          "attrs": [
+            "type"
+          ]
+        }
+      ]
+    },
+    "ile-kosztuje-audyt-automatyzacji.html": {
+      "doctype": "html",
+      "htmlLang": "pl",
+      "title": "Ile kosztuje audyt automatyzacji i co w nim jest | REVAGY",
+      "canonical": "https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html",
+      "meta": [
+        {
+          "charset": "utf-8",
+          "name": null,
+          "property": null,
+          "content": null
+        },
+        {
+          "charset": null,
+          "name": "viewport",
+          "property": null,
+          "content": "width=device-width, initial-scale=1, viewport-fit=cover"
+        },
+        {
+          "charset": null,
+          "name": "description",
+          "property": null,
+          "content": "Audyt procesu: 1 990 zł netto, 3–5 dni roboczych, wizyta u Ciebie w cenie, 14 dni na rezygnację. Sprawdź, co dostajesz i czego audyt nie obejmuje."
+        },
+        {
+          "charset": null,
+          "name": "theme-color",
+          "property": null,
+          "content": "#ffffff"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:type",
+          "content": "website"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:site_name",
+          "content": "REVAGY"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:locale",
+          "content": "pl_PL"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:url",
+          "content": "https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:title",
+          "content": "Ile kosztuje audyt automatyzacji i co w nim jest | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:description",
+          "content": "Audyt procesu: 1 990 zł netto, 3–5 dni roboczych, wizyta u Ciebie w cenie, 14 dni na rezygnację. Sprawdź, co dostajesz i czego audyt nie obejmuje."
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:image",
+          "content": "https://revagy.pl/assets/img/og.jpg"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:image:width",
+          "content": "1200"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:image:height",
+          "content": "630"
+        },
+        {
+          "charset": null,
+          "name": "twitter:card",
+          "property": null,
+          "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Ile kosztuje audyt automatyzacji i co w nim jest | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Audyt procesu: 1 990 zł netto, 3–5 dni roboczych, wizyta u Ciebie w cenie, 14 dni na rezygnację. Sprawdź, co dostajesz i czego audyt nie obejmuje."
+        }
+      ],
+      "links": [
+        {
+          "rel": "canonical",
+          "href": "https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "alternate",
+          "href": "ile-kosztuje-audyt-automatyzacji.html.md",
+          "type": "text/markdown",
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "icon",
+          "href": "favicon.ico",
+          "type": null,
+          "sizes": "32x32",
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "icon",
+          "href": "assets/img/favicon.svg",
+          "type": "image/svg+xml",
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "assets/img/apple-touch-icon.png",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "stylesheet",
+          "href": "assets/css/styles.css?v=ff33cd60",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "stylesheet",
+          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        }
+      ],
+      "scripts": [
+        {
+          "src": "assets/js/app.js?v=1dba11f0",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
+        {
+          "src": "assets/js/wejscie.js?v=bca815f5",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
+        {
+          "src": "assets/js/analytics.js?v=d0c6c610",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
+        {
+          "src": "assets/js/clarity.js?v=62081731",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        }
+      ],
+      "stylesCount": 0,
+      "astroAttrs": [],
+      "bodyDirectTags": [
+        {
+          "tag": "a",
+          "id": null,
+          "class": "skip"
+        },
+        {
+          "tag": "header",
+          "id": "top",
+          "class": "site-header"
+        },
+        {
+          "tag": "main",
+          "id": "start",
+          "class": null
+        },
+        {
+          "tag": "footer",
+          "id": null,
+          "class": "site-footer"
+        }
+      ],
+      "mainAttrs": {
+        "id": "start",
+        "class": null
+      },
+      "mainSections": [
+        {
+          "tag": "section",
+          "id": "wstep",
+          "class": "hero-outer",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "odpowiedz",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "etapy",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "co-powstaje",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "nie-obejmuje",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "porownanie",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "rezygnacja",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "pytania",
+          "class": "section wrap faq-section",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "wezwanie",
+          "class": "section",
+          "ariaLabel": null
+        }
+      ],
+      "keyedElements": [
+        {
+          "tag": "header",
+          "id": "top",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "a",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "REVAGY, strona główna"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Główna nawigacja"
+          }
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "panel-rozwiazania"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "panel-rozwiazania",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "panel-dzialy"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "panel-dzialy",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "mobile-menu",
+            "aria-label": "Otwórz menu"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "mobile-menu",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Menu mobilne"
+          }
+        },
+        {
+          "tag": "main",
+          "id": "start",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "wstep",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "section",
+          "id": "odpowiedz",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "etapy",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "co-powstaje",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "nie-obejmuje",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "porownanie",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "rezygnacja",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "pytania",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-faq": ""
+          },
+          "aria": {}
+        },
+        {
+          "tag": "button",
+          "id": "qb-1",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "true",
+            "aria-controls": "qa-1"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-1",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-1"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-2",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-2"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-2",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-2"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-3",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-3"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-3",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-3"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-4",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-4"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-4",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-4"
+          }
+        },
+        {
+          "tag": "section",
+          "id": "wezwanie",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "a",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "REVAGY, strona główna"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Rozwiązania"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Dla działów"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Firma"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Kontakt"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-consent-open": ""
+          },
+          "aria": {}
+        }
+      ],
+      "headings": [
+        {
+          "tag": "h1",
+          "id": null,
+          "text": "Ile kosztuje audyt automatyzacji i co w nim dostajesz"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Krótka odpowiedź"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Konsultacja, audyt, wdrożenie: co jest bezpłatne, a co płatne"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Konsultacja: bezpłatna, 25 minut"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Audyt: płatny, z wizytą w cenie"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Wdrożenie: cena z audytu nie rośnie"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Co powstaje w audycie"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Discovery procesu i metryka bazowa"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Estymacja oszczędności"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Droga łączenia i to, czego się nie da"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Kryterium odbioru i stała cena wdrożenia"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Czego audyt nie obejmuje"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Audyt bez opłaty u innych: o co zapytać, zanim porównasz"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Co, jeśli zrezygnujesz"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Pytania"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czy audyt jest potrzebny, jeśli wiem, co chcę zautomatyzować?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czy wizyta w firmie jest dodatkowo płatna?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czy kwota audytu przepada, jeśli zamówię wdrożenie?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Co, jeśli w trakcie audytu zmienię zdanie?"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Zacznij od bezpłatnej konsultacji"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Rozwiązania"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Dla działów"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Firma"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Kontakt"
+        }
+      ],
+      "anchors": [
+        {
+          "href": "#start",
+          "class": "skip",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Przejdź do treści"
+        },
+        {
+          "href": "./",
+          "class": "logo",
+          "dataTrack": null,
+          "ariaLabel": "REVAGY, strona główna",
+          "text": "REVAGY"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Automatyzacja procesówZamówienia, faktury, raporty i obieg dokumentów"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Agenci AIObsługa zapytań, ofert i zgłoszeń przez całą dobę"
+        },
+        {
+          "href": "./#integracje",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Integracje systemówCRM, ERP, e-commerce i narzędzia zespołu w jednym obiegu"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Analityka i raportyDane z wielu źródeł w jednym pulpicie"
+        },
+        {
+          "href": "sprzedaz.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "SprzedażKwalifikacja leadów, oferty, follow-upy"
+        },
+        {
+          "href": "finanse.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FinanseFaktury kosztowe, windykacja, uzgodnienia"
+        },
+        {
+          "href": "kadry-i-place.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kadry i płaceGodziny, premie i umowy bez wpisywania"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Obsługa klientaOdpowiedzi, statusy zamówień, reklamacje"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Operacje i HROnboarding, grafiki, zamówienia wewnętrzne"
+        },
+        {
+          "href": "./#proces",
+          "class": "nav-link",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wdrażamy"
+        },
+        {
+          "href": "./#pakiety",
+          "class": "nav-link",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Pakiety"
+        },
+        {
+          "href": "./#faq",
+          "class": "nav-link",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FAQ"
+        },
+        {
+          "href": "./#kalkulator",
+          "class": "btn btn-ghost",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Policz zwrot"
+        },
+        {
+          "href": "./#kontakt",
+          "class": "btn btn-dark",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów konsultację"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Rozwiązania"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dla działów"
+        },
+        {
+          "href": "./#proces",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wdrażamy"
+        },
+        {
+          "href": "./#kalkulator",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Policz zwrot"
+        },
+        {
+          "href": "./#pakiety",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Pakiety"
+        },
+        {
+          "href": "./#faq",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FAQ"
+        },
+        {
+          "href": "./#kontakt",
+          "class": "btn btn-dark btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów bezpłatną konsultację"
+        },
+        {
+          "href": "kontakt.html",
+          "class": "btn btn-light btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów bezpłatną konsultację"
+        },
+        {
+          "href": "#co-powstaje",
+          "class": "btn btn-glass btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Zobacz, co powstaje w audycie"
+        },
+        {
+          "href": "koszt-recznego-przepisywania-danych.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Ile kosztuje ręczne przepisywanie danych"
+        },
+        {
+          "href": "dla-firm.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dla firm"
+        },
+        {
+          "href": "jak-wybrac-pierwszy-proces.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wybrać pierwszy proces do automatyzacji"
+        },
+        {
+          "href": "dla-firm.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dla firm: pakiety i ścieżka współpracy"
+        },
+        {
+          "href": "kontakt.html",
+          "class": "btn btn-light btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów bezpłatną konsultację"
+        },
+        {
+          "href": "./",
+          "class": "logo",
+          "dataTrack": null,
+          "ariaLabel": "REVAGY, strona główna",
+          "text": "REVAGY"
+        },
+        {
+          "href": "dla-firm.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Automatyzacja procesów"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Agenci AI"
+        },
+        {
+          "href": "integracja-systemow.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Integracja systemów"
+        },
+        {
+          "href": "produkcja-i-logistyka.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
+        },
+        {
+          "href": "sprzedaz.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Sprzedaż"
+        },
+        {
+          "href": "finanse.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Finanse"
+        },
+        {
+          "href": "kadry-i-place.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kadry i płace"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Obsługa klienta"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Logistyka"
+        },
+        {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
+          "href": "./#proces",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wdrażamy"
+        },
+        {
+          "href": "jak-wybrac-pierwszy-proces.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wybrać pierwszy proces"
+        },
+        {
+          "href": "porownanie-rozwiazan.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Porównanie rozwiązań"
+        },
+        {
+          "href": "./#faq",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FAQ"
+        },
+        {
+          "href": "./#kontakt",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów konsultację"
+        },
+        {
+          "href": "mailto:kontakt@revagy.pl",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "kontakt@revagy.pl"
+        },
+        {
+          "href": "tel:+48504037538",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "+48 504 037 538"
+        },
+        {
+          "href": "./#kalkulator",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
+        },
+        {
+          "href": "polityka-prywatnosci.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Polityka prywatności"
+        },
+        {
+          "href": "mailto:kontakt@revagy.pl",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "kontakt@revagy.pl"
+        }
+      ],
+      "videos": [],
+      "calculator": null,
+      "localRefs": [
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "ile-kosztuje-audyt-automatyzacji.html.md"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "favicon.ico"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/img/favicon.svg"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/img/apple-touch-icon.png"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/css/styles.css?v=ff33cd60"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/css/podstrony.css?v=f3ccbe91"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "#start"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#integracje"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "sprzedaz.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "finanse.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kadry-i-place.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#proces"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#pakiety"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#faq"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kontakt"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#proces"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#pakiety"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#faq"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kontakt"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kontakt.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "#co-powstaje"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "koszt-recznego-przepisywania-danych.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dla-firm.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "jak-wybrac-pierwszy-proces.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dla-firm.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kontakt.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dla-firm.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "integracja-systemow.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "sprzedaz.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "finanse.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kadry-i-place.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#proces"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "jak-wybrac-pierwszy-proces.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "porownanie-rozwiazan.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#faq"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kontakt"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "mailto:kontakt@revagy.pl"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "tel:+48504037538"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "mailto:kontakt@revagy.pl"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/app.js?v=1dba11f0"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/wejscie.js?v=bca815f5"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/analytics.js?v=d0c6c610"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/clarity.js?v=62081731"
+        }
+      ],
+      "jsonLd": [
+        {
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html#strona\",\"url\":\"https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html\",\"name\":\"Ile kosztuje audyt automatyzacji\",\"headline\":\"Ile kosztuje audyt automatyzacji i co w nim jest | REVAGY\",\"description\":\"Audyt procesu: 1 990 zł netto, 3–5 dni roboczych, wizyta u Ciebie w cenie, 14 dni na rezygnację. Sprawdź, co dostajesz i czego audyt nie obejmuje.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html#okruszki\"},\"mainEntity\":{\"@id\":\"https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html#artykul\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Ile kosztuje audyt automatyzacji\",\"item\":\"https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html\"}]},{\"@type\":\"Article\",\"@id\":\"https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html#artykul\",\"headline\":\"Ile kosztuje audyt automatyzacji i co w nim jest | REVAGY\",\"description\":\"Audyt procesu: 1 990 zł netto, 3–5 dni roboczych, wizyta u Ciebie w cenie, 14 dni na rezygnację. Sprawdź, co dostajesz i czego audyt nie obejmuje.\",\"articleSection\":\"Poradnik\",\"inLanguage\":\"pl-PL\",\"url\":\"https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html\",\"mainEntityOfPage\":{\"@id\":\"https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html#strona\"},\"dateModified\":\"2026-12-01\",\"author\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"image\":\"https://revagy.pl/assets/img/og.jpg\"},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/ile-kosztuje-audyt-automatyzacji.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy audyt jest potrzebny, jeśli wiem, co chcę zautomatyzować?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tak. Audyt zamienia pomysł na opis procesu, metrykę bazową, estymację oszczędności, kryterium odbioru i stałą cenę wdrożenia. Bez tego nie da się uczciwie powiedzieć, ile wdrożenie kosztuje i po czym poznasz, że działa.\"}},{\"@type\":\"Question\",\"name\":\"Czy wizyta w firmie jest dodatkowo płatna?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Wizyta robocza w Twojej siedzibie jest w cenie audytu, która wynosi 1 990 zł netto.\"}},{\"@type\":\"Question\",\"name\":\"Czy kwota audytu przepada, jeśli zamówię wdrożenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Audyt jest w całości wliczany we wdrożenie, a cena wdrożenia podana po audycie jest stała i nie rośnie w trakcie prac.\"}},{\"@type\":\"Question\",\"name\":\"Co, jeśli w trakcie audytu zmienię zdanie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Masz 14 dni na rezygnację z pełnym zwrotem. Karta procesu z bezpłatnej konsultacji zostaje u Ciebie także wtedy, gdy nie zdecydujesz się na dalszą pracę.\"}}]}]}",
           "attrs": [
             "type"
           ]
@@ -6239,7 +7925,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -8757,7 +10443,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "a",
@@ -9156,7 +10842,7 @@
           "charset": null,
           "name": "description",
           "property": null,
-          "content": "Łączymy systemy, na których już pracujesz. Dane wpisane raz trafiają do pozostałych automatycznie, z kontrolą i dziennikiem zapisów. Zacznij od bezpłatnej konsultacji jednego procesu."
+          "content": "Łączymy systemy, na których już pracujesz. Dane wpisane raz trafiają do pozostałych z kontrolą i dziennikiem zapisów. Zacznij od bezpłatnej konsultacji."
         },
         {
           "charset": null,
@@ -9198,7 +10884,7 @@
           "charset": null,
           "name": null,
           "property": "og:description",
-          "content": "Łączymy systemy, na których już pracujesz. Dane wpisane raz trafiają do pozostałych automatycznie, z kontrolą i dziennikiem zapisów. Zacznij od bezpłatnej konsultacji jednego procesu."
+          "content": "Łączymy systemy, na których już pracujesz. Dane wpisane raz trafiają do pozostałych z kontrolą i dziennikiem zapisów. Zacznij od bezpłatnej konsultacji."
         },
         {
           "charset": null,
@@ -9234,7 +10920,7 @@
           "charset": null,
           "name": "twitter:description",
           "property": null,
-          "content": "Łączymy systemy, na których już pracujesz. Dane wpisane raz trafiają do pozostałych automatycznie, z kontrolą i dziennikiem zapisów. Zacznij od bezpłatnej konsultacji jednego procesu."
+          "content": "Łączymy systemy, na których już pracujesz. Dane wpisane raz trafiają do pozostałych z kontrolą i dziennikiem zapisów. Zacznij od bezpłatnej konsultacji."
         }
       ],
       "links": [
@@ -9312,7 +10998,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -10740,7 +12426,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "link",
@@ -11040,7 +12726,7 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/integracja-systemow.html#strona\",\"url\":\"https://revagy.pl/integracja-systemow.html\",\"name\":\"Integracja systemów bez przepisywania danych\",\"headline\":\"Integracja systemów firmy bez przepisywania danych | REVAGY\",\"description\":\"Łączymy systemy, na których już pracujesz. Dane wpisane raz trafiają do pozostałych automatycznie, z kontrolą i dziennikiem zapisów. Zacznij od bezpłatnej konsultacji jednego procesu.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-21\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/integracja-systemow.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/integracja-systemow.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/integracja-systemow.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Integracja systemów bez przepisywania danych\",\"item\":\"https://revagy.pl/integracja-systemow.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/integracja-systemow.html#usluga\",\"name\":\"Integracja systemów bez przepisywania danych\",\"description\":\"Łączenie systemów, na których firma już pracuje, przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy. Dane przechodzą kontrolę przed zapisem, a każdy zapis trafia do dziennika.\",\"serviceType\":\"Integracja systemów\",\"url\":\"https://revagy.pl/integracja-systemow.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/integracja-systemow.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/integracja-systemow.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy musimy wymieniać któryś system?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy te, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Nasz system nie ma API. Co wtedy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sprawdzamy wymianę plików, potem dostęp do bazy za zgodą dostawcy. Jeśli żadna droga nie jest możliwa, mówimy to na konsultacji.\"}},{\"@type\":\"Question\",\"name\":\"Co się stanie, gdy dostawca zaktualizuje system?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Monitoring wykrywa zatrzymany przepływ. Czas naprawy wynika z umowy.\"}},{\"@type\":\"Question\",\"name\":\"Jakie systemy już łączyliście?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Systemy HR, programy kadrowo-płacowe, systemy sprzedażowe i programy księgowe. Którą drogą łączymy dany rodzaj systemu, opisuje tabela trzech dróg łączenia. O Twój konkretny system zapytaj na konsultacji.\"}},{\"@type\":\"Question\",\"name\":\"Czy jesteście partnerem dostawców tych systemów?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Pracujemy na dokumentacji i dostępach klienta.\"}},{\"@type\":\"Question\",\"name\":\"Czy integracja korzysta z modeli AI?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Przenoszenie pól między systemami działa bez modeli AI. To reguły i kontrole przed zapisem.\"}},{\"@type\":\"Question\",\"name\":\"Co z danymi osobowymi?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Każda integracja dostaje minimalny zakres dostępu. Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane.\"}},{\"@type\":\"Question\",\"name\":\"Mamy ERP i system magazynowy. Czy to ta sama metoda?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Metoda jest ta sama. W produkcji mamy za sobą jeden pilotaż, w spółce HR KONO (Grupa KONO).\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/integracja-systemow.html#film\",\"name\":\"Rekord pracownika z systemu HR w kadrach i płacach, wpisany raz\",\"description\":\"Pięć pól przechodzi z systemu HR do programu kadrowo-płacowego. Każde mija swoją kontrolę, stawka poza zakresem czeka na decyzję człowieka, a zapis trafia do dziennika. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/integracja-systemow.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/integracja-systemow.mp4\",\"uploadDate\":\"2026-11-22\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/integracja-systemow.html#strona\"}}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/integracja-systemow.html#strona\",\"url\":\"https://revagy.pl/integracja-systemow.html\",\"name\":\"Integracja systemów bez przepisywania danych\",\"headline\":\"Integracja systemów firmy bez przepisywania danych | REVAGY\",\"description\":\"Łączymy systemy, na których już pracujesz. Dane wpisane raz trafiają do pozostałych z kontrolą i dziennikiem zapisów. Zacznij od bezpłatnej konsultacji.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/integracja-systemow.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/integracja-systemow.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/integracja-systemow.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Integracja systemów bez przepisywania danych\",\"item\":\"https://revagy.pl/integracja-systemow.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/integracja-systemow.html#usluga\",\"name\":\"Integracja systemów bez przepisywania danych\",\"description\":\"Łączenie systemów, na których firma już pracuje, przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy. Dane przechodzą kontrolę przed zapisem, a każdy zapis trafia do dziennika.\",\"serviceType\":\"Integracja systemów\",\"url\":\"https://revagy.pl/integracja-systemow.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/integracja-systemow.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/integracja-systemow.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy musimy wymieniać któryś system?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy te, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Nasz system nie ma API. Co wtedy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sprawdzamy wymianę plików, potem dostęp do bazy za zgodą dostawcy. Jeśli żadna droga nie jest możliwa, mówimy to na konsultacji.\"}},{\"@type\":\"Question\",\"name\":\"Co się stanie, gdy dostawca zaktualizuje system?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Monitoring wykrywa zatrzymany przepływ. Czas naprawy wynika z umowy.\"}},{\"@type\":\"Question\",\"name\":\"Jakie systemy już łączyliście?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Systemy HR, programy kadrowo-płacowe, systemy sprzedażowe i programy księgowe. Którą drogą łączymy dany rodzaj systemu, opisuje tabela trzech dróg łączenia. O Twój konkretny system zapytaj na konsultacji.\"}},{\"@type\":\"Question\",\"name\":\"Czy jesteście partnerem dostawców tych systemów?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Pracujemy na dokumentacji i dostępach klienta.\"}},{\"@type\":\"Question\",\"name\":\"Czy integracja korzysta z modeli AI?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Przenoszenie pól między systemami działa bez modeli AI. To reguły i kontrole przed zapisem.\"}},{\"@type\":\"Question\",\"name\":\"Co z danymi osobowymi?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Każda integracja dostaje minimalny zakres dostępu. Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane.\"}},{\"@type\":\"Question\",\"name\":\"Mamy ERP i system magazynowy. Czy to ta sama metoda?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Metoda jest ta sama. W produkcji mamy za sobą jeden pilotaż, w spółce HR KONO (Grupa KONO).\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/integracja-systemow.html#film\",\"name\":\"Rekord pracownika z systemu HR w kadrach i płacach, wpisany raz\",\"description\":\"Pięć pól przechodzi z systemu HR do programu kadrowo-płacowego. Każde mija swoją kontrolę, stawka poza zakresem czeka na decyzję człowieka, a zapis trafia do dziennika. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/integracja-systemow.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/integracja-systemow.mp4\",\"uploadDate\":\"2026-11-22\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/integracja-systemow.html#strona\"}}]}",
           "attrs": [
             "type"
           ]
@@ -11225,7 +12911,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -12205,6 +13891,13 @@
           "text": "porównania czterech dróg"
         },
         {
+          "href": "koszt-recznego-przepisywania-danych.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Ile kosztuje ręczne przepisywanie danych"
+        },
+        {
           "href": "integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
@@ -12454,7 +14147,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "link",
@@ -12590,6 +14283,11 @@
           "tag": "a",
           "attr": "href",
           "val": "porownanie-rozwiazan.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "koszt-recznego-przepisywania-danych.html"
         },
         {
           "tag": "a",
@@ -12759,7 +14457,7 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#strona\",\"url\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html\",\"name\":\"Jak wybrać pierwszy proces\",\"headline\":\"Jak wybrać pierwszy proces do automatyzacji | REVAGY\",\"description\":\"Kryteria wyboru pierwszego procesu, pomiar stanu wyjściowego przed startem i co przygotować. Umów bezpłatną konsultację jednego procesu.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-21\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#okruszki\"},\"mainEntity\":{\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#artykul\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Jak wybrać pierwszy proces\",\"item\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html\"}]},{\"@type\":\"Article\",\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#artykul\",\"headline\":\"Jak wybrać pierwszy proces do automatyzacji | REVAGY\",\"description\":\"Kryteria wyboru pierwszego procesu, pomiar stanu wyjściowego przed startem i co przygotować. Umów bezpłatną konsultację jednego procesu.\",\"articleSection\":\"Poradnik\",\"inLanguage\":\"pl-PL\",\"url\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html\",\"mainEntityOfPage\":{\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#strona\"},\"dateModified\":\"2026-11-21\",\"author\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"image\":\"https://revagy.pl/assets/img/og.jpg\"},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Mam kilku kandydatów. Którego wybrać?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Odrzuć te, które nie spełniają kryterium dostępu do danych. Z pozostałych weź ten, który kosztuje najwięcej godzin tygodniowo i ma najmniej wyjątków. Resztę zapisz na listę na później.\"}},{\"@type\":\"Question\",\"name\":\"Czy pomiar jest warunkiem konsultacji?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie.\"}},{\"@type\":\"Question\",\"name\":\"Czy jeden proces to nie za mało?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Pierwszy krok ma pokazać wynik w liczbach na jednym procesie. Kolejne dokładamy tą samą metodą.\"}},{\"@type\":\"Question\",\"name\":\"Pracujemy w produkcji albo w magazynie. Co wtedy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Kryteria są te same. Wejściem jest płatny pilot jednej linii albo jednej zmiany z kryterium sukcesu ustalonym przed startem. Opisujemy go na stronie „Produkcja i logistyka”.\"}},{\"@type\":\"Question\",\"name\":\"Ile kosztuje wdrożenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna, a audyt kosztuje 1 990 zł i jest wliczany we wdrożenie. Pakiety są na stronie „Dla firm”.\"}}]}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#strona\",\"url\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html\",\"name\":\"Jak wybrać pierwszy proces\",\"headline\":\"Jak wybrać pierwszy proces do automatyzacji | REVAGY\",\"description\":\"Kryteria wyboru pierwszego procesu, pomiar stanu wyjściowego przed startem i co przygotować. Umów bezpłatną konsultację jednego procesu.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#okruszki\"},\"mainEntity\":{\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#artykul\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Jak wybrać pierwszy proces\",\"item\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html\"}]},{\"@type\":\"Article\",\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#artykul\",\"headline\":\"Jak wybrać pierwszy proces do automatyzacji | REVAGY\",\"description\":\"Kryteria wyboru pierwszego procesu, pomiar stanu wyjściowego przed startem i co przygotować. Umów bezpłatną konsultację jednego procesu.\",\"articleSection\":\"Poradnik\",\"inLanguage\":\"pl-PL\",\"url\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html\",\"mainEntityOfPage\":{\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#strona\"},\"dateModified\":\"2026-12-01\",\"author\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"image\":\"https://revagy.pl/assets/img/og.jpg\"},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/jak-wybrac-pierwszy-proces.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Mam kilku kandydatów. Którego wybrać?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Odrzuć te, które nie spełniają kryterium dostępu do danych. Z pozostałych weź ten, który kosztuje najwięcej godzin tygodniowo i ma najmniej wyjątków. Resztę zapisz na listę na później.\"}},{\"@type\":\"Question\",\"name\":\"Czy pomiar jest warunkiem konsultacji?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie.\"}},{\"@type\":\"Question\",\"name\":\"Czy jeden proces to nie za mało?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Pierwszy krok ma pokazać wynik w liczbach na jednym procesie. Kolejne dokładamy tą samą metodą.\"}},{\"@type\":\"Question\",\"name\":\"Pracujemy w produkcji albo w magazynie. Co wtedy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Kryteria są te same. Wejściem jest płatny pilot jednej linii albo jednej zmiany z kryterium sukcesu ustalonym przed startem. Opisujemy go na stronie „Produkcja i logistyka”.\"}},{\"@type\":\"Question\",\"name\":\"Ile kosztuje wdrożenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna, a audyt kosztuje 1 990 zł i jest wliczany we wdrożenie. Pakiety są na stronie „Dla firm”.\"}}]}]}",
           "attrs": [
             "type"
           ]
@@ -12788,7 +14486,7 @@
           "charset": null,
           "name": "description",
           "property": null,
-          "content": "Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdza osoba z Waszych kadr. Umów bezpłatną konsultację."
+          "content": "Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdzają Wasze kadry."
         },
         {
           "charset": null,
@@ -12830,7 +14528,7 @@
           "charset": null,
           "name": null,
           "property": "og:description",
-          "content": "Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdza osoba z Waszych kadr. Umów bezpłatną konsultację."
+          "content": "Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdzają Wasze kadry."
         },
         {
           "charset": null,
@@ -12866,7 +14564,7 @@
           "charset": null,
           "name": "twitter:description",
           "property": null,
-          "content": "Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdza osoba z Waszych kadr. Umów bezpłatną konsultację."
+          "content": "Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdzają Wasze kadry."
         }
       ],
       "links": [
@@ -12944,7 +14642,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -14094,6 +15792,13 @@
           "text": "Porównanie rozwiązań"
         },
         {
+          "href": "koszt-recznego-przepisywania-danych.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Ile kosztuje ręczne przepisywanie danych"
+        },
+        {
           "href": "dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
@@ -14341,7 +16046,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "link",
@@ -14506,6 +16211,11 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "koszt-recznego-przepisywania-danych.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "dane-i-bezpieczenstwo.html"
         },
         {
@@ -14656,7 +16366,7 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/kadry-i-place.html#strona\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"name\":\"Kadry i płace\",\"headline\":\"Kadry i płace bez ręcznego wpisywania | REVAGY\",\"description\":\"Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdza osoba z Waszych kadr. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-22\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/kadry-i-place.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Kadry i płace\",\"item\":\"https://revagy.pl/kadry-i-place.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\",\"name\":\"Automatyzacja przepływu danych do kadr i płac\",\"description\":\"Godziny, premie i dane z umów trafiają z arkuszy albo z systemu HR do programu kadrowo-płacowego bez ręcznego wpisywania. Dane przechodzą kontrolę przed zapisem, a wyjątki zatwierdza osoba po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/kadry-i-place.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać program kadrowo-płacowy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy systemy, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Nasz program nie przyjmuje danych z arkusza. Co wtedy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sprawdzamy interfejs API, potem wymianę plików, potem dostęp do bazy danych za zgodą dostawcy. Jeśli program nie ma eksportu ani importu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.\"}},{\"@type\":\"Question\",\"name\":\"Czy to zastąpi osobę z kadr i płac?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Automat przenosi dane i sprawdza je przed zapisem. Naliczenie i zatwierdzenie listy płac, decyzje o wyjątkach i rozmowy z pracownikami zostają u Was.\"}},{\"@type\":\"Question\",\"name\":\"Co, jeśli automat trafi na błędną wartość?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Wartość poza dopuszczalnym zakresem nie jest zapisywana, tylko czeka na decyzję osoby po Waszej stronie. Każdy zapis ma wpis w dzienniku z poprzednią wartością. Do zamknięcia okresu płacowego zapis można wycofać, później robimy korektę według procedury Waszych kadr.\"}},{\"@type\":\"Question\",\"name\":\"Czy przenoszenie danych korzysta z modeli AI?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Przenoszenie pól między systemami działa bez modeli AI. To reguły i kontrole przed zapisem.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cena wdrożenia jest stała: podajemy ją po audycie, przed podpisaniem umowy, i nie rośnie w trakcie prac.\"}},{\"@type\":\"Question\",\"name\":\"Co z danymi osobowymi pracowników?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane. Każda integracja dostaje minimalny zakres dostępu. Więcej na stronie dane i bezpieczeństwo.\"}},{\"@type\":\"Question\",\"name\":\"Mamy mniej niż 50 osób. Czy to dla nas?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Zasada jest ta sama: zaczynamy od jednego procesu. Pakiety dla mniejszych firm opisujemy na stronie „Dla firm”.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/kadry-i-place.html#film\",\"name\":\"Godziny z arkusza w kadrach i płacach, wpisane raz\",\"description\":\"Arkusz godzin trafia do jednej kolejki, jego pola są odczytane i sprawdzone przed zapisem. Pozycja poza zakresem nie jest zapisywana i czeka na decyzję osoby po stronie klienta, a pozostałe trafiają do programu kadrowo-płacowego. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/kadry-i-place.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/kadry-i-place.mp4\",\"uploadDate\":\"2026-11-29\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#strona\"}}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/kadry-i-place.html#strona\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"name\":\"Kadry i płace\",\"headline\":\"Kadry i płace bez ręcznego wpisywania | REVAGY\",\"description\":\"Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdzają Wasze kadry.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/kadry-i-place.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Kadry i płace\",\"item\":\"https://revagy.pl/kadry-i-place.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\",\"name\":\"Automatyzacja przepływu danych do kadr i płac\",\"description\":\"Godziny, premie i dane z umów trafiają z arkuszy albo z systemu HR do programu kadrowo-płacowego bez ręcznego wpisywania. Dane przechodzą kontrolę przed zapisem, a wyjątki zatwierdza osoba po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/kadry-i-place.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać program kadrowo-płacowy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy systemy, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Nasz program nie przyjmuje danych z arkusza. Co wtedy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sprawdzamy interfejs API, potem wymianę plików, potem dostęp do bazy danych za zgodą dostawcy. Jeśli program nie ma eksportu ani importu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.\"}},{\"@type\":\"Question\",\"name\":\"Czy to zastąpi osobę z kadr i płac?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Automat przenosi dane i sprawdza je przed zapisem. Naliczenie i zatwierdzenie listy płac, decyzje o wyjątkach i rozmowy z pracownikami zostają u Was.\"}},{\"@type\":\"Question\",\"name\":\"Co, jeśli automat trafi na błędną wartość?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Wartość poza dopuszczalnym zakresem nie jest zapisywana, tylko czeka na decyzję osoby po Waszej stronie. Każdy zapis ma wpis w dzienniku z poprzednią wartością. Do zamknięcia okresu płacowego zapis można wycofać, później robimy korektę według procedury Waszych kadr.\"}},{\"@type\":\"Question\",\"name\":\"Czy przenoszenie danych korzysta z modeli AI?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Przenoszenie pól między systemami działa bez modeli AI. To reguły i kontrole przed zapisem.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cena wdrożenia jest stała: podajemy ją po audycie, przed podpisaniem umowy, i nie rośnie w trakcie prac.\"}},{\"@type\":\"Question\",\"name\":\"Co z danymi osobowymi pracowników?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane. Każda integracja dostaje minimalny zakres dostępu. Więcej na stronie dane i bezpieczeństwo.\"}},{\"@type\":\"Question\",\"name\":\"Mamy mniej niż 50 osób. Czy to dla nas?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Zasada jest ta sama: zaczynamy od jednego procesu. Pakiety dla mniejszych firm opisujemy na stronie „Dla firm”.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/kadry-i-place.html#film\",\"name\":\"Godziny z arkusza w kadrach i płacach, wpisane raz\",\"description\":\"Arkusz godzin trafia do jednej kolejki, jego pola są odczytane i sprawdzone przed zapisem. Pozycja poza zakresem nie jest zapisywana i czeka na decyzję osoby po stronie klienta, a pozostałe trafiają do programu kadrowo-płacowego. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/kadry-i-place.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/kadry-i-place.mp4\",\"uploadDate\":\"2026-11-29\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/kadry-i-place.html#strona\"}}]}",
           "attrs": [
             "type"
           ]
@@ -14841,7 +16551,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -15104,7 +16814,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "a",
@@ -15165,6 +16875,1701 @@
       "jsonLd": [
         {
           "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"ContactPage\",\"@id\":\"https://revagy.pl/kontakt.html#strona\",\"url\":\"https://revagy.pl/kontakt.html\",\"name\":\"Kontakt\",\"headline\":\"Kontakt — REVAGY\",\"description\":\"Napisz do REVAGY ze służbowej skrzynki. Wrócimy z terminem bezpłatnej konsultacji jednego procesu.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"about\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-21\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/kontakt.html#okruszki\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/kontakt.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Kontakt\",\"item\":\"https://revagy.pl/kontakt.html\"}]}]}",
+          "attrs": [
+            "type"
+          ]
+        }
+      ]
+    },
+    "koszt-recznego-przepisywania-danych.html": {
+      "doctype": "html",
+      "htmlLang": "pl",
+      "title": "Ile kosztuje ręczne przepisywanie danych? | REVAGY",
+      "canonical": "https://revagy.pl/koszt-recznego-przepisywania-danych.html",
+      "meta": [
+        {
+          "charset": "utf-8",
+          "name": null,
+          "property": null,
+          "content": null
+        },
+        {
+          "charset": null,
+          "name": "viewport",
+          "property": null,
+          "content": "width=device-width, initial-scale=1, viewport-fit=cover"
+        },
+        {
+          "charset": null,
+          "name": "description",
+          "property": null,
+          "content": "Policz, ile kosztuje ręczne przepisywanie danych: osoby × godziny × 4,33 tygodnia × udział pracy do automatyzacji. Wzór, przykład i jak zmierzyć dane."
+        },
+        {
+          "charset": null,
+          "name": "theme-color",
+          "property": null,
+          "content": "#ffffff"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:type",
+          "content": "website"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:site_name",
+          "content": "REVAGY"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:locale",
+          "content": "pl_PL"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:url",
+          "content": "https://revagy.pl/koszt-recznego-przepisywania-danych.html"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:title",
+          "content": "Ile kosztuje ręczne przepisywanie danych? | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:description",
+          "content": "Policz, ile kosztuje ręczne przepisywanie danych: osoby × godziny × 4,33 tygodnia × udział pracy do automatyzacji. Wzór, przykład i jak zmierzyć dane."
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:image",
+          "content": "https://revagy.pl/assets/img/og.jpg"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:image:width",
+          "content": "1200"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:image:height",
+          "content": "630"
+        },
+        {
+          "charset": null,
+          "name": "twitter:card",
+          "property": null,
+          "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Ile kosztuje ręczne przepisywanie danych? | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "Policz, ile kosztuje ręczne przepisywanie danych: osoby × godziny × 4,33 tygodnia × udział pracy do automatyzacji. Wzór, przykład i jak zmierzyć dane."
+        }
+      ],
+      "links": [
+        {
+          "rel": "canonical",
+          "href": "https://revagy.pl/koszt-recznego-przepisywania-danych.html",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "alternate",
+          "href": "koszt-recznego-przepisywania-danych.html.md",
+          "type": "text/markdown",
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "icon",
+          "href": "favicon.ico",
+          "type": null,
+          "sizes": "32x32",
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "icon",
+          "href": "assets/img/favicon.svg",
+          "type": "image/svg+xml",
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "assets/img/apple-touch-icon.png",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "stylesheet",
+          "href": "assets/css/styles.css?v=ff33cd60",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "stylesheet",
+          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        }
+      ],
+      "scripts": [
+        {
+          "src": "assets/js/app.js?v=1dba11f0",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
+        {
+          "src": "assets/js/wejscie.js?v=bca815f5",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
+        {
+          "src": "assets/js/analytics.js?v=d0c6c610",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
+        {
+          "src": "assets/js/clarity.js?v=62081731",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        }
+      ],
+      "stylesCount": 0,
+      "astroAttrs": [],
+      "bodyDirectTags": [
+        {
+          "tag": "a",
+          "id": null,
+          "class": "skip"
+        },
+        {
+          "tag": "header",
+          "id": "top",
+          "class": "site-header"
+        },
+        {
+          "tag": "main",
+          "id": "start",
+          "class": null
+        },
+        {
+          "tag": "footer",
+          "id": null,
+          "class": "site-footer"
+        }
+      ],
+      "mainAttrs": {
+        "id": "start",
+        "class": null
+      },
+      "mainSections": [
+        {
+          "tag": "section",
+          "id": "wstep",
+          "class": "hero-outer",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "wzor",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "krok-1",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "krok-2",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "krok-3",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "krok-4",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "przyklad",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "kiedy-nie",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "dalej",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "pytania",
+          "class": "section wrap faq-section",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "wezwanie",
+          "class": "section",
+          "ariaLabel": null
+        }
+      ],
+      "keyedElements": [
+        {
+          "tag": "header",
+          "id": "top",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "a",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "REVAGY, strona główna"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Główna nawigacja"
+          }
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "panel-rozwiazania"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "panel-rozwiazania",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "panel-dzialy"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "panel-dzialy",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "mobile-menu",
+            "aria-label": "Otwórz menu"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "mobile-menu",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Menu mobilne"
+          }
+        },
+        {
+          "tag": "main",
+          "id": "start",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "wstep",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "section",
+          "id": "wzor",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "krok-1",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "krok-2",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "krok-3",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "krok-4",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "przyklad",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "kiedy-nie",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "dalej",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "pytania",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-faq": ""
+          },
+          "aria": {}
+        },
+        {
+          "tag": "button",
+          "id": "qb-1",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "true",
+            "aria-controls": "qa-1"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-1",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-1"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-2",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-2"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-2",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-2"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-3",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-3"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-3",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-3"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-4",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-4"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-4",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-4"
+          }
+        },
+        {
+          "tag": "section",
+          "id": "wezwanie",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "a",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "REVAGY, strona główna"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Rozwiązania"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Dla działów"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Firma"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Kontakt"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-consent-open": ""
+          },
+          "aria": {}
+        }
+      ],
+      "headings": [
+        {
+          "tag": "h1",
+          "id": null,
+          "text": "Ile kosztuje ręczne przepisywanie danych i jak to policzyć"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Wzór w jednym zdaniu"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Krok 1: zmierz tydzień pracy"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Krok 2: przelicz tydzień na miesiąc i na koszt"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Dlaczego 4,33 tygodnia"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Jaki koszt godziny przyjąć"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Dlaczego etat to 160 h"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Krok 3: dolicz poprawki"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Krok 4: oceń, jaka część pracy naprawdę zniknie"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Przykład liczbowy (poglądowy)"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Przykład z wdrożenia: korekty przed i po"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Kiedy wynik mówi „nie automatyzuj”"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Co zrobić z wynikiem"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Pytania"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czy liczyć koszt pracodawcy, czy samo wynagrodzenie?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Co, jeśli pracownik i tak jest na etacie?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czy automatyzacja usuwa całą pracę?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Ile trwa pomiar?"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Policz swój proces razem z nami"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Rozwiązania"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Dla działów"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Firma"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Kontakt"
+        }
+      ],
+      "anchors": [
+        {
+          "href": "#start",
+          "class": "skip",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Przejdź do treści"
+        },
+        {
+          "href": "./",
+          "class": "logo",
+          "dataTrack": null,
+          "ariaLabel": "REVAGY, strona główna",
+          "text": "REVAGY"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Automatyzacja procesówZamówienia, faktury, raporty i obieg dokumentów"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Agenci AIObsługa zapytań, ofert i zgłoszeń przez całą dobę"
+        },
+        {
+          "href": "./#integracje",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Integracje systemówCRM, ERP, e-commerce i narzędzia zespołu w jednym obiegu"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Analityka i raportyDane z wielu źródeł w jednym pulpicie"
+        },
+        {
+          "href": "sprzedaz.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "SprzedażKwalifikacja leadów, oferty, follow-upy"
+        },
+        {
+          "href": "finanse.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FinanseFaktury kosztowe, windykacja, uzgodnienia"
+        },
+        {
+          "href": "kadry-i-place.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kadry i płaceGodziny, premie i umowy bez wpisywania"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Obsługa klientaOdpowiedzi, statusy zamówień, reklamacje"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Operacje i HROnboarding, grafiki, zamówienia wewnętrzne"
+        },
+        {
+          "href": "./#proces",
+          "class": "nav-link",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wdrażamy"
+        },
+        {
+          "href": "./#pakiety",
+          "class": "nav-link",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Pakiety"
+        },
+        {
+          "href": "./#faq",
+          "class": "nav-link",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FAQ"
+        },
+        {
+          "href": "./#kalkulator",
+          "class": "btn btn-ghost",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Policz zwrot"
+        },
+        {
+          "href": "./#kontakt",
+          "class": "btn btn-dark",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów konsultację"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Rozwiązania"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dla działów"
+        },
+        {
+          "href": "./#proces",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wdrażamy"
+        },
+        {
+          "href": "./#kalkulator",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Policz zwrot"
+        },
+        {
+          "href": "./#pakiety",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Pakiety"
+        },
+        {
+          "href": "./#faq",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FAQ"
+        },
+        {
+          "href": "./#kontakt",
+          "class": "btn btn-dark btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów bezpłatną konsultację"
+        },
+        {
+          "href": "kontakt.html",
+          "class": "btn btn-light btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów bezpłatną konsultację"
+        },
+        {
+          "href": "#wzor",
+          "class": "btn btn-glass btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Zobacz wzór"
+        },
+        {
+          "href": "./#kalkulator",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "kalkulator zwrotu na stronie głównej"
+        },
+        {
+          "href": "jak-wybrac-pierwszy-proces.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wybrać pierwszy proces do automatyzacji"
+        },
+        {
+          "href": "integracja-systemow.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Systemy bez przepisywania danych"
+        },
+        {
+          "href": "porownanie-rozwiazan.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Porównanie rozwiązań"
+        },
+        {
+          "href": "ile-kosztuje-audyt-automatyzacji.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Ile kosztuje audyt automatyzacji"
+        },
+        {
+          "href": "integracja-systemow.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Integracja systemów"
+        },
+        {
+          "href": "jak-wybrac-pierwszy-proces.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wybrać pierwszy proces do automatyzacji"
+        },
+        {
+          "href": "kontakt.html",
+          "class": "btn btn-light btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów bezpłatną konsultację"
+        },
+        {
+          "href": "./",
+          "class": "logo",
+          "dataTrack": null,
+          "ariaLabel": "REVAGY, strona główna",
+          "text": "REVAGY"
+        },
+        {
+          "href": "dla-firm.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Automatyzacja procesów"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Agenci AI"
+        },
+        {
+          "href": "integracja-systemow.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Integracja systemów"
+        },
+        {
+          "href": "produkcja-i-logistyka.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
+        },
+        {
+          "href": "sprzedaz.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Sprzedaż"
+        },
+        {
+          "href": "finanse.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Finanse"
+        },
+        {
+          "href": "kadry-i-place.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kadry i płace"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Obsługa klienta"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Logistyka"
+        },
+        {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
+          "href": "./#proces",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wdrażamy"
+        },
+        {
+          "href": "jak-wybrac-pierwszy-proces.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wybrać pierwszy proces"
+        },
+        {
+          "href": "porownanie-rozwiazan.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Porównanie rozwiązań"
+        },
+        {
+          "href": "./#faq",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FAQ"
+        },
+        {
+          "href": "./#kontakt",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów konsultację"
+        },
+        {
+          "href": "mailto:kontakt@revagy.pl",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "kontakt@revagy.pl"
+        },
+        {
+          "href": "tel:+48504037538",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "+48 504 037 538"
+        },
+        {
+          "href": "./#kalkulator",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
+        },
+        {
+          "href": "polityka-prywatnosci.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Polityka prywatności"
+        },
+        {
+          "href": "mailto:kontakt@revagy.pl",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "kontakt@revagy.pl"
+        }
+      ],
+      "videos": [],
+      "calculator": null,
+      "localRefs": [
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "koszt-recznego-przepisywania-danych.html.md"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "favicon.ico"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/img/favicon.svg"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/img/apple-touch-icon.png"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/css/styles.css?v=ff33cd60"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/css/podstrony.css?v=f3ccbe91"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "#start"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#integracje"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "sprzedaz.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "finanse.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kadry-i-place.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#proces"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#pakiety"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#faq"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kontakt"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#proces"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#pakiety"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#faq"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kontakt"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kontakt.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "#wzor"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "jak-wybrac-pierwszy-proces.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "integracja-systemow.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "porownanie-rozwiazan.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "ile-kosztuje-audyt-automatyzacji.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "integracja-systemow.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "jak-wybrac-pierwszy-proces.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kontakt.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dla-firm.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "integracja-systemow.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "sprzedaz.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "finanse.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kadry-i-place.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#proces"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "jak-wybrac-pierwszy-proces.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "porownanie-rozwiazan.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#faq"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kontakt"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "mailto:kontakt@revagy.pl"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "tel:+48504037538"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "mailto:kontakt@revagy.pl"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/app.js?v=1dba11f0"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/wejscie.js?v=bca815f5"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/analytics.js?v=d0c6c610"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/clarity.js?v=62081731"
+        }
+      ],
+      "jsonLd": [
+        {
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/koszt-recznego-przepisywania-danych.html#strona\",\"url\":\"https://revagy.pl/koszt-recznego-przepisywania-danych.html\",\"name\":\"Koszt ręcznego przepisywania danych\",\"headline\":\"Ile kosztuje ręczne przepisywanie danych? | REVAGY\",\"description\":\"Policz, ile kosztuje ręczne przepisywanie danych: osoby × godziny × 4,33 tygodnia × udział pracy do automatyzacji. Wzór, przykład i jak zmierzyć dane.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/koszt-recznego-przepisywania-danych.html#okruszki\"},\"mainEntity\":{\"@id\":\"https://revagy.pl/koszt-recznego-przepisywania-danych.html#artykul\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/koszt-recznego-przepisywania-danych.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Koszt ręcznego przepisywania danych\",\"item\":\"https://revagy.pl/koszt-recznego-przepisywania-danych.html\"}]},{\"@type\":\"Article\",\"@id\":\"https://revagy.pl/koszt-recznego-przepisywania-danych.html#artykul\",\"headline\":\"Ile kosztuje ręczne przepisywanie danych? | REVAGY\",\"description\":\"Policz, ile kosztuje ręczne przepisywanie danych: osoby × godziny × 4,33 tygodnia × udział pracy do automatyzacji. Wzór, przykład i jak zmierzyć dane.\",\"articleSection\":\"Poradnik\",\"inLanguage\":\"pl-PL\",\"url\":\"https://revagy.pl/koszt-recznego-przepisywania-danych.html\",\"mainEntityOfPage\":{\"@id\":\"https://revagy.pl/koszt-recznego-przepisywania-danych.html#strona\"},\"dateModified\":\"2026-12-01\",\"author\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"image\":\"https://revagy.pl/assets/img/og.jpg\"},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/koszt-recznego-przepisywania-danych.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/koszt-recznego-przepisywania-danych.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy liczyć koszt pracodawcy, czy samo wynagrodzenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Koszt pracodawcy: wynagrodzenie brutto razem ze składkami, które płaci firma. Tyle naprawdę kosztuje godzina pracy. Jeśli nie znasz tej liczby, zacznij od wartości domyślnej kalkulatora na stronie głównej: 65 zł za godzinę.\"}},{\"@type\":\"Question\",\"name\":\"Co, jeśli pracownik i tak jest na etacie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Etat nie znika, znika praca, którą dziś wykonuje przy przepisywaniu. Odzyskane godziny przechodzą do zadań, których automat nie zrobi: rozmów z klientami, wyjątków i kontroli. Dlatego wynik warto pokazać także jako część etatu, a nie tylko w złotych.\"}},{\"@type\":\"Question\",\"name\":\"Czy automatyzacja usuwa całą pracę?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Wyjątki, decyzje i sprawdzenie wyników zostają u ludzi. Dlatego we wzorze jest udział pracy, który naprawdę da się zautomatyzować, a kalkulator na stronie głównej daje do wyboru 40%, 60% albo 80%.\"}},{\"@type\":\"Question\",\"name\":\"Ile trwa pomiar?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Zwykły tydzień pracy. Przez ten tydzień zapisujesz każdy przypadek: datę, kto go wykonał, ile minut zajął i czy wrócił do poprawki. Pomiar nie jest warunkiem konsultacji, ale z nim karta procesu jest konkretniejsza.\"}}]}]}",
           "attrs": [
             "type"
           ]
@@ -15349,7 +18754,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -15607,7 +19012,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "a",
@@ -15852,7 +19257,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -16353,6 +19758,37 @@
           }
         },
         {
+          "tag": "button",
+          "id": "qb-5",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-5"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-5",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-5"
+          }
+        },
+        {
           "tag": "section",
           "id": "wezwanie",
           "name": null,
@@ -16541,6 +19977,11 @@
           "tag": "h3",
           "id": null,
           "text": "Czy połączenie przetrwa, gdy kiedyś wymienimy system?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czy budujecie automaty klikające po ekranie?"
         },
         {
           "tag": "h3",
@@ -17004,7 +20445,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "link",
@@ -17304,7 +20745,7 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#strona\",\"url\":\"https://revagy.pl/porownanie-rozwiazan.html\",\"name\":\"Porównanie rozwiązań\",\"headline\":\"Integracja, automat czy nowy system? Porównanie | REVAGY\",\"description\":\"Cztery sposoby na przepisywanie danych między systemami: kiedy każdy ma sens, gdzie się kończy, co robi po aktualizacji. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-21\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#okruszki\"},\"mainEntity\":{\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#artykul\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Porównanie rozwiązań\",\"item\":\"https://revagy.pl/porownanie-rozwiazan.html\"}]},{\"@type\":\"Article\",\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#artykul\",\"headline\":\"Integracja, automat czy nowy system? Porównanie | REVAGY\",\"description\":\"Cztery sposoby na przepisywanie danych między systemami: kiedy każdy ma sens, gdzie się kończy, co robi po aktualizacji. Umów bezpłatną konsultację.\",\"articleSection\":\"Poradnik\",\"inLanguage\":\"pl-PL\",\"url\":\"https://revagy.pl/porownanie-rozwiazan.html\",\"mainEntityOfPage\":{\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#strona\"},\"dateModified\":\"2026-11-21\",\"author\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"image\":\"https://revagy.pl/assets/img/og.jpg\"},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Skąd mam wiedzieć, czy mój system ma interfejs API?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Z dokumentacji dostawcy albo od administratora. Jeśli nie wiesz, sprawdzimy to razem na konsultacji.\"}},{\"@type\":\"Question\",\"name\":\"Czy połączenie przetrwa, gdy kiedyś wymienimy system?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie w tej samej postaci, bo jest zbudowane dla konkretnego systemu.\"}},{\"@type\":\"Question\",\"name\":\"Pracujemy w produkcji i logistyce. Czy to ta sama metoda?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tak. Wejściem jest płatny pilot jednej linii albo jednej zmiany. Opisujemy go na stronie „Produkcja i logistyka”.\"}},{\"@type\":\"Question\",\"name\":\"Ile kosztuje sprawdzenie, która droga pasuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł i jest w całości wliczany we wdrożenie, z 14 dniami na rezygnację z pełnym zwrotem. Pakiety opisuje strona „Dla firm”, a przykłady połączeń strona „Wdrożenia”.\"}}]}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#strona\",\"url\":\"https://revagy.pl/porownanie-rozwiazan.html\",\"name\":\"Porównanie rozwiązań\",\"headline\":\"Integracja, automat czy nowy system? Porównanie | REVAGY\",\"description\":\"Cztery sposoby na przepisywanie danych między systemami: kiedy każdy ma sens, gdzie się kończy, co robi po aktualizacji. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#okruszki\"},\"mainEntity\":{\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#artykul\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Porównanie rozwiązań\",\"item\":\"https://revagy.pl/porownanie-rozwiazan.html\"}]},{\"@type\":\"Article\",\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#artykul\",\"headline\":\"Integracja, automat czy nowy system? Porównanie | REVAGY\",\"description\":\"Cztery sposoby na przepisywanie danych między systemami: kiedy każdy ma sens, gdzie się kończy, co robi po aktualizacji. Umów bezpłatną konsultację.\",\"articleSection\":\"Poradnik\",\"inLanguage\":\"pl-PL\",\"url\":\"https://revagy.pl/porownanie-rozwiazan.html\",\"mainEntityOfPage\":{\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#strona\"},\"dateModified\":\"2026-12-01\",\"author\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"image\":\"https://revagy.pl/assets/img/og.jpg\"},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/porownanie-rozwiazan.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Skąd mam wiedzieć, czy mój system ma interfejs API?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Z dokumentacji dostawcy albo od administratora. Jeśli nie wiesz, sprawdzimy to razem na konsultacji.\"}},{\"@type\":\"Question\",\"name\":\"Czy połączenie przetrwa, gdy kiedyś wymienimy system?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie w tej samej postaci, bo jest zbudowane dla konkretnego systemu.\"}},{\"@type\":\"Question\",\"name\":\"Czy budujecie automaty klikające po ekranie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. REVAGY nie dostarcza rozwiązań typu RPA ani automatów klikających po ekranie. Łączymy systemy wyłącznie przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy — te trzy drogi przetrwają aktualizacje wyglądu programu.\"}},{\"@type\":\"Question\",\"name\":\"Pracujemy w produkcji i logistyce. Czy to ta sama metoda?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tak. Wejściem jest płatny pilot jednej linii albo jednej zmiany. Opisujemy go na stronie „Produkcja i logistyka”.\"}},{\"@type\":\"Question\",\"name\":\"Ile kosztuje sprawdzenie, która droga pasuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł i jest w całości wliczany we wdrożenie, z 14 dniami na rezygnację z pełnym zwrotem. Pakiety opisuje strona „Dla firm”, a przykłady połączeń strona „Wdrożenia”.\"}}]}]}",
           "attrs": [
             "type"
           ]
@@ -17489,7 +20930,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -18821,7 +22262,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "link",
@@ -19141,7 +22582,7 @@
     "sprzedaz.html": {
       "doctype": "html",
       "htmlLang": "pl",
-      "title": "Automatyzacja w dziale sprzedaży: leady, oferty, follow-upy | REVAGY",
+      "title": "Automatyzacja sprzedaży: leady, oferty, follow-upy | REVAGY",
       "canonical": "https://revagy.pl/sprzedaz.html",
       "meta": [
         {
@@ -19196,7 +22637,7 @@
           "charset": null,
           "name": null,
           "property": "og:title",
-          "content": "Automatyzacja w dziale sprzedaży: leady, oferty, follow-upy | REVAGY"
+          "content": "Automatyzacja sprzedaży: leady, oferty, follow-upy | REVAGY"
         },
         {
           "charset": null,
@@ -19232,7 +22673,7 @@
           "charset": null,
           "name": "twitter:title",
           "property": null,
-          "content": "Automatyzacja w dziale sprzedaży: leady, oferty, follow-upy | REVAGY"
+          "content": "Automatyzacja sprzedaży: leady, oferty, follow-upy | REVAGY"
         },
         {
           "charset": null,
@@ -19316,7 +22757,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -19447,6 +22888,12 @@
         {
           "tag": "section",
           "id": "wdrozenie-crm",
+          "class": "section section-tight wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie-lead-engine",
           "class": "section section-tight wrap",
           "ariaLabel": null
         },
@@ -19745,6 +23192,14 @@
         {
           "tag": "section",
           "id": "wdrozenie-crm",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie-lead-engine",
           "name": null,
           "for": null,
           "data": {},
@@ -20186,6 +23641,11 @@
           "tag": "h3",
           "id": null,
           "text": "Nowy lead i obsługa CRM z komunikatora zespołu"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Lead Engine: nocny potok leadów z ogłoszeń i rejestrów publicznych"
         },
         {
           "tag": "h2",
@@ -20698,7 +24158,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "link",
@@ -21013,7 +24473,7 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/sprzedaz.html#strona\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"name\":\"Sprzedaż\",\"headline\":\"Automatyzacja w dziale sprzedaży: leady, oferty, follow-upy | REVAGY\",\"description\":\"Zapytania, oferty i przypomnienia o dalszym kroku bez ręcznego przepisywania do CRM. Rozmowa z klientem i cena zostają u Was. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-22\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/sprzedaz.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/sprzedaz.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Sprzedaż\",\"item\":\"https://revagy.pl/sprzedaz.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\",\"name\":\"Automatyzacja procesów w dziale sprzedaży\",\"description\":\"Automatyzacja kwalifikacji zapytań, przygotowania ofert i follow-upów. Dane trafiają do CRM bez przepisywania, a rozmowa z klientem, cena i akceptacja oferty zostają w zespole sprzedaży.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/sprzedaz.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/sprzedaz.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy to zastąpi handlowca?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Automatyzacja przejmuje zbieranie, przepisywanie i porządkowanie danych. Rozmowa z klientem, cena, rabat i warunki oferty oraz akceptacja oferty zostają u handlowców i u osób, które wskażecie.\"}},{\"@type\":\"Question\",\"name\":\"Jakie systemy CRM obsługujecie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Są trzy drogi: interfejs API, wymiana plików albo dostęp do bazy danych za zgodą dostawcy. Którą da się zastosować, zależy od tego, co udostępnia Wasz CRM, i od jego licencji. Jeśli CRM nie ma interfejsu API ani eksportu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.\"}},{\"@type\":\"Question\",\"name\":\"Czy wysyłacie wiadomości do klientów za nas?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tylko te, które chcecie. W audycie mapujemy z Wami, które wiadomości wychodzą same, z jaką treścią i w jakich terminach. Pozostałe powstają jako draft/szkic na skrzynce handlowca, który dostaje gotowy insight dla działań sprzedażowych.\"}},{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać CRM albo pocztę?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy systemy, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Od którego procesu zacząć?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład kwalifikacji leadów. Na bezpłatnej konsultacji sprawdzamy, czy da się go zautomatyzować i od czego zacząć.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/sprzedaz.html#film\",\"name\":\"Zapytanie od odbioru do przypisania handlowca\",\"description\":\"Zapytanie trafia do jednej kolejki, jego pola są odczytane i sprawdzone, a zapytanie trafia do CRM z oceną według kryteriów zespołu sprzedaży, handlowcem przypisanym według jego reguł i zadaniem dla handlowca. Handlowiec dostaje powiadomienie. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/sprzedaz.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/sprzedaz.mp4\",\"uploadDate\":\"2026-11-29\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/sprzedaz.html#strona\"}}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/sprzedaz.html#strona\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"name\":\"Sprzedaż\",\"headline\":\"Automatyzacja sprzedaży: leady, oferty, follow-upy | REVAGY\",\"description\":\"Zapytania, oferty i przypomnienia o dalszym kroku bez ręcznego przepisywania do CRM. Rozmowa z klientem i cena zostają u Was. Umów bezpłatną konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/sprzedaz.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/sprzedaz.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Sprzedaż\",\"item\":\"https://revagy.pl/sprzedaz.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\",\"name\":\"Automatyzacja procesów w dziale sprzedaży\",\"description\":\"Automatyzacja kwalifikacji zapytań, przygotowania ofert i follow-upów. Dane trafiają do CRM bez przepisywania, a rozmowa z klientem, cena i akceptacja oferty zostają w zespole sprzedaży.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/sprzedaz.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/sprzedaz.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czy to zastąpi handlowca?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Automatyzacja przejmuje zbieranie, przepisywanie i porządkowanie danych. Rozmowa z klientem, cena, rabat i warunki oferty oraz akceptacja oferty zostają u handlowców i u osób, które wskażecie.\"}},{\"@type\":\"Question\",\"name\":\"Jakie systemy CRM obsługujecie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Są trzy drogi: interfejs API, wymiana plików albo dostęp do bazy danych za zgodą dostawcy. Którą da się zastosować, zależy od tego, co udostępnia Wasz CRM, i od jego licencji. Jeśli CRM nie ma interfejsu API ani eksportu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.\"}},{\"@type\":\"Question\",\"name\":\"Czy wysyłacie wiadomości do klientów za nas?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Tylko te, które chcecie. W audycie mapujemy z Wami, które wiadomości wychodzą same, z jaką treścią i w jakich terminach. Pozostałe powstają jako draft/szkic na skrzynce handlowca, który dostaje gotowy insight dla działań sprzedażowych.\"}},{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać CRM albo pocztę?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Łączymy systemy, na których pracujecie.\"}},{\"@type\":\"Question\",\"name\":\"Od którego procesu zacząć?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład kwalifikacji leadów. Na bezpłatnej konsultacji sprawdzamy, czy da się go zautomatyzować i od czego zacząć.\"}},{\"@type\":\"Question\",\"name\":\"Ile to kosztuje?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/sprzedaz.html#film\",\"name\":\"Zapytanie od odbioru do przypisania handlowca\",\"description\":\"Zapytanie trafia do jednej kolejki, jego pola są odczytane i sprawdzone, a zapytanie trafia do CRM z oceną według kryteriów zespołu sprzedaży, handlowcem przypisanym według jego reguł i zadaniem dla handlowca. Handlowiec dostaje powiadomienie. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/sprzedaz.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/sprzedaz.mp4\",\"uploadDate\":\"2026-11-29\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/sprzedaz.html#strona\"}}]}",
           "attrs": [
             "type"
           ]
@@ -21198,7 +24658,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=14d58b56",
+          "href": "assets/css/styles.css?v=ff33cd60",
           "type": null,
           "sizes": null,
           "as": null,
@@ -22462,7 +25922,7 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=14d58b56"
+          "val": "assets/css/styles.css?v=ff33cd60"
         },
         {
           "tag": "link",

@@ -11,7 +11,7 @@ import OpisWdrozenia from '../components/OpisWdrozenia.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
 import { wdrozenie, maWartosc } from '../data/dowody.mjs';
 
-const aktualizacja = '2026-11-21';
+const aktualizacja = '2026-12-01';
 
 const stanZalogi = wdrozenie('stan-zalogi');
 const pilotaz = wdrozenie('pilotaz-produkcja');
@@ -64,7 +64,7 @@ const pytania = [
 <PodstronaLayout
   plik="integracja-systemow.html"
   tytul="Integracja systemów firmy bez przepisywania danych | REVAGY"
-  opis="Łączymy systemy, na których już pracujesz. Dane wpisane raz trafiają do pozostałych automatycznie, z kontrolą i dziennikiem zapisów. Zacznij od bezpłatnej konsultacji jednego procesu."
+  opis="Łączymy systemy, na których już pracujesz. Dane wpisane raz trafiają do pozostałych z kontrolą i dziennikiem zapisów. Zacznij od bezpłatnej konsultacji."
   okruszek="Integracja systemów bez przepisywania danych"
   aktualizacja={aktualizacja}
   usluga={usluga('integracja-systemow.html')}

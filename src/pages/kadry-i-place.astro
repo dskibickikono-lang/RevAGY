@@ -12,7 +12,7 @@ import OpisWdrozenia from '../components/OpisWdrozenia.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 
-const aktualizacja = '2026-11-22';
+const aktualizacja = '2026-12-01';
 
 const pytania = [
   {
@@ -39,6 +39,7 @@ const pytania = [
   {
     pytanie: 'Ile to kosztuje?',
     odpowiedz: 'Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cena wdrożenia jest stała: podajemy ją po audycie, przed podpisaniem umowy, i nie rośnie w trakcie prac.',
+    odnosnik: { href: 'koszt-recznego-przepisywania-danych.html', tekst: 'Ile kosztuje ręczne przepisywanie danych' },
   },
   {
     pytanie: 'Co z danymi osobowymi pracowników?',
@@ -55,7 +56,7 @@ const pytania = [
 <PodstronaLayout
   plik="kadry-i-place.html"
   tytul="Kadry i płace bez ręcznego wpisywania | REVAGY"
-  opis="Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdza osoba z Waszych kadr. Umów bezpłatną konsultację."
+  opis="Godziny, premie i dane z umów trafiają do programu kadrowo-płacowego bez ręcznego wpisywania. Program zostaje, wyjątki zatwierdzają Wasze kadry."
   okruszek="Kadry i płace"
   aktualizacja={aktualizacja}
   usluga={usluga('kadry-i-place.html')}

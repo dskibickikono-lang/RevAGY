@@ -1,0 +1,170 @@
+---
+// T-051, artykuł (a) z planu treści T-049 (rozdz. 3(a), kolejność publikacji D-062): ile kosztuje audyt automatyzacji.
+// Warunki audytu z D-028 i D-061: 1 990 zł netto, 3–5 dni roboczych, w całości wliczane we wdrożenie, 14 dni na rezygnację
+// z pełnym zwrotem; w raporcie discovery procesu z estymacją oszczędności; wizyta robocza w siedzibie klienta (D-052) w cenie.
+// Stała cena wdrożenia po audycie: D-041. Kolejność konsultacja → audyt → wdrożenie: D-019.
+// Sekcja o audytach bez opłaty u innych: bez nazw i kwot konkurencji (T-049, rozdz. 3(a)); zakazane frazy z tools/zakazane-frazy.json.
+// Poradnik: węzeł Article z autorem = organizacja (D-062), bez filmu ("film": null), zwrot „Ty”, bez nazw systemów (D-033).
+// Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
+import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import Pytania from '../components/Pytania.astro';
+import ScenaPodstrony from '../components/ScenaPodstrony.astro';
+
+const aktualizacja = '2026-12-01';
+
+const pytania = [
+  {
+    pytanie: 'Czy audyt jest potrzebny, jeśli wiem, co chcę zautomatyzować?',
+    odpowiedz: 'Tak. Audyt zamienia pomysł na opis procesu, metrykę bazową, estymację oszczędności, kryterium odbioru i stałą cenę wdrożenia. Bez tego nie da się uczciwie powiedzieć, ile wdrożenie kosztuje i po czym poznasz, że działa.',
+  },
+  {
+    pytanie: 'Czy wizyta w firmie jest dodatkowo płatna?',
+    odpowiedz: 'Nie. Wizyta robocza w Twojej siedzibie jest w cenie audytu, która wynosi 1 990 zł netto.',
+  },
+  {
+    pytanie: 'Czy kwota audytu przepada, jeśli zamówię wdrożenie?',
+    odpowiedz: 'Nie. Audyt jest w całości wliczany we wdrożenie, a cena wdrożenia podana po audycie jest stała i nie rośnie w trakcie prac.',
+  },
+  {
+    pytanie: 'Co, jeśli w trakcie audytu zmienię zdanie?',
+    odpowiedz: 'Masz 14 dni na rezygnację z pełnym zwrotem. Karta procesu z bezpłatnej konsultacji zostaje u Ciebie także wtedy, gdy nie zdecydujesz się na dalszą pracę.',
+    odnosnik: { href: 'dla-firm.html', tekst: 'Dla firm: pakiety i ścieżka współpracy' },
+  },
+];
+---
+<PodstronaLayout
+  plik="ile-kosztuje-audyt-automatyzacji.html"
+  tytul="Ile kosztuje audyt automatyzacji i co w nim jest | REVAGY"
+  opis="Audyt procesu: 1 990 zł netto, 3–5 dni roboczych, wizyta u Ciebie w cenie, 14 dni na rezygnację. Sprawdź, co dostajesz i czego audyt nie obejmuje."
+  okruszek="Ile kosztuje audyt automatyzacji"
+  aktualizacja={aktualizacja}
+  artykul={{ dzial: 'Poradnik' }}
+  pytania={pytania}
+>
+<main id="start">
+
+  {/* Pierwszy ekran jak w pozostałych poradnikach (scena tytułowa A3, D-048, bez plakatu: poradnik bez filmu).
+      Sekcja bez <header>: analityka przypisuje kliknięcie do najbliższego <header>, a przyciski mają należeć do sekcji „wstep”. */}
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Ile kosztuje audyt automatyzacji i co w nim dostajesz</h1>
+      <p class="lead load-in" style="--d:80ms">Audyt procesu w REVAGY kosztuje 1 990 zł netto, trwa 3–5 dni roboczych i jest w całości wliczany we wdrożenie. W cenie jest wizyta robocza w Twojej firmie, opis procesu z estymacją oszczędności i stała cena wdrożenia.</p>
+      <div class="hero-cta load-in" style="--d:160ms">
+        <a class="btn btn-light btn-lg" href="kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-glass btn-lg" href="#co-powstaje">Zobacz, co powstaje w audycie</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section wrap" id="odpowiedz">
+    <header class="section-head reveal">
+      <h2 class="h2">Krótka odpowiedź</h2>
+      <ul class="ticks">
+        <li>Cena: 1 990 zł netto, w całości wliczane we wdrożenie.</li>
+        <li>Czas: 3–5 dni roboczych.</li>
+        <li>W cenie: wizyta robocza w Twojej siedzibie, opis procesu do automatyzacji z estymacją oszczędności, kryterium odbioru i stała cena wdrożenia.</li>
+        <li>Rezygnacja: 14 dni na rezygnację z pełnym zwrotem.</li>
+      </ul>
+      <p>REVAGY to firma, która łączy systemy, na których firmy B2B już pracują, i automatyzuje powtarzalne procesy bez wymiany tych systemów.</p>
+    </header>
+  </section>
+
+  <section class="section wrap" id="etapy">
+    <header class="section-head reveal">
+      <h2 class="h2">Konsultacja, audyt, wdrożenie: co jest bezpłatne, a co płatne</h2>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Konsultacja: bezpłatna, 25 minut</h3>
+        <p>Rozmawiamy o jednym procesie. Po konsultacji dostajesz jednostronicową kartę procesu, która zostaje u Ciebie, także gdy nie zdecydujesz się na dalszą pracę. Jeśli żadna droga łączenia systemów nie jest możliwa, mówimy to na konsultacji, przed audytem.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Audyt: płatny, z wizytą w cenie</h3>
+        <p>Opisujemy proces, liczymy, ile możesz zaoszczędzić, i ustalamy, po czym poznasz, że wdrożenie działa. Audyt trwa 3–5 dni roboczych i kosztuje 1 990 zł netto. Kończy się zakresem i stałą ceną wdrożenia.</p>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Wdrożenie: cena z audytu nie rośnie</h3>
+        <p>Cena wdrożenia jest stała: podajemy ją po audycie, przed podpisaniem umowy, i nie rośnie w trakcie prac. Pierwsza automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do systemów.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="co-powstaje">
+    <header class="section-head reveal">
+      <h2 class="h2">Co powstaje w audycie</h2>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Discovery procesu i metryka bazowa</h3>
+        <p>Opisujemy proces krok po kroku: kto go wykonuje, w jakich systemach, ile razy w tygodniu, ile minut zajmuje i ile przypadków wraca do poprawki. Podczas wizyty roboczej w Twojej siedzibie patrzymy na proces przy stanowisku osoby, która go wykonuje.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Estymacja oszczędności</h3>
+        <p>Z metryki bazowej liczymy, ile godzin i jaką część etatu przestanie zajmować proces po wdrożeniu. Wzór opisujemy w tekście <a class="link-btn" href="koszt-recznego-przepisywania-danych.html">Ile kosztuje ręczne przepisywanie danych</a>.</p>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Droga łączenia i to, czego się nie da</h3>
+        <p>Wskazujemy drogę łączenia: interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy. Jeśli któregoś kroku nie da się połączyć, piszemy to wprost.</p>
+      </article>
+    </div>
+    <div class="section-head reveal">
+      <h3 class="h3">Kryterium odbioru i stała cena wdrożenia</h3>
+      <p>Przed wdrożeniem zapisujemy, co znaczy „działa”: poprawny wynik w systemie, czas obsługi, odsetek korekt i zasady akceptacji wyjątków po Twojej stronie. Do tego zakres wdrożenia i jego stała cena. Te same miary mierzymy po wdrożeniu, tak samo jak przed nim.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="nie-obejmuje">
+    <header class="section-head reveal">
+      <h2 class="h2">Czego audyt nie obejmuje</h2>
+      <ul class="ticks">
+        <li><strong>Budowy połączeń i automatyzacji.</strong> To etap wdrożenia, z ceną podaną w audycie.</li>
+        <li><strong>Wymiany Twoich systemów.</strong> Łączymy systemy, na których już pracujesz.</li>
+        <li><strong>Procesów spoza uzgodnionego zakresu.</strong> Audyt dotyczy jednego procesu. Audyt działu z mapą procesów jest częścią pakietu Scale.</li>
+      </ul>
+      <p>Pakiety i to, co zawierają, opisujemy na stronie <a class="link-btn" href="dla-firm.html">Dla firm</a>.</p>
+    </header>
+  </section>
+
+  <section class="section wrap" id="porownanie">
+    <header class="section-head reveal">
+      <h2 class="h2">Audyt bez opłaty u innych: o co zapytać, zanim porównasz</h2>
+      <p class="lead">Część firm proponuje audyt bez opłaty. Nie oceniamy cudzych ofert. Zanim je porównasz, zadaj każdej firmie te same pytania:</p>
+      <ul class="ticks">
+        <li>Kto przeprowadza audyt i ile dni pracy na niego przypada?</li>
+        <li>Co dostanę na piśmie i czy ten dokument zostaje u mnie, nawet jeśli nie kupię wdrożenia?</li>
+        <li>Czy audyt kończy się stałą ceną wdrożenia, czy tylko szacunkiem?</li>
+        <li>Czy ktoś zobaczy proces na miejscu, u osoby, która go wykonuje?</li>
+        <li>Po czym poznam, że wdrożenie działa, i czy zmierzymy to tak samo przed i po?</li>
+      </ul>
+    </header>
+  </section>
+
+  <section class="section wrap" id="rezygnacja">
+    <header class="section-head reveal">
+      <h2 class="h2">Co, jeśli zrezygnujesz</h2>
+      <p class="lead">Masz 14 dni na rezygnację z pełnym zwrotem. Karta procesu z bezpłatnej konsultacji zostaje u Ciebie także wtedy, gdy nie zdecydujesz się na audyt.</p>
+      <p>Jeśli nie wiesz jeszcze, który proces wybrać, zacznij od tekstu <a class="link-btn" href="jak-wybrac-pierwszy-proces.html">Jak wybrać pierwszy proces do automatyzacji</a>.</p>
+    </header>
+  </section>
+
+  <section class="section wrap faq-section" id="pytania">
+    <header class="section-head left reveal">
+      <h2 class="h2">Pytania</h2>
+      <p class="lead">Nie ma tu Twojego? Zadaj je na konsultacji, jest bezpłatna.</p>
+    </header>
+    <Pytania pytania={pytania} />
+  </section>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Zacznij od bezpłatnej konsultacji</h2>
+        <p class="lead">Konsultacja jednego procesu trwa 25 minut. Po niej wiesz, czy audyt ma sens, i masz kartę procesu, która zostaje u Ciebie.</p>
+        <a class="btn btn-light btn-lg" href="kontakt.html">Umów bezpłatną konsultację</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+</PodstronaLayout>
