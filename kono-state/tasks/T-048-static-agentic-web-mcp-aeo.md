@@ -3,9 +3,9 @@ id: T-048
 title: Static Agentic Web — lustra Markdown, pliki JSON i OpenAPI dla agentów, lokalny serwer MCP, dynamiczna mapa witryny, Article i ContactPage
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: wdrozone
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 branch: feat/t048-agentic-web-mcp-aeo
 base: feat/t047-seo-aeo-glowna-llms-ci (PR #63)
 depends_on: T-047

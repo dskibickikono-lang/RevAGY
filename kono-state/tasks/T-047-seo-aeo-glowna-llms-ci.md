@@ -3,9 +3,9 @@ id: T-047
 title: SEO i AEO strony głównej, llms-full.txt bez dziur, atrybucja przez 404 i politykę, porównania CI w trybie fail-closed
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: wdrozone
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 branch: feat/t047-seo-aeo-glowna-llms-ci
 base: main (79324f2)
 depends_on: T-025, T-028, T-045
