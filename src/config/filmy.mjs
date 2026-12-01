@@ -106,6 +106,17 @@ export const FILMY = {
     czasSekundy: 14,
     dataPublikacji: '2026-11-29',
   },
+  // F9 (T-052, D-022, D-060): szkielet sceny z T-049 (rozdz. 2.6); stan „kadr”, czas i datę dopisze etap filmowy.
+  // Tylko kroki potwierdzone w discovery Agenta CRM (D-063); bez nazw systemów (D-033) i form prawnych (D-027).
+  'agenci-ai': {
+    // Tekst zastępczy obrazu w stanie „kadr”.
+    alt: 'Poglądowy ekran: wiadomość handlowca w komunikatorze zespołu, obok wpis w CRM utworzony przez agenta: firma znaleziona po NIP, uzupełnione puste pola, zadanie z terminem i numer wpisu odesłany do handlowca. Dane poglądowe.',
+    // aria-label znacznika wideo w stanie „film”.
+    etykieta: 'Animacja: agent AI zakłada wpis w CRM z wiadomości handlowca',
+    // VideoObject.name i VideoObject.description.
+    tytul: 'Wiadomość handlowca zamieniona we wpis w CRM',
+    opis: 'Handlowiec pisze w komunikatorze zespołu, że firma prosi o ofertę. Agent sprawdza firmę po numerze NIP, uzupełnia w CRM tylko puste pola, zakłada zadanie z terminem i odpowiada numerem wpisu. Każda operacja trafia do dziennika. Dane na ekranach są poglądowe.',
+  },
 };
 
 // Filmy strony głównej (T-047). Nie są miejscami na film podstron (D-022), więc nie ma ich w FILMY:

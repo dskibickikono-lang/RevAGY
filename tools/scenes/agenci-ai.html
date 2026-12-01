@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Scena: agent zakłada wpis w CRM z wiadomości handlowca</title>
+<link rel="stylesheet" href="scene.css">
+<!-- Scena filmu F9 (D-022, D-032, D-060), T-052: szkielet z T-049 (rozdz. 2.6), 14 s w pętli.
+     Lewy panel: komunikator zespołu (wiadomość handlowca, agent odczytuje, odpowiedź z numerem wpisu).
+     Środek: sprawdzenie firmy po numerze NIP przed zapisem. Prawy panel: wpis w CRM (puste pola uzupełnione,
+     wypełnione nietknięte, zadanie z terminem) i wpis w dzienniku operacji.
+     Tylko kroki potwierdzone w discovery Agenta CRM (D-063): wiadomość w komunikatorze, sprawdzenie po NIP,
+     uzupełnienie wyłącznie pustych pól, zadanie z terminem, numer wpisu, wpis w dzienniku. Progu „nowy kontrahent”
+     celowo nie ma (niepotwierdzony dla tego agenta).
+     Kadr startowy w chwili POSTER_AT = 12 s pokazuje proces domknięty: odpowiedź z numerem wpisu, znacznik osi
+     na „Dziennik”. Tło nieruchome.
+     Dane poglądowe: bez nazw systemów (D-033), bez form prawnych (D-027), bez liczb (numery zamaskowane).
+     Firma w przykładzie jak na stronie głównej. -->
+<style>
+  #stage { width: 1600px; height: 900px; }
+  .g1 { width: 760px; height: 760px; background: var(--accent); left: -260px; top: 440px; opacity: .42; }
+  .g2 { width: 700px; height: 700px; background: var(--rose); right: -260px; top: -320px; opacity: .36; }
+  .g3 { width: 620px; height: 620px; background: var(--plum); left: 560px; top: -300px; opacity: .8; }
+  .veil { position: absolute; inset: 0; background: rgba(20, 17, 20, .38); }
+
+  .app { position: absolute; inset: 56px 64px; display: grid; grid-template-rows: 1fr auto; gap: 30px; }
+  .top { display: grid; grid-template-columns: 420px 1fr 460px; gap: 24px; min-height: 0; }
+  .panel { border-radius: 30px; overflow: hidden; background: rgba(26, 22, 27, .86); border: 1.5px solid var(--line); box-shadow: 0 60px 120px -40px rgba(0, 0, 0, .9); display: grid; grid-template-rows: 60px 1fr; }
+  .panel, .axis { position: relative; }
+  .panel.paper { background: var(--paper); color: var(--ink); border-color: transparent; }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 0 22px; border-bottom: 1.5px solid var(--line); font-family: var(--mono); font-size: 15px; color: var(--dim); }
+  .paper .bar { border-color: var(--mist-2); color: var(--ink-2); }
+  .bar b { color: #fff; font-weight: 500; }
+  .paper .bar b { color: var(--ink); }
+  .bar .tag { margin-left: auto; font-size: 13px; border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+  .paper .bar .tag { border-color: var(--mist-2); }
+  .body { padding: 22px; display: grid; gap: 14px; align-content: start; }
+
+  /* komunikator zespołu */
+  .msg { border-radius: 22px; padding: 14px 18px; display: grid; gap: 6px; max-width: 100%; }
+  .msg .who { font-family: var(--mono); font-size: 13px; color: var(--dim); }
+  .msg p { font-size: 19px; line-height: 1.35; }
+  .msg.in { background: rgba(255, 255, 255, .08); border: 1.5px solid var(--line); }
+  .msg.out { background: rgba(25, 183, 122, .16); border: 1.5px solid rgba(25, 183, 122, .55); }
+  .typing { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 14px; color: var(--dim); padding: 4px 6px; }
+  .typing i { width: 9px; height: 9px; border-radius: 50%; background: var(--dim); display: inline-block; }
+
+  /* sprawdzenie po NIP */
+  .mid { display: grid; grid-template-rows: auto 1fr; gap: 20px; min-height: 0; }
+  .search { border-radius: 24px; background: var(--paper); color: var(--ink); padding: 18px 20px; display: grid; gap: 8px; }
+  .search .lbl { font-family: var(--mono); font-size: 13px; color: var(--ink-2); letter-spacing: .06em; text-transform: uppercase; }
+  .search .val { font-family: var(--display); font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+  .search em { justify-self: start; font-style: normal; font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--ok); border-radius: 999px; padding: 6px 12px; }
+  .rule { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; background: rgba(255, 255, 255, .06); border: 1.5px solid var(--line); border-radius: 18px; padding: 14px 18px; }
+  .rule svg { width: 30px; height: 30px; }
+  .rule b { font-family: var(--display); font-size: 18px; font-weight: 650; display: block; }
+  .rule span { font-size: 15px; color: var(--dim); }
+
+  /* wpis w CRM */
+  .row { display: grid; grid-template-columns: 140px 1fr auto; gap: 12px; align-items: center; border-bottom: 1.5px solid var(--mist-2); padding-bottom: 11px; }
+  .row span { font-size: 15px; color: var(--ink-2); }
+  .row b { font-family: var(--display); font-size: 19px; font-weight: 650; letter-spacing: -.01em; line-height: 1.2; }
+  .row em { font-style: normal; font-family: var(--mono); font-size: 12px; border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
+  .row em.keep { color: var(--ink-2); border: 1.5px solid var(--mist-2); }
+  .row em.fill { color: var(--ink); background: var(--ok); }
+  .row.new { background: rgba(25, 183, 122, .10); border-radius: 12px; padding: 8px 10px; border-bottom: 0; }
+  .log { border-radius: 18px; background: var(--mist); padding: 12px 16px; display: grid; gap: 4px; font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+  .log b { color: var(--ink); font-weight: 600; }
+
+  /* oś kroków */
+  .axis { border-radius: 28px; background: rgba(26, 22, 27, .86); border: 1.5px solid var(--line); padding: 22px 30px 24px; display: grid; gap: 16px; }
+  .track { position: relative; height: 12px; border-radius: 999px; background: var(--night-3); }
+  .track .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--plum), var(--accent)); }
+  .track .pin { position: absolute; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--paper); border: 5px solid var(--accent); }
+  .track .s1 { left: 0; } .track .s2 { left: 25%; } .track .s3 { left: 50%; } .track .s4 { left: 75%; } .track .s5 { left: 100%; }
+  .track .now { left: 100%; background: var(--accent); border-color: var(--paper); }
+  .steps { position: relative; height: 30px; }
+  .steps span { position: absolute; top: 0; transform: translateX(-50%); font-family: var(--display); font-size: 21px; font-weight: 650; letter-spacing: -.015em; white-space: nowrap; color: var(--dim); }
+  .steps .k1 { left: 0; transform: none; } .steps .k2 { left: 25%; } .steps .k3 { left: 50%; } .steps .k4 { left: 75%; } .steps .k5 { left: 100%; transform: translateX(-100%); }
+  .note { font-family: var(--mono); font-size: 13px; color: var(--dim); text-align: right; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow g1" id="g1"></div><div class="glow g2" id="g2"></div><div class="glow g3" id="g3"></div>
+  <div class="veil"></div>
+
+  <div class="app">
+    <div class="top">
+      <section class="panel" id="p-komunikator">
+        <div class="bar"><b>Komunikator zespołu</b><span class="tag">wątek handlowca</span></div>
+        <div class="body">
+          <div class="msg in t" data-at="0.4" data-out="13.3" data-dy="14">
+            <span class="who">Handlowiec</span>
+            <p>POLPAK prosi o ofertę. Oddzwonić w czwartek.</p>
+          </div>
+          <div class="typing t" data-at="2.0" data-out="10.6" data-dy="0"><i></i><i></i><i></i> agent odczytuje polecenie</div>
+          <div class="msg out t" data-at="11.0" data-out="13.3" data-dy="14" data-sc="0.97">
+            <span class="who">Agent</span>
+            <p>Gotowe. Uzupełniłem puste pola i dodałem zadanie na czwartek. Wpis w CRM: #••••</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="mid">
+        <div class="search" id="search">
+          <p class="lbl">Sprawdzenie przed zapisem</p>
+          <p class="val t" data-at="2.6" data-out="13.3" data-dx="16" data-dy="0">NIP: •••••••••• · POLPAK</p>
+          <em class="t" data-at="3.6" data-dur="0.4" data-out="13.3" data-dy="0" data-sc="0.8">firma jest w CRM</em>
+        </div>
+        <section class="panel" id="p-zasady">
+          <div class="bar"><b>Zasady zapisu</b><span class="tag">sprawdza kod</span></div>
+          <div class="body">
+            <div class="rule t" data-at="4.2" data-out="13.3" data-dy="10"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#19b77a" stroke-width="2.4"/><path d="m9.5 15.5 3.6 3.6 7.4-7.6" fill="none" stroke="#19b77a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Bez duplikatu</b><span>firma znaleziona po NIP, nowy wpis niepotrzebny</span></div></div>
+            <div class="rule t" data-at="5.2" data-out="13.3" data-dy="10"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#19b77a" stroke-width="2.4"/><path d="m9.5 15.5 3.6 3.6 7.4-7.6" fill="none" stroke="#19b77a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Tylko puste pola</b><span>wypełnione wartości zostają bez zmian</span></div></div>
+            <div class="rule t" data-at="6.2" data-out="13.3" data-dy="10"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#19b77a" stroke-width="2.4"/><path d="m9.5 15.5 3.6 3.6 7.4-7.6" fill="none" stroke="#19b77a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Uprawnienia handlowca</b><span>operacja przypisana do osoby, która ją zleciła</span></div></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel paper" id="p-crm">
+        <div class="bar"><b>Wpis w CRM</b><span class="tag">POLPAK</span></div>
+        <div class="body">
+          <div class="row"><span>Nazwa firmy</span><b>POLPAK</b><em class="keep t" data-at="5.6" data-dur="0.4" data-out="13.3" data-dy="0">bez zmian</em></div>
+          <div class="row"><span>Opiekun</span><b>przypisany handlowiec</b><em class="keep t" data-at="5.8" data-dur="0.4" data-out="13.3" data-dy="0">bez zmian</em></div>
+          <div class="row" id="r-osoba"><span>Osoba do kontaktu</span><b class="t" data-at="6.6" data-out="13.3" data-dx="16" data-dy="0">•••• ••••</b><em class="fill t" data-at="7.0" data-dur="0.4" data-out="13.3" data-dy="0" data-sc="0.8">uzupełnione</em></div>
+          <div class="row" id="r-notatka"><span>Notatka</span><b class="t" data-at="7.4" data-out="13.3" data-dx="16" data-dy="0">prosi o ofertę</b><em class="fill t" data-at="7.8" data-dur="0.4" data-out="13.3" data-dy="0" data-sc="0.8">uzupełnione</em></div>
+          <div class="row new t" data-at="8.6" data-out="13.3" data-dy="10"><span>Zadanie</span><b>oddzwonić w czwartek</b><em class="fill">nowe</em></div>
+          <div class="log t" data-at="10.2" data-out="13.3" data-dy="10">
+            <p><b>Dziennik operacji</b></p>
+            <p>uzupełnienie pól · zadanie · status: zapisane</p>
+            <p>zlecił: handlowiec · klucz zapisu bez powtórzeń</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="axis">
+      <div class="track"><i class="fill" id="fill"></i><i class="pin s1"></i><i class="pin s2"></i><i class="pin s3"></i><i class="pin s4"></i><i class="pin s5"></i><i class="pin now" id="now"></i></div>
+      <div class="steps">
+        <span class="k1" id="k1">Wiadomość</span><span class="k2" id="k2">Odczyt</span><span class="k3" id="k3">Uzupełnienie</span><span class="k4" id="k4">Zadanie</span><span class="k5" id="k5">Dziennik</span>
+      </div>
+      <p class="note">Dane poglądowe</p>
+    </div>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script>
+window.DURATION = 14;
+window.SIZE = [1600, 900];
+// Kadr startowy filmu: 12 s (D-038): odpowiedź agenta z numerem wpisu, pola uzupełnione, zadanie i wpis w dzienniku, znacznik na „Dziennik”.
+window.POSTER_AT = 12;
+const { clamp, ease, lerp, apply } = TL;
+const TAU = Math.PI * 2;
+
+// Poświaty nieruchome (tło bez ruchu), w tym samym położeniu w każdej chwili osi czasu.
+['g1', 'g2', 'g3'].forEach((id, i) => {
+  const a = TAU * 12 / 14 + i * 2.1;
+  document.getElementById(id).style.transform = `translate(${(Math.sin(a) * 70).toFixed(1)}px, ${(Math.cos(a) * 50).toFixed(1)}px)`;
+});
+
+// Znacznik osi: [od, do, położenie w % osi]. Wiadomość 0–2 s, Odczyt od 2,5 s, Uzupełnienie od 6,6 s,
+// Zadanie od 8,6 s, Dziennik od 10,2 s (także w POSTER_AT).
+const RUCHY = [[2.0, 2.5, 25], [6.1, 6.6, 50], [8.1, 8.6, 75], [9.7, 10.2, 100]];
+// Powrót pętli: od 13,3 s cały obraz przechodzi płynnie do stanu z 0 s.
+const POWROT = 13.3;
+
+const fill = document.getElementById('fill');
+const now = document.getElementById('now');
+const kroki = ['k1', 'k2', 'k3', 'k4', 'k5'].map((id, i) => [document.getElementById(id), i * 25]);
+
+const DIM = [185, 178, 187];
+const WHITE = [255, 255, 255];
+const ACCENT = [255, 91, 20];
+const mix = (a, b, p) => a.map((v, i) => lerp(v, b[i], p));
+const rgb = (c) => `rgb(${c.map((v) => Math.round(v)).join(', ')})`;
+
+const pozycja = (t) => {
+  let x = 0;
+  for (const [od, doo, cel] of RUCHY) x = lerp(x, cel, ease(clamp((t - od) / (doo - od))));
+  return x;
+};
+const kolorKroku = (x, k) => {
+  const za = clamp((x - k + 12.5) / 12.5);
+  const na = clamp(1 - Math.abs(x - k) / 12.5);
+  return mix(mix(DIM, WHITE, za), ACCENT, na);
+};
+const X0 = pozycja(0);
+
+window.render = (t) => {
+  const T = window.DURATION;
+  t = ((t % T) + T) % T;
+  apply(t);
+  const r = ease(clamp((t - POWROT) / 0.6));
+  const x = lerp(pozycja(t), X0, r);
+  fill.style.width = `${x.toFixed(2)}%`;
+  now.style.left = `${x.toFixed(2)}%`;
+  kroki.forEach(([el, k]) => { el.style.color = rgb(mix(kolorKroku(pozycja(t), k), kolorKroku(X0, k), r)); });
+};
+TL.live(window.render, window.DURATION);
+</script>
+</body>
+</html>

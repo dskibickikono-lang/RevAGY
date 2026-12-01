@@ -1,0 +1,271 @@
+---
+// T-052: podstrona ofertowa REVAGY Agent AI (D-060, D-063): drugi główny produkt REVAGY obok Lead Engine.
+// Jeden produkt, dwa moduły startowe: Agent CRM i Agent Ofert. Fraza „agent AI” w tytule i H1 to zatwierdzone
+// odstępstwo od zasady tonu nr 4 (D-060); treść opisuje zadania, granice i dowody.
+// Zwrot „Wy” (firmy 50–250 osób). Bez nazw własnych systemów, komunikatorów i dostawców modeli AI (D-033, D-059):
+// tylko kategorie („komunikator zespołu”, „czat na stronie”, „poczta”, „system CRM”).
+// Rozdział „Co trafia do modelu AI” bierze zdanie wprost z src/data/bezpieczenstwo.mjs (aiNaDanychKlienta, D-063),
+// więc strona i /dane-i-bezpieczenstwo.html mówią to samo. Bez obietnic regionu ani retencji u dostawcy modelu.
+// Dowody: Agent CRM i Agent Ofert z KONO Sp. z o.o. (src/data/dowody.mjs, Grupa KONO, zdanie ujawnienia D-055);
+// czasy to czasy techniczne z logów, bez porównania z pracą ręczną. Lead Engine (HR KONO) jako proces bez modelu AI.
+// Trzeci agent (zakupy u klienta produkcyjnego spoza Grupy KONO): tylko anonimowy opis mechanizmu, BEZ LICZB do
+// pisemnej zgody klienta (D-034, D-063). Wyników integracji kadr (ok. 12 h, ok. 90%) tu nie ma: to nie wyniki agenta.
+// Warunki współpracy: D-019, D-025, D-028, D-041, D-061 (1 990 zł netto, wizyta w cenie, discovery i estymacja).
+// Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
+import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import { usluga } from '../data/uslugi.mjs';
+import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
+import Pytania from '../components/Pytania.astro';
+import OpisWdrozenia from '../components/OpisWdrozenia.astro';
+import Ujawnienie from '../components/Ujawnienie.astro';
+import ScenaPodstrony from '../components/ScenaPodstrony.astro';
+import { BEZPIECZENSTWO } from '../data/bezpieczenstwo.mjs';
+
+const aktualizacja = '2026-12-01';
+
+const pytania = [
+  {
+    pytanie: 'Czym agent AI różni się od zwykłej automatyzacji?',
+    odpowiedz: 'Zwykła automatyzacja przenosi dane według stałych reguł, na przykład pola z systemu HR do programu kadrowo-płacowego. Agent AI dostaje zadanie opisane zwykłymi słowami, na przykład wiadomość od handlowca, rozpoznaje, czego dotyczy, i wykonuje ustalone kroki w Waszych systemach. Robi tylko to, na co pozwalają mu reguły i nadane uprawnienia.',
+  },
+  {
+    pytanie: 'Jakie zadania agenci AI już wykonują?',
+    odpowiedz: 'W zespole handlowym KONO Sp. z o.o. Agent CRM na podstawie wiadomości pisanej albo głosowej w komunikatorze zespołu zakłada w CRM firmę, osobę, leada albo zadanie z terminem i odpowiada numerem wpisu. Agent Ofert po numerze NIP pobiera dane firmy z CRM, dopytuje o brakujące parametry i odsyła do wątku zespołu ofertę w PDF wyliczoną przez kalkulator.',
+  },
+  {
+    pytanie: 'Czy agent AI wyśle coś do klienta bez naszej zgody?',
+    odpowiedz: 'Nie, jeśli tak ustalimy. W opisanym wdrożeniu Agent Ofert nie wysyła niczego klientowi: gotowy PDF wraca do wątku zespołu w komunikatorze, a ofertę wysyła handlowiec. Wiadomości, które mają wychodzić same, spisujemy z Wami w audycie, razem z treścią i terminami.',
+  },
+  {
+    pytanie: 'Co się dzieje, gdy agent AI się pomyli?',
+    odpowiedz: 'Agent działa w granicach, które ustalicie. Uprawnienia sprawdza kod, nie model: zmiana opiekuna wpisu wymaga uprawnień administratora, a operacja na wielu wpisach naraz wymaga podglądu i wyraźnego potwierdzenia. Każda operacja ma wpis w dzienniku z identyfikatorem i statusem, więc błąd da się odnaleźć i poprawić.',
+  },
+  {
+    pytanie: 'Czy nasze dane trafiają do modelu AI?',
+    odpowiedz: 'Lead Engine i integracje oparte na regułach działają bez modeli językowych. W agentach konwersacyjnych model przetwarza polecenie, kontekst rozmowy i dane potrzebne do zadania, na przykład dane firmy z CRM. Cenę wylicza kod kalkulatora, a zapis do CRM i plik PDF wykonuje kod. Zakres danych, dostawców, region przetwarzania, retencję i warunki dotyczące trenowania ustalamy dla danego wdrożenia i zapisujemy w umowie powierzenia.',
+    odnosnik: { href: 'dane-i-bezpieczenstwo.html', tekst: 'Dane i bezpieczeństwo' },
+  },
+  {
+    pytanie: 'Ile kosztuje wdrożenie agenta AI?',
+    odpowiedz: 'Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Audyt trwa 3–5 dni roboczych i kosztuje 1 990 zł netto: w cenie jest wizyta robocza w Waszej siedzibie, opis procesu i estymacja oszczędności. Audyt jest w całości wliczany we wdrożenie, a cena wdrożenia podana po audycie jest stała. Macie 14 dni na rezygnację z pełnym zwrotem.',
+    odnosnik: { href: 'ile-kosztuje-audyt-automatyzacji.html', tekst: 'Ile kosztuje audyt automatyzacji' },
+  },
+  {
+    pytanie: 'Czy musimy zmienić komunikator albo CRM?',
+    odpowiedz: 'Nie. Dopasowujemy wdrożenie do Waszych systemów. Obsługa kanału jest oddzielona od operacji, więc agent może działać w komunikatorze zespołu, w czacie na stronie albo w poczcie, jeśli da się wiarygodnie ustalić, kto wydał polecenie. CRM musi mieć interfejs integracji (API) i pozwalać przypisać operację do użytkownika.',
+  },
+  {
+    pytanie: 'Od czego zacząć wdrożenie agenta AI?',
+    odpowiedz: 'Od jednego procesu, który jest częsty, powtarzalny i dobrze opisany, na przykład zakładania wpisów w CRM na podstawie wiadomości handlowców. Na bezpłatnej konsultacji sprawdzamy, czy wystarczy integracja oparta na regułach, czy potrzebny jest agent. Pierwsza automatyzacja: 14 dni roboczych od dnia, w którym mamy dostęp do systemów.',
+    odnosnik: { href: 'jak-wybrac-pierwszy-proces.html', tekst: 'Jak wybrać pierwszy proces do automatyzacji' },
+  },
+];
+---
+<PodstronaLayout
+  plik="agenci-ai.html"
+  tytul="Agent AI do firmy: wdrożenie z kontrolą człowieka | REVAGY"
+  opis="REVAGY Agent AI: moduły Agent CRM i Agent Ofert działają w Waszym komunikatorze i CRM według reguł, a decyzje zostają u ludzi. Umów konsultację."
+  okruszek="Agenci AI"
+  aktualizacja={aktualizacja}
+  usluga={usluga('agenci-ai.html')}
+  pytania={pytania}
+  film="agenci-ai"
+>
+<main id="start">
+
+  {/* Pierwszy ekran jak na stronach działowych (scena tytułowa A3, D-048): bez plakatu, film jest w sekcji #film.
+      Sekcja bez <header>: analityka przypisuje kliknięcie do najbliższego <header>, a przyciski mają należeć do sekcji „wstep”. */}
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Agent AI do firmy: od polecenia w komunikatorze do wykonanej pracy</h1>
+      <p class="lead load-in" style="--d:80ms">Handlowiec nagrywa albo pisze krótką wiadomość w komunikatorze zespołu. Agent wpisuje ustalenia do CRM, zakłada zadanie albo przygotowuje ofertę według firmowego cennika i odsyła numer wpisu albo gotowy plik PDF. Wasz zespół ustala uprawnienia, zakres zmian i moment akceptacji.</p>
+      <div class="hero-cta load-in" style="--d:160ms">
+        <a class="btn btn-light btn-lg" href="kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-glass btn-lg" href="#moduly">Zobacz oba moduły</a>
+      </div>
+      <p class="load-in" style="--d:240ms">REVAGY Agent AI to, obok Lead Engine, drugi główny produkt REVAGY. REVAGY to firma, która automatyzuje procesy i wdraża AI w firmach B2B, łącząc systemy, na których już pracują.</p>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section wrap" id="moduly">
+    <header class="section-head reveal">
+      <h2 class="h2">Jeden produkt, dwa moduły startowe: Agent CRM i Agent Ofert</h2>
+      <p class="lead">Lead Engine wyłapuje sygnały zakupowe i dostarcza zweryfikowane leady. To potok stałych reguł, bez modeli AI. REVAGY Agent AI przejmuje kolejne czynności: wpis w CRM, zadanie, ofertę. Możecie wdrożyć jeden moduł, oba razem albo tę samą architekturę w innym procesie, na przykład w zakupach.</p>
+    </header>
+    <div class="doc-table reveal">
+      <table>
+        <thead>
+          <tr><th scope="col">Etap</th><th scope="col">Agent CRM</th><th scope="col">Agent Ofert</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Polecenie</th><td>Wiadomość tekstowa albo głosowa handlowca w komunikatorze, na przykład „dodaj tę firmę, zapisz ustalenia i ustaw telefon na piątek”. W sprawdzonym wdrożeniu głos zamienia na tekst lokalny moduł transkrypcji.</td><td>Wiadomość tekstowa w komunikatorze, na przykład „przygotuj ofertę dla firmy o tym NIP-ie”. Polecenia głosowe można dołączyć jako osobny etap.</td></tr>
+          <tr><th scope="row">Sprawdzenie danych</th><td>Rozpoznaje, czego dotyczy polecenie, sprawdza firmę po numerze NIP i dopytuje o niejednoznaczne dane. Korzysta z wpisu, który już jest w CRM.</td><td>Pobiera aktualne dane firmy z CRM i pyta o brakujące parametry. Niejednoznaczne koszty, stawki i warunki wymagają odpowiedzi handlowca.</td></tr>
+          <tr><th scope="row">Wykonanie</th><td>Zapisuje firmę, kontakt, leada, notatkę albo aktywność przez interfejs API CRM i odsyła numer wpisu albo opis błędu.</td><td>Zapisuje wersję oferty, przekazuje parametry do kalkulatora ofertowego, tworzy plik PDF i zapisuje notatkę w CRM. Dokument wraca do wątku zespołu.</td></tr>
+          <tr><th scope="row">Decyzja człowieka</th><td>Zmiana opiekuna wpisu wymaga uprawnień administratora, a operacja na wielu wpisach naraz wymaga podglądu i wyraźnego potwierdzenia.</td><td>Stawki, marże i rabaty pochodzą z zatwierdzonych danych albo od handlowca. Agent nie wysyła oferty klientowi: robi to handlowiec.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lead uwaga reveal">Nie każdy proces potrzebuje agenta. Gdy pola da się wskazać po nazwie, a reguły zapisać, wystarczy integracja: działa przewidywalnie i łatwiej ją sprawdzić. Drogi porównujemy w tekście <a class="link-btn" href="porownanie-rozwiazan.html">Porównanie rozwiązań</a>.</p>
+  </section>
+
+  <section class="section wrap" id="systemy">
+    <header class="section-head reveal">
+      <h2 class="h2">Czy trzeba zmienić komunikator albo CRM?</h2>
+      <p class="lead">Nie. Wdrożenie dopasowujemy do systemów, na których pracujecie. Obsługa kanału komunikacji jest oddzielona od logiki operacji, więc ten sam agent może przyjmować polecenia z różnych miejsc.</p>
+      <ul class="ticks">
+        <li>W sprawdzonym wdrożeniu komunikator wybrał zespół klienta. Agenta można podpiąć do innego komunikatora zespołu, do czatu na stronie albo do poczty, jeśli da się wiarygodnie ustalić, kto wydał polecenie.</li>
+        <li>CRM musi mieć interfejs integracji (API) i pozwalać przypisać operację do użytkownika, żeby w dzienniku było widać, kto ją zlecił.</li>
+        <li>Kalkulator ofertowy i szablon PDF działają na Waszym cenniku i Waszym wzorze dokumentu.</li>
+      </ul>
+      <p>Jak łączymy systemy i kiedy się nie da: <a class="link-btn" href="integracja-systemow.html">Integracja systemów</a>.</p>
+    </header>
+  </section>
+
+  <section class="section" id="film">
+    <header class="section-head wrap reveal">
+      <h2 class="h2">Film: agent zakłada wpis w CRM z wiadomości handlowca</h2>
+      <p class="lead">Handlowiec pisze w komunikatorze, że firma prosi o ofertę. Agent sprawdza firmę po numerze NIP, uzupełnia w CRM tylko puste pola, zakłada zadanie z terminem i odpowiada numerem wpisu. Każda operacja trafia do dziennika.</p>
+      <ul class="ticks">
+        <li>Polecenie przychodzi zwykłą wiadomością w komunikatorze zespołu.</li>
+        <li>Firma jest wyszukiwana po numerze NIP, zanim agent cokolwiek zapisze.</li>
+        <li>Wypełnione pola w CRM zostają bez zmian, uzupełniane są tylko puste.</li>
+        <li>Handlowiec dostaje numer wpisu, a operacja ma wpis w dzienniku.</li>
+      </ul>
+    </header>
+    <MiejsceNaFilm nazwa="agenci-ai" />
+  </section>
+
+  <section class="section wrap" id="granice">
+    <header class="section-head reveal">
+      <h2 class="h2">Zabezpieczenia zapisu i granice agenta</h2>
+      <p class="lead">Model językowy rozumie polecenie. O tym, co wolno zapisać, decyduje kod i uprawnienia, które ustalicie.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Kto wydał polecenie i co mu wolno</h3>
+        <p>Tożsamość handlowca pochodzi z kanału, a uprawnienia sprawdza kod. Zmiana opiekuna wpisu wymaga uprawnień administratora. Operacja na wielu wpisach naraz wymaga podglądu i wyraźnego potwierdzenia.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Bez duplikatów i bez nadpisywania</h3>
+        <p>Przed założeniem firmy agent wyszukuje ją po numerze NIP. Każdy zapis ma klucz idempotencji, więc powtórzone polecenie nie tworzy duplikatu. Przy uzupełnianiu wypełnione pola zostają bez zmian.</p>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Dziennik i rejestr ofert</h3>
+        <p>Dziennik operacji CRM zapisuje rodzaj operacji, identyfikator zdarzenia i wpisu, status, czas, skróty żądania i odpowiedzi oraz rodzaj błędu. Rejestr ofert wiąże handlowca, wersję danych wejściowych i plik PDF z jego sumą kontrolną.</p>
+      </article>
+    </div>
+    <div class="section-head reveal">
+      <h3 class="h3">Czego agent nie robi</h3>
+      <ul class="ticks">
+        <li>Nie ustala sam stawek, marż ani rabatów.</li>
+        <li>Nie wysyła oferty klientowi. Gotowy PDF wraca do wątku zespołu, a ofertę wysyła handlowiec.</li>
+        <li>Nie zmienia opiekuna wpisu ani nie wykonuje operacji na wielu wpisach naraz bez uprawnień i potwierdzenia.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap" id="dane">
+    <header class="section-head reveal">
+      <h2 class="h2">Co trafia do modelu AI i jak chronimy dane</h2>
+      <p class="lead">{BEZPIECZENSTWO.aiNaDanychKlienta}</p>
+    </header>
+    <div class="doc-table doc-table-kv reveal">
+      <table>
+        <thead>
+          <tr><th scope="col">Krok</th><th scope="col">Kto go wykonuje</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Rozpoznanie, czego dotyczy polecenie, i odczyt pól z wiadomości albo transkrypcji</th><td>Model językowy</td></tr>
+          <tr><th scope="row">Wybór narzędzia, odczyt jego wyniku i odpowiedź dla handlowca</th><td>Model językowy</td></tr>
+          <tr><th scope="row">Zamiana wiadomości głosowej na tekst (w sprawdzonym wdrożeniu)</th><td>Lokalny moduł transkrypcji</td></tr>
+          <tr><th scope="row">Wyliczenie ceny oferty</th><td>Kod kalkulatora ofertowego</td></tr>
+          <tr><th scope="row">Kontrola uprawnień, zapis do CRM i klucz idempotencji</th><td>Kod</td></tr>
+          <tr><th scope="row">Utworzenie pliku PDF i jego suma kontrolna</th><td>Kod</td></tr>
+          <tr><th scope="row">Wyszukanie, weryfikacja i przypisanie leadów w Lead Engine</th><td>Stałe reguły, bez modelu</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="section-head reveal">
+      <p>Do dostawcy modelu może trafić treść polecenia albo transkrypcji, kontekst rozmowy i dane zwrócone przez narzędzie, na przykład dane firmy z CRM. Zakres danych, dostawców, region przetwarzania, retencję i warunki dotyczące trenowania ustalamy przed startem wdrożenia i zapisujemy w umowie powierzenia. Agent dostaje minimalny zakres dostępu, a każdy zapis trafia do dziennika. Mamy ubezpieczenie odpowiedzialności zawodowej na 1 mln zł.</p>
+      <p>Odpowiedzi dla działu IT: <a class="link-btn" href="dane-i-bezpieczenstwo.html">Dane i bezpieczeństwo</a>.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="wdrozenie">
+    <header class="section-head reveal">
+      <h2 class="h2">Sprawdzone wdrożenia i liczby z logów</h2>
+      <p class="lead">Oba moduły pracują w zespole handlowym KONO Sp. z o.o., spółki Grupy KONO. Liczby to odczyt z bazy sesji, dziennika operacji CRM, rejestru ofert i logów z 1 grudnia 2026. Czasy 9,5 s, 17,3 s i 9,4 s to czasy techniczne wykonania z logów: nie mierzyliśmy porównawczo czasu pracy ręcznej.</p>
+    </header>
+  </section>
+
+  <section class="section section-tight wrap" id="wdrozenie-crm">
+    <OpisWdrozenia id="sprzedaz-crm" tytul="Agent CRM: wpis w CRM z wiadomości handlowca">
+      <ul class="ticks">
+        <li>handlowiec pisze albo nagrywa wiadomość głosową w komunikatorze, a agent zakłada w CRM firmę, osobę, leada albo zadanie z terminem i odpowiada numerem wpisu w CRM</li>
+        <li>agent uzupełnia tylko puste pola, a przed założeniem firmy sprawdza ją po numerze NIP</li>
+        <li>każdy zapis do CRM ma klucz idempotencji, a dziennik zapisuje rodzaj operacji, identyfikator wpisu, status, czas i rodzaj błędu</li>
+      </ul>
+    </OpisWdrozenia>
+  </section>
+
+  <section class="section section-tight wrap" id="wdrozenie-oferty">
+    <OpisWdrozenia id="sprzedaz-oferty" tytul="Agent Ofert: oferta w PDF z firmowego cennika">
+      <ul class="ticks">
+        <li>handlowiec wpisuje w komunikatorze numer NIP, a agent pobiera dane firmy z CRM, pyta o brakujące dane i zapisuje w CRM notatkę z parametrami oferty</li>
+        <li>cenę wylicza kod kalkulatora, nie model AI: stawki, marże i rabaty pochodzą wyłącznie z zatwierdzonych danych albo od handlowca</li>
+        <li>agent nie wysyła niczego klientowi: gotowy PDF wraca do wątku zespołu w komunikatorze, a ofertę klientowi wysyła handlowiec</li>
+      </ul>
+    </OpisWdrozenia>
+    <p class="lead uwaga reveal">Pełne opisy z danymi o zespole i kalkulatorze: <a class="link-btn" href="sprzedaz.html#wdrozenie">Wdrożenia w sprzedaży</a>.</p>
+  </section>
+
+  <section class="section section-tight wrap" id="wdrozenie-inne">
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Lead Engine: proces celowo zbudowany bez modelu AI</h3>
+        <p>W HR KONO (Grupa KONO) nocny potok Lead Engine wyszukuje firmy w ogłoszeniach, weryfikuje je numerem NIP w rejestrach publicznych i przypisuje handlowcom według regionu wyłącznie stałymi regułami. Gdy każdą decyzję da się zapisać regułą, model AI nie jest potrzebny. Lead Engine dostarcza zweryfikowane leady, a REVAGY Agent AI przejmuje kolejne kroki.</p>
+        <p><a class="link-btn" href="sprzedaz.html#wdrozenie-lead-engine">Opis wdrożenia Lead Engine</a></p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Ta sama architektura w zakupach</h3>
+        <p>U klienta z branży produkcyjnej spoza Grupy KONO agent obsługuje zakupy usług pracy tymczasowej. Wyszukuje agencje, wysyła zapytania ofertowe pocztą według ustalonych reguł, ponawia je, odczytuje odpowiedzi i załączniki, a potem zestawia stawki i warunki do porównania. Wybór agencji, akceptacja stawek i zobowiązania zostają po stronie klienta.</p>
+        <p>Opis jest anonimowy. Liczb z tego wdrożenia nie publikujemy, dopóki klient nie zgodzi się na to na piśmie.</p>
+      </article>
+    </div>
+    <Ujawnienie wdrozenia={['sprzedaz-crm', 'sprzedaz-oferty', 'lead-engine']} />
+  </section>
+
+  <section class="section wrap" id="kroki">
+    <header class="section-head reveal">
+      <h2 class="h2">Jak zaczynamy</h2>
+    </header>
+    <ol class="ticks kroki reveal">
+      <li>Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajecie jednostronicową kartę procesu, która zostaje u Was.</li>
+      <li>Audyt procesu, 3–5 dni roboczych, 1 990 zł netto, z wizytą roboczą w Waszej siedzibie, opisem procesu i estymacją oszczędności. W całości wliczany we wdrożenie, 14 dni na rezygnację z pełnym zwrotem.</li>
+      <li>Wdrożenie. Pierwsza automatyzacja: 14 dni roboczych od dnia, w którym mamy dostęp do systemów.</li>
+      <li>Opieka: monitoring i czas reakcji zapisane w umowie.</li>
+    </ol>
+    <p class="lead uwaga reveal">Co dokładnie powstaje w audycie: <a class="link-btn" href="ile-kosztuje-audyt-automatyzacji.html">Ile kosztuje audyt automatyzacji</a>. Pakiety, w tym Scale z agentem AI: <a class="link-btn" href="dla-firm.html">Dla firm</a>.</p>
+  </section>
+
+  <section class="section wrap faq-section" id="pytania">
+    <header class="section-head left reveal">
+      <h2 class="h2">Pytania o agentów AI</h2>
+      <p class="lead">Nie ma tu Waszego? Zadajcie je na konsultacji, jest bezpłatna.</p>
+    </header>
+    <Pytania pytania={pytania} />
+  </section>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Zacznijmy od jednego procesu</h2>
+        <p class="lead">Bezpłatna konsultacja jednego procesu, 25 minut. Sprawdzimy, czy wystarczy integracja, czy potrzebny jest agent, a kartę procesu dostajecie na własność.</p>
+        <a class="btn btn-light btn-lg" href="kontakt.html">Umów bezpłatną konsultację</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+</PodstronaLayout>

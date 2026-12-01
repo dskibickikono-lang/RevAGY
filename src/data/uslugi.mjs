@@ -45,6 +45,13 @@ export const USLUGI = {
     opis: 'Automatyzacja kwalifikacji zapytań, przygotowania ofert i follow-upów. Dane trafiają do CRM bez przepisywania, a rozmowa z klientem, cena i akceptacja oferty zostają w zespole sprzedaży.',
     rodzaj: 'Automatyzacja procesów',
   },
+  // T-052: REVAGY Agent AI (D-060, D-063), moduły Agent CRM i Agent Ofert. Bez nazw komunikatorów, CRM
+  // i dostawców modeli AI (D-033, D-059). Ta sama nazwa i opis w Service na /agenci-ai.html i w OfferCatalog strony głównej.
+  'agenci-ai.html': {
+    nazwa: 'REVAGY Agent AI: wdrożenie agentów AI dla firm',
+    opis: 'Agenci AI, którzy na podstawie wiadomości pracowników w komunikatorze zespołu wykonują ustalone kroki w CRM i kalkulatorze ofertowym: moduły Agent CRM i Agent Ofert. Uprawnień, zapisów i cen pilnuje kod, każda operacja trafia do dziennika, a decyzje zostają u ludzi.',
+    rodzaj: 'Agenci AI',
+  },
 };
 
 // Podstrony ofertowe w katalogu ofert strony głównej (OfferCatalog), w kolejności od usługi wejściowej.
@@ -52,6 +59,7 @@ export const USLUGI = {
 export const KATALOG_OFERT = [
   'integracja-systemow.html',
   'dla-firm.html',
+  'agenci-ai.html',
   'sprzedaz.html',
   'finanse.html',
   'kadry-i-place.html',

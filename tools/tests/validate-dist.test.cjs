@@ -84,7 +84,8 @@ przypadek('index.html: FAQPage różny od widocznych pytań', (d) => zamien(d, '
 przypadek('index.html: VideoObject.duration niezgodny z plikiem MP4', (d) => zamien(d, 'index.html', (s) => s.replace('"duration":"PT14S"', '"duration":"PT20S"')), /index\.html: VideoObject\.duration "PT20S", a plik \/assets\/video\/agent-demo\.mp4 trwa 14 s/);
 przypadek('index.html: og:title różny od <title>', (d) => zamien(d, 'index.html', (s) => s.replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="Inny tytuł">')), /index\.html: og:title różni się od <title>/);
 przypadek('index.html: OfferCatalog różny od Service podstrony', (d) => zamien(d, 'index.html', (s) => s.replace('"name":"Automatyzacja procesów w dziale finansów"', '"name":"Finanse"')), /index\.html: OfferCatalog finanse\.html: Service\.name różni się/);
-przypadek('sitemap.xml: <lastmod> różny od WebPage.dateModified', (d) => zamien(d, 'sitemap.xml', (s) => s.replace('<loc>https://revagy.pl/</loc><lastmod>2026-11-30</lastmod>', '<loc>https://revagy.pl/</loc><lastmod>2026-12-01</lastmod>')), /index\.html: WebPage\.dateModified 2026-11-30, a <lastmod> w sitemap\.xml 2026-12-01/);
+// Data strony głównej: 2026-12-01 od T-052 (odnośnik do /agenci-ai.html i katalog ofert).
+przypadek('sitemap.xml: <lastmod> różny od WebPage.dateModified', (d) => zamien(d, 'sitemap.xml', (s) => s.replace('<loc>https://revagy.pl/</loc><lastmod>2026-12-01</lastmod>', '<loc>https://revagy.pl/</loc><lastmod>2026-11-30</lastmod>')), /index\.html: WebPage\.dateModified 2026-12-01, a <lastmod> w sitemap\.xml 2026-11-30/);
 
 // ---------- T-048: lustra Markdown, pliki JSON dla agentów ----------
 przypadek('lustro Markdown: adres różny od kanonicznego', (d) => zamien(d, 'finanse.html.md', (s) => s.replace('- Adres: https://revagy.pl/finanse.html', '- Adres: https://revagy.pl/inna.html')), /finanse\.html\.md: „- Adres:” https:\/\/revagy\.pl\/inna\.html różni się/);
