@@ -9,7 +9,7 @@ updated: 2026-11-30
 branch: feat/t048-agentic-web-mcp-aeo
 base: feat/t047-seo-aeo-glowna-llms-ci (PR #63)
 depends_on: T-047
-pr: (uzupełnia commit z numerem PR)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/64
 decisions: [D-011, D-013, D-019, D-024, D-025, D-028, D-033, D-041, D-055, D-058]
 ---
 

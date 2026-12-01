@@ -58,4 +58,5 @@ Statusy: `w-toku` = PR otwarty, niescalony; `zmergowane` = PR scalony do main; `
 | T-045 | Wydajność strony głównej (LCP/TBT), WCAG (pauza pulpitu i kontrast), agent-demo POLPAK | wdrozone | #61 (85d0f66) | D-057; wydanie 85d0f66 (T-046) |
 | T-046 | Wydanie 85d0f66 na revagy.pl (PR #61 — T-045) | wdrozone |  | Wydanie 29.11.2026, 76/76 plików zgodne z manifestem, kontrola produkcji zielona |
 | T-047 | SEO i AEO strony głównej, llms-full.txt bez dziur, S-04, T-03, T-06, S-09 | w-toku | #63 | D-058; PR #1 programu T-047–T-049 |
-| T-048 | Static Agentic Web: lustra Markdown, JSON i OpenAPI dla agentów, serwer MCP, dynamiczna mapa witryny, Article i ContactPage | w-toku |  | PR #2 programu, baza: gałąź T-047 |
+| T-048 | Static Agentic Web: lustra Markdown, JSON i OpenAPI dla agentów, serwer MCP, dynamiczna mapa witryny, Article i ContactPage | w-toku | #64 | PR #2 programu, baza: gałąź T-047 |
+| T-049 | Badanie nazw systemów (D-033) i projekt klastra „Agent AI do firmy” | w-toku |  | PR #3 programu, tylko dokumenty; czeka na decyzje właściciela |
