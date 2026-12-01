@@ -47,6 +47,8 @@ const OCZEKIWANE = {
   'sprzedaz.html': 1,
   'koszt-recznego-przepisywania-danych.html': 0,
   'ile-kosztuje-audyt-automatyzacji.html': 0,
+  // T-052: Agent CRM, Agent Ofert (KONO Sp. z o.o.) i Lead Engine (HR KONO) na /agenci-ai.html.
+  'agenci-ai.html': 1,
   'produkcja-i-logistyka.html': 1,
   'finanse.html': 1,
   'wdrozenia.html': 1,

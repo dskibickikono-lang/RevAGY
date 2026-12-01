@@ -9,6 +9,10 @@
       "sha256": "9b05bbf998005f351e69868bc26a21afab318439fd284460b0815b4fcd5f275a",
       "size": 85
     },
+    "agenci-ai.html.md": {
+      "sha256": "e92b9d948789a3ee57bdb3e9a973db40f62cb76a9afbc70072bdce470dc1d4b4",
+      "size": 16416
+    },
     "assets/css/podstrony.css": {
       "sha256": "f3ccbe9176318581fb1fdcc47ebe72765e6b61d148892ca8c467b5c35c77e1d6",
       "size": 5593
@@ -92,6 +96,10 @@
     "assets/js/wejscie.js": {
       "sha256": "bca815f5d1251bef12b0a15d01f6d07ae5d51d59e939016ead2fa81dca81a057",
       "size": 1244
+    },
+    "assets/video/agenci-ai-kadr.jpg": {
+      "sha256": "fcb60ac7c2e93868ddb2c2ad8d46ea26e651dc9ce7d3cad24b1e3e5c62f06537",
+      "size": 126386
     },
     "assets/video/agent-demo.jpg": {
       "sha256": "278efb80921a852df0a26a3d63367770c70b834264d294dad8b03b02b2531477",
@@ -251,13 +259,17 @@
       "sha256": "34c1d66db0129b8f3b24568bf20cf8441386de99afdec757e795df8bdd0d7b58",
       "size": 1894
     },
+    "agenci-ai.html": {
+      "sha256": "b8e80beb6cd58f4168bfc06807f9b484282fa3c37c533e4a59a9f91f49f044e4",
+      "size": 38798
+    },
     "dane-i-bezpieczenstwo.html": {
       "sha256": "c0b87b2c9536b9234e11192106803b25bd02dfcd8205cb25dff5ed5f6a3cf557",
       "size": 27127
     },
     "dla-firm.html": {
-      "sha256": "4d4cf0f2c49093f4b466f350ddab82096c132f4d45ee6fed0166983c569846fc",
-      "size": 26615
+      "sha256": "72d985c637c6a2abf6fa50b45faccb2da3110b56223780489f3a6d3d39b0b44a",
+      "size": 26661
     },
     "finanse.html": {
       "sha256": "6efba7c8dc1f9b267cd1a098ef4d47fda332b8d3b401cb2e5924f874d7b1a7a2",
@@ -268,8 +280,8 @@
       "size": 21875
     },
     "index.html": {
-      "sha256": "de9ab5b7ef2bb9ddd0a9ff42cdc0ce64ad08f034feb09d2c4325744a1efa55bd",
-      "size": 56784
+      "sha256": "784d36dc207454829b30e3e535991ddddb92b5b2f37fe8aec02ec65c6ac2b3e1",
+      "size": 57534
     },
     "integracja-systemow.html": {
       "sha256": "e7ef173ecf0a66f813de9aae78e4658ed5778aa5d4362e3e63b49220c7385ac8",
@@ -296,16 +308,16 @@
       "size": 11994
     },
     "porownanie-rozwiazan.html": {
-      "sha256": "e7d0f15460eb7ddbf2cf4a2b00071015341febb2cb2448d1ce9b18deeb07035e",
-      "size": 26353
+      "sha256": "1add40684bf6f2e1425a030e5a62e3cfbd59de06a83963e978f99e7ce1309ee8",
+      "size": 26589
     },
     "produkcja-i-logistyka.html": {
       "sha256": "1a86e638e062e8f2d371850b3fab4ca86720e4999b551682876935e0336c8e84",
       "size": 27923
     },
     "sprzedaz.html": {
-      "sha256": "f4dc030ebe27876180d1a27589a951ffc12bc5f25a739448607f72e405bb82ab",
-      "size": 38210
+      "sha256": "d35674be0bf8e0e435ac111edaab739f899ff2bdbead100d86224ae3137b6da3",
+      "size": 38356
     },
     "wdrozenia.html": {
       "sha256": "3f0c16fc70fa1169217a8ab75f0570f72a9b2ec473915323f48df80774da8ab8",
@@ -544,6 +556,1925 @@
         }
       ],
       "jsonLd": []
+    },
+    "agenci-ai.html": {
+      "doctype": "html",
+      "htmlLang": "pl",
+      "title": "Agent AI do firmy: wdrożenie z kontrolą człowieka | REVAGY",
+      "canonical": "https://revagy.pl/agenci-ai.html",
+      "meta": [
+        {
+          "charset": "utf-8",
+          "name": null,
+          "property": null,
+          "content": null
+        },
+        {
+          "charset": null,
+          "name": "viewport",
+          "property": null,
+          "content": "width=device-width, initial-scale=1, viewport-fit=cover"
+        },
+        {
+          "charset": null,
+          "name": "description",
+          "property": null,
+          "content": "REVAGY Agent AI: moduły Agent CRM i Agent Ofert działają w Waszym komunikatorze i CRM według reguł, a decyzje zostają u ludzi. Umów konsultację."
+        },
+        {
+          "charset": null,
+          "name": "theme-color",
+          "property": null,
+          "content": "#ffffff"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:type",
+          "content": "website"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:site_name",
+          "content": "REVAGY"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:locale",
+          "content": "pl_PL"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:url",
+          "content": "https://revagy.pl/agenci-ai.html"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:title",
+          "content": "Agent AI do firmy: wdrożenie z kontrolą człowieka | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:description",
+          "content": "REVAGY Agent AI: moduły Agent CRM i Agent Ofert działają w Waszym komunikatorze i CRM według reguł, a decyzje zostają u ludzi. Umów konsultację."
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:image",
+          "content": "https://revagy.pl/assets/img/og.jpg"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:image:width",
+          "content": "1200"
+        },
+        {
+          "charset": null,
+          "name": null,
+          "property": "og:image:height",
+          "content": "630"
+        },
+        {
+          "charset": null,
+          "name": "twitter:card",
+          "property": null,
+          "content": "summary_large_image"
+        },
+        {
+          "charset": null,
+          "name": "twitter:title",
+          "property": null,
+          "content": "Agent AI do firmy: wdrożenie z kontrolą człowieka | REVAGY"
+        },
+        {
+          "charset": null,
+          "name": "twitter:description",
+          "property": null,
+          "content": "REVAGY Agent AI: moduły Agent CRM i Agent Ofert działają w Waszym komunikatorze i CRM według reguł, a decyzje zostają u ludzi. Umów konsultację."
+        }
+      ],
+      "links": [
+        {
+          "rel": "canonical",
+          "href": "https://revagy.pl/agenci-ai.html",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "alternate",
+          "href": "agenci-ai.html.md",
+          "type": "text/markdown",
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "icon",
+          "href": "favicon.ico",
+          "type": null,
+          "sizes": "32x32",
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "icon",
+          "href": "assets/img/favicon.svg",
+          "type": "image/svg+xml",
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "assets/img/apple-touch-icon.png",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "preload",
+          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "type": "font/woff2",
+          "sizes": null,
+          "as": "font",
+          "crossorigin": true
+        },
+        {
+          "rel": "stylesheet",
+          "href": "assets/css/styles.css?v=ff33cd60",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        },
+        {
+          "rel": "stylesheet",
+          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "type": null,
+          "sizes": null,
+          "as": null,
+          "crossorigin": false
+        }
+      ],
+      "scripts": [
+        {
+          "src": "assets/js/app.js?v=1dba11f0",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
+        {
+          "src": "assets/js/wejscie.js?v=bca815f5",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
+        {
+          "src": "assets/js/analytics.js?v=d0c6c610",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        },
+        {
+          "src": "assets/js/clarity.js?v=62081731",
+          "defer": true,
+          "async": false,
+          "type": null,
+          "hasInlineBody": false
+        }
+      ],
+      "stylesCount": 0,
+      "astroAttrs": [],
+      "bodyDirectTags": [
+        {
+          "tag": "a",
+          "id": null,
+          "class": "skip"
+        },
+        {
+          "tag": "header",
+          "id": "top",
+          "class": "site-header"
+        },
+        {
+          "tag": "main",
+          "id": "start",
+          "class": null
+        },
+        {
+          "tag": "footer",
+          "id": null,
+          "class": "site-footer"
+        }
+      ],
+      "mainAttrs": {
+        "id": "start",
+        "class": null
+      },
+      "mainSections": [
+        {
+          "tag": "section",
+          "id": "wstep",
+          "class": "hero-outer",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "moduly",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "systemy",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "film",
+          "class": "section",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "granice",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "dane",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie-crm",
+          "class": "section section-tight wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie-oferty",
+          "class": "section section-tight wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie-inne",
+          "class": "section section-tight wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "kroki",
+          "class": "section wrap",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "pytania",
+          "class": "section wrap faq-section",
+          "ariaLabel": null
+        },
+        {
+          "tag": "section",
+          "id": "wezwanie",
+          "class": "section",
+          "ariaLabel": null
+        }
+      ],
+      "keyedElements": [
+        {
+          "tag": "header",
+          "id": "top",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "a",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "REVAGY, strona główna"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Główna nawigacja"
+          }
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "panel-rozwiazania"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "panel-rozwiazania",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "panel-dzialy"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "panel-dzialy",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "mobile-menu",
+            "aria-label": "Otwórz menu"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "mobile-menu",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Menu mobilne"
+          }
+        },
+        {
+          "tag": "main",
+          "id": "start",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "wstep",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "section",
+          "id": "moduly",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "systemy",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "film",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-scale": ""
+          },
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "granice",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "dane",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie-crm",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie-oferty",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "wdrozenie-inne",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "kroki",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "section",
+          "id": "pytania",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-faq": ""
+          },
+          "aria": {}
+        },
+        {
+          "tag": "button",
+          "id": "qb-1",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "true",
+            "aria-controls": "qa-1"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-1",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-1"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-2",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-2"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-2",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-2"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-3",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-3"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-3",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-3"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-4",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-4"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-4",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-4"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-5",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-5"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-5",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-5"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-6",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-6"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-6",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-6"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-7",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-7"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-7",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-7"
+          }
+        },
+        {
+          "tag": "button",
+          "id": "qb-8",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-expanded": "false",
+            "aria-controls": "qa-8"
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "div",
+          "id": "qa-8",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-labelledby": "qb-8"
+          }
+        },
+        {
+          "tag": "section",
+          "id": "wezwanie",
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {}
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "a",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "REVAGY, strona główna"
+          }
+        },
+        {
+          "tag": "svg",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Rozwiązania"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Dla działów"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Firma"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "nav",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-label": "Kontakt"
+          }
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {},
+          "aria": {
+            "aria-level": "2"
+          }
+        },
+        {
+          "tag": "button",
+          "id": null,
+          "name": null,
+          "for": null,
+          "data": {
+            "data-consent-open": ""
+          },
+          "aria": {}
+        }
+      ],
+      "headings": [
+        {
+          "tag": "h1",
+          "id": null,
+          "text": "Agent AI do firmy: od polecenia w komunikatorze do wykonanej pracy"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Jeden produkt, dwa moduły startowe: Agent CRM i Agent Ofert"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Czy trzeba zmienić komunikator albo CRM?"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Film: agent zakłada wpis w CRM z wiadomości handlowca"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Zabezpieczenia zapisu i granice agenta"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Kto wydał polecenie i co mu wolno"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Bez duplikatów i bez nadpisywania"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Dziennik i rejestr ofert"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czego agent nie robi"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Co trafia do modelu AI i jak chronimy dane"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Sprawdzone wdrożenia i liczby z logów"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Agent CRM: wpis w CRM z wiadomości handlowca"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Agent Ofert: oferta w PDF z firmowego cennika"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Lead Engine: proces celowo zbudowany bez modelu AI"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Ta sama architektura w zakupach"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Jak zaczynamy"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Pytania o agentów AI"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czym agent AI różni się od zwykłej automatyzacji?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Jakie zadania agenci AI już wykonują?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czy agent AI wyśle coś do klienta bez naszej zgody?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Co się dzieje, gdy agent AI się pomyli?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czy nasze dane trafiają do modelu AI?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Ile kosztuje wdrożenie agenta AI?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Czy musimy zmienić komunikator albo CRM?"
+        },
+        {
+          "tag": "h3",
+          "id": null,
+          "text": "Od czego zacząć wdrożenie agenta AI?"
+        },
+        {
+          "tag": "h2",
+          "id": null,
+          "text": "Zacznijmy od jednego procesu"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Rozwiązania"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Dla działów"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Firma"
+        },
+        {
+          "tag": "h4",
+          "id": null,
+          "text": "Kontakt"
+        }
+      ],
+      "anchors": [
+        {
+          "href": "#start",
+          "class": "skip",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Przejdź do treści"
+        },
+        {
+          "href": "./",
+          "class": "logo",
+          "dataTrack": null,
+          "ariaLabel": "REVAGY, strona główna",
+          "text": "REVAGY"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Automatyzacja procesówZamówienia, faktury, raporty i obieg dokumentów"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Agenci AIObsługa zapytań, ofert i zgłoszeń przez całą dobę"
+        },
+        {
+          "href": "./#integracje",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Integracje systemówCRM, ERP, e-commerce i narzędzia zespołu w jednym obiegu"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Analityka i raportyDane z wielu źródeł w jednym pulpicie"
+        },
+        {
+          "href": "sprzedaz.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "SprzedażKwalifikacja leadów, oferty, follow-upy"
+        },
+        {
+          "href": "finanse.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FinanseFaktury kosztowe, windykacja, uzgodnienia"
+        },
+        {
+          "href": "kadry-i-place.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kadry i płaceGodziny, premie i umowy bez wpisywania"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Obsługa klientaOdpowiedzi, statusy zamówień, reklamacje"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Operacje i HROnboarding, grafiki, zamówienia wewnętrzne"
+        },
+        {
+          "href": "./#proces",
+          "class": "nav-link",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wdrażamy"
+        },
+        {
+          "href": "./#pakiety",
+          "class": "nav-link",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Pakiety"
+        },
+        {
+          "href": "./#faq",
+          "class": "nav-link",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FAQ"
+        },
+        {
+          "href": "./#kalkulator",
+          "class": "btn btn-ghost",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Policz zwrot"
+        },
+        {
+          "href": "./#kontakt",
+          "class": "btn btn-dark",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów konsultację"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Rozwiązania"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dla działów"
+        },
+        {
+          "href": "./#proces",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wdrażamy"
+        },
+        {
+          "href": "./#kalkulator",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Policz zwrot"
+        },
+        {
+          "href": "./#pakiety",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Pakiety"
+        },
+        {
+          "href": "./#faq",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FAQ"
+        },
+        {
+          "href": "./#kontakt",
+          "class": "btn btn-dark btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów bezpłatną konsultację"
+        },
+        {
+          "href": "kontakt.html",
+          "class": "btn btn-light btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów bezpłatną konsultację"
+        },
+        {
+          "href": "#moduly",
+          "class": "btn btn-glass btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Zobacz oba moduły"
+        },
+        {
+          "href": "porownanie-rozwiazan.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Porównanie rozwiązań"
+        },
+        {
+          "href": "integracja-systemow.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Integracja systemów"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
+        },
+        {
+          "href": "sprzedaz.html#wdrozenie",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia w sprzedaży"
+        },
+        {
+          "href": "sprzedaz.html#wdrozenie-lead-engine",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Opis wdrożenia Lead Engine"
+        },
+        {
+          "href": "ile-kosztuje-audyt-automatyzacji.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Ile kosztuje audyt automatyzacji"
+        },
+        {
+          "href": "dla-firm.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dla firm"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
+        },
+        {
+          "href": "ile-kosztuje-audyt-automatyzacji.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Ile kosztuje audyt automatyzacji"
+        },
+        {
+          "href": "jak-wybrac-pierwszy-proces.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wybrać pierwszy proces do automatyzacji"
+        },
+        {
+          "href": "kontakt.html",
+          "class": "btn btn-light btn-lg",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów bezpłatną konsultację"
+        },
+        {
+          "href": "./",
+          "class": "logo",
+          "dataTrack": null,
+          "ariaLabel": "REVAGY, strona główna",
+          "text": "REVAGY"
+        },
+        {
+          "href": "dla-firm.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Automatyzacja procesów"
+        },
+        {
+          "href": "./#mozliwosci",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Agenci AI"
+        },
+        {
+          "href": "integracja-systemow.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Integracja systemów"
+        },
+        {
+          "href": "produkcja-i-logistyka.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Produkcja i logistyka"
+        },
+        {
+          "href": "dane-i-bezpieczenstwo.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Dane i bezpieczeństwo"
+        },
+        {
+          "href": "sprzedaz.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Sprzedaż"
+        },
+        {
+          "href": "finanse.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Finanse"
+        },
+        {
+          "href": "kadry-i-place.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kadry i płace"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Obsługa klienta"
+        },
+        {
+          "href": "./#zastosowania",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Logistyka"
+        },
+        {
+          "href": "wdrozenia.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Wdrożenia"
+        },
+        {
+          "href": "./#proces",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wdrażamy"
+        },
+        {
+          "href": "jak-wybrac-pierwszy-proces.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak wybrać pierwszy proces"
+        },
+        {
+          "href": "porownanie-rozwiazan.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Porównanie rozwiązań"
+        },
+        {
+          "href": "./#faq",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "FAQ"
+        },
+        {
+          "href": "./#kontakt",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Umów konsultację"
+        },
+        {
+          "href": "mailto:kontakt@revagy.pl",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "kontakt@revagy.pl"
+        },
+        {
+          "href": "tel:+48504037538",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "+48 504 037 538"
+        },
+        {
+          "href": "./#kalkulator",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kalkulator zwrotu"
+        },
+        {
+          "href": "https://www.linkedin.com/company/revagy/",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "LinkedIn"
+        },
+        {
+          "href": "polityka-prywatnosci.html",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Polityka prywatności"
+        },
+        {
+          "href": "mailto:kontakt@revagy.pl",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "kontakt@revagy.pl"
+        }
+      ],
+      "videos": [],
+      "calculator": null,
+      "localRefs": [
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "agenci-ai.html.md"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "favicon.ico"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/img/favicon.svg"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/img/apple-touch-icon.png"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/css/styles.css?v=ff33cd60"
+        },
+        {
+          "tag": "link",
+          "attr": "href",
+          "val": "assets/css/podstrony.css?v=f3ccbe91"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "#start"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#integracje"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "sprzedaz.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "finanse.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kadry-i-place.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#proces"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#pakiety"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#faq"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kontakt"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#proces"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#pakiety"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#faq"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kontakt"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kontakt.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "#moduly"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "porownanie-rozwiazan.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "integracja-systemow.html"
+        },
+        {
+          "tag": "img",
+          "attr": "src",
+          "val": "assets/video/agenci-ai-kadr.jpg"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "sprzedaz.html#wdrozenie"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "sprzedaz.html#wdrozenie-lead-engine"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "ile-kosztuje-audyt-automatyzacji.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dla-firm.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "ile-kosztuje-audyt-automatyzacji.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "jak-wybrac-pierwszy-proces.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kontakt.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dla-firm.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#mozliwosci"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "integracja-systemow.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "produkcja-i-logistyka.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "dane-i-bezpieczenstwo.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "sprzedaz.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "finanse.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "kadry-i-place.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#zastosowania"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#proces"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "jak-wybrac-pierwszy-proces.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "porownanie-rozwiazan.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#faq"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kontakt"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "mailto:kontakt@revagy.pl"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "tel:+48504037538"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "./#kalkulator"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "https://www.linkedin.com/company/revagy/"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "mailto:kontakt@revagy.pl"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/app.js?v=1dba11f0"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/wejscie.js?v=bca815f5"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/analytics.js?v=d0c6c610"
+        },
+        {
+          "tag": "script",
+          "attr": "src",
+          "val": "assets/js/clarity.js?v=62081731"
+        }
+      ],
+      "jsonLd": [
+        {
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/agenci-ai.html#strona\",\"url\":\"https://revagy.pl/agenci-ai.html\",\"name\":\"Agenci AI\",\"headline\":\"Agent AI do firmy: wdrożenie z kontrolą człowieka | REVAGY\",\"description\":\"REVAGY Agent AI: moduły Agent CRM i Agent Ofert działają w Waszym komunikatorze i CRM według reguł, a decyzje zostają u ludzi. Umów konsultację.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"breadcrumb\":{\"@id\":\"https://revagy.pl/agenci-ai.html#okruszki\"},\"about\":{\"@id\":\"https://revagy.pl/agenci-ai.html#usluga\"}},{\"@type\":\"BreadcrumbList\",\"@id\":\"https://revagy.pl/agenci-ai.html#okruszki\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Strona główna\",\"item\":\"https://revagy.pl/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Agenci AI\",\"item\":\"https://revagy.pl/agenci-ai.html\"}]},{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/agenci-ai.html#usluga\",\"name\":\"REVAGY Agent AI: wdrożenie agentów AI dla firm\",\"description\":\"Agenci AI, którzy na podstawie wiadomości pracowników w komunikatorze zespołu wykonują ustalone kroki w CRM i kalkulatorze ofertowym: moduły Agent CRM i Agent Ofert. Uprawnień, zapisów i cen pilnuje kod, każda operacja trafia do dziennika, a decyzje zostają u ludzi.\",\"serviceType\":\"Agenci AI\",\"url\":\"https://revagy.pl/agenci-ai.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/agenci-ai.html#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/agenci-ai.html#strona\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Czym agent AI różni się od zwykłej automatyzacji?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Zwykła automatyzacja przenosi dane według stałych reguł, na przykład pola z systemu HR do programu kadrowo-płacowego. Agent AI dostaje zadanie opisane zwykłymi słowami, na przykład wiadomość od handlowca, rozpoznaje, czego dotyczy, i wykonuje ustalone kroki w Waszych systemach. Robi tylko to, na co pozwalają mu reguły i nadane uprawnienia.\"}},{\"@type\":\"Question\",\"name\":\"Jakie zadania agenci AI już wykonują?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"W zespole handlowym KONO Sp. z o.o. Agent CRM na podstawie wiadomości pisanej albo głosowej w komunikatorze zespołu zakłada w CRM firmę, osobę, leada albo zadanie z terminem i odpowiada numerem wpisu. Agent Ofert po numerze NIP pobiera dane firmy z CRM, dopytuje o brakujące parametry i odsyła do wątku zespołu ofertę w PDF wyliczoną przez kalkulator.\"}},{\"@type\":\"Question\",\"name\":\"Czy agent AI wyśle coś do klienta bez naszej zgody?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie, jeśli tak ustalimy. W opisanym wdrożeniu Agent Ofert nie wysyła niczego klientowi: gotowy PDF wraca do wątku zespołu w komunikatorze, a ofertę wysyła handlowiec. Wiadomości, które mają wychodzić same, spisujemy z Wami w audycie, razem z treścią i terminami.\"}},{\"@type\":\"Question\",\"name\":\"Co się dzieje, gdy agent AI się pomyli?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Agent działa w granicach, które ustalicie. Uprawnienia sprawdza kod, nie model: zmiana opiekuna wpisu wymaga uprawnień administratora, a operacja na wielu wpisach naraz wymaga podglądu i wyraźnego potwierdzenia. Każda operacja ma wpis w dzienniku z identyfikatorem i statusem, więc błąd da się odnaleźć i poprawić.\"}},{\"@type\":\"Question\",\"name\":\"Czy nasze dane trafiają do modelu AI?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Lead Engine i integracje oparte na regułach działają bez modeli językowych. W agentach konwersacyjnych model przetwarza polecenie, kontekst rozmowy i dane potrzebne do zadania, na przykład dane firmy z CRM. Cenę wylicza kod kalkulatora, a zapis do CRM i plik PDF wykonuje kod. Zakres danych, dostawców, region przetwarzania, retencję i warunki dotyczące trenowania ustalamy dla danego wdrożenia i zapisujemy w umowie powierzenia.\"}},{\"@type\":\"Question\",\"name\":\"Ile kosztuje wdrożenie agenta AI?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Audyt trwa 3–5 dni roboczych i kosztuje 1 990 zł netto: w cenie jest wizyta robocza w Waszej siedzibie, opis procesu i estymacja oszczędności. Audyt jest w całości wliczany we wdrożenie, a cena wdrożenia podana po audycie jest stała. Macie 14 dni na rezygnację z pełnym zwrotem.\"}},{\"@type\":\"Question\",\"name\":\"Czy musimy zmienić komunikator albo CRM?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Dopasowujemy wdrożenie do Waszych systemów. Obsługa kanału jest oddzielona od operacji, więc agent może działać w komunikatorze zespołu, w czacie na stronie albo w poczcie, jeśli da się wiarygodnie ustalić, kto wydał polecenie. CRM musi mieć interfejs integracji (API) i pozwalać przypisać operację do użytkownika.\"}},{\"@type\":\"Question\",\"name\":\"Od czego zacząć wdrożenie agenta AI?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest częsty, powtarzalny i dobrze opisany, na przykład zakładania wpisów w CRM na podstawie wiadomości handlowców. Na bezpłatnej konsultacji sprawdzamy, czy wystarczy integracja oparta na regułach, czy potrzebny jest agent. Pierwsza automatyzacja: 14 dni roboczych od dnia, w którym mamy dostęp do systemów.\"}}]}]}",
+          "attrs": [
+            "type"
+          ]
+        }
+      ]
     },
     "dane-i-bezpieczenstwo.html": {
       "doctype": "html",
@@ -3646,6 +5577,13 @@
           "text": "Zapytaj o Start"
         },
         {
+          "href": "agenci-ai.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "agent AI"
+        },
+        {
           "href": "kontakt.html",
           "class": "btn btn-accent",
           "dataTrack": null,
@@ -4082,6 +6020,11 @@
           "tag": "a",
           "attr": "href",
           "val": "kontakt.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "agenci-ai.html"
         },
         {
           "tag": "a",
@@ -9938,6 +11881,13 @@
           "text": "Porównaj integrację, automat i wymianę systemu"
         },
         {
+          "href": "agenci-ai.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak działają agenci AI"
+        },
+        {
           "href": "mailto:kontakt@revagy.pl?subject=Bezp%C5%82atna%20konsultacja",
           "class": "cta-mail",
           "dataTrack": "E-mail: adres",
@@ -10673,6 +12623,11 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "agenci-ai.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "mailto:kontakt@revagy.pl?subject=Bezp%C5%82atna%20konsultacja"
         },
         {
@@ -10813,7 +12768,7 @@
       ],
       "jsonLd": [
         {
-          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Organization\",\"@id\":\"https://revagy.pl/#organizacja\",\"name\":\"REVAGY\",\"url\":\"https://revagy.pl/\",\"description\":\"Procesy, które robią się same. W REVAGY projektujemy i wdrażamy automatyzacje procesów oraz agentów AI dla firm B2B. Łączymy Twój CRM, ERP i skrzynki w jeden obieg, a powtarzalną pracę oddajemy agentom AI.\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"foundingDate\":\"2021\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://revagy.pl/assets/img/icon-512.png\",\"width\":512,\"height\":512},\"image\":\"https://revagy.pl/assets/img/og.jpg\",\"taxID\":\"7441749535\",\"identifier\":[{\"@type\":\"PropertyValue\",\"propertyID\":\"REGON\",\"value\":\"389229155\"}],\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"ul. Gabriela Narutowicza 7/7\",\"postalCode\":\"14-200\",\"addressLocality\":\"Iława\",\"addressCountry\":\"PL\"},\"founder\":{\"@type\":\"Person\",\"name\":\"Dawid Skibicki\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"},\"knowsAbout\":[\"automatyzacja procesów biznesowych\",\"agenci AI dla firm\",\"wdrożenia AI w firmach B2B\",\"integracje CRM i ERP\",\"automatyzacja finansów i faktur KSeF\",\"automatyzacja kadr i płac\",\"automatyzacja sprzedaży B2B\",\"automatyzacja kadr i rekrutacji\",\"automatyzacja dla agencji pracy\",\"obieg dokumentów\"],\"contactPoint\":{\"@type\":\"ContactPoint\",\"contactType\":\"sales\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"availableLanguage\":[\"pl\"]},\"sameAs\":[\"https://www.linkedin.com/company/revagy/\"],\"hasOfferCatalog\":{\"@type\":\"OfferCatalog\",\"@id\":\"https://revagy.pl/#oferta\",\"name\":\"Usługi REVAGY\",\"itemListElement\":[{\"@type\":\"Offer\",\"position\":1,\"url\":\"https://revagy.pl/integracja-systemow.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/integracja-systemow.html#usluga\",\"name\":\"Integracja systemów bez przepisywania danych\",\"description\":\"Łączenie systemów, na których firma już pracuje, przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy. Dane przechodzą kontrolę przed zapisem, a każdy zapis trafia do dziennika.\",\"serviceType\":\"Integracja systemów\",\"url\":\"https://revagy.pl/integracja-systemow.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":2,\"url\":\"https://revagy.pl/dla-firm.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/dla-firm.html#usluga\",\"name\":\"Automatyzacja procesów i wdrożenia AI dla firm od 5 do 250 osób\",\"description\":\"Łączenie systemów, na których firma już pracuje, i automatyzacja powtarzalnej pracy w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pakiety Start i Scale, a na początek bezpłatna konsultacja jednego procesu.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/dla-firm.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":3,\"url\":\"https://revagy.pl/sprzedaz.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\",\"name\":\"Automatyzacja procesów w dziale sprzedaży\",\"description\":\"Automatyzacja kwalifikacji zapytań, przygotowania ofert i follow-upów. Dane trafiają do CRM bez przepisywania, a rozmowa z klientem, cena i akceptacja oferty zostają w zespole sprzedaży.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":4,\"url\":\"https://revagy.pl/finanse.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/finanse.html#usluga\",\"name\":\"Automatyzacja procesów w dziale finansów\",\"description\":\"Automatyzacja obiegu faktur kosztowych, przypomnień o należnościach i uzgodnień z bankiem. Dane trafiają do programu księgowego bez przepisywania, a akceptacja i wyjątki zostają po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/finanse.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":5,\"url\":\"https://revagy.pl/kadry-i-place.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\",\"name\":\"Automatyzacja przepływu danych do kadr i płac\",\"description\":\"Godziny, premie i dane z umów trafiają z arkuszy albo z systemu HR do programu kadrowo-płacowego bez ręcznego wpisywania. Dane przechodzą kontrolę przed zapisem, a wyjątki zatwierdza osoba po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":6,\"url\":\"https://revagy.pl/produkcja-i-logistyka.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/produkcja-i-logistyka.html#usluga\",\"name\":\"Pilot automatyzacji raportowania i przepływu danych w produkcji i logistyce\",\"description\":\"Płatny pilot na jednej linii albo jednej zmianie: 14 dni, jeden proces, kryterium sukcesu zapisane w umowie przed startem i stała cena. Cenę pakietu podajemy po pilocie.\",\"serviceType\":\"Pilot automatyzacji\",\"url\":\"https://revagy.pl/produkcja-i-logistyka.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}}]}},{\"@type\":\"WebSite\",\"@id\":\"https://revagy.pl/#strona\",\"url\":\"https://revagy.pl/\",\"name\":\"REVAGY\",\"inLanguage\":\"pl-PL\",\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"}},{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/#glowna\",\"url\":\"https://revagy.pl/\",\"name\":\"Automatyzacja procesów i agenci AI dla firm B2B\",\"headline\":\"Automatyzacja procesów i agenci AI dla firm B2B | REVAGY\",\"description\":\"Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"about\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-11-30\",\"video\":{\"@id\":\"https://revagy.pl/#film-agent-demo\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#glowna\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Od czego zacząć, jeśli nigdy nie automatyzowaliśmy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład wprowadzania zamówień albo faktur kosztowych. Audyt pokaże, który z Waszych procesów zwróci się najszybciej.\"}},{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać CRM albo ERP?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Pracujemy na obecnych systemach i łączymy je przez API, webhooki lub pliki wymiany. Wymianę systemu doradzamy tylko wtedy, gdy blokuje on integrację.\"}},{\"@type\":\"Question\",\"name\":\"Ile trwa wdrożenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Pierwsza automatyzacja działa po 14 dniach roboczych od dnia, w którym mamy dostęp do systemów. Wdrożenie dla całego działu to najczęściej 6–10 tygodni, prowadzone w dwutygodniowych sprintach.\"}},{\"@type\":\"Question\",\"name\":\"Co się dzieje, gdy agent AI się pomyli?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Agent działa w ustalonych granicach. Sprawy niepewne lub powyżej progu trafiają do człowieka. Każde działanie jest zapisane w dzienniku, więc błąd da się odnaleźć i cofnąć.\"}},{\"@type\":\"Question\",\"name\":\"Gdzie przetwarzane są nasze dane?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Umowę powierzenia przygotowujemy pod Waszą organizację przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane.\"}},{\"@type\":\"Question\",\"name\":\"Ile kosztuje audyt?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Dostajecie po niej jednostronicową kartę procesu. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/#film-agent-demo\",\"name\":\"Zapytanie ofertowe obsłużone przez agenta AI\",\"description\":\"Agent AI czyta wiadomość z zapytaniem, sprawdza stan w systemie ERP, przygotowuje ofertę i prosi człowieka o akceptację. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/agent-demo.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/agent-demo.mp4\",\"uploadDate\":\"2026-11-29\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#glowna\"}}]}",
+          "text": "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Organization\",\"@id\":\"https://revagy.pl/#organizacja\",\"name\":\"REVAGY\",\"url\":\"https://revagy.pl/\",\"description\":\"Procesy, które robią się same. W REVAGY projektujemy i wdrażamy automatyzacje procesów oraz agentów AI dla firm B2B. Łączymy Twój CRM, ERP i skrzynki w jeden obieg, a powtarzalną pracę oddajemy agentom AI.\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"foundingDate\":\"2021\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://revagy.pl/assets/img/icon-512.png\",\"width\":512,\"height\":512},\"image\":\"https://revagy.pl/assets/img/og.jpg\",\"taxID\":\"7441749535\",\"identifier\":[{\"@type\":\"PropertyValue\",\"propertyID\":\"REGON\",\"value\":\"389229155\"}],\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"ul. Gabriela Narutowicza 7/7\",\"postalCode\":\"14-200\",\"addressLocality\":\"Iława\",\"addressCountry\":\"PL\"},\"founder\":{\"@type\":\"Person\",\"name\":\"Dawid Skibicki\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"},\"knowsAbout\":[\"automatyzacja procesów biznesowych\",\"agenci AI dla firm\",\"wdrożenia AI w firmach B2B\",\"integracje CRM i ERP\",\"automatyzacja finansów i faktur KSeF\",\"automatyzacja kadr i płac\",\"automatyzacja sprzedaży B2B\",\"automatyzacja kadr i rekrutacji\",\"automatyzacja dla agencji pracy\",\"obieg dokumentów\"],\"contactPoint\":{\"@type\":\"ContactPoint\",\"contactType\":\"sales\",\"email\":\"kontakt@revagy.pl\",\"telephone\":\"+48504037538\",\"availableLanguage\":[\"pl\"]},\"sameAs\":[\"https://www.linkedin.com/company/revagy/\"],\"hasOfferCatalog\":{\"@type\":\"OfferCatalog\",\"@id\":\"https://revagy.pl/#oferta\",\"name\":\"Usługi REVAGY\",\"itemListElement\":[{\"@type\":\"Offer\",\"position\":1,\"url\":\"https://revagy.pl/integracja-systemow.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/integracja-systemow.html#usluga\",\"name\":\"Integracja systemów bez przepisywania danych\",\"description\":\"Łączenie systemów, na których firma już pracuje, przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy. Dane przechodzą kontrolę przed zapisem, a każdy zapis trafia do dziennika.\",\"serviceType\":\"Integracja systemów\",\"url\":\"https://revagy.pl/integracja-systemow.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":2,\"url\":\"https://revagy.pl/dla-firm.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/dla-firm.html#usluga\",\"name\":\"Automatyzacja procesów i wdrożenia AI dla firm od 5 do 250 osób\",\"description\":\"Łączenie systemów, na których firma już pracuje, i automatyzacja powtarzalnej pracy w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pakiety Start i Scale, a na początek bezpłatna konsultacja jednego procesu.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/dla-firm.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":3,\"url\":\"https://revagy.pl/agenci-ai.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/agenci-ai.html#usluga\",\"name\":\"REVAGY Agent AI: wdrożenie agentów AI dla firm\",\"description\":\"Agenci AI, którzy na podstawie wiadomości pracowników w komunikatorze zespołu wykonują ustalone kroki w CRM i kalkulatorze ofertowym: moduły Agent CRM i Agent Ofert. Uprawnień, zapisów i cen pilnuje kod, każda operacja trafia do dziennika, a decyzje zostają u ludzi.\",\"serviceType\":\"Agenci AI\",\"url\":\"https://revagy.pl/agenci-ai.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":4,\"url\":\"https://revagy.pl/sprzedaz.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/sprzedaz.html#usluga\",\"name\":\"Automatyzacja procesów w dziale sprzedaży\",\"description\":\"Automatyzacja kwalifikacji zapytań, przygotowania ofert i follow-upów. Dane trafiają do CRM bez przepisywania, a rozmowa z klientem, cena i akceptacja oferty zostają w zespole sprzedaży.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/sprzedaz.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":5,\"url\":\"https://revagy.pl/finanse.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/finanse.html#usluga\",\"name\":\"Automatyzacja procesów w dziale finansów\",\"description\":\"Automatyzacja obiegu faktur kosztowych, przypomnień o należnościach i uzgodnień z bankiem. Dane trafiają do programu księgowego bez przepisywania, a akceptacja i wyjątki zostają po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/finanse.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":6,\"url\":\"https://revagy.pl/kadry-i-place.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/kadry-i-place.html#usluga\",\"name\":\"Automatyzacja przepływu danych do kadr i płac\",\"description\":\"Godziny, premie i dane z umów trafiają z arkuszy albo z systemu HR do programu kadrowo-płacowego bez ręcznego wpisywania. Dane przechodzą kontrolę przed zapisem, a wyjątki zatwierdza osoba po stronie klienta.\",\"serviceType\":\"Automatyzacja procesów\",\"url\":\"https://revagy.pl/kadry-i-place.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}},{\"@type\":\"Offer\",\"position\":7,\"url\":\"https://revagy.pl/produkcja-i-logistyka.html\",\"itemOffered\":{\"@type\":\"Service\",\"@id\":\"https://revagy.pl/produkcja-i-logistyka.html#usluga\",\"name\":\"Pilot automatyzacji raportowania i przepływu danych w produkcji i logistyce\",\"description\":\"Płatny pilot na jednej linii albo jednej zmianie: 14 dni, jeden proces, kryterium sukcesu zapisane w umowie przed startem i stała cena. Cenę pakietu podajemy po pilocie.\",\"serviceType\":\"Pilot automatyzacji\",\"url\":\"https://revagy.pl/produkcja-i-logistyka.html\",\"provider\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"areaServed\":{\"@type\":\"Country\",\"name\":\"Polska\"}}}]}},{\"@type\":\"WebSite\",\"@id\":\"https://revagy.pl/#strona\",\"url\":\"https://revagy.pl/\",\"name\":\"REVAGY\",\"inLanguage\":\"pl-PL\",\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"}},{\"@type\":\"WebPage\",\"@id\":\"https://revagy.pl/#glowna\",\"url\":\"https://revagy.pl/\",\"name\":\"Automatyzacja procesów i agenci AI dla firm B2B\",\"headline\":\"Automatyzacja procesów i agenci AI dla firm B2B | REVAGY\",\"description\":\"Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja.\",\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#strona\"},\"about\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"publisher\":{\"@id\":\"https://revagy.pl/#organizacja\"},\"dateModified\":\"2026-12-01\",\"video\":{\"@id\":\"https://revagy.pl/#film-agent-demo\"}},{\"@type\":\"FAQPage\",\"@id\":\"https://revagy.pl/#pytania\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#glowna\"},\"inLanguage\":\"pl-PL\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Od czego zacząć, jeśli nigdy nie automatyzowaliśmy?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład wprowadzania zamówień albo faktur kosztowych. Audyt pokaże, który z Waszych procesów zwróci się najszybciej.\"}},{\"@type\":\"Question\",\"name\":\"Czy musimy zmieniać CRM albo ERP?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Nie. Pracujemy na obecnych systemach i łączymy je przez API, webhooki lub pliki wymiany. Wymianę systemu doradzamy tylko wtedy, gdy blokuje on integrację.\"}},{\"@type\":\"Question\",\"name\":\"Ile trwa wdrożenie?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Pierwsza automatyzacja działa po 14 dniach roboczych od dnia, w którym mamy dostęp do systemów. Wdrożenie dla całego działu to najczęściej 6–10 tygodni, prowadzone w dwutygodniowych sprintach.\"}},{\"@type\":\"Question\",\"name\":\"Co się dzieje, gdy agent AI się pomyli?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Agent działa w ustalonych granicach. Sprawy niepewne lub powyżej progu trafiają do człowieka. Każde działanie jest zapisane w dzienniku, więc błąd da się odnaleźć i cofnąć.\"}},{\"@type\":\"Question\",\"name\":\"Gdzie przetwarzane są nasze dane?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Umowę powierzenia przygotowujemy pod Waszą organizację przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane.\"}},{\"@type\":\"Question\",\"name\":\"Ile kosztuje audyt?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Dostajecie po niej jednostronicową kartę procesu. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie.\"}}]},{\"@type\":\"VideoObject\",\"@id\":\"https://revagy.pl/#film-agent-demo\",\"name\":\"Zapytanie ofertowe obsłużone przez agenta AI\",\"description\":\"Agent AI czyta wiadomość z zapytaniem, sprawdza stan w systemie ERP, przygotowuje ofertę i prosi człowieka o akceptację. Dane na ekranach są poglądowe.\",\"thumbnailUrl\":\"https://revagy.pl/assets/video/agent-demo.jpg\",\"contentUrl\":\"https://revagy.pl/assets/video/agent-demo.mp4\",\"uploadDate\":\"2026-11-29\",\"duration\":\"PT14S\",\"width\":1600,\"height\":900,\"inLanguage\":\"pl-PL\",\"isPartOf\":{\"@id\":\"https://revagy.pl/#glowna\"}}]}",
           "attrs": [
             "type"
           ]
@@ -20203,6 +22158,13 @@
           "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
+          "href": "agenci-ai.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Agent AI czy integracja"
+        },
+        {
           "href": "integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
@@ -20581,6 +22543,11 @@
           "tag": "a",
           "attr": "href",
           "val": "jak-wybrac-pierwszy-proces.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "agenci-ai.html"
         },
         {
           "tag": "a",
@@ -23904,6 +25871,13 @@
           "text": "Wdrożenia"
         },
         {
+          "href": "agenci-ai.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Jak działają agenci AI"
+        },
+        {
           "href": "dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
@@ -24314,6 +26288,11 @@
           "tag": "a",
           "attr": "href",
           "val": "wdrozenia.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "agenci-ai.html"
         },
         {
           "tag": "a",

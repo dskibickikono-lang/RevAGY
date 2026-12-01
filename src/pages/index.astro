@@ -13,7 +13,7 @@ import { USLUGI, KATALOG_OFERT } from '../data/uslugi.mjs';
 import { sprawdzDate } from '../config/podstrony.mjs';
 
 // Data ostatniej zmiany treści strony głównej (WebPage.dateModified i <lastmod> w sitemap.xml). Bez new Date().
-const aktualizacja = sprawdzDate('2026-11-30', 'aktualizacja');
+const aktualizacja = sprawdzDate('2026-12-01', 'aktualizacja');
 const tytul = 'Automatyzacja procesów i agenci AI dla firm B2B | REVAGY';
 const opis = 'Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja.';
 
@@ -37,6 +37,8 @@ const pytania = [
   {
     pytanie: 'Co się dzieje, gdy agent AI się pomyli?',
     odpowiedz: 'Agent działa w ustalonych granicach. Sprawy niepewne lub powyżej progu trafiają do człowieka. Każde działanie jest zapisane w dzienniku, więc błąd da się odnaleźć i cofnąć.',
+    // Jedyny odnośnik do /agenci-ai.html ze strony głównej (D-060, wyjątek od D-015; T-052).
+    odnosnik: { href: 'agenci-ai.html', tekst: 'Jak działają agenci AI' },
   },
   {
     pytanie: 'Gdzie przetwarzane są nasze dane?',

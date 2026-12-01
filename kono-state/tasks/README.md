@@ -62,3 +62,4 @@ Statusy: `w-toku` = PR otwarty, niescalony; `zmergowane` = PR scalony do main; `
 | T-049 | Badanie nazw systemów (D-033) i projekt klastra „Agent AI do firmy” | zmergowane | #65 (29feefa) | Decyzje 1–13 podjęte 01.12.2026 (D-059–D-062) + notatka o lukach dla agenta; karta zamknięta |
 | T-050 | Wydanie e2218f0 na revagy.pl (PR #63, PR #64), vhost nginx i kopia Matomo (T-029) | wdrozone |  | Wydanie 01.12.2026, 95/95 plików zgodnych z manifestem, Matomo 401 + kopia 111 wizyt |
 | T-051 | Dane D-062/D-063, dowody sprzedaży (Lead Engine, Agent CRM, Agent Ofert), L13, L6 i artykuły (b) i (a) | w-toku |  | PR do main; L6: kroje zastępcze z dopasowanymi metrykami po pomiarze (polityka 0,183 → 0,002 w teście 900 ms) |
+| T-052 | Podstrona /agenci-ai.html (REVAGY Agent AI), szkielet filmu F9 i jeden odnośnik ze strony głównej | w-toku |  | PR kaskadowy na T-051; D-060, D-063 |
