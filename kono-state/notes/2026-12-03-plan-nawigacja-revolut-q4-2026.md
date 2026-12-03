@@ -149,3 +149,91 @@ Zachowuje poziomy nagłówków (`<h4 aria-level="2">`, zgodnie z `T-021`), ident
 - [ ] Zrzuty ekranu z PR (baseline vs po zmianie, zapisane poza `dist/`): **desktop 1024 / 1280 / 1440** (zamknięty + każdy z 3 paneli), **mobile 320 × 568 z otwartym banerem zgody**, **390 × 844** (zamknięty z przyciskiem „Konsultacja” + otwarty), **640 × 360 i 844 × 390 krajobraz** oraz **tuż po obu stronach breakpointu (1020 i 1021 px)**.
 - [ ] Ręczne przejście głównych ścieżek na prawdziwym **iOS Safari z VoiceOver** oraz na desktopie z czytnikiem ekranu przed deklaracją pełnej zgodności WCAG 2.2 AA (jawnie oznaczone w PR jako test ręczny poza Chromium).
 - [ ] Po wdrożeniu na produkcję (`deploy/wydanie.sh`, wyłącznie po akceptacji właściciela): powtórzenie sprawdzenia żywych stanów na `https://revagy.pl` (w tym zagnieżdżone 404) + pomiar efektów w Search Console, Bing AI Performance i Matomo (`utm_source=chatgpt.com`).
+
+---
+
+## Korekty po ostatecznym review technicznym (T-053)
+
+Review z 03.12.2026 na `origin/main` `b2fadeb` (po scaleniu PR #72 z `D-064`). Wszystkie korekty mieszczą się w `D-064`
+(żadna nie zmienia decyzji `D-015`, `D-021`, `D-060` ani `D-064`); dotyczą sposobu wykonania i bramek.
+
+### K1. Adresy od katalogu głównego a narzędzia
+- `tools/validate-dist.cjs` (`resolveLocalRef`) obsługuje `/`, `/#sekcja` i `/plik.html` na wszystkich 17 stronach
+  (`/` i `/#…` → `index.html`), a dla `404.html` wręcz wymaga, by każdy lokalny adres zaczynał się od `/`.
+  Walidator **nie sprawdza istnienia kotwicy** — sprawdza to nowy test SSR (cel `/#sekcja` musi mieć `id` w `index.html`).
+- Do zmiany w testach: `sprawdzMenuHref` w `tools/lib/smoke.cjs` (wymagał `./#sekcja`) i `tools/tests/smoke-lib.test.cjs`;
+  w `tools/smoke-test.cjs` selektory starej nawigacji (`#mobile-menu`, `.main-nav a`), klik `a.btn-dark[href="#kontakt"]`
+  (sekcja 1) i `#mobile-menu a[href="#proces"]` (sekcja 5). `validate-dist.test.cjs`, `podstrona.test.cjs`,
+  `check-tresc.test.cjs` i `llms-txt.test.cjs` używają własnych fragmentów HTML — bez zmian. `check-produkcja.cjs` sprawdza
+  tylko nagłówki HTTP. `integrations/llms-txt.mjs` czyta wyłącznie `<main>` i pomija `<nav>`.
+- `tools/tests/agenci-ai.test.cjs` liczył `href="agenci-ai.html"` w całym HTML — nowe adresy `/agenci-ai.html` nie pasują
+  do tego wyrażenia, więc test przeszedłby przypadkiem. Zawężamy go do `<main>` (obie postaci adresu, dokładnie 1) i dodajemy
+  asercje `D-064`: dokładnie jeden `/agenci-ai.html` w `<nav>` nagłówka i jeden w stopce.
+- Przycisk „Umów konsultację” na stronie głównej prowadził do `#kontakt` (sekcja z formularzem). Zgodnie z §2.1 prowadzi
+  do `/kontakt.html`; sekcja `#kontakt` na stronie głównej zostaje bez zmian.
+
+### K2. Okruszki
+- Miejsce: **poza `<main>`**, między `</header>` a `<main id="start">`, w `.wrap`, na jasnym tle `--paper` (ciemna scena
+  podstrony to zaokrąglony kontener z marginesem, więc okruszki stoją nad nią na bieli). Kolory `--ink-2`/`--ink` na `--paper`
+  (6,4:1 i 18:1). Skip link `#start` je pomija, `llms-full.txt`, lustra `*.html.md` i `check-tresc.cjs` (treść `<main>`)
+  ich nie widzą. Wysokość stała od pierwszego malowania → bez CLS.
+- Style w **`styles.css`**, nie w `podstrony.css`: `kontakt.html` i `polityka-prywatnosci.html` (`BaseLayout`) nie ładują
+  `podstrony.css`, a `tools/check-podstrony-css.cjs` dopuszcza tam tylko wartości z `styles.css`.
+- Linki okruszków mają cel ≥ 24 px (WCAG 2.5.8). Ostatnia pozycja to link do bieżącej strony z `aria-current="page"` (wzorzec
+  APG), dzięki czemu test porównuje 1:1 nazwy **i** adresy z `BreadcrumbList`.
+- Jedno źródło: `okruszkiStrony()` w `src/config/nawigacja.mjs` zasila `BreadcrumbList` w `BaseLayout.astro`
+  i `PodstronaLayout.astro` oraz komponent `Okruszki.astro`.
+
+### K3. `nav.js`, `app.js`, `analytics.js`
+- Z `app.js` przenosimy w całości blok „nagłówek” (klasa `is-scrolled`, panele, menu mobilne, `Escape`, `matchMedia`).
+  `app.js` zostaje na `index.html` i 13 podstronach (filmy, FAQ, kalkulator), `nav.js` jest na 17 stronach → jeden zestaw
+  nasłuchów. Kolejność: (`kontakt.js`, gdy formularz) → `nav.js` → `app.js` → `wejscie.js` → `analytics.js` → `clarity.js`.
+- Do aktualizacji: `expectedScripts` w `validate-dist.cjs` (`index.html`, `404.html` z `/`, `kontakt.html`, polityka),
+  `tools/podstrony.json` (13 list), lista plików kontroli składni ES2018 w `tools/test-formularz.cjs` (nowy `nav.js`) oraz
+  `publicFiles` w kontrakcie.
+- `analytics.js`: jedyna zmiana to warunek w `focusin` (pomijamy korektę przewijania, gdy `.site-header.menu-open` albo
+  `banner.inert`). Niezmienniki `CFG` z `validate-dist.cjs` bez zmian; `D-056` przy zamkniętym menu bez zmian.
+- Baner zgody powstaje dynamicznie (po przewinięciu albo po wczytaniu krojów) — także gdy menu jest już otwarte. `nav.js`
+  obserwuje dzieci `<body>` (`MutationObserver`) i nadaje `inert` każdemu nowemu elementowi tła.
+
+### K4. Bez JS i przy zablokowanym `nav.js` bez FOUC/CLS
+- Klasy „js” nie da się nadać przed pierwszym malowaniem: `validate-dist.cjs` zabrania skryptów inline, a CSP ma
+  `script-src 'self'`. Dlatego **stan bazowy CSS = wygląd z JS** (zamknięty pasek, zamknięte panele), a dostęp bez skryptu
+  dają mechanizmy natywne:
+  - desktop: panel grupy widoczny przy `:hover` i `:focus-within` wyłącznie, gdy nagłówek nie ma klasy `nav-js`;
+  - telefon: kontener menu ma atrybut `popover`, a przyciski „Menu” i „Zamknij” `popovertarget` (natywne otwieranie,
+    zamykanie i `Escape`, warstwa nad banerem zgody); bez `nav-js` wszystkie trzy grupy są rozwinięte.
+- `nav.js` przy starcie dodaje `nav-js`, ustawia `popover="manual"`, zdejmuje `popovertarget` i przejmuje sterowanie
+  (`showPopover()`; bez Popover API — klasa). Zamknięty wygląd jest identyczny w obu trybach → zmiana bez przesunięć.
+- Przeglądarki bez Popover API **i** bez JS: pełna lista 13 podstron zostaje w stopce.
+- Historia: bez `pushState` (nie dublujemy wpisów przy kotwicach); `popstate`, `hashchange` i `pageshow` (bfcache)
+  zamykają nakładkę i sprzątają `inert` i blokadę przewijania.
+
+### K5. Szerokości: `320 px` i `1024 px`
+- Pomiar Onest w Chromium: logo 122 px, „Konsultacja” 83 px (15 px) / 77 px (14 px). Przy obecnych odstępach wiersz
+  `Logo + Konsultacja + Menu` ma ok. 331 px (dzisiejszy pasek z „Umów konsultację” też przekracza 320 px). Poniżej 360 px:
+  przycisk 14 px z odstępem 10 px, odstępy 6 px → ok. 307 px. Przycisk kompaktowy ma 44 px wysokości (dotąd 40 px).
+- Powiększenie tekstu: pasek ma `min-height` i `flex-wrap` zamiast stałej wysokości — może urosnąć, nic nie jest ucinane.
+- Desktop: przy 15 px pasek potrzebuje ok. 1085 px. W zakresie 1021–1279 px: pismo 14 px, mniejsze odstępy i margines
+  wewnętrzny paska 16 px (ok. 980 px). Od 1280 px pełne rozmiary.
+- Nagłówek ma `backdrop-filter`, który dla `position: fixed` potomków tworzy blok zawierający. Panel desktopu ma więc
+  `position: absolute; top: 100%` względem przyklejonego nagłówka (pełna szerokość okna), a nakładka mobilna leży w warstwie
+  top-layer (`popover`), z rezerwą: nagłówek bez `backdrop-filter` i z `z-index` nad banerem, gdy menu jest otwarte.
+- Kompaktowe „Konsultacja” to osobny link w pasku (widoczny tylko do 1020 px przy zamkniętym menu), bo nakładka zakrywa
+  pasek; para CTA ma jedną kopię (pasek desktopu = dół nakładki). Nakładka ma własne logo i „Zamknij” w miejscu „Menu”.
+  Te elementy są poza `<nav>`, więc w `<nav>` zostaje dokładnie 13 unikalnych adresów.
+
+### K6. CI i kontrakt strony głównej
+- `npm run test:tools`: 24 pliki w `tools/tests/` (23 testowe + `pomoc.cjs`), 245 testów, ok. 25 s, kod 0. Testy wymagające
+  `openssl`, `git` albo zbudowanego `dist/` mają `skip` bez zależności; na `ubuntu-latest` `openssl` i `git` są.
+  `npm run check:dist` (`check-all`, krok 6) już uruchamia `node --test tools/tests/`, więc nowy krok to jawne powtórzenie;
+  stawiamy go **po `Build`**, żeby testy na `dist/` nie były pomijane.
+- `compare-home.cjs` porównuje tokeny (teksty, atrybuty, dodane/usunięte elementy) z dokładnym dopasowaniem i licznikiem
+  `razy` — lista `T-053` w `tools/etapy/zmiana-strony-glownej.json` wylicza każdą różnicę nagłówka i stopki. Geometria:
+  `footer` w `geometria.sekcje`; `header` i wszystkie `main > section` równe bazie (1280 i 390 px).
+
+### K7. Linkowanie w treści (§3.4)
+- Istnieją już: koszt przepisywania → `ile-kosztuje-audyt-automatyzacji.html`, agenci AI → `dane-i-bezpieczenstwo.html`.
+- `wdrozenia.html`: opis umów → `kadry-i-place.html` (ta strona opisuje ten sam przepływ umów), opis raportu zarządu →
+  `finanse.html` (finanse pokazują ten sam opis jako przykład mechanizmu i zaznaczają, że to nie dział finansów). Jedno zdanie
+  na opis, bez nowych liczb. Bez linku z opisów integracji do `agenci-ai.html`.
