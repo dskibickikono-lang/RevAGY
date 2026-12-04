@@ -22,7 +22,7 @@ function wzorzec({ plik = 'finanse.html', okruszek = 'Finanse' } = {}) {
   const a = (et, h, kl = '') => `<a${kl ? ` class="${kl}"` : ''} href="${h}"${h === biezaca ? ' aria-current="page"' : ''}>${et}</a>`;
   const grupy = NAWIGACJA_D064.grupy.map((g, i) => {
     const aktywna = g.linki.some(([, h]) => h === biezaca);
-    return `<div class="nav-item"><button class="nav-link${aktywna ? ' jest-aktywna' : ''}" type="button" aria-expanded="false" aria-controls="p${i}">${g.etykieta}</button>`
+    return `<div class="nav-item"><button class="nav-link${aktywna ? ' jest-aktywna' : ''}" type="button">${g.etykieta}</button>`
       + `<div class="nav-panel" id="p${i}"><ul>${g.linki.map(([et, h]) => `<li>${a(et, h)}</li>`).join('')}</ul></div></div>`;
   }).join('');
   const stopka = NAWIGACJA_D064.stopka.map((k) => `<nav aria-label="${k.naglowek}"><h4 aria-level="2">${k.naglowek}</h4>${k.linki.map(([et, h]) => `<a href="${h}"${h.includes('linkedin') ? ' rel="me"' : ''}>${et}</a>`).join('')}</nav>`).join('');
@@ -70,6 +70,9 @@ test('nawigacja SSR: wykrywa zepsute warianty', () => {
     ['brak „Policz oszczędność czasu” w nagłówku', html.replace('<a class="btn" href="/#kalkulator">Policz oszczędność czasu</a>', ''), /Policz oszczędność czasu/],
     ['stopka bez kolumny „Wiedza”', html.replace(/<nav aria-label="Wiedza">.*?<\/nav>/, ''), /stopka różna od D-064/],
     ['LinkedIn bez rel="me"', html.replace(' rel="me"', ''), /rel="me"/],
+    ['aria-expanded w SSR (#77)', html.replace('type="button">Rozwiązania', 'type="button" aria-expanded="false">Rozwiązania'), /aria-expanded w HTML bez JS/],
+    ['aria-controls w SSR (#77)', html.replace('type="button">Wiedza', 'type="button" aria-controls="p2">Wiedza'), /aria-controls w HTML bez JS/],
+    ['panel bez id', html.replace('<div class="nav-panel" id="p0">', '<div class="nav-panel">'), /\.nav-panel bez id/],
   ];
   for (const [nazwa, zly, wzor] of przypadki) {
     assert.notEqual(zly, html, `${nazwa}: wariant nie zmienił HTML`);

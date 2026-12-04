@@ -183,13 +183,18 @@ function sprawdzNawigacjeSsr(html, { plik, adres, idsGlownej = [], istnieje = ()
   const nav = navy[0];
   if (find(doc, (e) => e.attrs.id === 'mobile-menu')) problemy.push('zduplikowane menu #mobile-menu');
 
-  // 3. grupy (przycisk disclosure + panel) i link bezpośredni
-  const przyciski = findAll(nav, (e) => e.name === 'button' && e.attrs['aria-controls']);
+  // 3. grupy (przycisk + panel w .nav-item) i link bezpośredni. Bez JS panele są widoczne, więc SSR nie wypisuje
+  //    aria-expanded ani aria-controls (fałszywe „zwinięte”, #77); nadaje je dopiero nav.js na podstawie id panelu.
+  const elementy = findAll(nav, (e) => hasClass(e, 'nav-item'));
   const wPanelach = new Set();
-  const grupy = przyciski.map((b) => {
-    const panel = find(nav, (e) => e.attrs.id === b.attrs['aria-controls']);
-    if (!panel) problemy.push(`przycisk „${tekst(b)}”: aria-controls="${b.attrs['aria-controls']}" bez panelu w <nav>`);
-    if (b.attrs['aria-expanded'] !== 'false') problemy.push(`przycisk „${tekst(b)}”: w HTML oczekiwano aria-expanded="false"`);
+  const grupy = elementy.map((item) => {
+    const b = find(item, (e) => e.name === 'button') || { attrs: {}, children: [] };
+    const panel = find(item, (e) => hasClass(e, 'nav-panel'));
+    if (!panel) problemy.push(`grupa „${tekst(b)}”: brak .nav-panel w .nav-item`);
+    else if (!panel.attrs.id) problemy.push(`grupa „${tekst(b)}”: .nav-panel bez id (nav.js nie nada aria-controls)`);
+    for (const atr of ['aria-expanded', 'aria-controls']) {
+      if (b.attrs[atr] !== undefined) problemy.push(`przycisk „${tekst(b)}”: ${atr} w HTML bez JS (nadaje go nav.js, #77)`);
+    }
     const linki = panel ? findAll(panel, (e) => e.name === 'a') : [];
     linki.forEach((a) => wPanelach.add(a));
     return { etykieta: tekst(b), przycisk: b, linki: linki.map((a) => [tekst(a), a.attrs.href || '']) };

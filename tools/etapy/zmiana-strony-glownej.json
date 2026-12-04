@@ -1,6 +1,6 @@
 {
   "etap": "T-053-nawigacja-revolut-q4-2026",
-  "opis": "T-053 (D-064: jednolita nawigacja i stopka na 17 stronach, wyjątek od D-015 w zakresie nagłówka i stopki; jawne rozszerzenie D-060 o odnośniki do /agenci-ai.html w nagłówku i stopce). Strona główna dostaje wspólny nagłówek (src/components/Naglowek.astro: jeden <nav> z grupami Rozwiązania, Dla działów, Wiedza po 4 odnośniki i link Przykłady wdrożeń, para CTA Policz oszczędność czasu /#kalkulator i Umów konsultację /kontakt.html, kontener #menu-glowne z popover dla wariantu bez JS, kompaktowe Konsultacja i przycisk Menu z popovertarget) oraz wspólną 5-kolumnową stopkę (src/components/Stopka.astro) z adresami od katalogu głównego (logo /, kotwice /#sekcja). Usunięte: opisy pod pozycjami menu, zduplikowane menu mobilne #mobile-menu, kotwice #mozliwosci, #zastosowania i #integracje w menu. Skrypty: nav.js przed app.js; nowe skróty treści styles.css, app.js i analytics.js. Treść <main>, kotwice i kolejność sekcji, kolory, kroje i animacje strony głównej bez zmian; w <main> nadal dokładnie jeden odnośnik do agenci-ai.html (D-060). Baza: migawka z origin/main (b2fadeb).",
+  "opis": "T-053 (D-064: jednolita nawigacja i stopka na 17 stronach, wyjątek od D-015 w zakresie nagłówka i stopki; jawne rozszerzenie D-060 o odnośniki do /agenci-ai.html w nagłówku i stopce). Strona główna dostaje wspólny nagłówek (src/components/Naglowek.astro: jeden <nav> z grupami Rozwiązania, Dla działów, Wiedza po 4 odnośniki i link Przykłady wdrożeń, para CTA Policz oszczędność czasu /#kalkulator i Umów konsultację /kontakt.html, kontener #menu-glowne z popover dla wariantu bez JS, kompaktowe Konsultacja i przycisk Menu z popovertarget) oraz wspólną 5-kolumnową stopkę (src/components/Stopka.astro) z adresami od katalogu głównego (logo /, kotwice /#sekcja). Usunięte: opisy pod pozycjami menu, zduplikowane menu mobilne #mobile-menu, kotwice #mozliwosci, #zastosowania i #integracje w menu. Skrypty: nav.js przed app.js; nowe skróty treści styles.css, app.js i analytics.js. Treść <main>, kotwice i kolejność sekcji, kolory, kroje i animacje strony głównej bez zmian; w <main> nadal dokładnie jeden odnośnik do agenci-ai.html (D-060). Baza: migawka z origin/main (b2fadeb). T-054 (#77): przyciski grup w SSR bez aria-expanded i aria-controls (bez JS panele są widoczne, stan „zwinięte” był fałszywy, WCAG 4.1.2); oba atrybuty nadaje nav.js. Nowy skrót treści nav.js.",
   "strona-glowna": {
     "teksty": [
       {
@@ -191,6 +191,20 @@
         "atrybut": "aria-expanded",
         "bylo": "false",
         "jest": null,
+        "razy": 3
+      },
+      {
+        "znacznik": "button",
+        "atrybut": "aria-controls",
+        "bylo": "panel-rozwiazania",
+        "jest": null,
+        "razy": 1
+      },
+      {
+        "znacznik": "button",
+        "atrybut": "aria-controls",
+        "bylo": "panel-dzialy",
+        "jest": null,
         "razy": 1
       },
       {
@@ -281,7 +295,7 @@
         "znacznik": "script",
         "atrybut": "src",
         "bylo": "assets/js/app.js?v=1dba11f0",
-        "jest": "assets/js/nav.js?v=fc6be8ba",
+        "jest": "assets/js/nav.js?v=1e471b0f",
         "razy": 1
       },
       {

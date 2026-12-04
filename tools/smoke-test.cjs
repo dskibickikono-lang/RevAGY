@@ -1425,6 +1425,21 @@ if (require.main === module) (async () => {
         check(`nawigacja ${szer}: Escape zamyka podgląd mimo kursora nad przyciskiem i oddaje fokus przyciskowi`, !poEsc.otwarte && poEsc.fokus, JSON.stringify(poEsc));
         await page.mouse.move(szer / 2, 700);
         await page.waitForTimeout(300);
+        // #76: Escape przy kursorze poza grupą nie wycisza podglądu — pierwsze najechanie otwiera panel
+        await page.focus('.nav-item >> nth=0 >> .nav-link');
+        await page.keyboard.press('Enter');
+        const poEnterDaleko = (await stan(page)).panele[0];
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(200);
+        const poEscDaleko = await stan(page);
+        await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2, { steps: 4 });
+        await page.waitForTimeout(300);
+        const poNajechaniuEsc = await stan(page);
+        check(`nawigacja ${szer}: po Escape z kursorem poza grupą pierwsze najechanie otwiera podgląd (#76)`,
+          poEnterDaleko && poEscDaleko.panele.every((x) => !x) && poNajechaniuEsc.panele.join() === 'true,false,false' && poNajechaniuEsc.rozwiniete[0] === 'true',
+          JSON.stringify({ poEnterDaleko, poEscDaleko, poNajechaniuEsc }));
+        await page.mouse.click(5, 700);
+        await page.waitForTimeout(300);
         // przypięcie kliknięciem: wyjście myszy nie zamyka, najechanie innej grupy nie podmienia, drugi klik zamyka
         await page.click('.nav-item >> nth=0 >> .nav-link');
         await page.mouse.move(szer / 2, 700);
@@ -1685,6 +1700,39 @@ if (require.main === module) (async () => {
           }
           const zle = wyniki.filter((x) => !x.ok).map((x) => x.et);
           check(`nawigacja ${tryb} (${w}×${h}): wszystkie 13 podstron klikalne z <nav>, odnośniki w oknie`, zle.length === 0, zle.join(' | '));
+          await context.close();
+        }
+      }
+
+      // 9g2. #77: bez JS przyciski grup nie mają aria-expanded / aria-controls (panele są widoczne, stan „zwinięte” byłby
+      //      fałszywy); z nav.js każdy przycisk ma aria-expanded="false" i aria-controls wskazujące istniejący panel.
+      for (const tryb of ['bez JS', 'zablokowany nav.js', 'z nav.js']) {
+        for (const [w, h] of [[1280, 800], [390, 844]]) {
+          const telefon = w < 900;
+          const { context, page } = await otworz({ width: w, height: h }, '/finanse.html', { js: tryb !== 'bez JS', extra: telefon ? { hasTouch: true, isMobile: true } : {}, zgoda: 'nie' });
+          if (tryb === 'zablokowany nav.js') {
+            await context.route('**/assets/js/nav.js*', (r) => r.abort());
+            await page.goto(`${base}/finanse.html`, { waitUntil: 'load' });
+            await page.waitForTimeout(100);
+          }
+          if (telefon) {
+            await page.click('.menu-toggle');
+          } else {
+            await page.hover('.nav-item >> nth=0 >> .nav-link');
+          }
+          await page.waitForTimeout(700);
+          const d = await page.evaluate(() => ({
+            navJs: document.querySelector('.site-header').classList.contains('nav-js'),
+            przyciski: [...document.querySelectorAll('.main-nav .nav-item > .nav-link')].map((b) => {
+              const p = b.parentElement.querySelector('.nav-panel');
+              const cs = getComputedStyle(p);
+              return { rozw: b.getAttribute('aria-expanded'), ster: b.getAttribute('aria-controls'), panel: p.id, widoczny: cs.display !== 'none' && cs.visibility === 'visible' && Number(cs.opacity) > 0 };
+            }),
+          }));
+          const ok = tryb === 'z nav.js'
+            ? d.navJs && d.przyciski.length === 3 && d.przyciski.every((b) => b.ster === b.panel && b.rozw === String(b.widoczny))
+            : !d.navJs && d.przyciski.length === 3 && d.przyciski.every((b) => b.rozw === null && b.ster === null) && d.przyciski.some((b) => b.widoczny);
+          check(`nawigacja ${tryb} (${w}×${h}): aria-expanded / aria-controls zgodne z widocznością paneli (#77)`, ok, JSON.stringify(d));
           await context.close();
         }
       }
