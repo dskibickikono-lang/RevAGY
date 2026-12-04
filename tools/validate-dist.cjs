@@ -1027,12 +1027,13 @@ function main() {
   }
 
   // Sprawdź każdą stronę HTML i pełny kontrakt DOM
-  // Układ strony z 9f8c86f: app.js tylko na stronie głównej, analytics.js i clarity.js (T-022) wszędzie
+  // Układ strony z 9f8c86f: app.js na stronie głównej (i podstronach z tools/podstrony.json), analytics.js i clarity.js (T-022) wszędzie
   // (podstrony ścieżką względną).
   // Nowe podstrony: lista skryptów z tools/podstrony.json (ma pierwszeństwo przed tablicą poniżej).
   // Listy skryptów bez parametru wersji; oczekiwany ?v= to pierwsze 8 znaków SHA-256 pliku (src/config/zasoby.mjs).
   // wejscie.js (S-04, T-047): zapis pierwszego wejścia na stronach z BaseLayout poza stroną główną (kontakt, polityka, 404).
-  const defaultPageScripts = ['assets/js/wejscie.js', 'assets/js/analytics.js', 'assets/js/clarity.js'];
+  // nav.js (T-053, D-064): wspólna nawigacja na wszystkich 17 stronach, zaraz po kontakt.js (gdy jest formularz).
+  const defaultPageScripts = ['assets/js/nav.js', 'assets/js/wejscie.js', 'assets/js/analytics.js', 'assets/js/clarity.js'];
   const zWersja = (src) => {
     const entry = actualMap.get(src.replace(/^\//, ''));
     return entry ? `${src}?v=${entry.sha256.slice(0, 8)}` : src;
@@ -1040,8 +1041,8 @@ function main() {
   const podstrony = readPodstronyScripts();
   errors.push(...podstrony.errors);
   const expectedScripts = {
-    '404.html': ['/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'],
-    'index.html': ['assets/js/app.js', 'assets/js/analytics.js', 'assets/js/clarity.js'],
+    '404.html': ['/assets/js/nav.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'],
+    'index.html': ['assets/js/nav.js', 'assets/js/app.js', 'assets/js/analytics.js', 'assets/js/clarity.js'],
     'kontakt.html': defaultPageScripts,
     'polityka-prywatnosci.html': defaultPageScripts,
     ...podstrony.map,

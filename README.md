@@ -42,7 +42,8 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 | `public/assets/css/podstrony.css`, `public/assets/js/wejscie.js` | style podstron (tylko wartości ze `styles.css`) i zapis pierwszego wejścia na podstronie dla formularza kontaktowego |
 | `src/pages/404.astro` | strona błędu (`404.html`) |
 | `public/assets/css/styles.css` | style, tokeny kolorów i typografii |
-| `public/assets/js/app.js` | animacje i interakcje (menu, liczniki, kalkulator, sticky scroll, karuzela, marquee, taby, filtry, FAQ, Journey Rail) |
+| `public/assets/js/nav.js` | nawigacja wspólna dla 17 stron (T-053, D-064): panele grup na komputerze, nakładka modalna na telefonie, focus trap, Escape; bez JS działa wariant awaryjny (popover, `:hover`/`:focus-within`) |
+| `public/assets/js/app.js` | animacje i interakcje (liczniki, kalkulator, sticky scroll, karuzela, marquee, taby, filtry, FAQ, Journey Rail) |
 | `public/assets/js/analytics.js` | baner zgody i zdarzenia dla Matomo (`stats.revagy.pl`, `siteId = 1`, w tym `lead:accepted`) |
 | `public/assets/js/clarity.js`, `src/components/Clarity.astro` | Microsoft Clarity (projekt `zhlvuu1fed`) ładowany wyłącznie po zgodzie analitycznej z banera; znacznik wspólny dla `BaseLayout` i `PodstronaLayout` |
 | `public/assets/js/kontakt.js` | obsługa formularza kontaktowego, Cloudflare Turnstile i wysyłki do `POST /api/kontakt` (`forms-gateway`) |

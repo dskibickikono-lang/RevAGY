@@ -441,14 +441,14 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(privateTab.requests[0].body.message, '');
     ok('brak JavaScript/fetch, błąd ładowania Turnstile + ponowienie z asynchronicznym callbackiem, UTM z podstrony i zablokowana pamięć przeglądarki');
 
-    for (const jsRel of ['public/assets/js/kontakt.js', 'public/assets/js/app.js', 'public/assets/js/wejscie.js', 'public/assets/js/analytics.js', 'public/assets/js/clarity.js']) {
+    for (const jsRel of ['public/assets/js/kontakt.js', 'public/assets/js/app.js', 'public/assets/js/nav.js', 'public/assets/js/wejscie.js', 'public/assets/js/analytics.js', 'public/assets/js/clarity.js']) {
       const jsCode = fs.readFileSync(path.join(root, jsRel), 'utf8');
       const ast = babelParser.parse(jsCode, { sourceType: 'script' });
       const hits = [];
       findForbiddenSyntax(ast.program, jsRel, hits);
       assert.deepEqual(hits, [], `${jsRel}: wykryto niedozwoloną składnię ES2020+: ${hits.join(', ')}`);
     }
-    ok('zgodność składniowa AST app.js, kontakt.js, wejscie.js, analytics.js i clarity.js (ES2018 / Safari 13)');
+    ok('zgodność składniowa AST app.js, nav.js, kontakt.js, wejscie.js, analytics.js i clarity.js (ES2018 / Safari 13)');
 
     const challengeErr = await setup();
     await challengeErr.context.addInitScript(() => { window.__failTurnstileErrorCallback = true; });

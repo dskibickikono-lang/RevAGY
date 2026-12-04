@@ -4,7 +4,8 @@
    2. Miejsce na film F9 w stanie „kadr” (D-022): wpis w src/config/filmy.mjs bez czasu i daty, scena i kadr 1600×900.
    3. Zbudowana strona (dist): oświadczenie o modelach AI identyczne z src/data/bezpieczenstwo.mjs (D-063), zdanie
       ujawnienia (D-055), brak wyników integracji kadr przypisanych agentowi i brak liczb agenta zakupowego (D-034).
-   4. Strona główna ma dokładnie jeden odnośnik do agenci-ai.html (D-060, wyjątek od D-015).
+   4. Strona główna ma w <main> dokładnie jeden odnośnik do agenci-ai.html (D-060, wyjątek od D-015). Wspólny nagłówek
+      i stopka mają po jednym odnośniku do /agenci-ai.html na każdej stronie, także na głównej (D-064, rozszerzenie D-060).
    Testy na dist są pomijane bez builda. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -68,7 +69,15 @@ test('agenci-ai: oświadczenie D-063, ujawnienie, bez wyników integracji i licz
 });
 
 const GLOWNA = path.join(DIST, 'index.html');
-test('strona główna: dokładnie jeden odnośnik do agenci-ai.html (D-060)', { skip: !fs.existsSync(GLOWNA) && 'brak builda' }, () => {
+test('strona główna: w <main> dokładnie jeden odnośnik do agenci-ai.html (D-060), w nagłówku i stopce po jednym (D-064)', { skip: !fs.existsSync(GLOWNA) && 'brak builda' }, () => {
   const html = fs.readFileSync(GLOWNA, 'utf8');
-  assert.equal((html.match(/href="agenci-ai\.html"/g) || []).length, 1);
+  const wycinek = (od, doo) => { const i = html.indexOf(od); assert.ok(i >= 0, `brak ${od}`); return html.slice(i, html.indexOf(doo, i)); };
+  // Obie postaci adresu (względna i od katalogu głównego): treść <main> nie może obejść D-060 inną pisownią.
+  const odnosniki = (s) => (s.match(/href="(?:\/|\.\/)?agenci-ai\.html(?:[?#][^"]*)?"/g) || []).length;
+  assert.equal(odnosniki(wycinek('<main', '</main>')), 1, '<main>: D-060 — dokładnie jeden odnośnik');
+  const naglowek = wycinek('<header', '</header>');
+  assert.equal(odnosniki(wycinek('<nav class="main-nav"', '</nav>')), 1, '<nav> nagłówka: D-064 — jeden odnośnik');
+  assert.equal(odnosniki(naglowek), 1, '<header>: D-064 — jeden odnośnik (w <nav>)');
+  assert.equal(odnosniki(wycinek('<footer', '</footer>')), 1, '<footer>: D-064 — jeden odnośnik');
+  assert.equal(odnosniki(html), 3, 'cała strona: <main> + <nav> + <footer>');
 });

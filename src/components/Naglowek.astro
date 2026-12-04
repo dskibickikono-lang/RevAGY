@@ -1,0 +1,56 @@
+---
+// Wspólny nagłówek 17 stron (T-053, D-064). Dane: src/config/nawigacja.mjs. Zachowanie: public/assets/js/nav.js.
+// - Jedno drzewo odnośników w jednym <nav>: 3 grupy (przycisk disclosure + panel) i link „Przykłady wdrożeń”.
+// - Kontener #menu-glowne: na komputerze część paska (menu + para CTA), na telefonie pełnoekranowa nakładka.
+//   Atrybut popover i przyciski popovertarget otwierają ją bez JavaScriptu (wariant awaryjny); nav.js przejmuje
+//   sterowanie (popover="manual", role="dialog", inert tła, focus trap). Wygląd zamknięty jest ten sam z JS i bez.
+// - Kompaktowe „Konsultacja” w pasku telefonu i logo z „Zamknij” w nakładce są poza <nav>.
+// - Wszystkie adresy od katalogu głównego, więc nagłówek działa też na zagnieżdżonym adresie 404.
+import { GRUPY, BEZPOSREDNI, CTA } from '../config/nawigacja.mjs';
+
+interface Props {
+  // Ścieżka bieżącej strony (np. '/finanse.html', '/'); null na stronie błędu.
+  biezaca?: string | null;
+}
+
+const { biezaca = null } = Astro.props;
+const aktualna = (href: string) => (href === biezaca ? 'page' : undefined);
+---
+<header class="site-header" id="top">
+  <div class="wrap header-row">
+    <a class="logo" href="/" aria-label="REVAGY, strona główna">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M10 23V9h7.2a4.6 4.6 0 0 1 1.9 8.8L22.5 23h-4l-2.9-4.6H13.5V23zm3.5-7.6h3.3a1.7 1.7 0 0 0 0-3.4h-3.3z" fill="var(--paper)"/></svg>
+      <span class="logo-word">REVAGY</span>
+    </a>
+    <div class="menu-glowne" id="menu-glowne" popover>
+      <div class="menu-gora">
+        <a class="logo" href="/" aria-label="REVAGY, strona główna">
+          <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M10 23V9h7.2a4.6 4.6 0 0 1 1.9 8.8L22.5 23h-4l-2.9-4.6H13.5V23zm3.5-7.6h3.3a1.7 1.7 0 0 0 0-3.4h-3.3z" fill="var(--paper)"/></svg>
+          <span class="logo-word">REVAGY</span>
+        </a>
+        <button class="menu-zamknij" type="button" popovertarget="menu-glowne" popovertargetaction="hide" aria-label="Zamknij menu"><span></span><span></span></button>
+      </div>
+      <nav class="main-nav" aria-label="Główna nawigacja">
+        {GRUPY.map((g) => (
+          <div class="nav-item">
+            <button class:list={['nav-link', { 'jest-aktywna': g.linki.some((l) => l.href === biezaca) }]} type="button" aria-expanded="false" aria-controls={`panel-${g.id}`}>{g.etykieta}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="nav-panel" id={`panel-${g.id}`}>
+              <ul class="wrap">
+                {g.linki.map((l) => (<li><a href={l.href} aria-current={aktualna(l.href)}>{l.etykieta}</a></li>))}
+              </ul>
+            </div>
+          </div>
+        ))}
+        <a class="nav-link nav-bezposredni" href={BEZPOSREDNI.href} aria-current={aktualna(BEZPOSREDNI.href)}>{BEZPOSREDNI.etykieta}</a>
+      </nav>
+      <div class="menu-cta">
+        <a class="btn btn-ghost" href={CTA.kalkulator.href}>{CTA.kalkulator.etykieta}</a>
+        <a class="btn btn-dark" href={CTA.konsultacja.href} aria-current={aktualna(CTA.konsultacja.href)}>{CTA.konsultacja.etykieta}</a>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-dark cta-kompakt" href={CTA.konsultacja.href} aria-current={aktualna(CTA.konsultacja.href)}>{CTA.konsultacja.kompakt}</a>
+      <button class="menu-toggle" type="button" popovertarget="menu-glowne" aria-controls="menu-glowne" aria-label="Otwórz menu"><span></span><span></span></button>
+    </div>
+  </div>
+</header>

@@ -35,6 +35,7 @@ const { wczytajPodstrony, wczytajGeometrie } = require('./lib/dane.cjs');
 const {
   zmierzWysokosciWPrzegladarce, porownajWysokosci, zbierzStyleWPrzegladarce, roznicaStylow,
   sprawdzMenuHref, proporcje16x9, ocenRamkeFilmu, nazwaZrzutu, adresKanoniczny,
+  sprawdzNawigacjeSsr, sprawdzOkruszkiSsr, NAWIGACJA_D064,
 } = require('./lib/smoke.cjs');
 
 const args = process.argv.slice(2);
@@ -373,6 +374,59 @@ function pomiarPrzyciskuPulpituWPrzegladarce() {
 }
 const pomiarPrzyciskuPulpituOk = (m) => m.jest && m.w >= 44 && m.h >= 44 && m.wKarcie && m.prawyGorny && m.nadTekstem && m.naWierzchu;
 
+
+/* ---------- T-053 (D-064): pomiary nawigacji w przeglądarce (funkcje samowystarczalne dla page.evaluate) ---------- */
+/** Liczba wierszy tekstu każdego widocznego elementu z selektora (łamanie etykiet do 2 linii). */
+function wierszeTekstuWPrzegladarce(sel) {
+  return [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).map((el) => {
+    const gory = [];
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      for (const x of r.getClientRects()) if (x.width > 0 && !gory.some((g) => Math.abs(g - x.top) < 4)) gory.push(x.top);
+    }
+    return { tekst: el.textContent.replace(/\s+/g, ' ').trim(), wiersze: gory.length };
+  });
+}
+/** Zamknięty pasek: szerokość okna, przepełnienie i prostokąty logo, „Konsultacja” i „Menu”. */
+function pomiarPaskaWPrzegladarce() {
+  const el = (s) => {
+    const e = document.querySelector(s);
+    if (!e || !e.getClientRects().length) return null;
+    const r = e.getBoundingClientRect();
+    return { l: Math.round(r.left * 10) / 10, r: Math.round(r.right * 10) / 10, t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height), uciete: e.scrollWidth > e.clientWidth + 1 };
+  };
+  const d = document.documentElement;
+  return { okno: window.innerWidth, klient: d.clientWidth, przewijanie: d.scrollWidth - d.clientWidth, wiersz: el('.header-row'), logo: el('.header-row > .logo'), kompakt: el('.cta-kompakt'), menu: el('.menu-toggle') };
+}
+/** Otwarta nakładka: semantyka, rozmiar, grupy, cele dotykowe, przycisk CTA w oknie, inert tła. */
+function pomiarNakladkiWPrzegladarce() {
+  const m = document.getElementById('menu-glowne');
+  const r = m.getBoundingClientRect();
+  const grupy = [...m.querySelectorAll('.nav-item')].map((g) => {
+    const b = g.querySelector('button');
+    const rb = b.getBoundingClientRect();
+    return { etykieta: b.textContent.trim(), rozwinieta: b.getAttribute('aria-expanded'), aktywna: b.classList.contains('jest-aktywna'), h: Math.round(rb.height), lewo: Math.round(g.getBoundingClientRect().left) };
+  });
+  const linki = [...m.querySelectorAll('.main-nav a')].filter((a) => a.getClientRects().length).map((a) => Math.round(a.getBoundingClientRect().height));
+  const cta = [...m.querySelectorAll('.menu-cta a')].map((a) => { const x = a.getBoundingClientRect(); return { tekst: a.textContent.trim(), t: Math.round(x.top), b: Math.round(x.bottom), w: Math.round(x.width), h: Math.round(x.height) }; });
+  const zamknij = m.querySelector('.menu-zamknij').getBoundingClientRect();
+  const inert = (s) => { const e = document.querySelector(s); return e ? e.inert : null; };
+  const d = document.documentElement;
+  return {
+    rola: m.getAttribute('role'), modal: m.getAttribute('aria-modal'), etykieta: m.getAttribute('aria-label'),
+    pokrywa: Math.round(r.top) <= 0 && Math.round(r.left) <= 0 && Math.round(r.right) >= window.innerWidth && Math.round(r.bottom) >= window.innerHeight,
+    okno: { w: window.innerWidth, h: window.innerHeight }, grupy, linkiMin: Math.min(...linki), cta,
+    zamknij: { w: Math.round(zamknij.width), h: Math.round(zamknij.height) },
+    przewijanie: d.scrollWidth - d.clientWidth, przewijanieMenu: m.scrollWidth - m.clientWidth,
+    fokusWMenu: m.contains(document.activeElement), fokus: (document.activeElement && (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent || '').trim().slice(0, 40)),
+    inert: { main: inert('main'), footer: inert('body > footer'), skip: inert('.skip'), okruszki: inert('.okruszki'), baner: inert('.consent') },
+    aktualna: Boolean(m.querySelector('.main-nav a[aria-current="page"]')),
+  };
+}
+
 if (require.main === module) (async () => {
   let harness = null;
   let expectedHarnessRoot = localHarnessArg ? fs.realpathSync(path.resolve(localHarnessArg.slice('--local-harness='.length))) : null;
@@ -452,15 +506,15 @@ if (require.main === module) (async () => {
         }));
       check('adres kanoniczny to https://revagy.pl/', (await page.getAttribute('link[rel=canonical]', 'href')) === 'https://revagy.pl/');
 
-      await page.hover('.nav-item.has-panel >> nth=0');
-      await page.click('.nav-item.has-panel >> nth=0 >> .nav-link');
-      check('menu rozwijane otwiera się', await page.evaluate(() => document.querySelector('.nav-item').classList.contains('is-open')));
+      await page.click('.nav-item >> nth=0 >> .nav-link');
+      check('menu rozwijane otwiera się kliknięciem', await page.evaluate(() => document.querySelector('.nav-item').classList.contains('is-open')));
       await page.keyboard.press('Escape');
       check('menu zamyka się klawiszem Esc', await page.evaluate(() => !document.querySelector('.nav-item').classList.contains('is-open')));
+      await page.mouse.move(700, 600);
 
-      await page.focus('.nav-item.has-panel >> nth=1 >> .nav-link');
-      await page.click('.nav-item.has-panel >> nth=1 >> .nav-link');
-      check('menu drugie otwiera się po fokusie/kliku', await page.evaluate(() => document.querySelectorAll('.nav-item.has-panel')[1].classList.contains('is-open')));
+      await page.focus('.nav-item >> nth=1 >> .nav-link');
+      await page.keyboard.press('Enter');
+      check('menu drugie otwiera się klawiszem Enter', await page.evaluate(() => document.querySelectorAll('.nav-item')[1].classList.contains('is-open')));
       await page.keyboard.press('Escape');
 
       await scrollTo(page, '#kalkulator');
@@ -633,7 +687,7 @@ if (require.main === module) (async () => {
 
       // Odmowa zgody
       await page.click('[data-consent="nie"]');
-      await page.click('a.btn-dark[href="#kontakt"]');
+      await page.click('.menu-cta a[href="/#kalkulator"]');
       await page.waitForTimeout(500);
       const stored = await page.evaluate(() => localStorage.getItem('revagy-zgoda-analityka'));
       check('odmowa: baner znika, decyzja zapisana, statystyki milczą', stored === 'nie' && !(await page.locator('.consent').count()) && log.stats.length === 0, `zapis=${stored} żądania=${log.stats.length}`);
@@ -869,10 +923,10 @@ if (require.main === module) (async () => {
       await page.waitForTimeout(300);
       await page.click('.menu-toggle');
       await page.waitForTimeout(400);
-      check('telefon: menu się otwiera', await page.evaluate(() => !document.querySelector('#mobile-menu').hidden));
-      await page.click('#mobile-menu a[href="#proces"]');
+      check('telefon: menu się otwiera', await page.evaluate(() => document.querySelector('.site-header').classList.contains('menu-open')));
+      await page.click('.menu-cta a[href="/#kalkulator"]');
       await page.waitForTimeout(1000);
-      check('telefon: menu zamyka się po wyborze', await page.evaluate(() => document.querySelector('#mobile-menu').hidden));
+      check('telefon: menu zamyka się po wyborze', await page.evaluate(() => !document.querySelector('.site-header').classList.contains('menu-open')));
       const fit = await page.evaluate(() => {
         const d = document.querySelector('.device').getBoundingClientRect();
         return { left: Math.round(d.left), right: Math.round(d.right), over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
@@ -958,9 +1012,9 @@ if (require.main === module) (async () => {
               ogUrl: document.querySelector('meta[property="og:url"]') && document.querySelector('meta[property="og:url"]').getAttribute('content'),
             }));
             check(`${p}: adres kanoniczny i og:url to ${adresKanoniczny(p)}`, adresy.canonical === adresKanoniczny(p) && adresy.ogUrl === adresKanoniczny(p), JSON.stringify(adresy));
-            const hrefs = await page.evaluate(() => [...document.querySelectorAll('header .main-nav a[href], #mobile-menu a[href]')].map((a) => a.getAttribute('href')));
+            const hrefs = await page.evaluate(() => [...document.querySelectorAll('body > header a[href], body > footer a[href]')].map((a) => a.getAttribute('href')));
             const menu = sprawdzMenuHref(hrefs, idsGlownej);
-            check(`${p}: menu w nagłówku prowadzi do ./#sekcja na stronie głównej`, menu.length === 0, menu.join(' | '));
+            check(`${p}: nagłówek i stopka prowadzą do /#sekcja na stronie głównej`, menu.length === 0, menu.join(' | '));
             check(`${p}: stopka zawiera NIP 7441749535`, await page.evaluate(() => { const f = document.querySelector('footer'); return Boolean(f && f.textContent.includes('7441749535')); }));
 
             // FAQ: drugie pytanie rozwija się i zwija (app.js, [data-faq] .qa)
@@ -1004,16 +1058,16 @@ if (require.main === module) (async () => {
           check(`${p} (${szer}): brak przewijania w poziomie`, overflow === 0, String(overflow));
 
           if (szer === 390) {
-            const ok = await page.locator('.menu-toggle').count() && await page.locator('#mobile-menu').count();
+            const ok = await page.locator('.menu-toggle').count() && await page.locator('#menu-glowne').count();
             let otwarte = false;
             let zamkniete = false;
             if (ok) {
               await page.click('.menu-toggle');
               await page.waitForTimeout(400);
-              otwarte = await page.evaluate(() => !document.querySelector('#mobile-menu').hidden);
-              await page.click('.menu-toggle');
+              otwarte = await page.evaluate(() => document.querySelector('.site-header').classList.contains('menu-open'));
+              await page.click('.menu-zamknij');
               await page.waitForTimeout(400);
-              zamkniete = await page.evaluate(() => document.querySelector('#mobile-menu').hidden);
+              zamkniete = await page.evaluate(() => !document.querySelector('.site-header').classList.contains('menu-open'));
             }
             check(`${p} (390): menu mobilne otwiera się i zamyka`, ok && otwarte && zamkniete, JSON.stringify({ ok: Boolean(ok), otwarte, zamkniete }));
             const tabeleDwu = await page.evaluate(() => {
@@ -1249,6 +1303,445 @@ if (require.main === module) (async () => {
       }
       check(`/ (${szer}×${wys}): fokus klawiatury nie chowa się pod banerem zgody`, zasloniete.length === 0, zasloniete.join(' | '));
       await ctx.close();
+    }
+
+    /* ---------- 9. Nawigacja, stopka i okruszki (T-053, D-064) ---------- */
+    {
+      const STRONY = ['index.html', 'kontakt.html', 'polityka-prywatnosci.html', '404.html', ...podstrony.map((x) => x.plik)];
+      const naStrone = (plik) => (plik === 'index.html' ? '/' : `/${plik}`);
+      const BEZ_BANERA = { reducedMotion: 'reduce' };
+      const otworz = async (viewport, adres, { extra = {}, zgoda = 'nie', js = true } = {}) => {
+        const o = await newPage(browser, viewport, { ...extra, javaScriptEnabled: js }, { enforceIsolation });
+        if (zgoda) await o.context.addInitScript((z) => { try { localStorage.setItem('revagy-zgoda-analityka', z); } catch (e) { /* brak pamięci */ } }, zgoda);
+        o.res = await o.page.goto(`${base}${adres}`, { waitUntil: 'load' });
+        if (js) await poZaladowaniu(o.page, 300);
+        return o;
+      };
+      const stan = (page) => page.evaluate(() => ({
+        otwarte: document.querySelector('.site-header').classList.contains('menu-open'),
+        panele: [...document.querySelectorAll('.nav-item')].map((g) => g.classList.contains('is-open')),
+        rozwiniete: [...document.querySelectorAll('.nav-item > button')].map((b) => b.getAttribute('aria-expanded')),
+      }));
+
+      // 9a. Surowy HTML (SSR, bez JS) wszystkich 17 stron i strony 404 pod zagnieżdżonym adresem
+      {
+        const { context, page } = await otworz({ width: 1280, height: 800 }, '/');
+        const pobierz = (u) => page.evaluate(async (x) => { const r = await fetch(x, { redirect: 'manual' }); return { status: r.status, html: await r.text() }; }, u);
+        const surowe = {};
+        for (const plik of STRONY) surowe[plik] = await pobierz(plik === '404.html' ? '/nie-ma/takiej/strony' : naStrone(plik));
+        const idsGlownej = [...surowe['index.html'].html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+        const adresy = new Set();
+        for (const { html } of Object.values(surowe)) {
+          for (const m of html.matchAll(/<a\b[^>]*\shref="(\/[^"#]*)[^"]*"/g)) adresy.add(m[1] || '/');
+        }
+        const statusy = {};
+        for (const a of adresy) statusy[a] = (await page.evaluate(async (x) => (await fetch(x, { method: 'HEAD' })).status, a));
+        const istnieje = (p) => statusy[p] === 200;
+        check('nawigacja SSR: 404 pod zagnieżdżonym adresem odpowiada 404', surowe['404.html'].status === 404, String(surowe['404.html'].status));
+        for (const plik of STRONY) {
+          const { html } = surowe[plik];
+          const problemy = [
+            ...sprawdzNawigacjeSsr(html, { plik, adres: plik === '404.html' ? '/nie-ma/takiej/strony' : undefined, idsGlownej, istnieje }),
+            ...sprawdzOkruszkiSsr(html, { plik }),
+          ];
+          check(`nawigacja SSR ${plik}: skip link, 1 <nav>, 13 adresów (4/4/4 + 1), stopka 5 kolumn, 0 martwych odnośników${plik === '404.html' ? ' (pod /nie-ma/takiej/strony)' : ''}, okruszki 1:1 z BreadcrumbList`,
+            problemy.length === 0, problemy.slice(0, 6).join(' | '));
+        }
+        const martwe = Object.entries(statusy).filter(([, st]) => st !== 200);
+        check(`nawigacja SSR: wszystkie ${adresy.size} lokalne adresy nagłówków i stopek odpowiadają 200`, martwe.length === 0, JSON.stringify(martwe));
+        await context.close();
+      }
+
+      // 9b. Desktop 1024, 1280, 1440: pasek 72 px, etykiety w jednym wierszu, pełnoszerokie jasne panele, maszyna stanów
+      for (const szer of [1024, 1280, 1440]) {
+        const { context, page, log } = await otworz({ width: szer, height: 900 }, '/finanse.html');
+        const pasek = await page.evaluate(() => {
+          const h = document.querySelector('body > header');
+          const row = h.querySelector('.header-row');
+          const prost = (s) => [...h.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; });
+          return { wiersz: Math.round(row.getBoundingClientRect().height), naglowek: Math.round(h.getBoundingClientRect().height), elementy: prost('.header-row > .logo, .main-nav > *, .menu-cta > a'), przewijanie: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+        });
+        const nachodza = pasek.elementy.some((a, i) => i > 0 && a[0] < pasek.elementy[i - 1][1] - 0.5);
+        check(`nawigacja ${szer}: pasek 72 px, elementy w jednym wierszu bez nachodzenia i bez przewijania w poziomie`,
+          pasek.wiersz === 72 && !nachodza && pasek.przewijanie === 0 && pasek.elementy.every(([, r]) => r <= szer), JSON.stringify(pasek));
+        const wiersze = await page.evaluate(wierszeTekstuWPrzegladarce, '.main-nav > .nav-item > .nav-link, .main-nav > a, .menu-cta > a');
+        check(`nawigacja ${szer}: etykiety paska i CTA w jednym wierszu`, wiersze.length === 6 && wiersze.every((w) => w.wiersze === 1), JSON.stringify(wiersze));
+        await page.evaluate(() => window.scrollTo({ top: 1600, behavior: 'instant' }));
+        await page.waitForTimeout(200);
+        const przyklejony = await page.evaluate(() => Math.round(document.querySelector('body > header').getBoundingClientRect().top));
+        check(`nawigacja ${szer}: pasek przyklejony po przewinięciu`, przyklejony === 0, String(przyklejony));
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        await page.mouse.move(szer / 2, 600);
+
+        // trzy panele: podgląd po najechaniu (~100 ms), pełna szerokość, jasne tło, bez przyciemnienia strony
+        for (let i = 0; i < 3; i++) {
+          await page.mouse.move(szer / 2, 700);
+          await page.waitForTimeout(450);
+          const b = await page.locator('.nav-item > .nav-link').nth(i).boundingBox();
+          await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+          const odRazu = (await stan(page)).panele[i];
+          await page.waitForTimeout(650);
+          const panel = await page.evaluate((k) => {
+            const p = document.querySelectorAll('.nav-panel')[k];
+            const r = p.getBoundingClientRect();
+            const h = document.querySelector('body > header').getBoundingClientRect();
+            const cs = getComputedStyle(p);
+            const pod = document.elementFromPoint(window.innerWidth / 2, Math.min(window.innerHeight - 5, r.bottom + 60));
+            return { otwarty: document.querySelectorAll('.nav-item')[k].classList.contains('is-open'), aria: document.querySelectorAll('.nav-item > .nav-link')[k].getAttribute('aria-expanded'),
+              l: Math.round(r.left), w: Math.round(r.width), klient: document.documentElement.clientWidth, gora: Math.round(r.top), dolNaglowka: Math.round(h.bottom), tlo: cs.backgroundColor, krycie: cs.opacity,
+              linki: p.querySelectorAll('a').length, nakladka: Boolean(pod && pod.closest('header')) };
+          }, i);
+          check(`nawigacja ${szer}: panel ${i + 1} — podgląd po ~100 ms, pełna szerokość, jasne tło, 4 odnośniki, bez nakładki`,
+            !odRazu && panel.otwarty && panel.aria === 'true' && panel.l === 0 && panel.w === panel.klient && Math.abs(panel.gora - panel.dolNaglowka) <= 1
+            && panel.tlo === 'rgb(255, 255, 255)' && panel.krycie === '1' && panel.linki === 4 && !panel.nakladka, JSON.stringify({ odRazu, ...panel }));
+          if (szer === 1280 && zrzutyDir) await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${szer}-panel-${i + 1}.png`) });
+        }
+        // przełączenie między grupami bez pustej klatki (z otwartego podglądem panelu 3 na grupę 1)
+        await page.evaluate(() => {
+          window.__klatki = [];
+          const f = () => {
+            const k = [...document.querySelectorAll('.nav-panel')].map((p) => { const cs = getComputedStyle(p); return cs.visibility === 'visible' ? Number(cs.opacity) : 0; });
+            window.__klatki.push(Math.max(...k));
+            if (window.__klatki.length < 30) requestAnimationFrame(f);
+          };
+          requestAnimationFrame(f);
+        });
+        const b0 = await page.locator('.nav-item > .nav-link').nth(0).boundingBox();
+        await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2, { steps: 4 });
+        await page.waitForTimeout(700);
+        const klatki = await page.evaluate(() => window.__klatki);
+        check(`nawigacja ${szer}: przełączenie panelu najechaniem bez pustej klatki`, klatki.length >= 10 && Math.min(...klatki) >= 0.99, JSON.stringify(klatki.map((x) => Math.round(x * 100) / 100)));
+        // mostek szczeliny: z przycisku w dół do panelu
+        const link0 = await page.locator('#panel-rozwiazania a').first().boundingBox();
+        await page.mouse.move(link0.x + 10, link0.y + link0.height / 2, { steps: 8 });
+        await page.waitForTimeout(400);
+        check(`nawigacja ${szer}: przejście myszą z przycisku do panelu nie zamyka podglądu`, (await stan(page)).panele[0], JSON.stringify(await stan(page)));
+        // Escape przy nieruchomym kursorze nad przyciskiem: zamyka, fokus na przycisku, bez ponownego otwarcia
+        await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
+        await page.waitForTimeout(300);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(400);
+        const poEsc = await page.evaluate(() => ({ otwarte: document.querySelector('.nav-item').classList.contains('is-open'), fokus: document.activeElement === document.querySelector('.nav-item > .nav-link') }));
+        check(`nawigacja ${szer}: Escape zamyka podgląd mimo kursora nad przyciskiem i oddaje fokus przyciskowi`, !poEsc.otwarte && poEsc.fokus, JSON.stringify(poEsc));
+        await page.mouse.move(szer / 2, 700);
+        await page.waitForTimeout(300);
+        // przypięcie kliknięciem: wyjście myszy nie zamyka, najechanie innej grupy nie podmienia, drugi klik zamyka
+        await page.click('.nav-item >> nth=0 >> .nav-link');
+        await page.mouse.move(szer / 2, 700);
+        await page.waitForTimeout(400);
+        const przypiety = (await stan(page)).panele[0];
+        const b1 = await page.locator('.nav-item > .nav-link').nth(1).boundingBox();
+        await page.mouse.move(b1.x + b1.width / 2, b1.y + b1.height / 2);
+        await page.waitForTimeout(400);
+        const poNajechaniu = await stan(page);
+        await page.click('.nav-item >> nth=0 >> .nav-link');
+        await page.mouse.move(szer / 2, 700);
+        await page.waitForTimeout(400);
+        const poDrugimKliku = await stan(page);
+        check(`nawigacja ${szer}: klik przypina panel, najechanie innej grupy go nie podmienia, ponowny klik zamyka`,
+          przypiety && poNajechaniu.panele.join() === 'true,false,false' && poDrugimKliku.panele.every((x) => !x), JSON.stringify({ przypiety, poNajechaniu, poDrugimKliku }));
+        // fokus klawiatury w panelu otwartym podglądem: wyjście myszy nie zamyka
+        await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
+        await page.waitForTimeout(350);
+        await page.focus('#panel-rozwiazania a');
+        await page.mouse.move(szer / 2, 700);
+        await page.waitForTimeout(400);
+        check(`nawigacja ${szer}: fokus klawiatury w panelu — wyjście myszy nie zamyka`, (await stan(page)).panele[0], JSON.stringify(await stan(page)));
+        await page.mouse.click(5, 700);
+        await page.waitForTimeout(300);
+        check(`nawigacja ${szer}: klik poza nagłówkiem zamyka panel`, (await stan(page)).panele.every((x) => !x), JSON.stringify(await stan(page)));
+        // klawiatura W3C: Tab przechodzi po pasku bez otwierania; Enter otwiera, Spacja zamyka
+        await page.focus('.header-row > .logo');
+        const kolejnosc = [];
+        for (let k = 0; k < 6; k++) {
+          await page.keyboard.press('Tab');
+          kolejnosc.push(await page.evaluate(() => document.activeElement.textContent.replace(/\s+/g, ' ').trim()));
+        }
+        const poTab = await stan(page);
+        check(`nawigacja ${szer}: Tab przechodzi po pasku w kolejności D-064 bez otwierania paneli`,
+          JSON.stringify(kolejnosc) === JSON.stringify(['Rozwiązania', 'Dla działów', 'Wiedza', 'Przykłady wdrożeń', 'Policz oszczędność czasu', 'Umów konsultację']) && poTab.panele.every((x) => !x),
+          JSON.stringify({ kolejnosc, poTab }));
+        await page.focus('.nav-item >> nth=2 >> .nav-link');
+        await page.keyboard.press('Enter');
+        const poEnter = await stan(page);
+        await page.keyboard.press('Tab');
+        const wPanelu = await page.evaluate(() => document.activeElement.closest('#panel-wiedza') !== null);
+        await page.keyboard.press('Shift+Tab');
+        await page.keyboard.press('Space');
+        const poSpacji = await stan(page);
+        check(`nawigacja ${szer}: Enter otwiera (aria-expanded="true"), Tab wchodzi do panelu, Spacja zamyka`,
+          poEnter.panele[2] && poEnter.rozwiniete[2] === 'true' && wPanelu && !poSpacji.panele[2] && poSpacji.rozwiniete[2] === 'false', JSON.stringify({ poEnter, wPanelu, poSpacji }));
+        // stan aktywny: /finanse.html w grupie „Dla działów”
+        const aktywny = await page.evaluate(() => {
+          const a = document.querySelector('.main-nav a[aria-current="page"]');
+          const b = document.querySelector('.nav-link.jest-aktywna');
+          const po = b ? getComputedStyle(b, '::after') : null;
+          return { href: a && a.getAttribute('href'), grupa: b && b.textContent.trim(), wskaznik: Boolean(po && po.content !== 'none' && parseFloat(po.height) >= 2) };
+        });
+        check(`nawigacja ${szer}: aria-current="page" na /finanse.html i widoczny wskaźnik grupy „Dla działów”`, aktywny.href === '/finanse.html' && aktywny.grupa === 'Dla działów' && aktywny.wskaznik, JSON.stringify(aktywny));
+        check(`nawigacja ${szer}: brak błędów JS`, log.errors.length === 0, log.errors.join(' | '));
+        await context.close();
+      }
+
+      // 9c. Telefon i tablet: zamknięty pasek, nakładka modalna, focus trap, Escape i przywrócenie przewinięcia
+      const MOBILNE = [[320, 568], [360, 640], [390, 844], [430, 932], [768, 1024], [1020, 800], [640, 360], [844, 390]];
+      for (const [w, h] of MOBILNE) {
+        const poziomo = w > h && h <= 560;
+        const { context, page, log } = await otworz({ width: w, height: h }, '/finanse.html', { extra: { hasTouch: true, isMobile: true } });
+        const p = await page.evaluate(pomiarPaskaWPrzegladarce);
+        const wysokosc = w <= 560 ? 64 : 72;
+        const cele = [p.logo, p.kompakt, p.menu];
+        check(`nawigacja ${w}×${h}: zamknięty pasek ${wysokosc} px — logo, „Konsultacja” i „Menu” w oknie, cele ≥ 44×44, bez przewijania w poziomie`,
+          p.okno === w && p.klient === w && p.przewijanie === 0 && p.wiersz && p.wiersz.h === wysokosc && cele.every(Boolean)
+          && cele.every((c) => c.l >= 0 && c.r <= w && !c.uciete) && p.kompakt.h >= 44 && p.kompakt.w >= 44 && p.menu.h >= 44 && p.menu.w >= 44
+          && p.logo.r <= p.kompakt.l && p.kompakt.r <= p.menu.l, JSON.stringify(p));
+        if (zrzutyDir && [320, 390, 640, 844, 1020].includes(w)) await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${w}x${h}-zamkniete.png`) });
+        await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
+        await page.waitForTimeout(150);
+        // Dotknięcie w miejscu przycisku (page.click przewijałby przyklejony element do jego miejsca w układzie).
+        const przycisk = await page.locator('.menu-toggle').boundingBox();
+        await page.mouse.click(przycisk.x + przycisk.width / 2, przycisk.y + przycisk.height / 2);
+        await page.waitForTimeout(350);
+        const n = await page.evaluate(pomiarNakladkiWPrzegladarce);
+        const ctaOk = n.cta.length === 2 && n.cta.every((c) => c.h >= 44 && c.w >= 44 && c.t >= 0 && c.b <= n.okno.h);
+        check(`nawigacja ${w}×${h}: otwarta nakładka role="dialog" aria-modal="true" aria-label="Menu główne" na cały ekran, fokus na „Zamknij”`,
+          n.rola === 'dialog' && n.modal === 'true' && n.etykieta === 'Menu główne' && n.pokrywa && n.fokusWMenu && n.zamknij.w >= 44 && n.zamknij.h >= 44, JSON.stringify(n));
+        check(`nawigacja ${w}×${h}: pionowe grupy (rozwinięta bieżąca „Dla działów”), cele ≥ 46 px, aria-current, CTA ≥ 44 px w oknie bez przewijania`,
+          n.grupy.map((g) => g.rozwinieta).join() === 'false,true,false' && n.grupy[1].aktywna && n.grupy.every((g) => g.h >= 46) && n.linkiMin >= 46 && n.aktualna && ctaOk,
+          JSON.stringify({ grupy: n.grupy, linkiMin: n.linkiMin, cta: n.cta }));
+        check(`nawigacja ${w}×${h}: inert na <main>, stopce, okruszkach i skip linku; bez przewijania w poziomie`,
+          n.inert.main && n.inert.footer && n.inert.skip && n.inert.okruszki && n.przewijanie === 0 && n.przewijanieMenu <= 0, JSON.stringify({ inert: n.inert, przewijanie: n.przewijanie, przewijanieMenu: n.przewijanieMenu }));
+        if (poziomo) check(`nawigacja ${w}×${h}: w poziomie grupy w dwóch kolumnach`, new Set(n.grupy.map((g) => g.lewo)).size >= 2, JSON.stringify(n.grupy));
+        // rozwinięcie kolejnej grupy bez zwijania bieżącej
+        await page.click('.nav-item >> nth=0 >> .nav-link');
+        const dwie = await stan(page);
+        check(`nawigacja ${w}×${h}: można rozwinąć więcej niż jedną grupę`, dwie.rozwiniete.join() === 'true,true,false', JSON.stringify(dwie));
+        if (zrzutyDir && [320, 390, 640, 844, 1020].includes(w)) {
+          await page.waitForTimeout(320);
+          await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${w}x${h}-otwarte.png`) });
+        }
+        // focus trap
+        const wNakladce = [];
+        const ile = await page.evaluate(() => [...document.querySelectorAll('#menu-glowne a, #menu-glowne button')].filter((e) => e.getClientRects().length).length);
+        for (let k = 0; k < ile + 2; k++) { await page.keyboard.press('Tab'); wNakladce.push(await page.evaluate(() => document.getElementById('menu-glowne').contains(document.activeElement))); }
+        for (let k = 0; k < ile + 2; k++) { await page.keyboard.press('Shift+Tab'); wNakladce.push(await page.evaluate(() => document.getElementById('menu-glowne').contains(document.activeElement))); }
+        check(`nawigacja ${w}×${h}: Tab i Shift+Tab krążą wyłącznie w nakładce (${ile} elementów)`, wNakladce.every(Boolean), JSON.stringify(wNakladce));
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
+        const poEsc = await page.evaluate(() => ({
+          otwarte: document.querySelector('.site-header').classList.contains('menu-open'), fokus: document.activeElement === document.querySelector('.menu-toggle'),
+          y: Math.round(window.scrollY), inert: [...document.querySelectorAll('[inert]')].length, overflow: getComputedStyle(document.documentElement).overflowY,
+        }));
+        check(`nawigacja ${w}×${h}: Escape zamyka, zdejmuje inert, odblokowuje przewijanie, przywraca scrollY i oddaje fokus „Menu”`,
+          !poEsc.otwarte && poEsc.fokus && poEsc.y === 300 && poEsc.inert === 0 && poEsc.overflow !== 'hidden', JSON.stringify(poEsc));
+        // powiększenie tekstu do 200% (WCAG 1.4.4): nic nie wychodzi poza okno i nie jest ucięte
+        if (w <= 390) {
+          await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; window.scrollTo({ top: 0, behavior: 'instant' }); });
+          await page.waitForTimeout(200);
+          const z = await page.evaluate(pomiarPaskaWPrzegladarce);
+          const wiersz = await page.evaluate(() => { const r = document.querySelector('.header-row'); return r.scrollWidth - r.clientWidth; });
+          // Kryterium dotyczy paska: przy 200% treść strony może sama wymagać przewijania, pasek ma się zawinąć bez ucinania.
+          check(`nawigacja ${w}×${h}: tekst 200% — logo, „Konsultacja” i „Menu” w szerokości okna, bez ucięcia, pasek bez przewijania w poziomie`,
+            wiersz <= 0 && [z.logo, z.kompakt, z.menu].every((c) => c && c.l >= 0 && c.r <= z.klient && !c.uciete && c.h >= 44), JSON.stringify({ wiersz, ...z }));
+        }
+        check(`nawigacja ${w}×${h}: brak błędów JS`, log.errors.length === 0, log.errors.join(' | '));
+        await context.close();
+      }
+
+      // 9d. Baner zgody widoczny (pierwsza wizyta): CTA w otwartym menu trafialne, bez scrollBy z analytics.js
+      for (const [w, h] of [[320, 568], [390, 844]]) {
+        const { context, page, log } = await otworz({ width: w, height: h }, '/finanse.html', { extra: { hasTouch: true, isMobile: true }, zgoda: null });
+        await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
+        await page.waitForTimeout(900);
+        const baner = await page.locator('.consent').isVisible().catch(() => false);
+        if (zrzutyDir && w === 320) await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${w}x${h}-baner-zamkniete.png`) });
+        await page.evaluate(() => { window.__scrollBy = 0; const o = window.scrollBy.bind(window); window.scrollBy = (...a) => { window.__scrollBy++; return o(...a); }; });
+        const przycisk = await page.locator('.menu-toggle').boundingBox();
+        await page.mouse.click(przycisk.x + przycisk.width / 2, przycisk.y + przycisk.height / 2);
+        await page.waitForTimeout(350);
+        const y0 = await page.evaluate(() => window.scrollY);
+        const trafienia = await page.evaluate(() => [...document.querySelectorAll('.menu-cta a')].map((a) => {
+          const r = a.getBoundingClientRect();
+          const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return Boolean(e && (e === a || a.contains(e)));
+        }));
+        const ile = await page.evaluate(() => [...document.querySelectorAll('#menu-glowne a, #menu-glowne button')].filter((e) => e.getClientRects().length).length);
+        for (let k = 0; k < ile; k++) await page.keyboard.press('Tab');
+        const po = await page.evaluate(() => ({ scrollBy: window.__scrollBy, y: window.scrollY, banerInert: document.querySelector('.consent') && document.querySelector('.consent').inert }));
+        if (zrzutyDir && w === 320) await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${w}x${h}-baner-otwarte.png`) });
+        check(`nawigacja ${w}×${h} z banerem zgody: baner widoczny, w otwartym menu ma inert, środki obu CTA trafiają w CTA`,
+          baner && po.banerInert === true && trafienia.length === 2 && trafienia.every(Boolean), JSON.stringify({ baner, trafienia, po }));
+        check(`nawigacja ${w}×${h} z banerem zgody: fokus w menu nie wywołuje window.scrollBy z analytics.js i nie przewija tła`, po.scrollBy === 0 && po.y === y0, JSON.stringify({ y0, ...po }));
+        const cta = await page.locator('.menu-cta a[href="/kontakt.html"]').boundingBox();
+        await Promise.all([page.waitForURL('**/kontakt.html', { timeout: 10000 }).catch(() => {}), page.mouse.click(cta.x + cta.width / 2, cta.y + cta.height / 2)]);
+        check(`nawigacja ${w}×${h} z banerem zgody: klik w środek „Umów konsultację” otwiera /kontakt.html`, new URL(page.url()).pathname === '/kontakt.html', page.url());
+        check(`nawigacja ${w}×${h} z banerem zgody: brak błędów JS`, log.errors.length === 0, log.errors.join(' | '));
+        await context.close();
+      }
+
+      // 9e. Zamykanie: X, kotwica /#kalkulator (strona główna i podstrona), zmiana szerokości, Wstecz
+      {
+        const widocznyKalkulator = (page) => page.evaluate(() => {
+          const k = document.getElementById('kalkulator').getBoundingClientRect();
+          const hd = document.querySelector('body > header').getBoundingClientRect();
+          return { gora: Math.round(k.top), dolNaglowka: Math.round(hd.bottom), okno: window.innerHeight, otwarte: document.querySelector('.site-header').classList.contains('menu-open'),
+            inert: document.querySelectorAll('[inert]').length, overflow: getComputedStyle(document.documentElement).overflowY };
+        });
+        const ok = (k) => !k.otwarte && k.inert === 0 && k.overflow !== 'hidden' && k.gora >= k.dolNaglowka - 1 && k.gora < k.okno;
+        let { context, page } = await otworz({ width: 390, height: 844 }, '/', { extra: { hasTouch: true, isMobile: true } });
+        await page.click('.menu-toggle');
+        await page.waitForTimeout(300);
+        await page.click('.menu-zamknij');
+        await page.waitForTimeout(300);
+        const poX = await page.evaluate(() => ({ otwarte: document.querySelector('.site-header').classList.contains('menu-open'), fokus: document.activeElement === document.querySelector('.menu-toggle') }));
+        check('nawigacja 390: „Zamknij” (X) zamyka i oddaje fokus „Menu”', !poX.otwarte && poX.fokus, JSON.stringify(poX));
+        await page.click('.menu-toggle');
+        await page.waitForTimeout(300);
+        await page.click('.menu-cta a[href="/#kalkulator"]');
+        await page.waitForTimeout(1500);
+        const k1 = await widocznyKalkulator(page);
+        check('nawigacja 390: /#kalkulator na stronie głównej — menu zamknięte, przewijanie odblokowane, kalkulator odsłonięty pod paskiem', ok(k1), JSON.stringify(k1));
+        // Wstecz: wraca z #kalkulator i zamyka otwartą nakładkę
+        await page.click('.menu-toggle');
+        await page.waitForTimeout(300);
+        await page.goBack();
+        await page.waitForTimeout(600);
+        const wstecz = await page.evaluate(() => ({ otwarte: document.querySelector('.site-header').classList.contains('menu-open'), inert: document.querySelectorAll('[inert]').length, overflow: getComputedStyle(document.documentElement).overflowY, hash: location.hash }));
+        check('nawigacja 390: Wstecz zamyka nakładkę i sprząta inert oraz blokadę przewijania', !wstecz.otwarte && wstecz.inert === 0 && wstecz.overflow !== 'hidden' && wstecz.hash === '', JSON.stringify(wstecz));
+        // zmiana szerokości ponad 1020 px przy otwartej nakładce
+        await page.click('.menu-toggle');
+        await page.waitForTimeout(300);
+        await page.setViewportSize({ width: 1100, height: 844 });
+        await page.waitForTimeout(500);
+        const szeroko = await page.evaluate(() => {
+          const a = document.activeElement;
+          const r = a && a.getBoundingClientRect();
+          return { otwarte: document.querySelector('.site-header').classList.contains('menu-open'), inert: document.querySelectorAll('[inert]').length, overflow: getComputedStyle(document.documentElement).overflowY,
+            fokus: a && a !== document.body && r.width > 0 && r.height > 0 && getComputedStyle(a).visibility === 'visible' ? (a.textContent || a.getAttribute('aria-label')).trim() : null };
+        });
+        check('nawigacja 390 → 1100: zmiana szerokości zamyka nakładkę, zdejmuje inert i przenosi fokus na widoczny element', !szeroko.otwarte && szeroko.inert === 0 && szeroko.overflow !== 'hidden' && Boolean(szeroko.fokus), JSON.stringify(szeroko));
+        if (zrzutyDir) {
+          for (const sz of [1020, 1021]) {
+            await page.setViewportSize({ width: sz, height: 800 });
+            await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+            await page.waitForTimeout(300);
+            await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${sz}x800-prog.png`) });
+          }
+        }
+        await context.close();
+        ({ context, page } = await otworz({ width: 390, height: 844 }, '/finanse.html', { extra: { hasTouch: true, isMobile: true } }));
+        await page.click('.menu-toggle');
+        await page.waitForTimeout(300);
+        await Promise.all([page.waitForURL('**/#kalkulator', { timeout: 10000 }).catch(() => {}), page.click('.menu-cta a[href="/#kalkulator"]')]);
+        await poZaladowaniu(page, 1500);
+        const k2 = await widocznyKalkulator(page);
+        check('nawigacja 390: /#kalkulator z podstrony — strona główna z kalkulatorem odsłoniętym pod paskiem', new URL(page.url()).pathname === '/' && ok(k2), JSON.stringify({ url: page.url(), ...k2 }));
+        await context.close();
+      }
+
+      // 9f. Ścieżka konwersji: „Konsultacja” z podstrony z UTM → /kontakt.html → formularz, fg_first_touch zachowany
+      for (const [w, h, sel] of [[390, 844, '.cta-kompakt'], [1280, 800, '.menu-cta a[href="/kontakt.html"]']]) {
+        const { context, page } = await otworz({ width: w, height: h }, '/finanse.html?utm_source=smoke-nawigacja&utm_medium=test', { extra: w < 900 ? { hasTouch: true, isMobile: true } : {} });
+        await Promise.all([page.waitForURL('**/kontakt.html', { timeout: 10000 }).catch(() => {}), page.click(sel)]);
+        await poZaladowaniu(page, 300);
+        const k = await page.evaluate(() => {
+          const f = document.getElementById('kontakt-form');
+          const cel = f || document.querySelector('.cta-mail');
+          let ft = null;
+          try { ft = JSON.parse(sessionStorage.getItem('fg_first_touch')); } catch (e) { ft = String(e); }
+          cel.scrollIntoView({ block: 'center' });
+          const r = cel.getBoundingClientRect();
+          return { sciezka: location.pathname, formularz: Boolean(f), widoczny: r.width > 0 && r.height > 0 && getComputedStyle(cel).visibility === 'visible', ft };
+        });
+        check(`nawigacja ${w}: „${w < 900 ? 'Konsultacja' : 'Umów konsultację'}” z podstrony z UTM → /kontakt.html z widocznym formularzem, fg_first_touch z pierwszego wejścia`,
+          k.sciezka === '/kontakt.html' && k.widoczny && k.ft && k.ft.utm_source === 'smoke-nawigacja' && k.ft.landing_path === '/finanse.html', JSON.stringify(k));
+        await context.close();
+      }
+
+      // 9g. Bez JS i z zablokowanym nav.js: każda z 13 podstron osiągalna z <nav> na komputerze i telefonie
+      const CELE = [...NAWIGACJA_D064.grupy.flatMap((g, i) => g.linki.map(([et, href]) => ({ et, href, grupa: i }))), { et: NAWIGACJA_D064.bezposredni[0], href: NAWIGACJA_D064.bezposredni[1], grupa: null }];
+      for (const tryb of ['bez JS', 'zablokowany nav.js']) {
+        for (const [w, h] of [[1280, 800], [390, 844]]) {
+          const telefon = w < 900;
+          const wyniki = [];
+          const { context, page } = await otworz({ width: w, height: h }, '/polityka-prywatnosci.html', { js: tryb !== 'bez JS', extra: telefon ? { hasTouch: true, isMobile: true } : {}, zgoda: 'nie' });
+          if (tryb === 'zablokowany nav.js') await context.route('**/assets/js/nav.js*', (r) => r.abort());
+          for (const c of CELE) {
+            await page.goto(`${base}/polityka-prywatnosci.html`, { waitUntil: 'load' });
+            await page.waitForTimeout(100);
+            const navJs = await page.evaluate(() => document.querySelector('.site-header').classList.contains('nav-js'));
+            if (telefon) {
+              await page.click('.menu-toggle');
+            } else if (c.grupa !== null) {
+              await page.hover(`.nav-item >> nth=${c.grupa} >> .nav-link`);
+            }
+            await page.waitForTimeout(250);
+            const link = page.locator(`.main-nav a[href="${c.href}"]`);
+            await link.scrollIntoViewIfNeeded().catch(() => {});
+            const r = await link.boundingBox();
+            const wOknie = Boolean(r && r.x >= 0 && r.x + r.width <= w && r.width > 0);
+            await Promise.all([page.waitForURL(`**${c.href}`, { timeout: 5000 }).catch(() => {}), link.click({ timeout: 3000 }).catch(() => {})]);
+            wyniki.push({ et: c.et, ok: !navJs && wOknie && new URL(page.url()).pathname === c.href });
+          }
+          const zle = wyniki.filter((x) => !x.ok).map((x) => x.et);
+          check(`nawigacja ${tryb} (${w}×${h}): wszystkie 13 podstron klikalne z <nav>, odnośniki w oknie`, zle.length === 0, zle.join(' | '));
+          await context.close();
+        }
+      }
+
+      // 9h. Zagnieżdżony adres 404: kod 404, skip link, pełny nagłówek i stopka, każdy odnośnik prowadzi do istniejącej strony
+      {
+        const { context, page, res } = await otworz({ width: 390, height: 844 }, '/nie-ma/takiej/strony', { extra: { hasTouch: true, isMobile: true } });
+        const d = await page.evaluate(async () => {
+          const linki = [...document.querySelectorAll('body > header a[href], body > footer a[href]')].map((a) => a.href).filter((u) => u.startsWith(location.origin));
+          const statusy = {};
+          for (const u of new Set(linki.map((x) => x.split('#')[0]))) statusy[u] = (await fetch(u, { method: 'HEAD' })).status;
+          return { skip: document.body.firstElementChild.matches('a.skip[href="#start"]') && Boolean(document.getElementById('start')), nav: document.querySelectorAll('body > header nav').length, stopka: document.querySelectorAll('body > footer nav').length, linki: linki.length, statusy };
+        });
+        const zle = Object.entries(d.statusy).filter(([, st]) => st !== 200);
+        check('nawigacja: /nie-ma/takiej/strony — 404, skip link, nagłówek z <nav>, stopka 5 kolumn, wszystkie odnośniki 200',
+          res.status() === 404 && d.skip && d.nav === 1 && d.stopka === 5 && d.linki >= 20 && zle.length === 0, JSON.stringify({ status: res.status(), ...d, zle }));
+        await page.click('.menu-toggle');
+        await page.waitForTimeout(300);
+        await Promise.all([page.waitForURL('**/agenci-ai.html', { timeout: 10000 }).catch(() => {}), page.click('.main-nav a[href="/agenci-ai.html"]').catch(() => {})]);
+        check('nawigacja: z zagnieżdżonego 404 menu prowadzi do /agenci-ai.html (nie do 404)', new URL(page.url()).pathname === '/agenci-ai.html', page.url());
+        await context.close();
+      }
+
+      // 9i. CLS nawigacji: przesunięcia z udziałem nagłówka i okruszków = 0; forced-colors i ograniczony ruch
+      for (const [w, h, extra] of [[1280, 800, {}], [390, 844, { hasTouch: true, isMobile: true }]]) {
+        for (const adres of ['/', '/finanse.html', '/kontakt.html']) {
+          const { context, page } = await otworz({ width: w, height: h }, adres, { extra });
+          await page.waitForTimeout(500);
+          const cls = await page.evaluate(() => new Promise((ok) => {
+            const wpisy = [];
+            new PerformanceObserver((l) => wpisy.push(...l.getEntries())).observe({ type: 'layout-shift', buffered: true });
+            setTimeout(() => {
+              const zNaglowkiem = wpisy.filter((e) => !e.hadRecentInput && (e.sources || []).some((s) => s.node && s.node.nodeType === 1 && (s.node.closest('body > header') || s.node.closest('.okruszki'))));
+              ok({ razem: Math.round(wpisy.reduce((a, e) => a + (e.hadRecentInput ? 0 : e.value), 0) * 10000) / 10000, naglowek: zNaglowkiem.reduce((a, e) => a + e.value, 0) });
+            }, 300);
+          }));
+          check(`nawigacja CLS ${adres} (${w}): 0 przesunięć nagłówka i okruszków (CLS strony ${cls.razem})`, cls.naglowek === 0, JSON.stringify(cls));
+          await context.close();
+        }
+      }
+      // 9j. Wysokość nagłówka strony głównej równa bazie sprzed T-053 (73 px na 1280, 65 px na 390 z obramowaniem 1 px).
+      // Porównanie geometrii z bazą (sekcja 6) mierzy stary HTML nagłówka z nowym styles.css, więc dla nagłówka
+      // nie jest miarodajne; tu wartości bazy są wpisane wprost (pomiar dist z origin/main b2fadeb).
+      for (const [w, h, wys, extra] of [[1280, 800, 73, {}], [390, 844, 65, { hasTouch: true, isMobile: true }]]) {
+        const { context, page } = await otworz({ width: w, height: h }, '/', { extra: { ...extra, reducedMotion: 'reduce' } });
+        const hh = await page.evaluate(() => Math.round(document.querySelector('body > header').getBoundingClientRect().height * 100) / 100);
+        check(`nawigacja: nagłówek strony głównej ${w}×${h} ma ${wys} px jak baza sprzed T-053`, hh === wys, String(hh));
+        await context.close();
+      }
+      {
+        const { context, page } = await otworz({ width: 1280, height: 800 }, '/finanse.html', { extra: { forcedColors: 'active', reducedMotion: 'reduce' } });
+        await page.click('.nav-item >> nth=0 >> .nav-link');
+        await page.waitForTimeout(200);
+        const fc = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('#panel-rozwiazania')); return { ramka: cs.borderBottomStyle, czas: cs.transitionDuration }; });
+        check('nawigacja: forced-colors — panel z widoczną ramką; ograniczony ruch — bez animacji panelu', fc.ramka !== 'none' && fc.czas.split(',').every((x) => parseFloat(x) <= 0.01), JSON.stringify(fc));
+        await context.close();
+      }
     }
   } finally {
     await browser.close();
