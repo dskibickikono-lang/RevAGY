@@ -24,8 +24,10 @@ Zadanie bez zmian w kodzie strony: wynikiem są issues z etykietami priorytetu (
 | Tor | Zakres | Issues |
 |---|---|---|
 | A | Kod i architektura: struktura Astro, model danych, JS klienta, build i zależności, narzędzia testowe `tools/`, CI, higiena repo i dokumentacja | #96–#119 (24 issues: 1× P1, 14× P2, 9× P3) |
-| B | Bezpieczeństwo, wydanie, infrastruktura | (uzupełni koordynator) |
-| C | UI/UX, wygląd, szybkość ładowania, dostępność, SEO | (uzupełni koordynator) |
+| B | Bezpieczeństwo, wydanie, infrastruktura | #81–#95 (15 issues: 3× P1 — #81, #82, #83; 6× P2; 6× P3) |
+| C | UI/UX, wygląd, szybkość ładowania, dostępność, SEO | #120–#130 (11 issues: 5× P2, 6× P3); raport pomiarów: `review-ux/raport-pomiarow.md` w plikach projektu |
+
+**Razem:** 50 issues — 0× P0, 4× P1, 25× P2, 21× P3. Prace funkcjonalne wstrzymane do wyboru kolejności przez właściciela.
 
 ## Zasady
 
@@ -36,6 +38,7 @@ Zadanie bez zmian w kodzie strony: wynikiem są issues z etykietami priorytetu (
 ## Stan
 
 - 2026-12-04: karta założona (PR #80), tor A w toku.
+- 2026-12-04: tory B (#81–#95) i C (#120–#130) zakończone; numery dopisane.
 - 2026-12-04: tor A zakończony: 24 issues #96–#119 (etykiety `P1`–`P3`, `obszar:kod|testy|ci|dokumentacja`, `przegląd-T-056`).
 
 ## Tor A — pokrycie
