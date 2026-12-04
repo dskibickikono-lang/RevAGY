@@ -94,8 +94,8 @@
       "size": 16221
     },
     "assets/js/nav.js": {
-      "sha256": "fc6be8baf63b82c07b434a20940b805d27394cd058a78186b26fd70d73b6a7b7",
-      "size": 11806
+      "sha256": "1e471b0fb7978a83b6a9e486f5203518e8d30f5116bfe2d82844c31637231c70",
+      "size": 12417
     },
     "assets/js/wejscie.js": {
       "sha256": "bca815f5d1251bef12b0a15d01f6d07ae5d51d59e939016ead2fa81dca81a057",
@@ -260,72 +260,72 @@
   },
   "htmlBaseline": {
     "404.html": {
-      "sha256": "5d9cb0275bcb5d4b9fe27dd247f1d45a51f14c0ff3230349d6eebcedc98a5d08",
-      "size": 8370
+      "sha256": "a0574b4ac5344bf3d4d6a22fe344b44130f276dde2ca8b8406821b20dc77eca5",
+      "size": 8212
     },
     "agenci-ai.html": {
-      "sha256": "f2663cfd47868d986a2090cd59eb35bceb575a54b09867f76e48cbf6f8755077",
-      "size": 39887
+      "sha256": "a888a36a6c245fd5468d0322559b6bfd93a016fedac090d2b92fec82d8be2cf5",
+      "size": 39729
     },
     "dane-i-bezpieczenstwo.html": {
-      "sha256": "8c10f533fc6c92701134053d8b306fee3298abdf84032143931ed24b4eda5614",
-      "size": 28241
+      "sha256": "704453e2213f3fe089ee8177d41bee7bc7098442f89a1cbe726db16000e5581e",
+      "size": 28083
     },
     "dla-firm.html": {
-      "sha256": "766a1a32b940076fafee0b8898a9c34b12ddac6f6a4674bcd05eccd92f637dc1",
-      "size": 27748
+      "sha256": "0203cadf89a561b1d7d9fd48806ed9f2ef40a9e17b2e7b39cf505b057ac471dc",
+      "size": 27590
     },
     "finanse.html": {
-      "sha256": "3da9a8bc9e9aad4b2934c87779811017a51e8fde89b0d45b8f0efa90f2f70eac",
-      "size": 28487
+      "sha256": "16901aa31cb97cc88ae07de749f3b219dd279720408c6f7c2de12fa719538ce7",
+      "size": 28329
     },
     "ile-kosztuje-audyt-automatyzacji.html": {
-      "sha256": "1536cfaa3ea2c55ebe50ad4a44f92d95c78317e66116cea4aaf26826f0e01d0e",
-      "size": 23010
+      "sha256": "3dc70435c7574653b8dbe7aa10ac02c3458cee34340e6a0c88b510ac832bb461",
+      "size": 22852
     },
     "index.html": {
-      "sha256": "c017b3ceb7baf77067bd3dcecbab6bbd2a81174725219db887b1b9f28524c13e",
-      "size": 58420
+      "sha256": "29e60a629e20d8253d14de9943b7af77bc983cf8c8770b1261e64b39aa81c900",
+      "size": 58262
     },
     "integracja-systemow.html": {
-      "sha256": "b6b4c8c5ee4ebc065b1e524f8442c42a40e98ef087389b60d92566946fffbb94",
-      "size": 30538
+      "sha256": "6ace5fa1944a10e838cdfab715dfe83318551e97f4cf8b50775d26f3d691201b",
+      "size": 30380
     },
     "jak-wybrac-pierwszy-proces.html": {
-      "sha256": "3621a334450022659aafd35e8b068c6cd2220c819d1529df1be4f23ed536f043",
-      "size": 27217
+      "sha256": "bab57968e3b13597bb0dad403a116e6ce7efcd74b8a22c397156731307eb765d",
+      "size": 27059
     },
     "kadry-i-place.html": {
-      "sha256": "6128209cfc9a41511ac874ec50d8ff3cf1d2f2086e7949d271d39d9d7e4f7f69",
-      "size": 31525
+      "sha256": "9929375149d58e959bad2c82d98fabea841338d7f685d1131fbd92d7cfd06e1e",
+      "size": 31367
     },
     "kontakt.html": {
-      "sha256": "034794825786e2364e8d80c7cae6889b96f40daff20ba3c29555ced825797367",
-      "size": 16861
+      "sha256": "fd3b4faca183f5d6202494b56bf2d9af531a651949e00f404c616931f667cbc5",
+      "size": 16703
     },
     "koszt-recznego-przepisywania-danych.html": {
-      "sha256": "2e409564d96329a779ccb5b12461ee9b9f6a0571d3542b5c02dade5f7c3fe04a",
-      "size": 26553
+      "sha256": "b613765856c3d9a1fa17e958c272302f02f20866760091b6937b67f68fae7fa8",
+      "size": 26395
     },
     "polityka-prywatnosci.html": {
-      "sha256": "1c6964b9d0d25ad0817deaf8f57799f5927de8f46515026ca21f640d657f41ac",
-      "size": 18088
+      "sha256": "9f4bec2b0ea02851d7e92fbb18190b1ccf6f0bbfcc64bad1172b1175730ac908",
+      "size": 17930
     },
     "porownanie-rozwiazan.html": {
-      "sha256": "c4fb9840c37295c7e6093dd3d85487dfbf082fa140cf32bda3e7dee7b2590482",
-      "size": 27703
+      "sha256": "197ca951da0fc0146e745b84efa883b86348a27e425429664d55186435ddcb12",
+      "size": 27545
     },
     "produkcja-i-logistyka.html": {
-      "sha256": "8ec6f135885c5f37aad8daede242a63af950411904d6e15fd1a6d886f4097487",
-      "size": 29036
+      "sha256": "432f98f1b6a8b24e1f085b1800f4dc435ba57d7815ae8008fe4d32d8cc482552",
+      "size": 28878
     },
     "sprzedaz.html": {
-      "sha256": "6115d3fe897cdfcbf54573ad3604f27929841e405572a5824114d6df1b9fac42",
-      "size": 39444
+      "sha256": "bacb08d2081ae9b5749389b60a03fff1bb79419bf5b3267cb780ab9679330e7a",
+      "size": 39286
     },
     "wdrozenia.html": {
-      "sha256": "aaf233a2b4f7786db171b25cda9d8fdd52ddd99ade28f567a9cce242274ae560",
-      "size": 28191
+      "sha256": "20347590808da1c5cdb9a45680c9cd91d3e547f701e938f9bfa58a0ff9d320d5",
+      "size": 28035
     }
   },
   "pages": {
@@ -388,7 +388,7 @@
       ],
       "scripts": [
         {
-          "src": "/assets/js/nav.js?v=fc6be8ba",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -523,17 +523,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -552,17 +541,6 @@
           "aria": {}
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -579,17 +557,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -1364,7 +1331,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "/assets/js/nav.js?v=fc6be8ba"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -1579,7 +1546,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -1805,17 +1772,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -1844,17 +1800,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -1871,17 +1816,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -3389,7 +3323,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -3616,7 +3550,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -3818,17 +3752,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -3857,17 +3780,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -3884,17 +3796,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -5396,7 +5297,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -5623,7 +5524,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -5819,17 +5720,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -5858,17 +5748,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -5885,17 +5764,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -7355,7 +7223,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -7582,7 +7450,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -7790,17 +7658,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -7817,17 +7674,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
         },
         {
           "tag": "svg",
@@ -7855,17 +7701,6 @@
           "data": {},
           "aria": {
             "aria-current": "page"
-          }
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
           }
         },
         {
@@ -9303,7 +9138,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -9530,7 +9365,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -9732,17 +9567,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -9761,17 +9585,6 @@
           "aria": {}
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -9788,17 +9601,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -11043,7 +10845,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -11294,7 +11096,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -11502,17 +11304,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -11531,17 +11322,6 @@
           "aria": {}
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -11558,17 +11338,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -14214,7 +13983,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -14436,7 +14205,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -14656,17 +14425,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -14695,17 +14453,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -14722,17 +14469,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -16240,7 +15976,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -16467,7 +16203,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -16687,17 +16423,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -16716,17 +16441,6 @@
           "aria": {}
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -16743,17 +16457,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -18089,7 +17792,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -18316,7 +18019,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -18524,17 +18227,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -18551,17 +18243,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
         },
         {
           "tag": "svg",
@@ -18589,17 +18270,6 @@
           "data": {},
           "aria": {
             "aria-current": "page"
-          }
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
           }
         },
         {
@@ -20116,7 +19786,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -20335,7 +20005,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -20482,17 +20152,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -20511,17 +20170,6 @@
           "aria": {}
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -20538,17 +20186,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -21455,7 +21092,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -21677,7 +21314,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -21897,17 +21534,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -21926,17 +21552,6 @@
           "aria": {}
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -21953,17 +21568,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -23263,7 +22867,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -23482,7 +23086,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -23622,17 +23226,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -23651,17 +23244,6 @@
           "aria": {}
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -23678,17 +23260,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -24567,7 +24138,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -24789,7 +24360,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -25003,17 +24574,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -25032,17 +24592,6 @@
           "aria": {}
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -25059,17 +24608,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -26365,7 +25903,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -26592,7 +26130,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -26800,17 +26338,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -26827,17 +26354,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
         },
         {
           "tag": "svg",
@@ -26865,17 +26381,6 @@
           "data": {},
           "aria": {
             "aria-current": "page"
-          }
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
           }
         },
         {
@@ -28310,7 +27815,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -28537,7 +28042,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -28769,17 +28274,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -28796,17 +28290,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
         },
         {
           "tag": "svg",
@@ -28834,17 +28317,6 @@
           "data": {},
           "aria": {
             "aria-current": "page"
-          }
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
           }
         },
         {
@@ -30341,7 +29813,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
@@ -30568,7 +30040,7 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=fc6be8ba",
+          "src": "assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
@@ -30782,17 +30254,6 @@
           }
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-rozwiazania"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -30811,17 +30272,6 @@
           "aria": {}
         },
         {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-dzialy"
-          }
-        },
-        {
           "tag": "svg",
           "id": null,
           "name": null,
@@ -30838,17 +30288,6 @@
           "for": null,
           "data": {},
           "aria": {}
-        },
-        {
-          "tag": "button",
-          "id": null,
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {
-            "aria-expanded": "false",
-            "aria-controls": "panel-wiedza"
-          }
         },
         {
           "tag": "svg",
@@ -31672,14 +31111,14 @@
           "text": "Zobacz cztery opisy"
         },
         {
-          "href": "kadry-i-place.html",
+          "href": "/kadry-i-place.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Kadry i płace"
         },
         {
-          "href": "finanse.html",
+          "href": "/finanse.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
@@ -32087,12 +31526,12 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kadry-i-place.html"
+          "val": "/kadry-i-place.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "finanse.html"
+          "val": "/finanse.html"
         },
         {
           "tag": "a",
@@ -32237,7 +31676,7 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=fc6be8ba"
+          "val": "assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",

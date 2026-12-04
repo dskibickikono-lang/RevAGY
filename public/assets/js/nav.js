@@ -49,8 +49,15 @@
   const grupy = $$('.nav-item', menu).map((item) => ({
     item,
     btn: item.querySelector('.nav-link'),
+    panel: item.querySelector('.nav-panel'),
     linki: $$('.nav-panel a[href]', item),
   }));
+  // Stan przełącznika istnieje dopiero ze skryptem: SSR nie wypisuje aria-expanded / aria-controls na przyciskach grup,
+  // bo bez JS panele są widoczne (nakładka, :hover / :focus-within) i „zwinięte” byłoby fałszywe (#77, WCAG 4.1.2).
+  grupy.forEach((g) => {
+    g.btn.setAttribute('aria-expanded', 'false');
+    if (g.panel && g.panel.id) g.btn.setAttribute('aria-controls', g.panel.id);
+  });
   let otwarta = null;
   let przypieta = false;
   let wyciszona = null;
@@ -245,7 +252,8 @@
     if (otwarta) {
       const g = otwarta;
       zamknijPanel();
-      wyciszona = g;
+      // Wyciszenie podglądu tylko dla kursora, który już jest nad grupą (#76); inaczej pierwsze najechanie ginęło.
+      wyciszona = g.item.matches(':hover') ? g : null;
       g.btn.focus({ preventScroll: true });
     }
   });
