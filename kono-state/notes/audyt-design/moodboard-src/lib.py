@@ -1,3 +1,6 @@
+# UWAGA (T-057, 04.12.2026): zrzuty stron innych firm usunięto z moodboard-evidence/ i kierunek-a-evidence/
+# (prawa autorskie, repo publiczne). Ponowne uruchomienie build.py / build_studium_a.py wymaga lokalnych zrzutów
+# spoza repozytorium; aktualne moodboard.html i kierunek-a-studium.html mają w ich miejscu opisy tekstowe.
 """Pomocnicze funkcje do złożenia moodboard.html: podglądy osadzone w pliku, oryginały obok."""
 import base64, io, json, os, html
 from PIL import Image
