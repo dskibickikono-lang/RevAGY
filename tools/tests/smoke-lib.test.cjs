@@ -38,12 +38,13 @@ test('style: podzbiór wzorców przechodzi, nowy kolor i rozmiar są wykazane', 
   assert.deepEqual(roznicaStylow(wzorce, { kolory: ['rgb(1, 2, 3)'], kroje: ['Arial'], rozmiary: ['13px'] }), { kolory: ['rgb(1, 2, 3)'], kroje: ['Arial'], rozmiary: ['13px'] });
 });
 
-test('menu: odnośniki ./#sekcja do istniejących sekcji', () => {
-  const ids = ['proces', 'pakiety', 'faq', 'kontakt'];
-  assert.deepEqual(sprawdzMenuHref(['./#proces', './#faq', 'kontakt.html', './'], ids), []);
-  assert.match(sprawdzMenuHref(['#proces'], ids).join(' '), /„#proces” zamiast \.\/#sekcja/);
-  assert.match(sprawdzMenuHref(['./#nie-ma'], ids).join(' '), /której nie ma/);
-  assert.match(sprawdzMenuHref(['kontakt.html'], ids).join(' '), /żadnego odnośnika/);
+test('menu: kanoniczne odnośniki /#sekcja do istniejących sekcji (T-053, D-064)', () => {
+  const ids = ['proces', 'pakiety', 'faq', 'kalkulator'];
+  assert.deepEqual(sprawdzMenuHref(['/#proces', '/#faq', '/kontakt.html', '/'], ids), []);
+  assert.match(sprawdzMenuHref(['#proces'], ids).join(' '), /„#proces” zamiast \/#sekcja/);
+  assert.match(sprawdzMenuHref(['./#proces'], ids).join(' '), /„\.\/#proces” zamiast \/#sekcja/);
+  assert.match(sprawdzMenuHref(['/#nie-ma'], ids).join(' '), /której nie ma/);
+  assert.match(sprawdzMenuHref(['/kontakt.html'], ids).join(' '), /żadnego odnośnika/);
 });
 
 test('film: proporcje 16:9 z tolerancją 1 px', () => {

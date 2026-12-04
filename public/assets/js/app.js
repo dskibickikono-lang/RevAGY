@@ -9,49 +9,7 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const pl = new Intl.NumberFormat('pl-PL');
 
-  /* ---------- nagłówek ---------- */
-  const header = $('.site-header');
-  const onScrollHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-  // window.scrollY przed pierwszym układem strony wymusza go w środku tego skryptu (ok. 100 ms przy CPU telefonu
-  // w Lighthouse). Odczyt w najbliższej klatce, przed pierwszym malowaniem — klasa jest na ekranie jak dotąd (T-045).
-  requestAnimationFrame(onScrollHeader);
-  window.addEventListener('scroll', onScrollHeader, { passive: true });
-
-  const navItems = $$('.nav-item.has-panel');
-  const closePanels = (except) => navItems.forEach((item) => {
-    if (item === except) return;
-    item.classList.remove('is-open');
-    $('.nav-link', item).setAttribute('aria-expanded', 'false');
-  });
-  navItems.forEach((item) => {
-    const btn = $('.nav-link', item);
-    let timer;
-    const open = () => { clearTimeout(timer); closePanels(item); item.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); };
-    const close = () => { item.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); };
-    let hovering = false;
-    item.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; open(); } });
-    item.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovering = false; timer = setTimeout(close, 140); } });
-    // mysz otwiera najechaniem, więc klik nie może zamykać; dotyk i klawiatura przełączają
-    btn.addEventListener('click', () => (hovering || !item.classList.contains('is-open') ? open() : close()));
-    item.addEventListener('focusout', (e) => { if (!item.contains(e.relatedTarget)) close(); });
-    $$('a', item).forEach((a) => a.addEventListener('click', close));
-  });
-  document.addEventListener('click', (e) => { if (!e.target.closest('.nav-item')) closePanels(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePanels(); setMenu(false); } });
-
-  const menuBtn = $('.menu-toggle');
-  const menu = $('#mobile-menu');
-  function setMenu(open) {
-    if (!menu || menu.hidden === !open) return;
-    menu.hidden = !open;
-    menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
-    header.classList.toggle('menu-open', open);
-    document.documentElement.style.overflow = open ? 'hidden' : '';
-  }
-  menuBtn.addEventListener('click', () => setMenu(menu.hidden));
-  $$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
-  window.matchMedia('(min-width: 1021px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+  /* Nagłówek i menu (klasa is-scrolled, panele, nakładka mobilna): public/assets/js/nav.js (T-053, D-064). */
 
   /* ---------- pojawianie się sekcji ---------- */
   const reveals = $$('.reveal');

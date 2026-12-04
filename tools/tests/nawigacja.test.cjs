@@ -1,0 +1,140 @@
+'use strict';
+/* Nawigacja, stopka i okruszki (T-053, D-064) w surowym HTML, bez wykonywania JS.
+   1. Funkcje sprawdzNawigacjeSsr i sprawdzOkruszkiSsr (tools/lib/smoke.cjs) na wzorcowym HTML i jego zepsutych wariantach.
+   2. Jedno źródło danych src/config/nawigacja.mjs zgodne z wyrocznią NAWIGACJA_D064.
+   3. Zbudowane strony (dist/, 17 plików): skip link, jeden <nav>, 13 adresów w grupach 4/4/4 + „Przykłady wdrożeń”,
+      0 martwych odnośników (także 404 pod zagnieżdżonym adresem), stopka 5 kolumn, okruszki 1:1 z BreadcrumbList.
+   Testy na dist są pomijane bez builda. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { NAWIGACJA_D064, sprawdzNawigacjeSsr, sprawdzOkruszkiSsr, maOkruszki, sciezkaStrony } = require('../lib/smoke.cjs');
+
+const ROOT = path.join(__dirname, '..', '..');
+const DIST = path.join(ROOT, 'dist');
+const IDS = ['start', 'proces', 'pakiety', 'faq', 'kalkulator'];
+
+/** Wzorcowy HTML strony według D-064 (ten sam kształt, który generują komponenty). */
+function wzorzec({ plik = 'finanse.html', okruszek = 'Finanse' } = {}) {
+  const biezaca = sciezkaStrony(plik);
+  const a = (et, h, kl = '') => `<a${kl ? ` class="${kl}"` : ''} href="${h}"${h === biezaca ? ' aria-current="page"' : ''}>${et}</a>`;
+  const grupy = NAWIGACJA_D064.grupy.map((g, i) => {
+    const aktywna = g.linki.some(([, h]) => h === biezaca);
+    return `<div class="nav-item"><button class="nav-link${aktywna ? ' jest-aktywna' : ''}" type="button" aria-expanded="false" aria-controls="p${i}">${g.etykieta}</button>`
+      + `<div class="nav-panel" id="p${i}"><ul>${g.linki.map(([et, h]) => `<li>${a(et, h)}</li>`).join('')}</ul></div></div>`;
+  }).join('');
+  const stopka = NAWIGACJA_D064.stopka.map((k) => `<nav aria-label="${k.naglowek}"><h4 aria-level="2">${k.naglowek}</h4>${k.linki.map(([et, h]) => `<a href="${h}"${h.includes('linkedin') ? ' rel="me"' : ''}>${et}</a>`).join('')}</nav>`).join('');
+  const ld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Strona główna', item: 'https://revagy.pl/' },
+    { '@type': 'ListItem', position: 2, name: okruszek, item: `https://revagy.pl/${plik}` },
+  ] }] };
+  const okruszki = maOkruszki(plik)
+    ? `<nav class="okruszki" aria-label="Ścieżka nawigacji"><ol><li><a href="/">Strona główna</a></li><li><a href="/${plik}" aria-current="page">${okruszek}</a></li></ol></nav>`
+    : '';
+  return `<!doctype html><html lang="pl"><head><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body>`
+    + '<a class="skip" href="#start">Przejdź do treści</a>'
+    + `<header class="site-header"><div class="header-row"><a class="logo" href="/" aria-label="REVAGY, strona główna">REVAGY</a>`
+    + `<div id="menu-glowne" popover><nav class="main-nav" aria-label="Główna nawigacja">${grupy}${a(...NAWIGACJA_D064.bezposredni, 'nav-link')}</nav>`
+    + `<div class="menu-cta"><a class="btn" href="/#kalkulator">Policz oszczędność czasu</a><a class="btn" href="/kontakt.html"${plik === 'kontakt.html' ? ' aria-current="page"' : ''}>Umów konsultację</a></div></div>`
+    + '<a class="btn cta-kompakt" href="/kontakt.html">Konsultacja</a></div></header>'
+    + `${okruszki}<main id="start"><h1>Strona</h1></main>`
+    + `<footer><a class="logo" href="/">REVAGY</a>${stopka}<button type="button" data-consent-open>Ustawienia prywatności</button></footer></body></html>`;
+}
+const sprawdz = (html, o = {}) => sprawdzNawigacjeSsr(html, { plik: 'finanse.html', idsGlownej: IDS, istnieje: () => true, ...o });
+
+test('nawigacja SSR: wzorzec D-064 przechodzi na podstronie, stronie głównej i 404', () => {
+  assert.deepEqual(sprawdz(wzorzec()), []);
+  assert.deepEqual(sprawdz(wzorzec({ plik: 'index.html' }), { plik: 'index.html' }), []);
+  assert.deepEqual(sprawdz(wzorzec({ plik: '404.html' }), { plik: '404.html', adres: '/nie-ma/takiej/strony' }), []);
+  assert.deepEqual(sprawdz(wzorzec({ plik: 'kontakt.html', okruszek: 'Kontakt' }), { plik: 'kontakt.html' }), []);
+  assert.deepEqual(sprawdz(wzorzec({ plik: 'wdrozenia.html', okruszek: 'Wdrożenia' }), { plik: 'wdrozenia.html' }), []);
+});
+
+test('nawigacja SSR: wykrywa zepsute warianty', () => {
+  const html = wzorzec();
+  const przypadki = [
+    ['skip link nie jest pierwszy', html.replace('<body><a class="skip" href="#start">Przejdź do treści</a>', '<body><div></div><a class="skip" href="#start">Przejdź do treści</a>'), /pierwszym elementem <body>/],
+    ['brak celu #start', html.replace('<main id="start">', '<main>'), /id="start"/],
+    ['dwa <nav> w nagłówku', html.replace('<div class="menu-cta">', '<nav aria-label="x"></nav><div class="menu-cta">'), /dokładnie jednego <nav>, jest 2/],
+    ['zduplikowane #mobile-menu', html.replace('</header>', '<div id="mobile-menu"></div></header>'), /#mobile-menu/],
+    ['zduplikowany adres', html.replace('href="/finanse.html" aria-current="page">Finanse', 'href="/sprzedaz.html">Finanse'), /zduplikowane adresy|różne od D-064/],
+    ['brakująca strona w grupie', html.replace(/<li><a href="\/agenci-ai\.html">Agenci AI<\/a><\/li>/, ''), /grupy w <nav> różne od D-064/],
+    ['inna etykieta', html.replace('>Produkcja i logistyka</a></li>', '>Produkcja</a></li>'), /różne od D-064/],
+    ['kotwica ./#sekcja w stopce', html.replace('href="/#proces"', 'href="./#proces"'), /nie zaczyna się od \//],
+    ['kotwica do nieistniejącej sekcji', html.replace('href="/#faq"', 'href="/#nie-ma"'), /stopka różna|nie ma sekcji #nie-ma/],
+    ['logo do #top', html.replace('<a class="logo" href="/" aria-label', '<a class="logo" href="#top" aria-label'), /logo prowadzi do „#top”/],
+    ['brak aria-current na bieżącej stronie', html.replace(' aria-current="page">Finanse', '>Finanse'), /„Finanse”: aria-current/],
+    ['grupa bez stanu aktywnego', html.replace('nav-link jest-aktywna', 'nav-link'), /„Dla działów”: stan aktywny brak/],
+    ['brak „Policz oszczędność czasu” w nagłówku', html.replace('<a class="btn" href="/#kalkulator">Policz oszczędność czasu</a>', ''), /Policz oszczędność czasu/],
+    ['stopka bez kolumny „Wiedza”', html.replace(/<nav aria-label="Wiedza">.*?<\/nav>/, ''), /stopka różna od D-064/],
+    ['LinkedIn bez rel="me"', html.replace(' rel="me"', ''), /rel="me"/],
+  ];
+  for (const [nazwa, zly, wzor] of przypadki) {
+    assert.notEqual(zly, html, `${nazwa}: wariant nie zmienił HTML`);
+    assert.match(sprawdz(zly).join(' | '), wzor, nazwa);
+  }
+  assert.match(sprawdz(html, { istnieje: (p) => p !== '/sprzedaz.html' }).join(' | '), /martwy odnośnik „\/sprzedaz\.html”/);
+  assert.match(sprawdz(html, { idsGlownej: ['start'] }).join(' | '), /nie ma sekcji #proces/);
+});
+
+test('okruszki SSR: 1:1 z BreadcrumbList na podstronach, brak na / i 404', () => {
+  assert.deepEqual(sprawdzOkruszkiSsr(wzorzec(), { plik: 'finanse.html' }), []);
+  assert.deepEqual(sprawdzOkruszkiSsr(wzorzec({ plik: 'index.html' }), { plik: 'index.html' }), []);
+  assert.deepEqual(sprawdzOkruszkiSsr(wzorzec({ plik: '404.html' }), { plik: '404.html' }), []);
+  assert.match(sprawdzOkruszkiSsr(wzorzec({ plik: 'finanse.html' }), { plik: 'index.html' }).join(), /nie powinna mieć okruszków/);
+  assert.match(sprawdzOkruszkiSsr(wzorzec().replace('aria-current="page">Finanse</a></li></ol>', 'aria-current="page">Finanse i księgowość</a></li></ol>'), { plik: 'finanse.html' }).join(), /różne od BreadcrumbList/);
+  assert.match(sprawdzOkruszkiSsr(wzorzec().replace('<li><a href="/finanse.html" aria-current="page">Finanse</a></li></ol>', '<li><a href="/finanse.html">Finanse</a></li></ol>'), { plik: 'finanse.html' }).join(), /aria-current/);
+  assert.match(sprawdzOkruszkiSsr(wzorzec().replace(/<nav class="okruszki".*?<\/nav>/, ''), { plik: 'finanse.html' }).join(), /jest 0/);
+  const wMain = wzorzec().replace(/(<nav class="okruszki".*?<\/nav>)<main id="start">/, '<main id="start">$1');
+  assert.match(sprawdzOkruszkiSsr(wMain, { plik: 'finanse.html' }).join(), /wewnątrz <main>/);
+});
+
+test('src/config/nawigacja.mjs: jedno źródło zgodne z D-064 (grupy, stopka, okruszki)', async () => {
+  const n = await import(pathToFileURL(path.join(ROOT, 'src/config/nawigacja.mjs')).href);
+  assert.deepEqual(n.GRUPY.map((g) => ({ etykieta: g.etykieta, linki: g.linki.map((l) => [l.etykieta, l.href]) })),
+    NAWIGACJA_D064.grupy.map((g) => ({ etykieta: g.etykieta, linki: g.linki })));
+  assert.deepEqual([n.BEZPOSREDNI.etykieta, n.BEZPOSREDNI.href], NAWIGACJA_D064.bezposredni);
+  assert.deepEqual([[n.CTA.kalkulator.etykieta, n.CTA.kalkulator.href], [n.CTA.konsultacja.etykieta, n.CTA.konsultacja.href]], NAWIGACJA_D064.cta);
+  assert.deepEqual(n.STOPKA.map((k) => ({ naglowek: k.naglowek, linki: k.linki.map((l) => [l.etykieta, l.href]) })),
+    NAWIGACJA_D064.stopka.map((k) => ({ naglowek: k.naglowek, linki: k.linki })));
+  assert.deepEqual(n.okruszkiStrony('Finanse', 'https://revagy.pl/finanse.html'), [
+    { nazwa: 'Strona główna', adres: 'https://revagy.pl/', href: '/' },
+    { nazwa: 'Finanse', adres: 'https://revagy.pl/finanse.html', href: '/finanse.html' },
+  ]);
+  assert.throws(() => n.okruszkiStrony('', 'https://revagy.pl/finanse.html'));
+  assert.throws(() => n.okruszkiStrony('Obca', 'https://example.com/a.html'));
+});
+
+const strony = fs.existsSync(DIST) ? fs.readdirSync(DIST).filter((f) => f.endsWith('.html')).sort() : [];
+const zbudowane = strony.includes('index.html');
+
+test('dist: 17 stron (16 z mapy witryny i 404.html) — nawigacja SSR bez martwych odnośników', { skip: !zbudowane && 'brak builda' }, () => {
+  assert.equal(strony.length, 17, strony.join(', '));
+  const glowna = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  const idsGlownej = [...glowna.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  const istnieje = (p) => { const rel = p === '/' ? 'index.html' : decodeURIComponent(p.slice(1)); const f = path.join(DIST, rel); return fs.existsSync(f) && fs.statSync(f).isFile(); };
+  const problemy = [];
+  for (const plik of strony) {
+    const html = fs.readFileSync(path.join(DIST, plik), 'utf8');
+    problemy.push(...sprawdzNawigacjeSsr(html, { plik, idsGlownej, istnieje }).map((p) => `${plik}: ${p}`));
+    problemy.push(...sprawdzOkruszkiSsr(html, { plik }).map((p) => `${plik}: okruszki: ${p}`));
+  }
+  const html404 = fs.readFileSync(path.join(DIST, '404.html'), 'utf8');
+  problemy.push(...sprawdzNawigacjeSsr(html404, { plik: '404.html', adres: '/nie-ma/takiej/strony', idsGlownej, istnieje }).map((p) => `404 pod /nie-ma/takiej/strony: ${p}`));
+  assert.deepEqual(problemy, []);
+  assert.equal(strony.filter(maOkruszki).length, 15);
+});
+
+test('dist: nagłówek i stopka z jednego komponentu (identyczne na 17 stronach poza stanem aktywnym)', { skip: !zbudowane && 'brak builda' }, () => {
+  const wytnij = (html, tag) => {
+    const od = html.indexOf(`<${tag} `);
+    return html.slice(od, html.indexOf(`</${tag}>`, od)).replace(/ aria-current="page"/g, '').replace(/ jest-aktywna/g, '');
+  };
+  const wzor = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  for (const plik of strony) {
+    const html = fs.readFileSync(path.join(DIST, plik), 'utf8');
+    for (const tag of ['header', 'footer']) assert.equal(wytnij(html, tag), wytnij(wzor, tag), `${plik}: <${tag}> różni się od strony głównej`);
+  }
+});

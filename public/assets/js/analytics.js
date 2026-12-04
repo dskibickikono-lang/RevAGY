@@ -209,8 +209,10 @@
 
   // Element z fokusem, który jest już w oknie, ale pod banerem: margines przewijania go nie odsłoni, więc przewijamy
   // stronę o tyle, żeby dolna krawędź elementu wypadła nad banerem (WCAG 2.4.11, T-039).
+  // Otwarte menu nawigacji (T-053, D-064): nakładka zakrywa stronę i baner, a baner ma inert — tła nie przewijamy.
   document.addEventListener('focusin', (e) => {
     if (!banner || banner.contains(e.target) || e.target === document.body) return;
+    if (banner.inert || document.querySelector('.site-header.menu-open')) return;
     const r = e.target.getBoundingClientRect();
     const b = banner.getBoundingClientRect();
     if (r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right) {
