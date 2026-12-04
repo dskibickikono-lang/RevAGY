@@ -1,0 +1,63 @@
+/* REVAGY — makieta stylów bloga (plan T-20261204-003). NIE jest częścią strony: służy tylko do zrzutów do akceptacji.
+   Zasady jak w public/assets/css/podstrony.css: wyłącznie tokeny i wartości ze styles.css, bez kolorów wpisanych wprost,
+   bez nowych krojów i bez własnych zmiennych. W budowie (karta 010) te reguły trafią do osobnego pliku stylów bloga. */
+
+/* chipy klastrów w scenie tytułowej: linki SSR do hubów, bez JS */
+.klastry ul { display: flex; flex-wrap: wrap; gap: 10px; }
+.klastry a { text-decoration: none; min-height: 44px; height: auto; }
+.klastry a[aria-current="page"] { background: var(--paper); color: var(--ink); }
+
+/* linia metadanych wpisu: autor (podpis), daty, czas czytania */
+.meta-wpisu { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-small); color: var(--ink-2); }
+.scena .meta-wpisu { color: var(--on-night-2); }
+.meta-wpisu a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* etykieta klastra (chip na jasnym tle karty) */
+.etykieta { display: inline-flex; align-items: center; align-self: flex-start; min-height: 24px; padding: 4px 12px; border-radius: 999px; font-size: var(--fs-small); font-weight: 600; background: var(--paper); color: var(--ink); }
+.card-copy .etykieta, .scena-tekst .etykieta { justify-self: start; }
+.card-night .etykieta, .scena .etykieta { background: var(--glass-light); color: var(--on-night); }
+
+/* karta wpisu: .card z styles.css bez wysokości 500 px; cała karta klikalna przez link w tytule */
+.wpisy-siatka { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; }
+.wpis-karta { min-height: 0; gap: 16px; }
+.wpis-karta h3 a { color: inherit; text-decoration: none; }
+.wpis-karta h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.wpis-karta h3 a:focus-visible { outline: none; }
+.wpis-karta:has(h3 a:focus-visible) { outline: 2px solid var(--accent-deep); outline-offset: 4px; }
+.wpis-karta .meta-wpisu { margin-top: auto; }
+.wpis-wyrozniony { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: end; }
+.wpis-wyrozniony .stat-num { color: var(--on-night); }
+.wpis-wyrozniony .stat-label { color: var(--on-night-2); max-width: 32ch; }
+@media (max-width: 1100px) { .wpisy-siatka { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .wpis-wyrozniony { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .wpisy-siatka { grid-template-columns: 1fr; } }
+
+/* kafle tematów (huby klastrów) */
+.tematy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; }
+.tematy a { display: grid; gap: 8px; padding: clamp(24px, 3vw, 40px); border-radius: var(--r-lg); background: var(--mist); color: var(--ink); text-decoration: none; min-height: 44px; }
+.tematy a:hover { background: var(--mist-2); }
+.tematy span { color: var(--ink-2); font-size: var(--fs-small); }
+@media (max-width: 900px) { .tematy { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tematy { grid-template-columns: 1fr; } }
+
+/* wpis: kolumna tekstu ok. 70 znaków, ramka „W skrócie”, spis treści, CTA w treści */
+.tresc { max-width: 70ch; margin-inline: auto; display: grid; gap: 20px; font-size: var(--fs-body); }
+.tresc h2 { font-size: var(--fs-h3); font-weight: 680; line-height: 1.12; letter-spacing: -.022em; margin-top: 32px; scroll-margin-top: calc(var(--header-h) + 16px); }
+.tresc p, .tresc li { line-height: 1.6; }
+.tresc a:not(.btn) { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
+.tresc .doc-table { margin-top: 0; }
+.w-skrocie { border-radius: var(--r-md); background: var(--mist); padding: clamp(20px, 3vw, 32px); display: grid; gap: 16px; }
+.w-skrocie h2 { margin-top: 0; font-size: var(--fs-h4); }
+.w-skrocie dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; }
+.w-skrocie dt { font-weight: 600; }
+.w-skrocie dd { color: var(--ink-2); }
+@media (max-width: 560px) { .w-skrocie dl { grid-template-columns: 1fr; gap: 2px; } .w-skrocie dd + dt { margin-top: 10px; } }
+.spis { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 16px; }
+.spis h2 { margin-top: 0; font-size: var(--fs-small); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+.spis ol { display: grid; gap: 4px; padding-left: 20px; list-style: decimal; }
+.spis a { display: inline-flex; min-height: 32px; align-items: center; }
+.zdanie { border-left: 2px solid var(--accent); padding-left: 14px; font-family: var(--font-display); font-weight: 650; font-size: var(--fs-lead); }
+.cta-wpisu { border-radius: var(--r-md); background: var(--night); color: var(--on-night); padding: clamp(20px, 3vw, 32px); display: grid; gap: 14px; justify-items: start; }
+.cta-wpisu p { color: var(--on-night-2); }
+.dotyczy { font-size: var(--fs-small); }
+.doc-table[tabindex]:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
