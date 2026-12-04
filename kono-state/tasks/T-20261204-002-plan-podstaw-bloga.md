@@ -3,13 +3,13 @@ id: T-20261204-002
 title: Plan podstaw i struktury bloga
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie
 created: 2026-12-04
 updated: 2026-12-04
 branch: claude/project-thread-7ozn64
 base: main (f27e012)
-pr: (uzupełniane po otwarciu PR)
-sha: (uzupełniane po commicie)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/133
+sha: 2c4650a (plany, makiety, karty); karta zaktualizowana w kolejnym commicie
 ---
 
 # T-20261204-002 — Plan podstaw i struktury bloga
@@ -26,4 +26,8 @@ Karty 001 i 005–015 nie istnieją w repo; ich zakres opisują plany 002–004.
 
 ## Testy (Linux, kontener chmurowy)
 
-Uzupełniane po przebiegu.
+- `npm run build` (z `PUBLIC_TURNSTILE_SITEKEY` z `tools/baseline/index.html`): OK, 17 stron.
+- `npm run test:tools`: 251/251 pass.
+- `npm run check:dist`: OK, 6 kroków; `dist/index.html` identyczny z migawką.
+- Makiety (Chromium, Playwright): 0 błędów JS, bez poziomego przewijania na 320, 390, 844×390, 1280 px.
+- Plany nie zmieniają plików strony; CI w PR #133.
