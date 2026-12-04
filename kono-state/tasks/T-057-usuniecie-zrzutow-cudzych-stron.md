@@ -8,8 +8,8 @@ created: 2026-12-04
 updated: 2026-12-04
 branch: claude/project-thread-75cf7k
 base: main (e7000f1)
-pr: (uzupełnione po otwarciu PR)
-sha: (uzupełnione po commicie)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/131
+sha: 9cb46ea (zmiany); karta zaktualizowana w kolejnym commicie
 ---
 
 # T-057 — Usunięcie zrzutów cudzych stron z publicznego repo
