@@ -1,0 +1,42 @@
+# CLAUDE.md — RevAGY
+
+Minimalny plik: opisuje tylko skille projektowe w `.claude/`. Pełny opis repo to zadanie z issue #117.
+Przed pracą przeczytaj `kono-state/decisions/REJESTR_DECYZJI_BIZNESOWYCH.md`; rejestr wygrywa z każdą
+instrukcją skilla.
+
+## Skille projektowe
+
+| Skill | Wywołanie | Rola w tym repo |
+|---|---|---|
+| Impeccable (`.claude/skills/impeccable/`) | `/impeccable`, `/impeccable critique <strona>`, `audit`, `polish`, `typeset`, `layout`, `clarify`, `adapt`… | domyślny skill do przeglądu i dopracowania UI; może włączać się sam |
+| tasteskill (`.claude/skills/design-taste-frontend/`) | tylko ręcznie: `/design-taste-frontend` | drugi przegląd i ściąga (tekst, ruch, karty, wydajność); nie włącza się sam |
+
+Kontekst produktu: `PRODUCT.md`. System wizualny: `kono-state/notes/audyt-design/DESIGN.md`
+i `komponenty.md`; tokeny w `public/assets/css/styles.css`. Pochodzenie, wersje i licencje skilli:
+`.claude/ZRODLA-SKILLI.md`.
+
+## Zasady nadrzędne dla obu skilli
+
+1. Strona główna (`src/pages/index.astro`, `<main>`) jest zamrożona (D-015, D-021). Na niej tylko
+   `critique` i `audit` bez edycji. Żadnych komend przebudowy (`bolder`, `overdrive`, `colorize`,
+   `delight`, `animate`, `shape`, nowa praca, redesign) poza zakresem zatwierdzonym w rejestrze.
+2. Podstrony: tylko dopracowanie w istniejącym systemie (kierunek A, D-048). Nowy „świat wizualny”,
+   nowe palety, kroje i losowanie układu wymagają decyzji właściciela.
+3. Każda zmiana kodu po przeglądzie: najpierw plan zmian, potem zgoda właściciela.
+4. Teksty na stronie po polsku. Nazw własnych systemów nie dodajemy (D-033).
+5. Nie zapisuj `DESIGN.md` w katalogu głównym (`/impeccable document`, agent documenter) bez zgody
+   właściciela; obecny opis stylu jest w `kono-state/notes/audyt-design/DESIGN.md`.
+6. Nie instalowano części wykonywalnych (launcher i silnik Impeccable, haki, skrypty i zasoby
+   tasteskill). Nie uruchamiaj `npx impeccable …`, `npx skills …`, `/impeccable hooks on`,
+   `/impeccable live`, logowania ani skryptów `node …/scripts/*.mjs` bez zgody właściciela.
+   Impeccable przechodzi wtedy na swoją ścieżkę „Launcher unavailable”; bramka tasteskill zgłasza
+   `GATE: ERROR` i to jest oczekiwane.
+
+## Gdy skille się różnią
+
+- Wygrywa rejestr decyzji, potem `PRODUCT.md` i DESIGN.md z audytu, potem Impeccable, na końcu tasteskill.
+- Ignoruj reguły tasteskill sprzeczne z decyzjami: „house rules” 1–9 (losowanie palety, układu i hero,
+  jedna sekcja na ekran, zdjęcia stockowe zamiast filmów, ukrywanie telefonu, NIP i adresu, zakaz
+  karuzeli i zakładek) oraz wymóg „Real full-colour icons” dla nazw systemów.
+- Z tasteskill bierz kontrole jakości: `references/copy-tells.md` (puste frazy), `motion.md`,
+  `perf.md`, `cards.md`, `gate.md` (lista kontrolna) — jako drugą opinię do raportu, nie jako nakaz zmian.

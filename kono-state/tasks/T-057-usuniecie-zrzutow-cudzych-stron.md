@@ -3,13 +3,13 @@ id: T-057
 title: Usunięcie zrzutów stron innych firm z kono-state/notes/audyt-design/
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-04
 updated: 2026-12-04
 branch: claude/project-thread-75cf7k
 base: main (e7000f1)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/131
-sha: 9cb46ea (zmiany); karta zaktualizowana w kolejnym commicie
+sha: 9cb46ea (zmiany); merge do main ba075ef (PR #131, 04.12.2026)
 ---
 
 # T-057 — Usunięcie zrzutów cudzych stron z publicznego repo
