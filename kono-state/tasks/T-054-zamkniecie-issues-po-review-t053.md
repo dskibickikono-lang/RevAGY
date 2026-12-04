@@ -4,6 +4,7 @@ title: Zamknięcie issues po review T-053, pakiet A (#74, #76, #77)
 channel: pm-local
 requested_by: owner
 status: w-toku
+pr: 78
 created: 2026-12-04
 updated: 2026-12-04
 branch: claude/project-thread-dq90yd
@@ -37,4 +38,4 @@ bez wpisu D-065. #75 (ręczny test iOS Safari + VoiceOver) zostaje po stronie w�
 
 ## Stan
 
-- 2026-12-04: PR do `main` otwarty, czeka na merge właściciela.
+- 2026-12-04: PR #78 do `main` (kod: 1de37c1), czeka na merge właściciela.
