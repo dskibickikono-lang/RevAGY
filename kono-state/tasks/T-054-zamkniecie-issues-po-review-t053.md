@@ -5,7 +5,7 @@ channel: pm-local
 requested_by: owner
 status: zmergowane
 pr: 78
-merge_sha: 7e2143fc62cdff6139cf8dfeb0bacaf4abef9e80
+sha: 7e2143fc62cdff6139cf8dfeb0bacaf4abef9e80
 created: 2026-12-04
 updated: 2026-12-04
 branch: claude/project-thread-dq90yd

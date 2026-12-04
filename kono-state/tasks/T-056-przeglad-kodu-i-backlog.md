@@ -4,7 +4,7 @@ title: Pełny przegląd repozytorium (3 tory) i backlog w GitHub Issues
 channel: pm-local
 requested_by: owner
 status: w-toku
-pr: null
+pr: 80
 created: 2026-12-04
 updated: 2026-12-04
 branch: agent/review-backlog-card
@@ -23,7 +23,7 @@ Zadanie bez zmian w kodzie strony: wynikiem są issues z etykietami priorytetu (
 
 | Tor | Zakres | Issues |
 |---|---|---|
-| A | Kod i architektura: struktura Astro, model danych, JS klienta, build i zależności, narzędzia testowe `tools/`, CI, higiena repo i dokumentacja | (uzupełni tor A) |
+| A | Kod i architektura: struktura Astro, model danych, JS klienta, build i zależności, narzędzia testowe `tools/`, CI, higiena repo i dokumentacja | #96–#119 (24 issues: 1× P1, 14× P2, 9× P3) |
 | B | Bezpieczeństwo, wydanie, infrastruktura | (uzupełni koordynator) |
 | C | UI/UX, wygląd, szybkość ładowania, dostępność, SEO | (uzupełni koordynator) |
 
@@ -35,4 +35,23 @@ Zadanie bez zmian w kodzie strony: wynikiem są issues z etykietami priorytetu (
 
 ## Stan
 
-- 2026-12-04: karta założona, tor A w toku.
+- 2026-12-04: karta założona (PR #80), tor A w toku.
+- 2026-12-04: tor A zakończony: 24 issues #96–#119 (etykiety `P1`–`P3`, `obszar:kod|testy|ci|dokumentacja`, `przegląd-T-056`).
+
+## Tor A — pokrycie
+
+Struktura Astro (2 układy, 10 komponentów, 17 stron), `src/config` i `src/data`, `integrations/` i `astro.config.mjs`,
+JS klienta (`nav.js`, `app.js`, `kontakt.js`, `analytics.js`, `clarity.js`, `wejscie.js`), `package.json` i zależności
+(`npm outdated`, `npm audit`), `tools/` (smoke, check-all, compare-home i migawki, testy `node --test`), 4 workflowy CI,
+README, gałęzie, karty `kono-state/tasks`. Zestawione z audytem T-028 (`kono-state/notes/audyt-kodu.md`).
+
+## Tor A — testy (kontener Linux, Node 22.23.5, `main` e7000f1, build z kluczem z migawki)
+
+| Krok | Wynik |
+|---|---|
+| `npm ci` | 0 |
+| `npm run build` | 0, 17 stron |
+| `npm run test:tools` | 251/251, 0 pominiętych |
+| `npm run check:dist` | 6/6 kroków OK |
+| `npm audit` | 0 podatności |
+| `test:smoke --serve=dist` (preload na `/opt/pw-browsers/chromium`) | 598/598 w pierwszym przebiegu (niestabilne testy z #96 tym razem przeszły) |
