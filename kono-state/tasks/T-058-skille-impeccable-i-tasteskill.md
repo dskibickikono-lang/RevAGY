@@ -8,8 +8,8 @@ created: 2026-12-04
 updated: 2026-12-04
 branch: claude/project-thread-3y01yq
 base: main (ba075ef)
-pr: (uzupełniane po otwarciu PR)
-sha: (uzupełniane po commicie)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/132
+sha: cfa3117 (zmiany); karta zaktualizowana w kolejnym commicie
 ---
 
 # T-058 — Skille Impeccable i tasteskill w `.claude/`
