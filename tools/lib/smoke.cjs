@@ -120,23 +120,21 @@ const adresKanoniczny = (plik) => `https://revagy.pl/${plik}`;
 
 /** Oczekiwana nawigacja według D-064: 3 grupy po 4 adresy + jeden link bezpośredni, 5 kolumn stopki. Wyrocznia testów:
     celowo zapisana tutaj, a nie wczytana z src/config/nawigacja.mjs (test porównuje oba miejsca). */
-const NAWIGACJA_D064 = {
-  grupy: [
-    { etykieta: 'Rozwiązania', linki: [['Automatyzacja procesów', '/dla-firm.html'], ['Agenci AI', '/agenci-ai.html'], ['Integracja systemów', '/integracja-systemow.html'], ['Dane i bezpieczeństwo', '/dane-i-bezpieczenstwo.html']] },
-    { etykieta: 'Dla działów', linki: [['Sprzedaż', '/sprzedaz.html'], ['Finanse', '/finanse.html'], ['Kadry i płace', '/kadry-i-place.html'], ['Produkcja i logistyka', '/produkcja-i-logistyka.html']] },
-    { etykieta: 'Wiedza', linki: [['Jak wybrać pierwszy proces', '/wiedza/jak-wybrac-pierwszy-proces.html'], ['Porównanie rozwiązań', '/wiedza/porownanie-rozwiazan.html'], ['Wszystkie artykuły', '/wiedza.html'], ['Ile kosztuje ręczne przepisywanie danych', '/wiedza/koszt-recznego-przepisywania-danych.html']] },
-  ],
-  bezposredni: ['Przykłady wdrożeń', '/wdrozenia.html'],
-  cta: [['Policz oszczędność czasu', '/#kalkulator'], ['Umów konsultację', '/kontakt.html']],
-  stopka: [
-    { naglowek: 'Rozwiązania', linki: null },
-    { naglowek: 'Dla działów', linki: null },
-    { naglowek: 'Wiedza', linki: null },
-    { naglowek: 'Firma', linki: [['Przykłady wdrożeń', '/wdrozenia.html'], ['Jak wdrażamy', '/#proces'], ['Pakiety', '/#pakiety'], ['FAQ', '/#faq'], ['Policz oszczędność czasu', '/#kalkulator']] },
-    { naglowek: 'Kontakt', linki: [['Umów konsultację', '/kontakt.html'], ['kontakt@revagy.pl', 'mailto:kontakt@revagy.pl'], ['+48 504 037 538', 'tel:+48504037538'], ['LinkedIn', 'https://www.linkedin.com/company/revagy/']] },
-  ],
-};
-NAWIGACJA_D064.stopka.forEach((k, i) => { if (!k.linki) k.linki = NAWIGACJA_D064.grupy[i].linki; });
+// Oczekiwana nawigacja (D-064, D-067) czytana z jedynego źródła src/config/nawigacja.mjs (plan T-20261205-008, krok 2).
+// Zmiana menu to zmiana jednego pliku; testy sprawdzają, czy zbudowane strony zgadzają się z tym plikiem
+// i czy nawigacja działa (brak duplikatów, 0 martwych linków, klawiatura, wariant bez JS, okruszki = BreadcrumbList).
+const NAWIGACJA_D064 = (() => {
+  const n = require('../../src/config/nawigacja.mjs');
+  const pary = (linki) => linki.map((l) => [l.etykieta, l.href]);
+  return {
+    grupy: n.GRUPY.map((g) => ({ etykieta: g.etykieta, linki: pary(g.linki) })),
+    bezposredni: [n.BEZPOSREDNI.etykieta, n.BEZPOSREDNI.href],
+    cta: [[n.CTA.kalkulator.etykieta, n.CTA.kalkulator.href], [n.CTA.konsultacja.etykieta, n.CTA.konsultacja.href]],
+    stopka: n.STOPKA.map((k) => ({ naglowek: k.naglowek, linki: pary(k.linki) })),
+  };
+})();
+// Liczba unikalnych adresów w <nav>: grupy + link bezpośredni (wyliczana, nie wpisana na stałe).
+const ADRESY_NAV = new Set([...NAWIGACJA_D064.grupy.flatMap((g) => g.linki.map(([, h]) => h)), NAWIGACJA_D064.bezposredni[1]]).size;
 
 const ADRES_BAZOWY = 'https://revagy.pl';
 const zewnetrzny = (h) => /^(mailto:|tel:|https?:\/\/(?!revagy\.pl\/))/i.test(h);
@@ -201,13 +199,13 @@ function sprawdzNawigacjeSsr(html, { plik, adres, idsGlownej = [], istnieje = ()
   });
   const oczek = NAWIGACJA_D064.grupy.map((g) => ({ etykieta: g.etykieta, linki: g.linki }));
   const jest = grupy.map((g) => ({ etykieta: g.etykieta, linki: g.linki }));
-  if (JSON.stringify(jest) !== JSON.stringify(oczek)) problemy.push(`grupy w <nav> różne od D-064: ${JSON.stringify(jest)}`);
+  if (JSON.stringify(jest) !== JSON.stringify(oczek)) problemy.push(`grupy w <nav> różne od src/config/nawigacja.mjs: ${JSON.stringify(jest)}`);
   const bezposrednie = findAll(nav, (e) => e.name === 'a' && !wPanelach.has(e)).map((a) => [tekst(a), a.attrs.href || '']);
   if (JSON.stringify(bezposrednie) !== JSON.stringify([NAWIGACJA_D064.bezposredni])) problemy.push(`linki bezpośrednie w <nav>: ${JSON.stringify(bezposrednie)}, oczekiwano ${JSON.stringify([NAWIGACJA_D064.bezposredni])}`);
   const hrefyNav = findAll(nav, (e) => e.name === 'a').map((a) => a.attrs.href);
   const unikalne = new Set(hrefyNav);
   if (unikalne.size !== hrefyNav.length) problemy.push(`zduplikowane adresy w <nav>: ${hrefyNav.filter((h, i) => hrefyNav.indexOf(h) !== i).join(', ')}`);
-  if (unikalne.size !== 13) problemy.push(`w <nav> oczekiwano 13 unikalnych adresów podstron, jest ${unikalne.size}`);
+  if (unikalne.size !== ADRESY_NAV) problemy.push(`w <nav> oczekiwano ${ADRESY_NAV} unikalnych adresów podstron (src/config/nawigacja.mjs), jest ${unikalne.size}`);
 
   // 4. stan aktywny: aria-current="page" tylko przy bieżącej stronie, przycisk grupy oznaczony klasą jest-aktywna
   const biezaca = sciezkaStrony(plik);
@@ -237,7 +235,7 @@ function sprawdzNawigacjeSsr(html, { plik, adres, idsGlownej = [], istnieje = ()
       return { naglowek: h ? tekst(h) : '', linki: findAll(n, (e) => e.name === 'a').map((a) => [tekst(a), a.attrs.href || '']) };
     });
     const oczekStopka = NAWIGACJA_D064.stopka.map((k) => ({ naglowek: k.naglowek, linki: k.linki }));
-    if (JSON.stringify(kolumny) !== JSON.stringify(oczekStopka)) problemy.push(`stopka różna od D-064: ${JSON.stringify(kolumny)}`);
+    if (JSON.stringify(kolumny) !== JSON.stringify(oczekStopka)) problemy.push(`stopka różna od src/config/nawigacja.mjs: ${JSON.stringify(kolumny)}`);
     const linkedin = findAll(footer, (e) => e.name === 'a' && (e.attrs.href || '').startsWith('https://www.linkedin.com/'));
     if (!linkedin.length || linkedin.some((a) => a.attrs.rel !== 'me')) problemy.push('stopka: LinkedIn bez rel="me"');
     if (!find(footer, (e) => e.name === 'button' && e.attrs['data-consent-open'] !== undefined)) problemy.push('stopka: brak przycisku „Ustawienia prywatności” (data-consent-open)');

@@ -1362,7 +1362,7 @@ if (require.main === module) (async () => {
             ...sprawdzNawigacjeSsr(html, { plik, adres: plik === '404.html' ? '/nie-ma/takiej/strony' : undefined, idsGlownej, istnieje }),
             ...sprawdzOkruszkiSsr(html, { plik }),
           ];
-          check(`nawigacja SSR ${plik}: skip link, 1 <nav>, 13 adresów (4/4/4 + 1), stopka 5 kolumn, 0 martwych odnośników${plik === '404.html' ? ' (pod /nie-ma/takiej/strony)' : ''}, okruszki 1:1 z BreadcrumbList`,
+          check(`nawigacja SSR ${plik}: skip link, 1 <nav>, adresy z src/config/nawigacja.mjs, stopka 5 kolumn, 0 martwych odnośników${plik === '404.html' ? ' (pod /nie-ma/takiej/strony)' : ''}, okruszki 1:1 z BreadcrumbList`,
             problemy.length === 0, problemy.slice(0, 6).join(' | '));
         }
         const martwe = Object.entries(statusy).filter(([, st]) => st !== 200);
@@ -1718,7 +1718,7 @@ if (require.main === module) (async () => {
         await context.close();
       }
 
-      // 9g. Bez JS i z zablokowanym nav.js: każda z 13 podstron osiągalna z <nav> na komputerze i telefonie
+      // 9g. Bez JS i z zablokowanym nav.js: każda podstrona z menu osiągalna z <nav> na komputerze i telefonie
       const CELE = [...NAWIGACJA_D064.grupy.flatMap((g, i) => g.linki.map(([et, href]) => ({ et, href, grupa: i }))), { et: NAWIGACJA_D064.bezposredni[0], href: NAWIGACJA_D064.bezposredni[1], grupa: null }];
       for (const tryb of ['bez JS', 'zablokowany nav.js']) {
         for (const [w, h] of [[1280, 800], [390, 844]]) {
@@ -1744,7 +1744,7 @@ if (require.main === module) (async () => {
             wyniki.push({ et: c.et, ok: !navJs && wOknie && new URL(page.url()).pathname === c.href });
           }
           const zle = wyniki.filter((x) => !x.ok).map((x) => x.et);
-          check(`nawigacja ${tryb} (${w}×${h}): wszystkie 13 podstron klikalne z <nav>, odnośniki w oknie`, zle.length === 0, zle.join(' | '));
+          check(`nawigacja ${tryb} (${w}×${h}): wszystkie podstrony z menu (${CELE.length}) klikalne z <nav>, odnośniki w oknie`, zle.length === 0, zle.join(' | '));
           await context.close();
         }
       }
