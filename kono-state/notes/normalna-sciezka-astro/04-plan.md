@@ -4,8 +4,10 @@ Stan: **propozycja do akceptacji**. Nic z tego nie jest wykonane. Każdy krok = 
 `agent/…`, merge tylko właściciel, pełny CI na Linuksie przed merge. Wycofanie każdego kroku: `git revert`
 commita merge (pliki usunięte wracają z historii; kontrakt da się odtworzyć `node tools/update-contract.cjs`).
 
-Założenia z pytań w wątku (odpowiedzi domyślne, do potwierdzenia): podgląd PR — tak, osobno; strona główna —
-chronimy wygląd zrzutami, tekst w tabeli; drobne zmiany bez osobnego planu; rejestr tylko biznesowy.
+Odpowiedzi właściciela na pytania 1–4 (05.12.2026 22:58 czasu lokalnego: „Tak wszystkie domyślne”): podgląd PR —
+tak, osobno, po zgodzie na serwer; strona główna — wygląd chronią zrzuty (blokują), tekst tylko w tabeli; drobne
+zmiany bez osobnego planu; rejestr tylko decyzje biznesowe, każda zmiana statusu do zatwierdzenia osobno.
+Akceptacja wykonania kroków 1–6: zadana osobno na karcie w wątku, do czasu odpowiedzi kod i rejestr bez zmian.
 
 ## Cel końcowy (jak ma wyglądać praca po planie)
 
