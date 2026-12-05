@@ -9,7 +9,7 @@ updated: 2026-12-05
 branch: claude/project-thread-nzw6e7
 base: main (079b4ef)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/149
-sha: 9fb8a7c
+sha: 1547298 (treść)
 ---
 
 # T-20261204-013-F — wpisy Finanse (fala 1, karta 013)
