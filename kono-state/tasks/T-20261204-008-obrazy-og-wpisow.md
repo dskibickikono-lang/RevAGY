@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-008-obrazy-1796483662
 base: main (60fbbc2)
-pr: (uzupełniane po otwarciu)
-sha: (uzupełniane po commicie)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/144
+sha: 3f5e4bd (zmiany), 14dec59 (karty)
 ---
 
 # T-20261204-008 — Obrazy udostępnienia wpisów
