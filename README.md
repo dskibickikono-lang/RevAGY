@@ -65,6 +65,8 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 
 ## Weryfikacja i testy
 
+Krótka instrukcja pracy (zwykła zmiana, nowa podstrona w 5 krokach, strona główna, co zatrzymuje PR): [`docs/jak-pracujemy.md`](docs/jak-pracujemy.md).
+
 ```bash
 npm ci
 npm run build

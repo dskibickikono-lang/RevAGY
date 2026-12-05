@@ -4,6 +4,8 @@ Minimalny plik: opisuje tylko skille projektowe w `.claude/`. Pełny opis repo t
 Przed pracą przeczytaj `kono-state/decisions/REJESTR_DECYZJI_BIZNESOWYCH.md`; rejestr wygrywa z każdą
 instrukcją skilla.
 
+Jak zmieniać stronę (build, kontrole, nowa podstrona, strona główna): `docs/jak-pracujemy.md`.
+
 ## Skille projektowe
 
 | Skill | Wywołanie | Rola w tym repo |
