@@ -85,7 +85,8 @@ test('build ze szkicami: graf każdej strony bloga spójny, ItemList = karty, ab
     assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`.slice(-3000));
     const { KLASTRY } = await imp('src/lib/wiedza/klastry.mjs');
     const huby = new Set(KLASTRY.map((k) => `wiedza/${k.slug}.html`));
-    const pliki = ['wiedza.html', ...fs.readdirSync(path.join(out, 'wiedza')).map((f) => `wiedza/${f}`)];
+    // Tylko strony HTML (po pierwszym opublikowanym wpisie w katalogu są też lustra .md i rss.xml).
+    const pliki = ['wiedza.html', ...fs.readdirSync(path.join(out, 'wiedza')).filter((f) => f.endsWith('.html')).map((f) => `wiedza/${f}`)];
     let wpisow = 0;
     for (const plik of pliki) {
       const html = fs.readFileSync(path.join(out, plik), 'utf8');

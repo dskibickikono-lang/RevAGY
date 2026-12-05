@@ -40,3 +40,13 @@ Dla kart treści (013): wpis + obraz w jednym PR (`npm run render:obrazy-wiedzy 
 - CI „Kadr albo film ze sceny” (render-media.yml) próbowało renderować `og-wpis` jako kadr podstrony
   („scena nie wystawia window.render(t)”). Poprawka: `tools/media-plan.cjs` pomija wszystkie sceny `og-*`
   (jak wcześniej `og-image`), test w `tools/tests/film.test.cjs` 12/12; plan dla zmiany `og-wpis.html` jest pusty.
+  `tools/media-plan.cjs` przypisany integratorowi (właściciel narzędzi wspólnych, decyzja koordynatora 05.12.2026).
+- Po scaleniu #141 i #143 (merge main do gałęzi) w tym PR także:
+  - walidator dopuszcza `assets/img/wiedza/<slug>.jpg` i sprawdza: JPEG do 150 kB, tylko dla wpisu z mapy witryny,
+    `og:image` wpisu wskazuje ten plik (test `validate-dist-blog` 9/9);
+  - `nawigacja.test.cjs`, `szkielet-bloga.test.cjs` i `wiedza-schema.test.cjs` działają po pierwszym opublikowanym
+    wpisie (strony bloga wzorcem, noindex ze stanu kolekcji, tylko pliki `.html` z `wiedza/`).
+- Wyniki po tych zmianach (Linux): produkcyjny `dist/` bajtowo identyczny z main 2a29f13; `check:dist` 6/6
+  (296 testów, 1 pominięty: scena bez Chromium). Próba: 3 szkice na `szkic: false` + `render-images --wiedza`
+  (bez commita): `validate-dist` OK (119 plików), `check:dist` 6/6.
+- Karta T-20261205-001 → zmergowane (2a29f13).
