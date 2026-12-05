@@ -7,9 +7,9 @@ status: w-przegladzie
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-c27jp1
-base: main (7e0f227, ze szkieletem bloga z PR #138)
+base: main (a8207ad, scalone przez merge)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/140
-sha: 446959e (kod), HEAD 17df4fa
+sha: e30543f (poprawki po przeglądzie), 446959e (kod)
 ---
 
 # T-20261204-007 — mapa strony, RSS, llms* i pliki dla agentów
@@ -33,10 +33,13 @@ sekcje 4 i 7 (#108). Pliki na wyłączność: `integrations/sitemap.mjs`, `integ
   jak listing `[wiedza].astro`, bo zwykły `rss.xml.ts` tworzyłby plik także przy samych szkicach.
 - `integrations/llms-txt.mjs`: sekcja „Wiedza” w `llms.txt` (z wierszem RSS), lustra `.md` stron z `/wiedza/`.
 - `integrations/agentic-web.mjs` (#108): lista wpisów z JSON-LD zbudowanych stron (tytuł, opis, adres, klaster, daty, lustro),
-  pole `wiedza` w `offerings.json`, umiejętność „wiedza” w karcie agenta, RSS w manifeście MCP i OpenAPI, ścieżka
+  pole `wiedza` w `offerings.json` (data wpisu w polu `dataPublikacji`), umiejętność „wiedza” w karcie agenta, RSS w manifeście MCP i OpenAPI, ścieżka
   `/wiedza/{strona}.html.md`; kontrola cytatów tylko na `<main>`. Bez wpisów pliki bez zmian.
-- Testy (Linux, kontener, 05.12.2026): build produkcyjny → `dist/` bajtowo identyczny z `main` (`diff -r`, w tym `index.html`);
-  `test:tools` 281/281; `check:dist` 6/6 OK. Smoke nie uruchamiany: `dist/` identyczny z `main`, więc wynik się nie zmienia.
+- Przegląd @ e67f4f0: CHANGES (pole `opublikowano` i „Kanał RSS 2.0.” jako liczby bez rejestru w check-tresc).
+  Poprawka e30543f: `dataPublikacji`, „Kanał RSS.”, test `agentic-wiedza` przepuszcza pliki z wpisami przez `sprawdzJsonTresc`
+  (sprawdzone, że wykrywa „2.0”).
+- Testy (Linux, kontener, 05.12.2026, po e30543f na main a8207ad): build produkcyjny → `dist/` bajtowo identyczny z `main`
+  (`diff -r`, w tym `index.html`); `test:tools` 282/282; `check:dist` 6/6 OK; próba z opublikowanymi szkicami: `check-tresc` kod 0. Smoke nie uruchamiany: `dist/` identyczny z `main`, więc wynik się nie zmienia.
   Próba z 3 szkicami przestawionymi na `szkic: false` (kopia robocza, bez commita): mapa 21 adresów, RSS 3 wpisy,
   `offerings.json` 3 wpisy, OpenAPI z `/wiedza/rss.xml`.
 
