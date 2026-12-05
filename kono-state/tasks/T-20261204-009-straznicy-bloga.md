@@ -3,11 +3,11 @@ id: T-20261204-009
 title: Strażnicy bloga /wiedza/ — testy i kontrole treści gotowych szablonów
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-afmrej (po merge PR #142, karta 010)
-base: main po PR #142
+base: main (1c8415b, po PR #142)
 pr: —
 sha: —
 ---
@@ -42,3 +42,11 @@ Trzy poprawne opublikowane wpisy kontrolne (lokalnie, poza commitem): `check-tre
 strony bloga OK. Ten sam wpis zepsuty (`# ` w treści, „HubSpot”, „37%”, odnośnik względny i `http://`, `?temat=`,
 „1 990 zł netto” w „W skrócie”, „[Tekst makiety]”) → kod 1, 12 błędów (`/mnt/project-files/blog-009/dowod-zepsuty-wpis.txt`).
 Build ze szkicami (`REVAGY_SZKICE=1`) → kod 1: „strona szkicu w dist/”.
+
+## Testy (Linux, kontener chmurowy, Node 22.23.5, main 1c8415b + ta karta)
+
+- `npm run build` (klucz Turnstile z migawki): 17 stron; `npm run check:dist`: 6/6; `npm run test:tools`: 308/308, 0 pominiętych.
+- `wiedza-kontrole.test.cjs`: 10/10; bez `dist/` lokalnie 1 pominięty, z `CI=true` ten sam test kończy się błędem (#100).
+- Dowód powtórzony na main 1c8415b (z łatką podpięcia 010): poprawne wpisy kod 0, zepsuty wpis kod 1, te same 12 błędów.
+- Uwaga: dopóki szablon nie ładuje `wiedza.css` (łatka integratora), pierwszy opublikowany wpis zatrzyma `check:dist`
+  błędem „brak stylu bloga” — to zamierzone.
