@@ -3,13 +3,13 @@ id: T-20261204-005
 title: Szkielet bloga /wiedza/ — fundament (PR 1a) i szablony (PR 1b)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (ae7b2b1, 7e0f227)
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-yl0mk0
 base: main (d02fa4a)
-pr: https://github.com/dskibickikono-lang/RevAGY/pull/134 (PR 1a), https://github.com/dskibickikono-lang/RevAGY/pull/136 (PR 1b, gałąź claude/project-thread-yl0mk0-1b, zgoda właściciela 05.12)
-sha: 8a19006 (PR 1a, zmergowany 05.12 jako ae7b2b1), 2e1e423 (PR 1b)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/134 (PR 1a), https://github.com/dskibickikono-lang/RevAGY/pull/136 (PR 1b do gałęzi wątku), https://github.com/dskibickikono-lang/RevAGY/pull/138 (PR 1b do main)
+sha: ae7b2b1 (PR 1a, merge 05.12), 7e0f227 (PR 1b, merge #138 05.12)
 ---
 
 # T-20261204-005 — Szkielet bloga /wiedza/

@@ -27,6 +27,7 @@ const wyrozniony = blog.wpisy.find((w) => w.data.filar) || blog.wpisy[0];
   okruszek="Wiedza"
   typ="CollectionPage"
   aktualizacja={blog.aktualizacja}
+  lista={blog.wpisy.map((w) => ({ nazwa: w.data.tytul, href: adresWpisu(w.id) }))}
   robots={blog.indeksowany ? undefined : 'noindex'}
 >
 <main id="start">
