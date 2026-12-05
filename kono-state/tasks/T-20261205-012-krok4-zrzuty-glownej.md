@@ -8,7 +8,7 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-4-zrzuty-glownej
 base: agent/normalna-3-kontrakt-bez-sum (PR #161)
-pr:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/162
 sha:
 ---
 
