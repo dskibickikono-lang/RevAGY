@@ -21,6 +21,10 @@
       "sha256": "9585360db07a4a9f8e923eb36348910cdeb9edfb3beceb406b09a1d833717037",
       "size": 70489
     },
+    "assets/css/wiedza.css": {
+      "sha256": "2939866581bade1e46e3838a325c47ef83ab4aae62592ec6ffefa946f0c75ae8",
+      "size": 8445
+    },
     "assets/fonts/LICENSE-instrument-sans.txt": {
       "sha256": "c27a3c53c3beed7f5c26853afa15991478ff7145d3754a36b0382f84e10c0d03",
       "size": 4538
