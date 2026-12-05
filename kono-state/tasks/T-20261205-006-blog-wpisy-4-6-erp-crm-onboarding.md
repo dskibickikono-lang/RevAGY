@@ -1,5 +1,5 @@
 ---
-id: T-20261205-003
+id: T-20261205-006
 title: Blog /wiedza/ — wpisy fali 1 nr 4–6 (zamówienia do ERP, lead w CRM, onboarding) — wątek treści 2 karty 013
 channel: pm-local
 requested_by: owner
@@ -13,7 +13,7 @@ sha: f468086
 parent: T-20261204-013
 ---
 
-# T-20261205-003 — wpisy 4–6 fali 1
+# T-20261205-006 — wpisy 4–6 fali 1
 
 Etap 4 programu bloga (karta 013, plan 002 sekcja 12). Trzy wpisy w trzech klastrach, jeden PR od main (wyjątek
 od „1 PR na wpis” uzgodniony z koordynatorem: `powiazane` wymaga opublikowanych wpisów, a na main nie ma jeszcze
