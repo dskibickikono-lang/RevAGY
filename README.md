@@ -76,6 +76,17 @@ npm run test:deploy                          # izolowane testy deploy/wydanie.sh
 
 `check:dist` woła `tools/check-all.cjs`, który uruchamia po kolei walidator, `compare-home.cjs`, `check-podstrony-css.cjs`, `check-tresc.cjs` i testy narzędzi; zbudowany `index.html` musi być bajtowo równy migawce `tools/baseline/index.html`, a zamierzoną zmianę strony zapisuje się w kontrakcie i migawce poleceniem `node tools/update-contract.cjs <dist> --snapshot`.
 
+Procedura zmiany strony głównej (#98, #99):
+1. Build z `PUBLIC_TURNSTILE_SITEKEY` (klucz z `data-sitekey` migawki), potem `node tools/update-contract.cjs dist --snapshot`.
+2. `REVAGY_BAZA_REF=origin/main node tools/compare-home.cjs --dist=dist` pokazuje różnice migawki względem `main`; każdą opisz
+   w `tools/etapy/zmiana-strony-glownej.json` (sekcje `teksty`, `atrybuty`, `dodane`, `usuniete`, `przeniesione`; wpisy
+   `dodane`/`usuniete`/`przeniesione` muszą mieć `znacznik` i co najmniej jedno z `klasa`, `href`, `tekst`).
+3. Parametr `?v=<skrót>` w adresach nie jest zmianą (skrót sprawdza `validate-dist`), więc samą zmianę `nav.js` czy `styles.css`
+   pokrywa nowa migawka, bez wpisu na liście.
+4. Bazą jest w PR migawka z gałęzi docelowej, a na push do `main` poprzedni HEAD `main` (CI ustawia `REVAGY_BAZA_REF`).
+   Nie ma ręcznie utrzymywanej kopii bazy. Lista z poprzedniego etapu przy migawce równej bazie daje tylko ostrzeżenie;
+   czyści się ją przy najbliższej zmianie strony głównej.
+
 `npm run test:lighthouse` (`tools/lighthouse.cjs`) mierzy Lighthouse'em podstrony z `tools/lighthouse.json` (wydajność, dostępność, SEO; telefon, symulowane łącze, mediana z kilku przebiegów) i kończy się błędem, gdy mediana którejś kategorii spadnie poniżej progu z tego pliku. Mierzy zbudowany `dist/` podawany lokalnie pod nazwą hosta produkcji (pole `host`; TLS z certyfikatem samopodpisanym z `openssl`, gzip), żeby adres kanoniczny zgadzał się z badanym adresem. To nie jest pomiar produkcji. Wymaga Chrome (`CHROME_PATH`) i pobiera Lighthouse przez `npx`, dlatego uruchamia się go w CI, a nie na VPS. Raporty HTML i JSON przebiegów oraz `wynik.md` zapisuje w katalogu `--wyniki=<katalog>`.
 
 Dodatkowe tryby `tools/smoke-test.cjs`:

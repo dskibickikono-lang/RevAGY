@@ -31,6 +31,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # #98: na push do main bazą porównań (strona główna, kontrakt filmów, geometria w teście dymnym) jest
+      # poprzedni HEAD main, a nie ręcznie utrzymywany plik. W PR bazę daje GITHUB_BASE_REF (tools/lib/baza.cjs).
+      # Nie da się pobrać wskazanej bazy: błąd joba (fail-closed, T-03).
+      - name: Baza porównań (push do main)
+        if: github.event_name == 'push'
+        env:
+          PRZED: ${{ github.event.before }}
+        run: |
+          set -eu
+          if [ -z "$PRZED" ] || [ "$PRZED" = "0000000000000000000000000000000000000000" ]; then
+            echo "Brak poprzedniego commitu gałęzi: porównanie tylko z migawką."
+            exit 0
+          fi
+          git fetch --no-tags --depth=1 origin "$PRZED"
+          echo "REVAGY_BAZA_REF=$PRZED" >> "$GITHUB_ENV"
+          echo "Baza porównań: $PRZED (poprzedni HEAD main)"
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc

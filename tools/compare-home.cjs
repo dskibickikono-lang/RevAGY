@@ -9,7 +9,10 @@
       a każdy wpis musi zostać zużyty dokładnie `razy` razy.
    3. Lista zmian trafia na wyjście, a przy --raport albo GITHUB_STEP_SUMMARY także do tabeli w Markdownie.
    Wskazana baza (REVAGY_BAZA_PLIK, REVAGY_BAZA_REF, GITHUB_BASE_REF), której nie da się wczytać, to błąd
-   z kodem 1, bez cichego użycia tools/baseline/index.baza.html (T-03, tools/lib/baza.cjs).
+   z kodem 1 (T-03, tools/lib/baza.cjs). Baza: migawka z gałęzi docelowej PR albo z poprzedniego HEAD main (#98).
+   Porównanie pomija parametr ?v=<skrót> w adresach (#99): zgodność skrótu z treścią pliku sprawdza validate-dist,
+   a bajtowa migawka i tak się zmienia, więc lista zmian nie musi opisywać nowych skrótów.
+   Gdy baza jest równa migawce, a lista zmian nie jest pusta: ostrzeżenie (lista z poprzedniego etapu do wyczyszczenia).
    Kody: 0 zgodnie, 1 różnica spoza listy / niezużyty wpis / migawka różna od builda / niedostępna baza,
    2 zły sposób wywołania. */
 'use strict';
@@ -69,12 +72,14 @@ function main(argv = process.argv.slice(2), env = process.env, repoRoot = path.j
     return 1;
   }
   if (!baza) {
-    console.log('compare-home: brak bazy do porównania (REVAGY_BAZA_PLIK, REVAGY_BAZA_REF / GITHUB_BASE_REF, tools/baseline/index.baza.html) — sprawdzona tylko migawka.');
+    console.log('compare-home: brak bazy do porównania (REVAGY_BAZA_PLIK, REVAGY_BAZA_REF / GITHUB_BASE_REF) — sprawdzona tylko migawka. Lokalnie: REVAGY_BAZA_REF=origin/main.');
     return kod;
   }
   const migawkaHtml = migawka.toString('utf8');
   if (baza.html === migawkaHtml) {
     console.log(`OK: migawka jest identyczna z bazą (${baza.zrodlo}); lista zmian nie jest potrzebna.`);
+    const wpisy = liczWpisy(path.join(repoRoot, LISTA));
+    if (wpisy) console.log(`OSTRZEŻENIE: ${LISTA} ma ${wpisy} wpis(ów), a migawka nie różni się od bazy — to lista poprzedniego etapu; wyczyść ją przy najbliższej zmianie strony głównej.`);
     zapiszRaport(raportMarkdown({ zmiany: [], problemy: [], zrodlo: baza.zrodlo }), raportArg, env);
     return kod;
   }
@@ -104,6 +109,14 @@ function main(argv = process.argv.slice(2), env = process.env, repoRoot = path.j
   }
   console.log('OK: wszystkie zmiany strony głównej są na liście i każdy wpis został zużyty.');
   return kod;
+}
+
+/** Liczba wpisów listy zmian (0 przy braku pliku albo błędnym JSON — tym zajmuje się ścieżka z różnicą). */
+function liczWpisy(plik) {
+  try {
+    const sg = JSON.parse(fs.readFileSync(plik, 'utf8'))['strona-glowna'] || {};
+    return ['teksty', 'atrybuty', 'dodane', 'usuniete', 'przeniesione'].reduce((n, s) => n + (Array.isArray(sg[s]) ? sg[s].length : 0), 0);
+  } catch { return 0; }
 }
 
 function zapiszRaport(tresc, raportArg, env) {

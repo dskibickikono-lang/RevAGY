@@ -4,8 +4,10 @@
    1. plik ze zmiennej REVAGY_BAZA_PLIK,
    2. `git show <ref>:tools/baseline/index.html`, gdzie ref to REVAGY_BAZA_REF albo origin/$GITHUB_BASE_REF
       (w CI z GITHUB_BASE_REF najpierw `git fetch --no-tags --depth=1 origin $GITHUB_BASE_REF`),
-   3. plik tools/baseline/index.baza.html.
-   Brak każdego z nich: null.
+   Brak obu: null (porównanie z bazą pominięte, sprawdzana tylko migawka).
+   #98: nie ma już ręcznie utrzymywanego pliku tools/baseline/index.baza.html. W PR bazą jest migawka z gałęzi
+   docelowej (GITHUB_BASE_REF), a na push do main poprzedni HEAD main: .github/workflows/ci.yml ustawia
+   REVAGY_BAZA_REF=${{ github.event.before }}. Lokalnie: REVAGY_BAZA_REF=origin/main npm run check:dist.
    Fail-closed (T-03): gdy wskazano źródło 1 albo 2 (niepusta zmienna), a nie da się go wczytać (brak pliku,
    błąd git fetch, brak migawki w refie), funkcja rzuca błąd. Nie ma cichego przejścia do pliku lokalnego,
    bo wtedy PR mógłby przejść porównanie ze starą bazą. */
@@ -15,7 +17,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const MIGAWKA = 'tools/baseline/index.html';
-const BAZA_LOKALNA = 'tools/baseline/index.baza.html';
 
 function git(repoRoot, args) {
   return execFileSync('git', ['-C', repoRoot, ...args], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
@@ -66,9 +67,7 @@ function wczytajBaze({ repoRoot, env = process.env, log = () => {} } = {}) {
     return { html, zrodlo: `git ${wskazanie.ref}:${MIGAWKA}` };
   }
 
-  const lokalna = path.join(repoRoot, BAZA_LOKALNA);
-  if (fs.existsSync(lokalna)) return { html: fs.readFileSync(lokalna, 'utf8'), zrodlo: `plik ${BAZA_LOKALNA}` };
   return null;
 }
 
-module.exports = { wczytajBaze, refBazy, plikZRefa, MIGAWKA, BAZA_LOKALNA };
+module.exports = { wczytajBaze, refBazy, plikZRefa, MIGAWKA };
