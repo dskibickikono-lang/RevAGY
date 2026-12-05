@@ -15,6 +15,9 @@
    jej sekcja w llms-full.txt (ten sam tryb co strona) oraz pliki JSON dla agentów (PLIKI_JSON). Brak pliku to błąd.
    --tylko-podstrony pomija stałe profile i pliki maszynowe, --tylko-strony tylko pliki maszynowe
    (testy na niepełnych katalogach).
+   Blog /wiedza/ (karta T-20261204-009, tools/lib/wiedza-kontrole.cjs): źródła Markdown z --wiedza=<katalog>
+   (domyślnie src/content/wiedza) i strony wiedza.html, wiedza/*.html z dist/. Działa w trybie pełnym (bez --tylko-*)
+   i z --tylko-wiedza (same kontrole bloga). Strona szkicu w dist/ to błąd.
    Pusta lista podstron bez stałych profili: kod 0. Błąd: kod 1. Zły sposób wywołania: kod 2. */
 'use strict';
 
@@ -33,6 +36,14 @@ const PROFILE_STALE = [
   { plik: 'polityka-prywatnosci.html', tryb: 'dokument-prawny' },
 ];
 const { wczytajPodstrony } = require('./lib/dane.cjs');
+const { sprawdzWiedze } = require('./lib/wiedza-kontrole.cjs');
+
+// Wartości oferty (src/data/oferta.mjs, ESM bez zależności) do kontroli ramki „W skrócie” (#107).
+function wczytajOferte(root) {
+  const p = path.join(root, 'src', 'data', 'oferta.mjs');
+  if (!fs.existsSync(p)) return {};
+  return require(p).OFERTA || {};
+}
 
 function czytajJson(p, opis) {
   if (!fs.existsSync(p)) throw new Error(`brak pliku ${opis}: ${p}`);
@@ -54,9 +65,10 @@ function main(argv = process.argv.slice(2)) {
   const bledyRejestru = [];
   const ostrzezenia = [];
   try {
-    strony = wczytajPodstrony(opt('podstrony', path.join(tools, 'podstrony.json'))).map((s) => ({ ...s, tryb: 'podstrona' }));
-    if (!argv.includes('--tylko-podstrony')) strony.push(...PROFILE_STALE);
-    if (!strony.length) {
+    const tylkoWiedza = argv.includes('--tylko-wiedza');
+    strony = tylkoWiedza ? [] : wczytajPodstrony(opt('podstrony', path.join(tools, 'podstrony.json'))).map((s) => ({ ...s, tryb: 'podstrona' }));
+    if (!argv.includes('--tylko-podstrony') && !tylkoWiedza) strony.push(...PROFILE_STALE);
+    if (!strony.length && !tylkoWiedza) {
       console.log('check-tresc: lista podstron w tools/podstrony.json jest pusta — nie ma czego sprawdzać.');
       return 0;
     }
@@ -85,7 +97,7 @@ function main(argv = process.argv.slice(2)) {
     bledy.push(...wynik.map((b) => `${s.plik}: ${b}`));
   }
   // Pliki maszynowe (T-048)
-  if (!argv.includes('--tylko-podstrony') && !argv.includes('--tylko-strony')) {
+  if (!argv.includes('--tylko-podstrony') && !argv.includes('--tylko-strony') && !argv.includes('--tylko-wiedza')) {
     const fullPath = path.join(dist, 'llms-full.txt');
     const sekcje = new Map();
     if (fs.existsSync(fullPath)) {
@@ -117,6 +129,17 @@ function main(argv = process.argv.slice(2)) {
       const w = sprawdzJsonTresc({ dane, nazwy, frazy, rejestr });
       if (!w.length) console.log(`OK: ${rel}`);
       bledy.push(...w.map((b) => `${rel}: ${b}`));
+    }
+  }
+
+  // Blog /wiedza/ (T-20261204-009): źródła i strony z dist/.
+  if (!argv.includes('--tylko-podstrony') && !argv.includes('--tylko-strony')) {
+    try {
+      const w = sprawdzWiedze({ dist, zrodla: opt('wiedza', path.join(tools, '..', 'src', 'content', 'wiedza')), oferta: wczytajOferte(path.join(tools, '..')), nazwy, frazy, rejestr });
+      for (const o of w.ok) console.log(`OK: ${o}`);
+      bledy.push(...w.bledy);
+    } catch (e) {
+      bledy.push(`wiedza: ${e.message}`);
     }
   }
 
