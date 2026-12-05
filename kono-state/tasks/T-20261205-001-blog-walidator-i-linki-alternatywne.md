@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-007-integracja-1796482434
 base: main (25a1266)
-pr: (uzupełniane po otwarciu)
-sha: (uzupełniane po commicie)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/143
+sha: f22cf16
 ---
 
 # T-20261205-001 — walidator wydania i odnośniki alternatywne bloga
