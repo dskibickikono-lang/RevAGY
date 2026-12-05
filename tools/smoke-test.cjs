@@ -962,7 +962,7 @@ if (require.main === module) (async () => {
     /* ---------- 6. Geometria strony głównej względem bazy (tylko --serve) ---------- */
     if (harness && baza) {
       let pominiete = [];
-      try { pominiete = wczytajGeometrie(repoRoot); } catch (e) { check('geometria: plik etapu czytelny', false, e.message); }
+      try { pominiete = wczytajGeometrie(repoRoot); } catch (e) { check('geometria: plik wyjątków geometrii czytelny', false, e.message); }
       for (const { viewport, extra } of PODGLADY) {
         const pomiar = async (adres) => {
           const { context, page } = await newPage(browser, viewport, { ...extra, reducedMotion: 'reduce' }, { enforceIsolation });

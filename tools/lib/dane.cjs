@@ -1,5 +1,5 @@
 'use strict';
-/* Wspólne pliki danych narzędzi: rejestr podstron i plik etapu dla strony głównej. */
+/* Wspólne pliki danych narzędzi: rejestr podstron i wyjątki geometrii strony głównej. */
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -28,17 +28,20 @@ function wczytajPodstrony(plikJson) {
   return d.strony;
 }
 
-/** Sekcje strony głównej, których wysokość może się zmienić w tym etapie:
-    geometria.sekcje = [{ selektor, opis }] (opis: jedno zdanie uzasadnienia). Zwraca same selektory. */
+/** Sekcje strony głównej, których wysokość może się zmienić w bieżącym PR (tools/etapy/geometria-glownej.json):
+    sekcje = [{ selektor, opis }] (opis: jedno zdanie uzasadnienia). Zwraca same selektory. Wpis dodaje PR, który
+    świadomie zmienia wysokość sekcji; po merge można go usunąć (baza to wtedy nowa wersja). */
+const GEOMETRIA = 'tools/etapy/geometria-glownej.json';
+
 function wczytajGeometrie(repoRoot) {
-  const p = path.join(repoRoot, 'tools/etapy/zmiana-strony-glownej.json');
+  const p = path.join(repoRoot, GEOMETRIA);
   if (!fs.existsSync(p)) return [];
   const d = JSON.parse(fs.readFileSync(p, 'utf8'));
-  const s = d && d.geometria && d.geometria.sekcje;
+  const s = d && d.sekcje;
   if (s === undefined) return [];
   const ok = (x) => x && typeof x === 'object' && typeof x.selektor === 'string' && x.selektor.trim() && typeof x.opis === 'string' && x.opis.trim();
-  if (!Array.isArray(s) || !s.every(ok)) throw new Error(`${p}: "geometria.sekcje" musi być tablicą obiektów { "selektor": "…", "opis": "…" } z niepustymi polami`);
+  if (!Array.isArray(s) || !s.every(ok)) throw new Error(`${p}: "sekcje" musi być tablicą obiektów { "selektor": "…", "opis": "…" } z niepustymi polami`);
   return s.map((x) => x.selektor);
 }
 
-module.exports = { wczytajPodstrony, wczytajGeometrie };
+module.exports = { wczytajPodstrony, wczytajGeometrie, GEOMETRIA };

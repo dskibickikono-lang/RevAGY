@@ -85,18 +85,18 @@ test('podstrony.json: format i błędy', () => {
   }
 });
 
-test('plik etapu: geometria.sekcje', () => {
+test('plik geometrii: sekcje', () => {
   const repo = tmp();
   assert.deepEqual(wczytajGeometrie(repo), []);
-  zapisz(repo, 'tools/etapy/zmiana-strony-glownej.json', { etap: '0', geometria: { sekcje: [{ selektor: '#faq', opis: 'Dłuższe odpowiedzi.' }, { selektor: 'header', opis: 'Dłuższy przycisk.' }] } });
+  zapisz(repo, 'tools/etapy/geometria-glownej.json', { sekcje: [{ selektor: '#faq', opis: 'Dłuższe odpowiedzi.' }, { selektor: 'header', opis: 'Dłuższy przycisk.' }] });
   assert.deepEqual(wczytajGeometrie(repo), ['#faq', 'header']);
   for (const zle of ['#faq', ['#faq'], [{ selektor: '#faq' }], [{ selektor: '', opis: 'x' }], [{ selektor: '#faq', opis: ' ' }]]) {
-    zapisz(repo, 'tools/etapy/zmiana-strony-glownej.json', { geometria: { sekcje: zle } });
+    zapisz(repo, 'tools/etapy/geometria-glownej.json', { sekcje: zle });
     assert.throws(() => wczytajGeometrie(repo), undefined, JSON.stringify(zle));
   }
 });
 
-test('plik etapu w repozytorium: geometria.sekcje to klucze pomiaru testu dymnego dla migawki', () => {
+test('plik geometrii w repozytorium: sekcje to klucze pomiaru testu dymnego dla migawki', () => {
   const repo = path.join(__dirname, '..', '..');
   const sekcje = wczytajGeometrie(repo);
   const fs = require('node:fs');
