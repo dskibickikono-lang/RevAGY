@@ -2,7 +2,8 @@
 /* Szkielet bloga /wiedza/ (T-20261204-005, PR 1b).
    1. Reguły kolekcji (src/lib/wiedza/kolekcja.mjs) i klastry (src/lib/wiedza/klastry.mjs) na danych testowych.
    2. Build ze szkicami (REVAGY_SZKICE=1, osobny katalog tymczasowy): listing, huby, wpisy i strona o redakcji powstają,
-      wszystkie z noindex (same szkice), okruszki 2–4-poziomowe 1:1 z BreadcrumbList, adresy od /, jeden blok JSON-LD.
+      noindex tam, gdzie wynika ze stanu kolekcji (szkic; listing i redakcja bez opublikowanych wpisów; hub poniżej
+      progu), okruszki 2–4-poziomowe 1:1 z BreadcrumbList, adresy od /, jeden blok JSON-LD.
    3. Produkcyjny dist/ (jeśli zbudowany): żadnej strony /wiedza* i żadnego szkicu, dopóki wszystkie wpisy są szkicami.
    Kontrole szczegółowe treści i wyglądu (strażnicy) dokłada karta 009. */
 const test = require('node:test');
@@ -120,13 +121,37 @@ function zbudujPodglad() {
   return podglad;
 }
 
-test('build ze szkicami: strony bloga z noindex, okruszki 1:1 z BreadcrumbList, adresy od /', { skip: !maAstro && 'brak node_modules/astro', timeout: 300000 }, async () => {
+// Oczekiwany noindex w podglądzie ze stanu kolekcji (te same reguły co stanBloga): działa przy samych szkicach
+// i po pierwszym opublikowanym wpisie (zgłoszenie koordynatora 05.12.2026: test nie może zakładać samych szkiców).
+function stanTresci() {
+  const katalog = path.join(ROOT, 'src', 'content', 'wiedza');
+  return fs.readdirSync(katalog).filter((f) => f.endsWith('.md')).map((f) => {
+    const txt = fs.readFileSync(path.join(katalog, f), 'utf8');
+    const naglowek = txt.slice(0, txt.indexOf('\n---', 4) + 1);
+    return {
+      plik: `wiedza/${f.replace(/\.md$/, '.html')}`,
+      szkic: /\nszkic:\s*true\s*\n/.test(naglowek),
+      klaster: ((naglowek.match(/\nklaster:\s*(\S+)/) || [])[1]) || '',
+    };
+  });
+}
+
+test('build ze szkicami: strony bloga z noindex wg stanu kolekcji, okruszki 1:1 z BreadcrumbList, adresy od /', { skip: !maAstro && 'brak node_modules/astro', timeout: 300000 }, async () => {
   const { out, status, log } = zbudujPodglad();
   try {
     assert.equal(status, 0, log.slice(-3000));
     const { KLASTRY } = await imp('src/lib/wiedza/klastry.mjs');
-    const pliki = ['wiedza.html', ...fs.readdirSync(path.join(out, 'wiedza')).map((f) => `wiedza/${f}`)].sort();
-    const wpisy = fs.readdirSync(path.join(ROOT, 'src', 'content', 'wiedza')).filter((f) => f.endsWith('.md')).map((f) => `wiedza/${f.replace(/\.md$/, '.html')}`);
+    const { PROG_HUBA } = await imp('src/lib/wiedza/kolekcja.mjs');
+    // Tylko strony HTML (po pierwszym opublikowanym wpisie w katalogu są też lustra .md i rss.xml).
+    const pliki = ['wiedza.html', ...fs.readdirSync(path.join(out, 'wiedza')).filter((f) => f.endsWith('.html')).map((f) => `wiedza/${f}`)].sort();
+    const tresc = stanTresci();
+    const wpisy = tresc.map((t) => t.plik);
+    const opublikowane = tresc.filter((t) => !t.szkic);
+    const noindex = new Set([
+      ...tresc.filter((t) => t.szkic).map((t) => t.plik),
+      ...(opublikowane.length ? [] : ['wiedza.html', 'wiedza/jak-powstaja-materialy.html']),
+      ...KLASTRY.filter((k) => opublikowane.filter((t) => t.klaster === k.slug).length < PROG_HUBA).map((k) => `wiedza/${k.slug}.html`),
+    ]);
     for (const w of wpisy) assert.ok(pliki.includes(w), `brak strony ${w}`);
     assert.ok(pliki.includes('wiedza/jak-powstaja-materialy.html'), 'brak strony o redakcji');
     const huby = pliki.filter((p) => KLASTRY.some((k) => p === `wiedza/${k.slug}.html`));
@@ -136,7 +161,8 @@ test('build ze szkicami: strony bloga z noindex, okruszki 1:1 z BreadcrumbList, 
     for (const w of wpisy) poziomy[w] = 4;
     for (const plik of pliki) {
       const html = fs.readFileSync(path.join(out, plik), 'utf8');
-      assert.match(html, /<meta name="robots" content="noindex">/, `${plik}: podgląd szkiców bez noindex`);
+      if (noindex.has(plik)) assert.match(html, /<meta name="robots" content="noindex">/, `${plik}: strona bez noindex, a powinna go mieć`);
+      else assert.doesNotMatch(html, /<meta name="robots"/, `${plik}: noindex na stronie, która powinna być indeksowana`);
       assert.match(html, new RegExp(`<link rel="canonical" href="https://revagy\\.pl/${plik.replace(/[.]/g, '\\.')}">`), `${plik}: adres kanoniczny`);
       assert.equal((html.match(/<script type="application\/ld\+json">/g) || []).length, 1, `${plik}: jeden blok JSON-LD`);
       assert.equal((html.match(/<h1\b/g) || []).length, 1, `${plik}: jeden h1`);
@@ -153,9 +179,10 @@ test('build ze szkicami: strony bloga z noindex, okruszki 1:1 z BreadcrumbList, 
     assert.match(filar, /"datePublished":"2026-12-05"/);
     const prawny = fs.readFileSync(path.join(out, 'wiedza/szkic-szablonu-integracje.html'), 'utf8');
     assert.match(prawny, /<h2 id="zrodla">Źródła<\/h2>/);
-    // Strony bloga nie trafiają do mapy witryny ani llms.txt, dopóki są noindex.
+    // W mapie witryny są dokładnie strony bloga bez noindex.
     const mapa = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8');
-    assert.doesNotMatch(mapa, /\/wiedza/);
+    const wMapie = [...mapa.matchAll(/<loc>https:\/\/revagy\.pl\/(wiedza[^<]*)<\/loc>/g)].map((m) => m[1]).sort();
+    assert.deepEqual(wMapie, pliki.filter((p) => !noindex.has(p)));
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
   }
