@@ -3,7 +3,7 @@ id: T-20261205-008
 title: Audyt kodu i plan przywrócenia normalnej ścieżki pracy nad stroną Astro
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie
 created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-sciezka-astro
@@ -34,4 +34,8 @@ rzetelny audyt kodu → plan przywrócenia normalnej ścieżki powstawania stron
 
 ## Stan
 
-- 05.12.2026: krytyk zakończony; analiza, pytania do właściciela, audyt i plan w toku.
+- 05.12.2026: krytyk zakończony (subagent, tylko odczyt). Analiza, audyt i plan zapisane.
+- Brainstorming: 4 pytania do właściciela w wątku (podgląd PR, ochrona głównej, próg zgody, rola rejestru);
+  plan zbudowany na odpowiedziach domyślnych.
+- Plan: 10 kroków (rdzeń 1–6 tylko `tools/`, CI i dokumenty), 5 decyzji właściciela D-1…D-5. Czeka na akceptację.
+- Testy: PR zmienia tylko `kono-state/`; CI pomija `kono-state/**` (uruchamia się tylko Lighthouse). Kodu nie zmieniano.
