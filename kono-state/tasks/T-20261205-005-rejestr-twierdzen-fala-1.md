@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-rejestr-fala1-1796488058
 base: main (079b4ef)
-pr: (uzupełnić)
-sha: (uzupełnić)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/151
+sha: ab95552
 ---
 
 # T-20261205-005 — rejestr twierdzeń fali 1 (część 1)
