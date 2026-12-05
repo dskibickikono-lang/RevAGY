@@ -3,13 +3,13 @@ id: T-20261204-010
 title: Style i komponenty bloga /wiedza/ według makiet (plan 003)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-afmrej
 base: main (a8207ad, po PR #138 szkielet i #139 pola oferty)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/142
-sha: 8e67442 (kod), karta w kolejnym commicie
+sha: 8d654ad (HEAD PR), merge 1c8415b
 ---
 
 # T-20261204-010 — Style i komponenty bloga
@@ -45,3 +45,7 @@ plan 004 (sekcje 4, 6, 7: #123, #107).
 - Z łatką podpięcia i szkicem pełnego wpisu (`REVAGY_SZKICE=1`): axe-core 4 (WCAG 2.x A/AA) 0 naruszeń na 4 stronach
   × 4 szerokościach; bez przewijania w poziomie; bez JS treść widoczna; `prefers-reduced-motion`: 0 animacji w `<main>`;
   tabela z klawiatury (Tab, strzałka przewija 0 → 80 px, widoczny obrys).
+
+- 05.12.2026: wpis `assets/css/wiedza.css` w `tools/dom-contract.json` za zgodą właściciela (karta decyzji), commit 8d654ad;
+  `check:dist` 6/6, `test:tools` 290/290. PR #142 zmergowany przez właściciela (1c8415b).
+- Podpięcie w `WiedzaLayout.astro` i `[strona].astro` (pliki integratora): łatka `/mnt/project-files/blog-009/lacze-integracji-010.patch`.
