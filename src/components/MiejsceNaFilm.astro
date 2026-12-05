@@ -18,9 +18,9 @@ const film = stanFilmu(nazwa);
   <div class="film" data-scale>
     {film.stan === 'film' ? (
       <>
-        <video data-autoplay data-main-video muted loop playsinline preload="none" poster={zasob(film.poster)} aria-label={film.etykieta}>
-          <source src={zasob(film.webm)} type="video/webm">
-          <source src={zasob(film.mp4)} type="video/mp4">
+        <video data-autoplay data-main-video muted loop playsinline preload="none" poster={'/' + zasob(film.poster)} aria-label={film.etykieta}>
+          <source src={'/' + zasob(film.webm)} type="video/webm">
+          <source src={'/' + zasob(film.mp4)} type="video/mp4">
         </video>
         <button class="film-toggle" type="button" data-video-toggle aria-label="Wstrzymaj film" aria-pressed="false">
           <svg class="ic-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>
@@ -28,7 +28,7 @@ const film = stanFilmu(nazwa);
         </button>
       </>
     ) : (
-      <img src={film.kadr} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} loading="lazy" decoding="async">
+      <img src={'/' + film.kadr} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} loading="lazy" decoding="async">
     )}
   </div>
 </div>

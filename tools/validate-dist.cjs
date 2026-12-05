@@ -797,11 +797,30 @@ function sprawdzLustro(rel, txt, targetDir) {
   const lustro = new URL(`${plik}.md`, 'https://revagy.pl/').href;
   if (pole('Lustro Markdown') !== lustro) errs.push(`${rel}: „- Lustro Markdown:” ${pole('Lustro Markdown')}, oczekiwano ${lustro}`);
   const link = parsed.links.find((l) => l.rel === 'alternate' && l.type === 'text/markdown');
-  if (!link || link.href !== `${plik}.md`) errs.push(`${plik}: brak <link rel="alternate" type="text/markdown" href="${plik}.md">`);
+  // Strona główna: adres względny (bajty zamrożone); pozostałe strony od / (#110).
+  const oczekiwany = plik === 'index.html' ? `${plik}.md` : `/${plik}.md`;
+  if (!link || link.href !== oczekiwany) errs.push(`${plik}: brak <link rel="alternate" type="text/markdown" href="${oczekiwany}">`);
   const { widoczne, faq } = pytaniaStrony(html);
   errs.push(...sprawdzPytaniaLlms(txt, widoczne, `${rel}`));
   if (faq.length) errs.push(...sprawdzPytaniaLlms(txt, faq, `${rel} (FAQPage)`));
   return errs;
+}
+
+// #110: na każdej stronie poza główną (bajty zamrożone, D-015) wewnętrzne href/src/poster/srcset zaczynają się od /.
+// Adres względny („kontakt.html”, „assets/…”, „./#x”) działa tylko w katalogu głównym; strona w podkatalogu
+// (np. /wiedza/…) dostałaby złe style, skrypty i odnośniki. Dozwolone: /…, #…, schemat (https:, mailto:, tel:, data:).
+const ATRYBUT_ADRESU = /\s(href|src|poster|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+const ADRES_DOZWOLONY = /^(?:\/|#|[a-z][a-z0-9+.-]*:)/i;
+function adresyWzgledne(html) {
+  const bez = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => m.slice(0, m.indexOf('>') + 1));
+  const wynik = [];
+  for (const m of bez.matchAll(ATRYBUT_ADRESU)) {
+    const attr = m[1].toLowerCase();
+    const val = (m[2] ?? m[3] ?? '').trim();
+    const adresy = attr === 'srcset' ? val.split(',').map((x) => x.trim().split(/\s+/)[0]).filter(Boolean) : [val];
+    for (const a of adresy) if (a && !ADRES_DOZWOLONY.test(a)) wynik.push({ attr, val: a });
+  }
+  return wynik;
 }
 
 const ROOT = path.join(__dirname, '..');
@@ -1033,7 +1052,7 @@ function main() {
   // Listy skryptów bez parametru wersji; oczekiwany ?v= to pierwsze 8 znaków SHA-256 pliku (src/config/zasoby.mjs).
   // wejscie.js (S-04, T-047): zapis pierwszego wejścia na stronach z BaseLayout poza stroną główną (kontakt, polityka, 404).
   // nav.js (T-053, D-064): wspólna nawigacja na wszystkich 17 stronach, zaraz po kontakt.js (gdy jest formularz).
-  const defaultPageScripts = ['assets/js/nav.js', 'assets/js/wejscie.js', 'assets/js/analytics.js', 'assets/js/clarity.js'];
+  const defaultPageScripts = ['/assets/js/nav.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
   const zWersja = (src) => {
     const entry = actualMap.get(src.replace(/^\//, ''));
     return entry ? `${src}?v=${entry.sha256.slice(0, 8)}` : src;
@@ -1062,7 +1081,9 @@ function main() {
       if (cmp.formCount !== 1) errors.push(`${pageRel}: oczekiwano jednego formularza`);
       if (!cmp.sitekeyOk) errors.push(`${pageRel}: formularz bez klucza witryny`);
       if (cmp.formHash !== contract.contactForm.htmlSha256) errors.push(`${pageRel}: formularz niezgodny z kontraktem HTML`);
-      pageScripts = [contract.contactForm.script, ...pageScripts];
+      // Strona główna zostaje przy adresie względnym (bajty zamrożone), pozostałe strony od / (#110).
+      const skryptFormularza = contract.contactForm.script.replace(/^\//, '');
+      pageScripts = [pageRel === 'index.html' ? skryptFormularza : `/${skryptFormularza}`, ...pageScripts];
     }
     if (parsed.stylesCount > 0) errors.push(`${pageRel}: zawiera wygenerowany blok <style>`);
     if (parsed.astroAttrs.length > 0) errors.push(`${pageRel}: zawiera atrybuty Astro (${parsed.astroAttrs.slice(0, 5).join(', ')})`);
@@ -1092,9 +1113,6 @@ function main() {
         const chce = actualMap.get(res.relPath).sha256.slice(0, 8);
         const ma = (/\?v=([^#]*)/.exec(ref.val) || [])[1];
         if (ma !== chce) errors.push(`${pageRel}: <${ref.tag} ${ref.attr}="${ref.val}"> ma wersję ${ma === undefined ? 'brak' : ma}, oczekiwano ?v=${chce} (skrót treści pliku)`);
-      }
-      if (pageRel === '404.html' && !res.external && !ref.val.startsWith('/')) {
-        errors.push(`404.html: <${ref.tag} ${ref.attr}="${ref.val}"> musi zaczynać się od /`);
       }
     }
 
@@ -1149,6 +1167,14 @@ function main() {
     }
   }
 
+  // #110: adresy od / na wszystkich stronach HTML w dist/ poza główną (także na stronach spoza kontraktu i w podkatalogach).
+  for (const [rel, entry] of actualMap) {
+    if (!rel.endsWith('.html') || rel === 'index.html') continue;
+    for (const w of adresyWzgledne(fs.readFileSync(entry.full, 'utf8'))) {
+      errors.push(`${rel}: ${w.attr}="${w.val}" jest adresem względnym; wewnętrzne adresy muszą zaczynać się od / (#110)`);
+    }
+  }
+
   errors.push(...checkGeneratedFiles(targetDir, generatedFiles, actualMap));
   errors.push(...sprawdzDatySitemapy(targetDir, actualMap));
   errors.push(...sprawdzGrafGlownej(targetDir, actualMap));
@@ -1180,5 +1206,5 @@ function main() {
 if (require.main === module) {
   main();
 } else {
-  module.exports = { parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File };
+  module.exports = { parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne };
 }

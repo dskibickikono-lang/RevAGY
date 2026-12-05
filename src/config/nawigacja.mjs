@@ -66,12 +66,26 @@ export function sciezkaZAdresu(adres) {
   return u.pathname;
 }
 
-// Okruszki 2-poziomowe: wspólne dla BreadcrumbList (adres) i widocznej ścieżki (href).
-export function okruszkiStrony(nazwa, adres) {
+// Okruszki: wspólne dla BreadcrumbList (adres) i widocznej ścieżki (href). Podstrony w katalogu głównym: 2 poziomy
+// (D-064). Strony w podkatalogu (blog /wiedza/, P-2 z 05.12.2026) podają poziomy pośrednie, np.
+// [{ nazwa: 'Wiedza', href: '/wiedza.html' }, { nazwa: 'Finanse', href: '/wiedza/finanse.html' }] → 3–4 poziomy.
+// Poziom pośredni ma adres od / do pliku .html w serwisie (#110).
+const SCIEZKA_POSREDNIA = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*[a-z0-9]+(?:-[a-z0-9]+)*\.html$/;
+
+export function okruszkiStrony(nazwa, adres, posrednie = []) {
   if (typeof nazwa !== 'string' || !nazwa.trim()) throw new Error('nawigacja: okruszek wymaga nazwy strony.');
+  if (!Array.isArray(posrednie)) throw new Error('nawigacja: poziomy pośrednie okruszków muszą być listą.');
   const sciezka = sciezkaZAdresu(adres);
+  const srodek = posrednie.map((p, i) => {
+    if (!p || typeof p.nazwa !== 'string' || !p.nazwa.trim() || typeof p.href !== 'string' || !SCIEZKA_POSREDNIA.test(p.href)) {
+      throw new Error(`nawigacja: poziom pośredni ${i + 1} musi mieć postać { nazwa: '…', href: '/plik.html' } (jest: ${JSON.stringify(p)}).`);
+    }
+    if (p.href === sciezka) throw new Error(`nawigacja: poziom pośredni ${p.href} jest bieżącą stroną.`);
+    return { nazwa: p.nazwa, adres: new URL(p.href, MARKA.url).href, href: p.href };
+  });
   return [
     { nazwa: 'Strona główna', adres: MARKA.url, href: '/' },
+    ...srodek,
     { nazwa, adres, href: sciezka },
   ];
 }

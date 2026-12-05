@@ -3,13 +3,13 @@ id: T-20261204-004
 title: Plan budowy wieloetapowej bloga
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-04
 updated: 2026-12-05
 branch: claude/project-thread-7ozn64
 base: main (f27e012)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/133
-sha: 2c4650a (plany, makiety, karty); karta zaktualizowana w kolejnym commicie
+sha: 2c4650a (plany, makiety, karty), 4c42103 (odpowiedzi właściciela); merge PR #133: d02fa4a (05.12.2026)
 ---
 
 # T-20261204-004 — Plan budowy wieloetapowej bloga

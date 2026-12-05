@@ -2,7 +2,7 @@
 // Microsoft Clarity (T-022): jeden znacznik dla BaseLayout i PodstronaLayout.
 // Sam plik public/assets/js/clarity.js ładuje tag clarity.ms dopiero po zgodzie analitycznej w banerze.
 interface Props {
-  // Prefiks ścieżki: '' dla stron w korzeniu, '/' dla strony błędu (jak w BaseLayout).
+  // Prefiks ścieżki: '' na stronie głównej (bajty bez zmian, D-015), '/' na pozostałych stronach (#110).
   base?: string;
 }
 

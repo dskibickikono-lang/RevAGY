@@ -30,7 +30,7 @@ const obraz = film ? (film.stan === 'film' ? film.poster : film.kadr) : null;
     </div>
     {film && (
       <div class="scena-kadr">
-        <img src={zasob(obraz)} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} loading="lazy" decoding="async">
+        <img src={'/' + zasob(obraz)} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} loading="lazy" decoding="async">
       </div>
     )}
   </div>

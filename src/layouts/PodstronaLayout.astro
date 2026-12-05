@@ -2,7 +2,7 @@
 // Układ podstron (D-031).
 // Nagłówek, stopka i okruszki (T-053, D-064): wspólne komponenty Naglowek, Stopka i Okruszki (src/config/nawigacja.mjs),
 // te same co w BaseLayout.astro. Okruszki i BreadcrumbList z jednej listy (okruszkiStrony).
-// Lustro Markdown strony (T-048): <link rel="alternate" type="text/markdown" href="<plik>.md">; plik generuje
+// Lustro Markdown strony (T-048): <link rel="alternate" type="text/markdown" href="/<plik>.md">; plik generuje
 // integrations/llms-txt.mjs z tej samej treści <main> co llms-full.txt.
 // Poradnik (właściwość `artykul`, T-048, L11): węzeł Article zamiast Service.
 // Adres kanoniczny, dane do udostępnień i dane strukturalne powstają z właściwości,
@@ -159,20 +159,20 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content={tytul}>
 <meta name="twitter:description" content={opis}>
-<link rel="alternate" type="text/markdown" href={`${plik}.md`} title="Treść strony w Markdown">
-<link rel="icon" href="favicon.ico" sizes="32x32">
-<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="alternate" type="text/markdown" href={`/${plik}.md`} title="Treść strony w Markdown">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 {/* Kroje tytułów (Onest) i tekstu (Instrument Sans) z wyprzedzeniem, latin i latin-ext z polskimi literami (ą, ę, ł…):
     bez tego scena najpierw maluje się krojem zastępczym i zmienia wysokość (T-033, T-039). Oba kroje naraz: sam Onest
     dzielił przesunięcie na dwa, bo Instrument Sans dochodził później i przesuwał przyciski.
     Adresy jak w @font-face w styles.css (bez skrótu treści), żeby przeglądarka użyła pobranego pliku. */}
-<link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/onest-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/instrument-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href={zasob('assets/css/styles.css')}>
-<link rel="stylesheet" href={zasob('assets/css/podstrony.css')}>
+<link rel="preload" href="/assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/onest-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href={'/' + zasob('assets/css/styles.css')}>
+<link rel="stylesheet" href={'/' + zasob('assets/css/podstrony.css')}>
 <script is:inline type="application/ld+json" set:html={jsonLd}></script>
 </head>
 <body>
@@ -185,10 +185,10 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
 
 <Stopka biezaca={sciezkaZAdresu(adres)} />
 
-<script is:inline src={zasob('assets/js/nav.js')} defer></script>
-<script is:inline src={zasob('assets/js/app.js')} defer></script>
-<script is:inline src={zasob('assets/js/wejscie.js')} defer></script>
-<script is:inline src={zasob('assets/js/analytics.js')} defer></script>
-<Clarity />
+<script is:inline src={'/' + zasob('assets/js/nav.js')} defer></script>
+<script is:inline src={'/' + zasob('assets/js/app.js')} defer></script>
+<script is:inline src={'/' + zasob('assets/js/wejscie.js')} defer></script>
+<script is:inline src={'/' + zasob('assets/js/analytics.js')} defer></script>
+<Clarity base="/" />
 </body>
 </html>

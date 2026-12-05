@@ -1,5 +1,5 @@
 ---
-// Widoczne okruszki 15 podstron (T-053, D-064): te same pozycje co BreadcrumbList w danych strukturalnych
+// Widoczne okruszki podstron (T-053, D-064): te same pozycje co BreadcrumbList w danych strukturalnych
 // (okruszkiStrony z src/config/nawigacja.mjs). Stoją poza <main> (skip link #start je pomija, llms-full.txt ich nie
 // czyta), na jasnym tle nad sceną podstrony. Ostatnia pozycja: odnośnik do bieżącej strony z aria-current="page" (APG).
 import { okruszkiStrony } from '../config/nawigacja.mjs';
@@ -8,9 +8,11 @@ interface Props {
   // Nazwa strony w ścieżce (ta sama co BreadcrumbList i WebPage.name) i jej adres kanoniczny.
   nazwa: string;
   adres: string;
+  // Poziomy pośrednie stron w podkatalogu (blog /wiedza/): [{ nazwa, href: '/plik.html' }]. Domyślnie brak (2 poziomy).
+  posrednie?: { nazwa: string; href: string }[];
 }
 
-const pozycje = okruszkiStrony(Astro.props.nazwa, Astro.props.adres);
+const pozycje = okruszkiStrony(Astro.props.nazwa, Astro.props.adres, Astro.props.posrednie);
 ---
 <nav class="okruszki wrap" aria-label="Ścieżka nawigacji">
   <ol>
