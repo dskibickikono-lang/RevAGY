@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-4b-zrzuty-stabilne
 base: main
-pr:
-sha:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/165
+sha: 33f955f
 ---
 
 # T-20261205-015 — Zrzuty strony głównej bez fałszywych alarmów (poprawka kroku 4)
