@@ -1,0 +1,20 @@
+---
+// Karta wpisu (plan 003, 3.4): listing, hub i „Czytaj dalej”. Etykieta klastra, tytuł h3 z odnośnikiem (jedna pozycja
+// w kolejności tabulacji), jedno zdanie, metadane. Wygląd (link rozciągnięty na kartę, fokus) daje wiedza.css z karty 010.
+import { dataSlownie } from '../../config/podstrony.mjs';
+import { klasterPoSlugu } from './klastry.mjs';
+import { adresWpisu, czasCzytania } from './kolekcja.mjs';
+
+interface Props {
+  wpis: { id: string; body?: string; data: { tytul: string; opis: string; klaster: string; dateModified: string; szkic: boolean } };
+}
+
+const { wpis } = Astro.props;
+const d = wpis.data;
+---
+<article class="card card-mist wpis-karta">
+  <span class="etykieta">{klasterPoSlugu(d.klaster).nazwa}</span>
+  <h3 class="h4"><a href={adresWpisu(wpis.id)}>{d.tytul}</a></h3>
+  <p>{d.opis}</p>
+  <p class="meta-wpisu"><span>{czasCzytania(wpis.body)} min czytania</span><span>Aktualizacja <time datetime={d.dateModified}>{dataSlownie(d.dateModified)}</time></span></p>
+</article>
