@@ -119,10 +119,8 @@ test('compare-home: baza z git show <REVAGY_BAZA_REF>:tools/baseline/index.html'
   assert.equal(z.kod, 0, z.err);
 });
 
-test('compare-home: wskazana baza, której nie da się wczytać, to kod 1 bez cichego użycia index.baza.html (T-03)', () => {
+test('compare-home: wskazana baza, której nie da się wczytać, to kod 1 (T-03)', () => {
   const { repo, distDir } = repoZMigawka(MALA);
-  // plik lokalny istnieje i jest identyczny z migawką — przed T-03 porównanie po cichu kończyło się na nim kodem 0
-  zapisz(repo, 'tools/baseline/index.baza.html', MALA);
   for (const [env, wzor] of [
     [{ GITHUB_BASE_REF: 'nie-ma-takiej-galezi' }, /BŁĄD: .*git fetch/s],
     [{ REVAGY_BAZA_REF: 'nie-ma-takiego-refa' }, /BŁĄD: .*REVAGY_BAZA_REF/s],
@@ -174,29 +172,50 @@ test('porownanie: niepoprawna lista jest zgłaszana', () => {
   assert.ok(sprawdzListe({ 'strona-glowna': { teksty: [{ bylo: 'a', jest: 'b', razy: 0 }] } }).length);
 });
 
-test('compare-home: lista etapu z repozytorium pasuje do różnicy index.baza.html → migawka (kod 0), bez jednego wpisu kod 1', () => {
+test('compare-home: lista etapu z repozytorium jest poprawna; plik index.baza.html usunięty (#98)', () => {
   const REPO = path.join(TOOLS, '..');
-  const baza = path.join(REPO, 'tools/baseline/index.baza.html');
-  const migawka = path.join(REPO, 'tools/baseline/index.html');
-  const listaRepo = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/etapy/zmiana-strony-glownej.json'), 'utf8'));
-  const przygotuj = (lista) => {
-    const repo = tmp();
-    zapisz(repo, 'tools/baseline/index.html', fs.readFileSync(migawka));
-    zapisz(repo, 'tools/etapy/zmiana-strony-glownej.json', lista);
-    zapisz(repo, 'dist/index.html', fs.readFileSync(migawka));
-    return repo;
-  };
-  const env = { REVAGY_BAZA_PLIK: baza };
-  const repoOk = przygotuj(listaRepo);
-  const r = compareHome(repoOk, [`--dist=${path.join(repoOk, 'dist')}`], env);
-  assert.equal(r.kod, 0, r.out + r.err);
-  for (const pole of ['teksty', 'atrybuty']) {
-    if (!listaRepo['strona-glowna'][pole].length) continue;
-    const zla = JSON.parse(JSON.stringify(listaRepo));
-    zla['strona-glowna'][pole].pop();
-    const repo = przygotuj(zla);
-    const z = compareHome(repo, [`--dist=${path.join(repo, 'dist')}`], env);
-    assert.equal(z.kod, 1, `bez ostatniego wpisu w ${pole}: ${z.out}${z.err}`);
-    assert.match(z.out + z.err, /SPOZA LISTY/);
-  }
+  assert.ok(!fs.existsSync(path.join(REPO, 'tools/baseline/index.baza.html')), 'baza jest migawką z gałęzi docelowej albo poprzedniego HEAD main');
+  const lista = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/etapy/zmiana-strony-glownej.json'), 'utf8'));
+  assert.deepEqual(sprawdzListe(lista), []);
+});
+
+test('compare-home: baza równa migawce, a lista niepusta — ostrzeżenie, kod 0 (#98)', () => {
+  const { repo, distDir } = repoZMigawka(MALA, { lista: { 'strona-glowna': { teksty: [{ bylo: 'x', jest: 'y' }] } } });
+  const r = compareHome(repo, [`--dist=${distDir}`], { REVAGY_BAZA_PLIK: zapisz(repo, 'baza.html', MALA) });
+  assert.equal(r.kod, 0, r.err);
+  assert.match(r.out, /OSTRZEŻENIE: .*1 wpis/);
+});
+
+test('porownanie: ?v=<skrót> w adresach nie jest zmianą (#99)', () => {
+  const baza = '<head><link rel="stylesheet" href="assets/css/styles.css?v=aaaaaaaa"><script src="assets/js/nav.js?v=11111111" defer></script></head>';
+  const nowa = '<head><link rel="stylesheet" href="assets/css/styles.css?v=bbbbbbbb"><script src="assets/js/nav.js?v=22222222" defer></script></head>';
+  assert.deepEqual(porownaj(baza, nowa), []);
+  // Zmiana samej ścieżki dalej jest zmianą atrybutu (bez ?v= w opisie).
+  const z = porownaj(baza, nowa.replace('nav.js', 'menu.js'));
+  assert.equal(z.length, 1);
+  assert.deepEqual([z[0].rodzaj, z[0].bylo, z[0].jest], ['atrybut', 'assets/js/nav.js', 'assets/js/menu.js']);
+});
+
+test('porownanie: wpis dodane/usuniete z samym znacznikiem jest odrzucany (#99)', () => {
+  assert.ok(sprawdzListe({ 'strona-glowna': { dodane: [{ znacznik: 'div', razy: 1 }] } }).some((b) => /wymaga pola "znacznik" i co najmniej jednego/.test(b)));
+  assert.ok(sprawdzListe({ 'strona-glowna': { usuniete: [{ klasa: 'x' }] } }).some((b) => /wymaga pola "znacznik"/.test(b)));
+  assert.ok(sprawdzListe({ 'strona-glowna': { dodane: [{ znacznik: 'a', tekst: '' }] } }).length);
+  assert.deepEqual(sprawdzListe({ 'strona-glowna': { dodane: [{ znacznik: 'a', href: '/wiedza.html' }], przeniesione: [{ znacznik: 'section', klasa: 'faq' }] } }), []);
+});
+
+test('porownanie: przestawienie sekcji to „przeniesione”, nie seria zmian tekstów (#99)', () => {
+  const s1 = '<section class="a"><h2>Pierwsza</h2><p>Tekst jeden</p></section>';
+  const s2 = '<section class="b"><h2>Druga</h2><p>Tekst dwa</p></section>';
+  const s3 = '<section class="c"><h2>Trzecia</h2><p>Tekst trzy</p></section>';
+  const z = porownaj(`<main>${s1}${s2}${s3}</main>`, `<main>${s2}${s3}${s1}</main>`);
+  assert.equal(z.length, 1, JSON.stringify(z));
+  assert.equal(z[0].rodzaj, 'przeniesione');
+  assert.equal(z[0].klasa, 'a');
+  assert.equal(z[0].tekst, 'Pierwsza Tekst jeden');
+  // Dopasowanie do listy: sekcja „przeniesione”.
+  assert.deepEqual(dopasuj(z, { 'strona-glowna': { przeniesione: [{ znacznik: 'section', klasa: 'a' }] } }).problemy, []);
+  assert.equal(dopasuj(porownaj(`<main>${s1}${s2}${s3}</main>`, `<main>${s2}${s3}${s1}</main>`), { 'strona-glowna': {} }).problemy.length, 1);
+  // Przeniesienie ze zmianą w środku to usunięcie + dodanie (nie ukrywa zmiany).
+  const zz = porownaj(`<main>${s1}${s2}${s3}</main>`, `<main>${s2}${s3}${s1.replace('jeden', 'inny')}</main>`);
+  assert.ok(zz.every((x) => x.rodzaj !== 'przeniesione'), JSON.stringify(zz));
 });
