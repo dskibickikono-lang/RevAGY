@@ -5,7 +5,7 @@ channel: pm-local
 requested_by: owner
 status: w-przegladzie
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-05
 branch: claude/project-thread-7ozn64
 base: main (f27e012)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/133
@@ -31,3 +31,7 @@ Karty 001 i 005–015 nie istnieją w repo; ich zakres opisują plany 002–004.
 - `npm run check:dist`: OK, 6 kroków; `dist/index.html` identyczny z migawką.
 - Makiety (Chromium, Playwright): 0 błędów JS, bez poziomego przewijania na 320, 390, 844×390, 1280 px.
 - Plany nie zmieniają plików strony; CI w PR #133.
+
+## Decyzje właściciela (05.12.2026)
+
+Odpowiedzi na P-1…P-12, dwie zgody i „Budujemy” zapisane w `kono-state/notes/2026-12-blog-plan-budowy.md`, sekcja 12. Plan gotowy do merge; budowa startuje kartą 005.

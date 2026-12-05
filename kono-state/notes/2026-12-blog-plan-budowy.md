@@ -161,3 +161,26 @@ Przy limicie 3 wątków zużycie rozkłada się na dłuższy czas niż w zestawi
 
 Jeden PR na trzy plany: plany są od siebie zależne (adresy z 002 → makiety 003 → własność plików 004), więc akceptacja jednego
 bez pozostałych nie ma sensu, a jeden PR to jedna recenzja i jeden merge. Karty 002–004 w tym samym PR.
+
+## 12. Odpowiedzi właściciela (05.12.2026, 09:12 UTC) i ich skutki
+
+Właściciel w czacie projektu: „1. A 2. Tak 3. 60% (ultra) 4. Tak 5. Nie 6. Tak 7. Nie, mimo to działaj 8. Tak 9. Tak 10. Nie
+11. Nie teraz 12. Tak. Dwie osobne decyzje: zgoda x2. Budujemy”.
+
+| Pytanie | Odpowiedź | Skutek w planach |
+|---|---|---|
+| P-1 | A | siódmy klaster „Automatyzacja procesów” → `/dla-firm.html`, hub `/wiedza/automatyzacja-procesow.html`, `noindex` do 3 wpisów; `jak-wybrac-pierwszy-proces` i `ile-kosztuje-audyt-automatyzacji` w nim |
+| P-2 | tak | okruszki 3–4-poziomowe na stronach bloga; D-064 bez zmiany w tym punkcie |
+| P-3 | Z0 = 60% (plan Ultra) | Z0 > 50%: reguła z `budzet.md` kazała zapytać, właściciel podał wartość i napisał „Budujemy” — traktuję to jako zgodę na start. Budżet nie może przekroczyć 100%, więc dostępne jest **40 pp** zamiast 50 pp; udziały z sekcji 8 liczone od 40 pp (fundament ≈ 4, strumienie ≈ 10, nawigacja i migracja ≈ 3,2, treść ≈ 12, pomiar i przegląd ≈ 4,8; plany już wykonane). Odczyt na każdym punkcie kontrolnym; przy odczycie ≥ 95% żaden nowy etap nie startuje |
+| P-4 | tak | 011 i 012 w jednym wydaniu |
+| P-5 | nie | odczytanie: właściciel chce więcej niż 3 równoległe wątki, ale nie podał liczby; limit 3 jest stałą regułą w instrukcjach projektu, więc obowiązuje do zmiany instrukcji. Pytanie o liczbę idzie do właściciela; plan działa na 3 |
+| P-6 | tak | wpis 2: „Obieg faktur kosztowych w firmie 50–250 osób” (fraza `50–250 osób` jest w rejestrze dla `kadry-i-place.html` — integrator rozszerza wiersz na wpis) |
+| P-7 | nie, mimo to działaj | ochrona `main` (#81) nie jest warunkiem etapu 2; kompensacja: każdy PR przed merge ma zielone CI na aktualnym HEAD i werdykt Reviewera (sekcja 6) |
+| P-8 | tak | podgląd = zrzuty w PR + artefakt `dist` z CI |
+| P-9 | tak | pierwsze wydanie bloga: 011 + 012 + ≥ 3 wpisy |
+| P-10 | nie | pakiet faktów zostaje poza repo |
+| P-11 | nie teraz | bez `astro check`; „typecheck” w kontraktach wątków = build Astro + `test:tools` |
+| P-12 | tak | etap 4 zaczyna wątek wpisów 1–3 (Finanse) |
+| Zgoda 1 | zgoda | 301 w nginx na produkcji (sekcja 10 pkt 1) — wykonanie na hoście dalej tylko w wątku wydania, po zleceniu wydania przez właściciela |
+| Zgoda 2 | zgoda | zmiana menu i stopki (E0-5): wyjątek od D-015 i zmiana D-064 pkt 1; karta 011 dopisuje nową decyzję do rejestru |
+| „Budujemy” | start | etap 1 (karta 005: PR 1a, 1b) i obok mała karta #96 + #104 (sekcja 7) |

@@ -73,7 +73,7 @@ Przypisanie 4 obecnych poradników:
 - `jak-wybrac-pierwszy-proces`, `ile-kosztuje-audyt-automatyzacji` są przekrojowe i nie pasują do żadnego z 6 klastrów.
   Jedyną stroną usługi bez klastra jest `/dla-firm.html` („Automatyzacja procesów”). **Pytanie P-1:** (A) siódmy klaster
   „Automatyzacja procesów” → `/dla-firm.html` (hub `noindex` do 3 wpisów) — rekomendacja, bo zachowuje zasadę 1:1 z usługami;
-  (B) oba do „Integracje i agenci AI”.
+  (B) oba do „Integracje i agenci AI”. **Odpowiedź 05.12.2026: A** — hub `/wiedza/automatyzacja-procesow.html`.
 
 ## 5. Model wpisu (kolekcja `wiedza`, E0-9)
 
@@ -180,7 +180,7 @@ więc 015 też dotyka `dist/index.html` w zakresie skrótu adresu zasobu (jak D-
 | # | Wpis (tytuł roboczy) | Slug (propozycja) | Klaster | Usługa | Uwagi treści |
 |---|---|---|---|---|---|
 | 1 | KSeF i faktury kosztowe: co zautomatyzować po wejściu KSeF | `ksef-faktury-kosztowe` | Finanse (filar) | `/finanse.html` | źródło MF i data stanu prawnego |
-| 2 | Obieg faktur kosztowych w firmie do 50 osób | `obieg-faktur-kosztowych` | Finanse | `/finanse.html` | liczba „50” do rejestru; uwaga D-044 (kierunek 50–250) — P-6 |
+| 2 | Obieg faktur kosztowych w firmie 50–250 osób (P-6: tak) | `obieg-faktur-kosztowych` | Finanse | `/finanse.html` | fraza „50–250 osób” z rejestru (D-044) |
 | 3 | Automatyczna windykacja bez psucia relacji | `windykacja-bez-psucia-relacji` | Finanse | `/finanse.html` | — |
 | 4 | Zamówienia z maila do systemu ERP bez przepisywania | `zamowienia-z-maila-do-erp` | Produkcja i logistyka | `/produkcja-i-logistyka.html` | „ERP” jako kategoria |
 | 5 | Lead z formularza w CRM w 5 minut | `lead-z-formularza-w-crm` | Sprzedaż | `/sprzedaz.html` | rejestr ma „ok. 5 minut” tylko dla kandydata w systemie (`wdrozenia.html`); dla leada z formularza potrzebny nowy wiersz z dowodem, inaczej tytuł bez liczby |
