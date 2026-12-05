@@ -42,6 +42,15 @@ Linux, kontener chmurowy, 05.12.2026, build z `PUBLIC_TURNSTILE_SITEKEY` z migaw
   filarem klastra obok `ksef-faktury-kosztowe`. Plik szkicu należy do integratora (poza zakresem).
 - Zrzuty 320×800, 390×844, 844×390, 1280×900 (bez przewijania poziomego): /mnt/project-files/blog-013-finanse/.
 
+## Korekta prawna (05.12.2026, na prośbę koordynatora)
+
+Terminy KSeF sprawdzone ponownie na stronach MF (ksef.podatki.gov.pl): „Od kiedy trzeba wystawiać faktury w KSeF”
+(zmod. 30.04.2026), „Etapy wdrożenia KSeF” (zmod. 29.05.2026), „Poniżej 10 000 zł” (FAQ 4: odbieranie przez KSeF od
+1 lutego 2026; limit liczony od faktury, która go przekroczyła; zmod. 20.11.2025), „Co warto wiedzieć przed startem
+II etapu” (31.03.2026). Minione terminy w czasie przeszłym, w tekście data stanu prawnego (w `<time>`) i zdanie,
+że tekst nie jest poradą podatkową. Faktur zagranicznych MF nie opisuje: w tekście tylko „część”, z odesłaniem do księgowości.
+Aktu prawnego (ustawa z 5.08.2025) nie cytujemy, bo nie sprawdzono jego tekstu w ISAP w tym wątku.
+
 ## Zależności poza zakresem (dla integratora)
 
 1. `tools/rejestr-twierdzen.json`: 8 wierszy z opisu PR (terminy KSeF, teza „2027”, „50–250 osób”).
