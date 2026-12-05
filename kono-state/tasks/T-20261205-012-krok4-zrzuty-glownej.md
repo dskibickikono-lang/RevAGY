@@ -3,7 +3,7 @@ id: T-20261205-012
 title: Krok 4: zrzuty strony głównej względem builda bazy zamiast bajtowej migawki (D-068)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (b8a10d4)
 created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-4-zrzuty-glownej

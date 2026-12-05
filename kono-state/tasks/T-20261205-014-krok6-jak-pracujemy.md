@@ -3,7 +3,7 @@ id: T-20261205-014
 title: Krok 6: docs/jak-pracujemy.md, instrukcja pracy dla ludzi i agentów
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (c8ce5bb)
 created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-6-jak-pracujemy

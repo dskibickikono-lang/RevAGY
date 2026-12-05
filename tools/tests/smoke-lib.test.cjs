@@ -184,3 +184,20 @@ test('podstrony: skrypty domyślne, lista zgodna ze źródłami, brak wiersza = 
     assert.deepEqual(ok.map['nowa-usluga.html'], dane.SKRYPTY_PODSTRONY);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+/* ---------- zrzuty strony głównej: szum rasteryzacji a prawdziwa zmiana (T-20261205-015) ---------- */
+test('zrzuty-glownej: różnica liczy się tylko wtedy, gdy powtarza się we wszystkich próbach', async () => {
+  const { porownajSzerokosc, PROBY } = require('../zrzuty-glownej.cjs');
+  const atrapa = (kolejne) => {
+    let i = 0;
+    return { zrzut: async () => ({ png: Buffer.from('x'), bledy: [], ujecia: 2, stabilny: true }), porownaj: async () => ({ rozne: kolejne[Math.min(i++, kolejne.length - 1)] }) };
+  };
+  const szum = await porownajSzerokosc(null, 'a', 'b', {}, PROBY, atrapa([4, 0]));
+  assert.equal(szum.r.rozne, 0);
+  assert.deepEqual(szum.historia, [4, 0]);
+  const zmiana = await porownajSzerokosc(null, 'a', 'b', {}, PROBY, atrapa([358, 361, 358]));
+  assert.equal(zmiana.r.rozne, 358);
+  assert.equal(zmiana.historia.length, PROBY);
+  const bez = await porownajSzerokosc(null, 'a', 'b', {}, PROBY, atrapa([0]));
+  assert.deepEqual(bez.historia, [0]);
+});
