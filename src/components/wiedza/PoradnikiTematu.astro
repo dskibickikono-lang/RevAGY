@@ -3,6 +3,8 @@
 // z klastra tej usługi, przed wezwaniem. Bez wpisów nie renderuje niczego. Wygląd z istniejącego systemu podstron
 // (.trio, .trust ze styles.css; kierunek A, D-048), bez wiedza.css. Na kartach tylko klaster i tytuł: opis wpisu
 // często ma liczby, a każda liczba w <main> podstrony wymaga wiersza rejestru twierdzeń dla tej strony.
+// Blok jest poza sumą strony w kontrakcie (validate-dist: sumaStrony, sprawdzPoradnikiUslug), więc nowy wpis nie wymaga
+// aktualizacji tools/dom-contract.json. Znacznik <section class="section wrap" id="poradniki"> musi zostać bez zmian.
 import { wczytajBlog } from '../../lib/wiedza/blog';
 import { ADRES_LISTINGU, adresWpisu, poradnikiUslugi } from '../../lib/wiedza/kolekcja.mjs';
 import { klasterPoSlugu } from '../../lib/wiedza/klastry.mjs';

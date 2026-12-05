@@ -835,6 +835,37 @@ const jestPlikiemBloga = (rel) => PLIK_BLOGA.test(rel);
 const SKRYPTY_BLOGA = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
 const KANAL_RSS = 'wiedza/rss.xml';
 
+// Blok „Poradniki do tego tematu” na stronach usług (T-20261204-011) zależy od wpisów w kolekcji „wiedza”. Kontrakt
+// strony (htmlBaseline i pages) liczymy bez niego, żeby nowy wpis nie zmieniał sum stron usług; blok sprawdza
+// sprawdzPoradnikiUslug: do 3 odnośników, każdy do opublikowanego (bez noindex) wpisu /wiedza/<slug>.html.
+const BLOK_PORADNIKOW = /<section class="section wrap" id="poradniki">[\s\S]*?<\/section>/;
+const bezPoradnikow = (html) => html.replace(BLOK_PORADNIKOW, '');
+function sumaStrony(html) {
+  const buf = Buffer.from(bezPoradnikow(html), 'utf8');
+  return { sha256: crypto.createHash('sha256').update(buf).digest('hex'), size: buf.length };
+}
+function sprawdzPoradnikiUslug(targetDir, actualMap) {
+  const errs = [];
+  for (const [rel, entry] of actualMap) {
+    if (!rel.endsWith('.html') || jestPlikiemBloga(rel)) continue;
+    const html = fs.readFileSync(entry.full, 'utf8');
+    const blok = BLOK_PORADNIKOW.exec(html);
+    if (!blok) continue;
+    if (rel === 'index.html') { errs.push('index.html: blok „Poradniki do tego tematu” na stronie głównej'); continue; }
+    const hrefy = [...blok[0].matchAll(/<h3[^>]*><a href="([^"]+)">/g)].map((m) => m[1]);
+    if (hrefy.length < 1 || hrefy.length > 3) errs.push(`${rel}: blok „Poradniki do tego tematu” ma ${hrefy.length} wpis(ów), dozwolone 1–3`);
+    for (const h of hrefy) {
+      const m = /^\/(wiedza\/[a-z0-9]+(?:-[a-z0-9]+)*\.html)$/.exec(h);
+      const wpis = m && actualMap.get(m[1]);
+      if (!wpis) { errs.push(`${rel}: blok „Poradniki do tego tematu” wskazuje ${h}, którego nie ma w katalogu`); continue; }
+      const p = extractHtmlContract(fs.readFileSync(wpis.full, 'utf8'));
+      const robots = p.meta.find((x) => (x.name || '').toLowerCase() === 'robots');
+      if (robots && /noindex/i.test(robots.content || '')) errs.push(`${rel}: blok „Poradniki do tego tematu” wskazuje wpis z noindex ${h}`);
+    }
+  }
+  return errs;
+}
+
 function sprawdzBlog(targetDir, actualMap) {
   const errs = [];
   const zWersja = (src) => {
@@ -918,7 +949,8 @@ const PODSTRONY_PATH = path.join(__dirname, 'podstrony.json');
 
 // Formularz kontaktowy: jedna wspólna suma HTML (klucz witryny zastąpiony stałą), a kontrakt DOM
 // strony liczony jest z HTML bez formularza i bez jego skryptu. Tej samej funkcji używa update-contract.cjs.
-function pageComparison(pageRel, html) {
+function pageComparison(pageRel, rawHtml) {
+  const html = bezPoradnikow(rawHtml);
   const result = { comparisonHtml: html, formCount: 0, formHash: null, sitekeyOk: true, hasForm: false };
   const forms = [...html.matchAll(/<form\b[\s\S]*?<\/form>/g)];
   if ((pageRel === 'index.html' || pageRel === 'kontakt.html') && forms.length) {
@@ -974,8 +1006,9 @@ function checkHtmlBaseline(contract, actualMap) {
   for (const [rel, meta] of Object.entries(contract.htmlBaseline || {})) {
     const got = actualMap.get(rel);
     if (!got) { errs.push(`htmlBaseline: brak strony ${rel}`); continue; }
-    if (got.sha256 !== meta.sha256 || got.size !== meta.size) {
-      errs.push(`htmlBaseline: rozbieżność strony ${rel}: oczekiwano ${meta.sha256} (${meta.size} B), jest ${got.sha256} (${got.size} B)`);
+    const suma = sumaStrony(fs.readFileSync(got.full, 'utf8'));
+    if (suma.sha256 !== meta.sha256 || suma.size !== meta.size) {
+      errs.push(`htmlBaseline: rozbieżność strony ${rel}: oczekiwano ${meta.sha256} (${meta.size} B), jest ${suma.sha256} (${suma.size} B)`);
     }
   }
   return errs;
@@ -1097,6 +1130,8 @@ function main() {
     errors.push(...checkHtmlBaseline(contract, actualMap));
     errors.push(...checkSnapshot(actualMap));
   }
+  // Blok „Poradniki do tego tematu” (poza kontraktem stron, T-20261204-011)
+  errors.push(...sprawdzPoradnikiUslug(targetDir, actualMap));
 
   // Mapa witryny i limity wagi mediów
   errors.push(...checkSitemap(targetDir, actualMap));
@@ -1296,5 +1331,5 @@ function main() {
 if (require.main === module) {
   main();
 } else {
-  module.exports = { parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, sprawdzBlog };
+  module.exports = { parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, sprawdzBlog, sumaStrony, bezPoradnikow, sprawdzPoradnikiUslug };
 }

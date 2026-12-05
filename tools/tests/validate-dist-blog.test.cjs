@@ -160,3 +160,31 @@ test('obraz udostępnienia: JPEG, tylko dla wpisu z mapy, wskazany w og:image', 
   const b3 = bledy((p) => { p['assets/img/wiedza/nie-ma-wpisu.jpg'] = JPEG; });
   assert.ok(b3.some((x) => /obraz wpisu, którego nie ma w katalogu/.test(x)), b3.join('\n'));
 });
+
+// T-20261204-011: blok „Poradniki do tego tematu” na stronach usług jest poza sumą strony (htmlBaseline, kontrakt DOM),
+// a sprawdza go sprawdzPoradnikiUslug: 1–3 odnośniki do opublikowanych wpisów /wiedza/<slug>.html.
+test('poradniki na stronie usługi: suma strony bez bloku, odnośniki tylko do opublikowanych wpisów', () => {
+  const { sumaStrony, sprawdzPoradnikiUslug } = require('../validate-dist.cjs');
+  const blok = (hrefy) => `<section class="section wrap" id="poradniki">\n<div class="trio">${hrefy.map((h) => `<article class="trust"><p>K</p><h3 class="h4"><a href="${h}">T</a></h3></article>`).join('')}</div>\n</section>`;
+  const usluga = (b) => `<!doctype html><html lang="pl"><body><main><section>A</section>\n\n  ${b}\n\n  <section class="section" id="wezwanie">B</section></main></body></html>\n`;
+  assert.deepEqual(sumaStrony(usluga(blok(['/wiedza/a.html']))), sumaStrony(usluga('')));
+  assert.notDeepEqual(sumaStrony(usluga('<p>inna treść</p>')), sumaStrony(usluga('')));
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-poradniki-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'wiedza'));
+    fs.writeFileSync(path.join(dir, 'wiedza', 'a.html'), strona({ tytul: 'A', adres: 'https://revagy.pl/wiedza/a.html' }));
+    fs.writeFileSync(path.join(dir, 'wiedza', 'szkic.html'), strona({ tytul: 'S', adres: 'https://revagy.pl/wiedza/szkic.html', noindex: true }));
+    const sprawdz = (b) => {
+      fs.writeFileSync(path.join(dir, 'finanse.html'), usluga(b));
+      return sprawdzPoradnikiUslug(dir, collectFiles(dir).actualMap);
+    };
+    assert.deepEqual(sprawdz(blok(['/wiedza/a.html'])), []);
+    assert.deepEqual(sprawdz(''), []);
+    assert.match(sprawdz(blok(['/wiedza/nie-ma.html'])).join('\n'), /nie ma w katalogu/);
+    assert.match(sprawdz(blok(['/wiedza/szkic.html'])).join('\n'), /noindex/);
+    assert.match(sprawdz(blok(['/wiedza/a.html', '/wiedza/a.html', '/wiedza/a.html', '/wiedza/a.html'])).join('\n'), /4 wpis\(ów\), dozwolone 1–3/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

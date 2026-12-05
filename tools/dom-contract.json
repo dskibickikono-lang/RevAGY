@@ -260,16 +260,16 @@
       "size": 8220
     },
     "agenci-ai.html": {
-      "sha256": "1361ab6a5e7dcf1a41c1b6aafa0c1dbe52300c428feef4f3196bf9e7ca7364fe",
-      "size": 40646
+      "sha256": "db129388668a4a7625f6d7576d173f0a1f08fc71962888c53de11ccc264a503a",
+      "size": 39797
     },
     "dane-i-bezpieczenstwo.html": {
       "sha256": "811e1b0dce9e72050a8135cc84c6bd9f72a78b7c7d86bc9f96be69979d530087",
       "size": 28118
     },
     "dla-firm.html": {
-      "sha256": "62c8fb7920cc396833dcfc1eee194f8a313d9a32f970d69c514891cb7300ee8b",
-      "size": 28471
+      "sha256": "4c2eb9845453fb412727068aef684c3943c01c057ec60a5e22ac9ae76c4afc1a",
+      "size": 27646
     },
     "finanse.html": {
       "sha256": "f8f404f8a6dc7172d26e163b39e2ec96df1960499b9c549a630fc7999cd7dbc8",
@@ -280,8 +280,8 @@
       "size": 58400
     },
     "integracja-systemow.html": {
-      "sha256": "2beabf9d8252e6706d141a982a62467e3cac0bad33bee41dfbb6567de049079d",
-      "size": 31270
+      "sha256": "bf2375ecdb993b3e0e7f701828d31b0536125c70be4efe6c2188449d65100665",
+      "size": 30421
     },
     "kadry-i-place.html": {
       "sha256": "3aaf8270c8019d80fb433a174f2260927607f0b79e583bc8c93481e50f5a6323",
@@ -1681,12 +1681,6 @@
         },
         {
           "tag": "section",
-          "id": "poradniki",
-          "class": "section wrap",
-          "ariaLabel": null
-        },
-        {
-          "tag": "section",
           "id": "wezwanie",
           "class": "section",
           "ariaLabel": null
@@ -2248,14 +2242,6 @@
         },
         {
           "tag": "section",
-          "id": "poradniki",
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {}
-        },
-        {
-          "tag": "section",
           "id": "wezwanie",
           "name": null,
           "for": null,
@@ -2542,21 +2528,6 @@
         {
           "tag": "h2",
           "id": null,
-          "text": "Poradniki do tego tematu"
-        },
-        {
-          "tag": "h3",
-          "id": null,
-          "text": "Ile kosztuje ręczne przepisywanie danych i jak to policzyć"
-        },
-        {
-          "tag": "h3",
-          "id": null,
-          "text": "Jak skończyć z przepisywaniem danych? Cztery drogi i ich granice"
-        },
-        {
-          "tag": "h2",
-          "id": null,
           "text": "Zacznijmy od jednego procesu"
         },
         {
@@ -2816,27 +2787,6 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Jak wybrać pierwszy proces do automatyzacji"
-        },
-        {
-          "href": "/wiedza.html",
-          "class": "link-btn",
-          "dataTrack": null,
-          "ariaLabel": null,
-          "text": "Wiedza"
-        },
-        {
-          "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
-          "class": null,
-          "dataTrack": null,
-          "ariaLabel": null,
-          "text": "Ile kosztuje ręczne przepisywanie danych i jak to policzyć"
-        },
-        {
-          "href": "/wiedza/porownanie-rozwiazan.html",
-          "class": null,
-          "dataTrack": null,
-          "ariaLabel": null,
-          "text": "Jak skończyć z przepisywaniem danych? Cztery drogi i ich granice"
         },
         {
           "href": "/kontakt.html",
@@ -3243,21 +3193,6 @@
           "tag": "a",
           "attr": "href",
           "val": "/wiedza/jak-wybrac-pierwszy-proces.html"
-        },
-        {
-          "tag": "a",
-          "attr": "href",
-          "val": "/wiedza.html"
-        },
-        {
-          "tag": "a",
-          "attr": "href",
-          "val": "/wiedza/koszt-recznego-przepisywania-danych.html"
-        },
-        {
-          "tag": "a",
-          "attr": "href",
-          "val": "/wiedza/porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
@@ -5718,12 +5653,6 @@
         },
         {
           "tag": "section",
-          "id": "poradniki",
-          "class": "section wrap",
-          "ariaLabel": null
-        },
-        {
-          "tag": "section",
           "id": "wezwanie",
           "class": "section",
           "ariaLabel": null
@@ -6260,14 +6189,6 @@
         },
         {
           "tag": "section",
-          "id": "poradniki",
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {}
-        },
-        {
-          "tag": "section",
           "id": "wezwanie",
           "name": null,
           "for": null,
@@ -6505,21 +6426,6 @@
           "tag": "h3",
           "id": null,
           "text": "Co z danymi osobowymi?"
-        },
-        {
-          "tag": "h2",
-          "id": null,
-          "text": "Poradniki do tego tematu"
-        },
-        {
-          "tag": "h3",
-          "id": null,
-          "text": "Ile kosztuje audyt automatyzacji i co w nim dostajesz"
-        },
-        {
-          "tag": "h3",
-          "id": null,
-          "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
           "tag": "h2",
@@ -6776,27 +6682,6 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
-        },
-        {
-          "href": "/wiedza.html",
-          "class": "link-btn",
-          "dataTrack": null,
-          "ariaLabel": null,
-          "text": "Wiedza"
-        },
-        {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
-          "class": null,
-          "dataTrack": null,
-          "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji i co w nim dostajesz"
-        },
-        {
-          "href": "/wiedza/jak-wybrac-pierwszy-proces.html",
-          "class": null,
-          "dataTrack": null,
-          "ariaLabel": null,
-          "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
           "href": "/kontakt.html",
@@ -7232,21 +7117,6 @@
           "tag": "a",
           "attr": "href",
           "val": "/dane-i-bezpieczenstwo.html"
-        },
-        {
-          "tag": "a",
-          "attr": "href",
-          "val": "/wiedza.html"
-        },
-        {
-          "tag": "a",
-          "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
-        },
-        {
-          "tag": "a",
-          "attr": "href",
-          "val": "/wiedza/jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
@@ -12829,12 +12699,6 @@
         },
         {
           "tag": "section",
-          "id": "poradniki",
-          "class": "section wrap",
-          "ariaLabel": null
-        },
-        {
-          "tag": "section",
           "id": "wezwanie",
           "class": "section",
           "ariaLabel": null
@@ -13475,14 +13339,6 @@
         },
         {
           "tag": "section",
-          "id": "poradniki",
-          "name": null,
-          "for": null,
-          "data": {},
-          "aria": {}
-        },
-        {
-          "tag": "section",
           "id": "wezwanie",
           "name": null,
           "for": null,
@@ -13764,21 +13620,6 @@
         {
           "tag": "h2",
           "id": null,
-          "text": "Poradniki do tego tematu"
-        },
-        {
-          "tag": "h3",
-          "id": null,
-          "text": "Ile kosztuje ręczne przepisywanie danych i jak to policzyć"
-        },
-        {
-          "tag": "h3",
-          "id": null,
-          "text": "Jak skończyć z przepisywaniem danych? Cztery drogi i ich granice"
-        },
-        {
-          "tag": "h2",
-          "id": null,
           "text": "Sprawdźmy, jak połączyć Twoje systemy"
         },
         {
@@ -13975,27 +13816,6 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Porównanie rozwiązań"
-        },
-        {
-          "href": "/wiedza.html",
-          "class": "link-btn",
-          "dataTrack": null,
-          "ariaLabel": null,
-          "text": "Wiedza"
-        },
-        {
-          "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
-          "class": null,
-          "dataTrack": null,
-          "ariaLabel": null,
-          "text": "Ile kosztuje ręczne przepisywanie danych i jak to policzyć"
-        },
-        {
-          "href": "/wiedza/porownanie-rozwiazan.html",
-          "class": null,
-          "dataTrack": null,
-          "ariaLabel": null,
-          "text": "Jak skończyć z przepisywaniem danych? Cztery drogi i ich granice"
         },
         {
           "href": "/kontakt.html",
@@ -14386,21 +14206,6 @@
           "tag": "source",
           "attr": "src",
           "val": "/assets/video/integracja-systemow.mp4?v=d8955c33"
-        },
-        {
-          "tag": "a",
-          "attr": "href",
-          "val": "/wiedza/porownanie-rozwiazan.html"
-        },
-        {
-          "tag": "a",
-          "attr": "href",
-          "val": "/wiedza.html"
-        },
-        {
-          "tag": "a",
-          "attr": "href",
-          "val": "/wiedza/koszt-recznego-przepisywania-danych.html"
         },
         {
           "tag": "a",
