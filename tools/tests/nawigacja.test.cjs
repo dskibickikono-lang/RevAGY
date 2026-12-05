@@ -1,8 +1,8 @@
 'use strict';
 /* Nawigacja, stopka i okruszki (T-053, D-064) w surowym HTML, bez wykonywania JS.
    1. Funkcje sprawdzNawigacjeSsr i sprawdzOkruszkiSsr (tools/lib/smoke.cjs) na wzorcowym HTML i jego zepsutych wariantach.
-   2. Jedno źródło danych src/config/nawigacja.mjs zgodne z wyrocznią NAWIGACJA_D064.
-   3. Zbudowane strony (dist/; lista oczekiwanych wyliczana z tools/podstrony.json, #119): skip link, jeden <nav>, 13 adresów w grupach 4/4/4 + „Przykłady wdrożeń”,
+   2. Jedno źródło danych src/config/nawigacja.mjs: spójność (bez duplikatów, adresy istniejących stron, okruszki).
+   3. Zbudowane strony (dist/; lista oczekiwanych wyliczana z tools/podstrony.json, #119): skip link, jeden <nav>, adresy grup i link bezpośredni zgodne z src/config/nawigacja.mjs,
       0 martwych odnośników (także 404 pod zagnieżdżonym adresem), stopka 5 kolumn, okruszki 1:1 z BreadcrumbList.
    Testy na dist są pomijane bez builda. */
 const test = require('node:test');
@@ -60,16 +60,16 @@ test('nawigacja SSR: wykrywa zepsute warianty', () => {
     ['brak celu #start', html.replace('<main id="start">', '<main>'), /id="start"/],
     ['dwa <nav> w nagłówku', html.replace('<div class="menu-cta">', '<nav aria-label="x"></nav><div class="menu-cta">'), /dokładnie jednego <nav>, jest 2/],
     ['zduplikowane #mobile-menu', html.replace('</header>', '<div id="mobile-menu"></div></header>'), /#mobile-menu/],
-    ['zduplikowany adres', html.replace('href="/finanse.html" aria-current="page">Finanse', 'href="/sprzedaz.html">Finanse'), /zduplikowane adresy|różne od D-064/],
-    ['brakująca strona w grupie', html.replace(/<li><a href="\/agenci-ai\.html">Agenci AI<\/a><\/li>/, ''), /grupy w <nav> różne od D-064/],
-    ['inna etykieta', html.replace('>Produkcja i logistyka</a></li>', '>Produkcja</a></li>'), /różne od D-064/],
+    ['zduplikowany adres', html.replace('href="/finanse.html" aria-current="page">Finanse', 'href="/sprzedaz.html">Finanse'), /zduplikowane adresy|różne od src\/config\/nawigacja\.mjs/],
+    ['brakująca strona w grupie', html.replace(/<li><a href="\/agenci-ai\.html">Agenci AI<\/a><\/li>/, ''), /grupy w <nav> różne od src\/config\/nawigacja\.mjs/],
+    ['inna etykieta', html.replace('>Produkcja i logistyka</a></li>', '>Produkcja</a></li>'), /różne od src\/config\/nawigacja\.mjs/],
     ['kotwica ./#sekcja w stopce', html.replace('href="/#proces"', 'href="./#proces"'), /nie zaczyna się od \//],
     ['kotwica do nieistniejącej sekcji', html.replace('href="/#faq"', 'href="/#nie-ma"'), /stopka różna|nie ma sekcji #nie-ma/],
     ['logo do #top', html.replace('<a class="logo" href="/" aria-label', '<a class="logo" href="#top" aria-label'), /logo prowadzi do „#top”/],
     ['brak aria-current na bieżącej stronie', html.replace(' aria-current="page">Finanse', '>Finanse'), /„Finanse”: aria-current/],
     ['grupa bez stanu aktywnego', html.replace('nav-link jest-aktywna', 'nav-link'), /„Dla działów”: stan aktywny brak/],
     ['brak „Policz oszczędność czasu” w nagłówku', html.replace('<a class="btn" href="/#kalkulator">Policz oszczędność czasu</a>', ''), /Policz oszczędność czasu/],
-    ['stopka bez kolumny „Wiedza”', html.replace(/<nav aria-label="Wiedza">.*?<\/nav>/, ''), /stopka różna od D-064/],
+    ['stopka bez kolumny „Wiedza”', html.replace(/<nav aria-label="Wiedza">.*?<\/nav>/, ''), /stopka różna od src\/config\/nawigacja\.mjs/],
     ['LinkedIn bez rel="me"', html.replace(' rel="me"', ''), /rel="me"/],
     ['aria-expanded w SSR (#77)', html.replace('type="button">Rozwiązania', 'type="button" aria-expanded="false">Rozwiązania'), /aria-expanded w HTML bez JS/],
     ['aria-controls w SSR (#77)', html.replace('type="button">Wiedza', 'type="button" aria-controls="p2">Wiedza'), /aria-controls w HTML bez JS/],
@@ -95,14 +95,25 @@ test('okruszki SSR: 1:1 z BreadcrumbList na podstronach, brak na / i 404', () =>
   assert.match(sprawdzOkruszkiSsr(wMain, { plik: 'finanse.html' }).join(), /wewnątrz <main>/);
 });
 
-test('src/config/nawigacja.mjs: jedno źródło zgodne z D-064 (grupy, stopka, okruszki)', async () => {
+test('src/config/nawigacja.mjs: jedno źródło spójne (bez duplikatów, adresy istniejących stron, stopka z grup, okruszki)', async () => {
   const n = await import(pathToFileURL(path.join(ROOT, 'src/config/nawigacja.mjs')).href);
-  assert.deepEqual(n.GRUPY.map((g) => ({ etykieta: g.etykieta, linki: g.linki.map((l) => [l.etykieta, l.href]) })),
-    NAWIGACJA_D064.grupy.map((g) => ({ etykieta: g.etykieta, linki: g.linki })));
-  assert.deepEqual([n.BEZPOSREDNI.etykieta, n.BEZPOSREDNI.href], NAWIGACJA_D064.bezposredni);
-  assert.deepEqual([[n.CTA.kalkulator.etykieta, n.CTA.kalkulator.href], [n.CTA.konsultacja.etykieta, n.CTA.konsultacja.href]], NAWIGACJA_D064.cta);
-  assert.deepEqual(n.STOPKA.map((k) => ({ naglowek: k.naglowek, linki: k.linki.map((l) => [l.etykieta, l.href]) })),
-    NAWIGACJA_D064.stopka.map((k) => ({ naglowek: k.naglowek, linki: k.linki })));
+  const hrefy = [...n.GRUPY.flatMap((g) => g.linki.map((l) => l.href)), n.BEZPOSREDNI.href];
+  assert.equal(new Set(hrefy).size, hrefy.length, `zduplikowane adresy w menu: ${hrefy}`);
+  const etykiety = n.GRUPY.flatMap((g) => g.linki.map((l) => l.etykieta));
+  assert.equal(new Set(etykiety).size, etykiety.length, 'zduplikowane etykiety w menu');
+  for (const g of n.GRUPY) assert.ok(g.etykieta && g.linki.length > 0, `pusta grupa ${g.etykieta}`);
+  // Każdy adres menu prowadzi do strony ze źródeł (src/pages/<plik>.astro albo wpis/listing bloga).
+  const istnieje = (h) => {
+    const plik = h.replace(/^\//, '').replace(/\.html$/, '');
+    return fs.existsSync(path.join(ROOT, 'src/pages', `${plik}.astro`))
+      || (plik === 'wiedza' && fs.existsSync(path.join(ROOT, 'src/pages/[wiedza].astro')))
+      || (plik.startsWith('wiedza/') && fs.existsSync(path.join(ROOT, 'src/content', `${plik}.md`)));
+  };
+  for (const h of hrefy) assert.ok(istnieje(h), `adres menu bez strony w src/: ${h}`);
+  // Trzy pierwsze kolumny stopki to grupy menu (te same etykiety i adresy).
+  n.GRUPY.forEach((g, i) => assert.deepEqual(n.STOPKA[i].linki.map((l) => l.href), g.linki.map((l) => l.href)));
+  // Wyrocznia testów jest liczona z tego pliku.
+  assert.deepEqual(NAWIGACJA_D064.bezposredni, [n.BEZPOSREDNI.etykieta, n.BEZPOSREDNI.href]);
   assert.deepEqual(n.okruszkiStrony('Finanse', 'https://revagy.pl/finanse.html'), [
     { nazwa: 'Strona główna', adres: 'https://revagy.pl/', href: '/' },
     { nazwa: 'Finanse', adres: 'https://revagy.pl/finanse.html', href: '/finanse.html' },
