@@ -3,7 +3,7 @@ id: T-20261205-010
 title: Krok 2: menu w testach z jednego źródła (src/config/nawigacja.mjs)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (a79d39c)
 created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-2-menu-jedno-zrodlo

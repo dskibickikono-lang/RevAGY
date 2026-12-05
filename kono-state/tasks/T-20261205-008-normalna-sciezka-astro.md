@@ -3,7 +3,7 @@ id: T-20261205-008
 title: Audyt kodu i plan przywrócenia normalnej ścieżki pracy nad stroną Astro
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (3091b1d)
 created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-sciezka-astro

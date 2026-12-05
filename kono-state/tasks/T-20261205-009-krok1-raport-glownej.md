@@ -3,7 +3,7 @@ id: T-20261205-009
 title: Krok 1: raport zmian strony głównej zamiast blokady, testy narzędzi w CI raz
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (131d027)
 created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-1-raport-glownej

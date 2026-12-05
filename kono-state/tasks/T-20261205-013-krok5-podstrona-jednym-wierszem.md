@@ -3,7 +3,7 @@ id: T-20261205-013
 title: Krok 5: nowa podstrona jednym wierszem w tools/, domyślnie zamknięte kontrole
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (020d127)
 created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-5-podstrona-bez-rejestracji

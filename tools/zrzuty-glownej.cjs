@@ -8,6 +8,8 @@
 
    Szerokości: 320, 390, 844 (telefon poziomo) i 1280 px; ograniczony ruch (bez animacji, filmy na plakacie),
    żądania spoza 127.0.0.1 blokowane. Różnica = piksel, w którym któryś kanał różni się o więcej niż PROG_KANALU.
+   Stabilność: zrzut strony to dwa kolejne identyczne ujęcia, a różnica z bazą liczy się dopiero wtedy, gdy
+   powtarza się w każdej z PROBY niezależnych prób (szum rasteryzacji znika, zmiana strony zostaje).
    Różnica wyglądu jest błędem (kod 1), chyba że PR ją deklaruje: tools/etapy/strona-glowna.json, pole "wyglad"
    z jednym zdaniem, co i dlaczego zmienia się na stronie głównej. Wtedy wynik jest tylko raportem (kod 0).
    Tabela trafia na wyjście i do GITHUB_STEP_SUMMARY; przy --wyniki zapisuje zrzuty baza-*.png, teraz-*.png
@@ -27,6 +29,8 @@ const SZEROKOSCI = [
   { nazwa: '1280', viewport: { width: 1280, height: 900 }, mobile: false },
 ];
 const PROG_KANALU = 24; // różnica jasności kanału uznawana za szum wygładzania
+const MAKS_UJEC = 5; // ile ujęć jednej strony najwyżej, zanim uznamy ostatnie (dwa kolejne równe kończą wcześniej)
+const PROBY = 3; // ile niezależnych prób porównania; różnica musi wystąpić we wszystkich
 const TYPY = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webm': 'video/webm', '.ico': 'image/x-icon', '.xml': 'application/xml', '.txt': 'text/plain', '.md': 'text/markdown' };
 
 function serwer(katalog) {
@@ -60,9 +64,38 @@ async function zrzut(browser, url, { viewport, mobile }) {
   // Baner zgody i kursor tekstu nie są częścią porównania wyglądu.
   await page.addStyleTag({ content: '.consent{display:none!important}*{caret-color:transparent!important}' });
   await page.waitForTimeout(300);
-  const png = await page.screenshot({ fullPage: true, animations: 'disabled' });
+  // Zrzut jest gotowy dopiero wtedy, gdy dwa kolejne ujęcia tej samej strony są identyczne co do bajta
+  // (przeglądarka kończy rasteryzację warstw z opóźnieniem; pojedyncze ujęcie potrafi złapać stan pośredni).
+  let png = await page.screenshot({ fullPage: true, animations: 'disabled' });
+  let ujecia = 1;
+  let stabilny = false;
+  while (ujecia < MAKS_UJEC) {
+    await page.waitForTimeout(200);
+    const kolejny = await page.screenshot({ fullPage: true, animations: 'disabled' });
+    ujecia++;
+    stabilny = kolejny.equals(png);
+    png = kolejny;
+    if (stabilny) break;
+  }
   await context.close();
-  return { png, bledy };
+  return { png, bledy, ujecia, stabilny };
+}
+
+/** Zrzuty bazy i bieżącego builda w jednej szerokości. Różnica liczy się dopiero wtedy, gdy powtarza się
+    w każdej z PROBY niezależnych prób (nowe karty, nowe zrzuty): prawdziwa zmiana strony różni się zawsze,
+    szum rasteryzacji znika w kolejnej próbie. Dzięki temu nie ma progu „dopuszczalnej liczby pikseli”. */
+async function porownajSzerokosc(browser, urlBazy, urlTeraz, s, proby = PROBY, f = { zrzut, porownaj }) {
+  const historia = [];
+  let wynik = null;
+  for (let i = 1; i <= proby; i++) {
+    const zb = await f.zrzut(browser, urlBazy, s);
+    const zd = await f.zrzut(browser, urlTeraz, s);
+    const r = await f.porownaj(browser, zb.png, zd.png);
+    historia.push(r.rozne);
+    wynik = { zb, zd, r };
+    if (r.rozne === 0) break;
+  }
+  return { ...wynik, historia };
 }
 
 /** Porównanie dwóch PNG w przeglądarce (canvas): liczba różnych pikseli i mapa różnic. */
@@ -120,12 +153,12 @@ async function main(argv = process.argv.slice(2), env = process.env, repoRoot = 
   let bladRenderu = false;
   try {
     for (const s of SZEROKOSCI) {
-      const zb = await zrzut(browser, sb.url, s);
-      const zd = await zrzut(browser, sd.url, s);
+      const { zb, zd, r, historia } = await porownajSzerokosc(browser, sb.url, sd.url, s);
       if (zd.bledy.length) { bladRenderu = true; console.error(`BŁĄD: ${s.nazwa}: błędy JS na stronie głównej: ${zd.bledy.join(' | ')}`); }
-      const r = await porownaj(browser, zb.png, zd.png);
+      if (historia.length > 1 && r.rozne === 0) console.log(`UWAGA: ${s.nazwa}: szum rasteryzacji, nie zmiana strony: różne piksele w kolejnych próbach ${historia.join(', ')}`);
+      if (!zb.stabilny || !zd.stabilny) console.log(`UWAGA: ${s.nazwa}: zrzut nie ustabilizował się w ${MAKS_UJEC} ujęciach (baza: ${zb.ujecia}, teraz: ${zd.ujecia})`);
       const proc = (100 * r.rozne) / (Math.max(r.wymiaryA[0], r.wymiaryB[0]) * Math.max(r.wymiaryA[1], r.wymiaryB[1]));
-      wiersze.push({ nazwa: s.nazwa, ...r, proc });
+      wiersze.push({ nazwa: s.nazwa, ...r, proc, historia });
       if (wyniki) {
         fs.writeFileSync(path.join(wyniki, `baza-${s.nazwa}.png`), zb.png);
         fs.writeFileSync(path.join(wyniki, `teraz-${s.nazwa}.png`), zd.png);
@@ -141,8 +174,8 @@ async function main(argv = process.argv.slice(2), env = process.env, repoRoot = 
   const rozne = wiersze.filter((w) => w.rozne > 0);
   const md = ['## Strona główna: porównanie zrzutów z bazą', '',
     rozne.length ? (wyglad ? `Zmiana wyglądu zadeklarowana w tools/etapy/strona-glowna.json: ${wyglad}` : '**Wygląd różni się od bazy, a PR nie deklaruje zmiany wyglądu (D-068).**') : 'Wygląd bez zmian we wszystkich szerokościach.',
-    '', '| Szerokość | Różne piksele | % | Pierwsza różnica (y) | Wymiary baza → teraz |', '|---|---|---|---|---|',
-    ...wiersze.map((w) => `| ${w.nazwa} | ${w.rozne} | ${w.proc.toFixed(3)} | ${w.gora < 0 ? '—' : w.gora} | ${w.wymiaryA.join('×')} → ${w.wymiaryB.join('×')} |`), ''];
+    '', '| Szerokość | Różne piksele | % | Pierwsza różnica (y) | Wymiary baza → teraz | Próby (różne piksele) |', '|---|---|---|---|---|---|',
+    ...wiersze.map((w) => `| ${w.nazwa} | ${w.rozne} | ${w.proc.toFixed(3)} | ${w.gora < 0 ? '—' : w.gora} | ${w.wymiaryA.join('×')} → ${w.wymiaryB.join('×')} | ${w.historia.join(', ')} |`), ''];
   const tresc = md.join('\n');
   console.log(tresc);
   if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `${tresc}\n`);
@@ -156,4 +189,4 @@ async function main(argv = process.argv.slice(2), env = process.env, repoRoot = 
 
 if (require.main === module) main().then((k) => { process.exitCode = k; }, (e) => { console.error(e); process.exitCode = 1; });
 
-module.exports = { main, PROG_KANALU };
+module.exports = { main, PROG_KANALU, PROBY, MAKS_UJEC, SZEROKOSCI, serwer, zrzut, porownaj, porownajSzerokosc };

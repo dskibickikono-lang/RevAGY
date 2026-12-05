@@ -3,7 +3,7 @@ id: T-20261205-011
 title: Krok 3: kontrakt bez sum bajtowych stron i plików, podstawy SEO zamiast zamrożonego DOM
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (8321c7e)
 created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-3-kontrakt-bez-sum
