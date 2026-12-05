@@ -37,6 +37,44 @@ test('lighthouse: poprawna konfiguracja nie ma błędów', () => {
   assert.deepEqual(lh.sprawdzKonfiguracje(dobra()), []);
 });
 
+test('lighthouse: pole „wiedza” — progi jak dla strony, nic poza progi', () => {
+  assert.deepEqual(lh.sprawdzKonfiguracje({ ...dobra(), wiedza: { progi: { performance: 90, accessibility: 95, seo: 100 } } }), []);
+  assert.ok(lh.sprawdzKonfiguracje({ ...dobra(), wiedza: { progi: {} } }).some((b) => /wiedza\.progi musi być niepustym/.test(b)));
+  assert.ok(lh.sprawdzKonfiguracje({ ...dobra(), wiedza: { progi: { szybkosc: 1 } } }).some((b) => /wiedza\.progi: nieznana kategoria/.test(b)));
+  assert.ok(lh.sprawdzKonfiguracje({ ...dobra(), wiedza: { progi: { seo: 100 }, strony: [] } }).some((b) => /wiedza: nieznane pole „strony”/.test(b)));
+  assert.ok(lh.sprawdzKonfiguracje({ ...dobra(), wiedza: [] }).some((b) => /„wiedza” musi być obiektem/.test(b)));
+  // Repozytorium: blog ma progi 90/95/100 (plan 004).
+  const k = lh.wczytajKonfiguracje(path.join(TOOLS, 'lighthouse.json'));
+  assert.deepEqual(k.wiedza.progi, { performance: 90, accessibility: 95, seo: 100 });
+});
+
+test('lighthouse: strony bloga wykrywane w dist/ bez noindex; bez bloga lista z konfiguracji bez zmian', () => {
+  const dist = tmp();
+  try {
+    const k = { ...dobra(), wiedza: { progi: { performance: 90, accessibility: 95, seo: 100 } } };
+    zapisz(dist, 'finanse.html', '<html></html>');
+    assert.deepEqual(lh.stronyDoPomiaru(k, dist), k.strony, 'bez bloga w dist/ (same szkice)');
+    zapisz(dist, 'wiedza.html', '<html><head></head></html>');
+    zapisz(dist, 'wiedza/wpis-b.html', '<html></html>');
+    zapisz(dist, 'wiedza/a-hub.html', '<html><head><meta name="robots" content="noindex"></head></html>');
+    zapisz(dist, 'wiedza/jak-powstaja-materialy.html', '<html></html>');
+    zapisz(dist, 'wiedza/wpis-b.html.md', '# x');
+    zapisz(dist, 'wiedza/rss.xml', '<rss/>');
+    assert.deepEqual(lh.stronyBloga(dist), ['wiedza.html', 'wiedza/jak-powstaja-materialy.html', 'wiedza/wpis-b.html']);
+    const strony = lh.stronyDoPomiaru(k, dist);
+    assert.deepEqual(strony.map((s) => s.plik), ['finanse.html', 'wiedza.html', 'wiedza/jak-powstaja-materialy.html', 'wiedza/wpis-b.html']);
+    assert.deepEqual(strony[1].progi, k.wiedza.progi);
+    // Strona bloga wpisana ręcznie w „strony” zachowuje własne progi i nie jest mierzona dwa razy.
+    const zRecznym = { ...k, strony: [...k.strony, { plik: 'wiedza.html', progi: { seo: 100 } }] };
+    assert.deepEqual(lh.stronyDoPomiaru(zRecznym, dist).map((s) => s.plik), ['finanse.html', 'wiedza.html', 'wiedza/jak-powstaja-materialy.html', 'wiedza/wpis-b.html']);
+    assert.deepEqual(lh.stronyDoPomiaru(zRecznym, dist)[1].progi, { seo: 100 });
+    // Bez pola „wiedza” blog nie jest mierzony.
+    assert.deepEqual(lh.stronyDoPomiaru(dobra(), dist), dobra().strony);
+  } finally {
+    fs.rmSync(dist, { recursive: true, force: true });
+  }
+});
+
 test('lighthouse: błędne pola konfiguracji dają czytelne błędy', () => {
   const przypadki = [
     [(k) => { k.wersja = 'latest'; }, /„wersja” musi być dokładną wersją/],

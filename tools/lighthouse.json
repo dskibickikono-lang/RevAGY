@@ -92,5 +92,12 @@
         "seo": 100
       }
     }
-  ]
+  ],
+  "wiedza": {
+    "progi": {
+      "performance": 90,
+      "accessibility": 95,
+      "seo": 100
+    }
+  }
 }
