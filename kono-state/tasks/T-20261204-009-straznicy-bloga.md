@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-afmrej (po merge PR #142, karta 010)
 base: main (1c8415b, po PR #142)
-pr: —
-sha: —
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/145
+sha: 4493285 (kod), 1cc73bf (karty)
 ---
 
 # T-20261204-009 — Strażnicy bloga
