@@ -19,7 +19,7 @@ const plik = (lista) => (rel) => lista.includes(rel);
 const wszystkieSceny = ['tools/scenes/a.html', 'tools/scenes/b.html', 'tools/scenes/c.html'];
 
 test('media-plan: tryb „film” tylko dla sceny z ustawionym czasem, reszta „kadr”', () => {
-  const r = planuj({ zmienione: ['tools/scenes/a.html', 'tools/scenes/b.html', 'tools/scenes/og-image.html'], filmy: FILMY, filmyPodstron: ['a', 'b', 'c'], istnieje: plik(wszystkieSceny) });
+  const r = planuj({ zmienione: ['tools/scenes/a.html', 'tools/scenes/b.html', 'tools/scenes/og-image.html', 'tools/scenes/og-wpis.html'], filmy: FILMY, filmyPodstron: ['a', 'b', 'c'], istnieje: plik(wszystkieSceny) });
   assert.deepEqual(r.plan, [{ scena: 'a', tryb: 'film' }, { scena: 'b', tryb: 'kadr' }]);
 });
 

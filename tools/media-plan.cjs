@@ -35,7 +35,9 @@ function planuj({ zmienione, zmienioneOdPoprzedniego = null, filmy, filmyPodstro
   const sceny = new Set();
   for (const p of zmienione) {
     const m = /^tools\/scenes\/([a-z0-9-]+)\.html$/.exec(p);
-    if (m && m[1] !== 'og-image') sceny.add(m[1]);
+    // Sceny obrazów udostępnienia (og-image: og.jpg, og-wpis: obrazy wpisów bloga, T-20261204-008) renderuje
+    // tools/render-images.cjs, nie render-kadr/render-videos; nie mają kadru ani filmu.
+    if (m && !/^og-/.test(m[1])) sceny.add(m[1]);
   }
   if (zmienione.some((p) => WSPOLNE.test(p))) for (const f of filmyPodstron) sceny.add(f);
   // Zmiana src/config/filmy.mjs: filmy z ustawionym czasem, których plików jeszcze nie ma (np. wpisany czas bez zmiany sceny).

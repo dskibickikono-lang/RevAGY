@@ -37,3 +37,6 @@ Dla kart treści (013): wpis + obraz w jednym PR (`npm run render:obrazy-wiedzy 
 - Od main 60fbbc2: `npm run build` — produkcyjny `dist/` bajtowo identyczny z main (`diff -r`, same szkice); `npm run check:dist` 6/6 (287 testów, 1 pominięty: scena bez Chromium, jak w CI).
 - `CHROMIUM_PATH=/opt/pw-browsers/chromium node --test tools/tests/obrazy-wpisow.test.cjs tools/tests/wiedza-schema.test.cjs`: 6/6.
 - `render:obrazy-wiedzy -- --szkice`: 3 obrazy podglądu (53–54 kB), wygląd zgodny z makietą.
+- CI „Kadr albo film ze sceny” (render-media.yml) próbowało renderować `og-wpis` jako kadr podstrony
+  („scena nie wystawia window.render(t)”). Poprawka: `tools/media-plan.cjs` pomija wszystkie sceny `og-*`
+  (jak wcześniej `og-image`), test w `tools/tests/film.test.cjs` 12/12; plan dla zmiany `og-wpis.html` jest pusty.
