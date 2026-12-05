@@ -28,7 +28,9 @@ jobs:
   lighthouse:
     name: Lighthouse podstron
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 30 min: 11 stron × 3 przebiegi to ~7 min joba (05.12.2026); strony bloga z dist/ (tools/lighthouse.json, pole
+    # „wiedza”) dokładają ~12 s na przebieg, przy fali 1 (8 wpisów, listing, redakcja, huby) ok. 7 min więcej.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:

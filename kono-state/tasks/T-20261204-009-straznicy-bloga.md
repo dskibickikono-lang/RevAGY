@@ -3,7 +3,7 @@ id: T-20261204-009
 title: Strażnicy bloga /wiedza/ — testy i kontrole treści gotowych szablonów
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (fda9353)
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-afmrej (po merge PR #142, karta 010)

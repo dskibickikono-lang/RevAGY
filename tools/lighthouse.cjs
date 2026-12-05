@@ -44,7 +44,7 @@ const KATEGORIE = ['performance', 'accessibility', 'seo'];
 const NAZWY_KATEGORII = { performance: 'Wydajność', accessibility: 'Dostępność', seo: 'SEO' };
 // Kategorie, dla których raport wypisuje niezaliczone audyty (co poprawić).
 const KATEGORIE_AUDYTOW = ['accessibility', 'seo'];
-const POLA_KONFIGU = ['opis', 'wersja', 'host', 'przebiegi', 'strony'];
+const POLA_KONFIGU = ['opis', 'wersja', 'host', 'przebiegi', 'strony', 'wiedza'];
 // Zwykła nazwa hosta: małe litery, cyfry i myślniki w członach rozdzielonych kropkami, bez portu i schematu.
 const WZOR_HOSTA = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
 const MAX_PRZEBIEGOW = 9;
@@ -115,20 +115,52 @@ function sprawdzKonfiguracje(k) {
     } else {
       widziane.add(p);
     }
-    const progi = s.progi;
-    if (!progi || typeof progi !== 'object' || Array.isArray(progi) || Object.keys(progi).length === 0) {
-      bledy.push(`${gdzie}.progi musi być niepustym obiektem z kategoriami: ${KATEGORIE.join(', ')}`);
-      return;
-    }
-    for (const [kat, wartosc] of Object.entries(progi)) {
-      if (!KATEGORIE.includes(kat)) {
-        bledy.push(`${gdzie}.progi: nieznana kategoria „${kat}” (dozwolone: ${KATEGORIE.join(', ')})`);
-      } else if (!Number.isInteger(wartosc) || wartosc < 0 || wartosc > 100) {
-        bledy.push(`${gdzie}.progi.${kat} musi być liczbą całkowitą od 0 do 100`);
-      }
-    }
+    bledy.push(...sprawdzProgi(s.progi, gdzie));
   });
+  // Blog /wiedza/ (plan 004: Lighthouse dla listingu, hubów i każdego wpisu): strony wykrywane w dist/, progi wspólne.
+  if (k.wiedza !== undefined) {
+    if (!k.wiedza || typeof k.wiedza !== 'object' || Array.isArray(k.wiedza)) bledy.push('„wiedza” musi być obiektem z polem progi');
+    else {
+      for (const pole of Object.keys(k.wiedza)) if (pole !== 'progi') bledy.push(`wiedza: nieznane pole „${pole}” (dozwolone: progi)`);
+      bledy.push(...sprawdzProgi(k.wiedza.progi, 'wiedza'));
+    }
+  }
   return bledy;
+}
+
+function sprawdzProgi(progi, gdzie) {
+  const bledy = [];
+  if (!progi || typeof progi !== 'object' || Array.isArray(progi) || Object.keys(progi).length === 0) {
+    return [`${gdzie}.progi musi być niepustym obiektem z kategoriami: ${KATEGORIE.join(', ')}`];
+  }
+  for (const [kat, wartosc] of Object.entries(progi)) {
+    if (!KATEGORIE.includes(kat)) {
+      bledy.push(`${gdzie}.progi: nieznana kategoria „${kat}” (dozwolone: ${KATEGORIE.join(', ')})`);
+    } else if (!Number.isInteger(wartosc) || wartosc < 0 || wartosc > 100) {
+      bledy.push(`${gdzie}.progi.${kat} musi być liczbą całkowitą od 0 do 100`);
+    }
+  }
+  return bledy;
+}
+
+/** Strony bloga w zbudowanym dist/: listing wiedza.html i wiedza/*.html (huby, wpisy, redakcja) bez noindex.
+    Bez opublikowanych wpisów bloga w dist/ nie ma, więc lista jest pusta. Kolejność: listing, potem alfabetycznie. */
+function stronyBloga(dist) {
+  const kandydaci = [];
+  if (fs.existsSync(path.join(dist, 'wiedza.html'))) kandydaci.push('wiedza.html');
+  const katalog = path.join(dist, 'wiedza');
+  if (fs.existsSync(katalog) && fs.statSync(katalog).isDirectory()) {
+    for (const f of fs.readdirSync(katalog).filter((x) => x.endsWith('.html')).sort()) kandydaci.push(`wiedza/${f}`);
+  }
+  return kandydaci.filter((plik) => !/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(fs.readFileSync(path.join(dist, plik), 'utf8')));
+}
+
+/** Lista stron do pomiaru: strony z konfiguracji + strony bloga z dist/ (gdy jest pole „wiedza”). */
+function stronyDoPomiaru(konfig, dist) {
+  if (!konfig.wiedza) return konfig.strony;
+  const znane = new Set(konfig.strony.map((s) => s.plik));
+  const blog = stronyBloga(dist).filter((p) => !znane.has(p)).map((plik) => ({ plik, progi: konfig.wiedza.progi }));
+  return [...konfig.strony, ...blog];
 }
 
 function wczytajKonfiguracje(plik) {
@@ -486,6 +518,8 @@ async function main(args = process.argv.slice(2), env = process.env) {
     if (!fs.existsSync(dist) || !fs.statSync(dist).isDirectory()) throw new BladUruchomienia(`brak katalogu ${dist}`);
     const braki = konfig.strony.map((s) => s.plik).filter((p) => !fs.existsSync(path.join(dist, p)));
     if (braki.length) throw new BladUruchomienia(`brak plików w ${dist}: ${braki.join(', ')}`);
+    const strony = stronyDoPomiaru(konfig, dist);
+    if (konfig.wiedza) console.log(`[lighthouse] strony bloga z dist/: ${strony.length - konfig.strony.length}${strony.length > konfig.strony.length ? ` (${strony.slice(konfig.strony.length).map((s) => s.plik).join(', ')})` : ''}`);
 
     const polecenie = polecenieLighthouse(konfig.wersja, { opcja: opcja('polecenie'), env });
 
@@ -495,7 +529,7 @@ async function main(args = process.argv.slice(2), env = process.env) {
     console.log(`[lighthouse] serwer: ${serwer.adres} -> 127.0.0.1:${serwer.port}, TLS z certyfikatem samopodpisanym (katalog ${dist})`);
     console.log(`[lighthouse] polecenie: ${polecenie.join(' ')}`);
 
-    for (const strona of konfig.strony) {
+    for (const strona of strony) {
       const adres = `${serwer.adres}/${strona.plik}`;
       const raporty = [];
       for (let n = 1; n <= konfig.przebiegi; n++) {
@@ -543,5 +577,5 @@ if (require.main === module) {
 
 module.exports = {
   KATEGORIE, MIME, sprawdzKonfiguracje, wczytajKonfiguracje, mediana, wynikiKategorii, niezaliczoneAudyty,
-  ocenStrone, startSerwer, utworzCertyfikat, polecenieLighthouse, flagiChrome, argumentyLighthouse, main,
+  ocenStrone, stronyBloga, stronyDoPomiaru, startSerwer, utworzCertyfikat, polecenieLighthouse, flagiChrome, argumentyLighthouse, main,
 };
