@@ -7,7 +7,8 @@ import WiedzaLayout from '../layouts/WiedzaLayout.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import KartaWpisu from '../lib/wiedza/KartaWpisu.astro';
 import { wczytajBlog } from '../lib/wiedza/blog';
-import { adresHuba, adresWpisu, artykuly } from '../lib/wiedza/kolekcja.mjs';
+import { adresHuba, adresWpisu, artykuly, czasCzytania } from '../lib/wiedza/kolekcja.mjs';
+import { dataSlownie } from '../config/podstrony.mjs';
 import { klasterPoSlugu } from '../lib/wiedza/klastry.mjs';
 
 export async function getStaticPaths() {
@@ -48,9 +49,10 @@ const wyrozniony = blog.wpisy.find((w) => w.data.filar) || blog.wpisy[0];
     <h2 class="sr" id="wyroznione-tytul">Wyróżniony artykuł</h2>
     <article class="card card-night wpis-wyrozniony">
       <div class="card-copy">
-        <span class="etykieta">{klasterPoSlugu(wyrozniony.data.klaster).nazwa}</span>
+        <span class="etykieta">{klasterPoSlugu(wyrozniony.data.klaster).nazwa}{wyrozniony.data.filar && ' · tekst filarowy'}</span>
         <h3 class="h3"><a href={adresWpisu(wyrozniony.id)}>{wyrozniony.data.tytul}</a></h3>
         <p>{wyrozniony.data.opis}</p>
+        <p class="meta-wpisu"><span>Zespół REVAGY</span><span>{czasCzytania(wyrozniony.body)} min czytania</span><span>Aktualizacja <time datetime={wyrozniony.data.dateModified}>{dataSlownie(wyrozniony.data.dateModified)}</time></span></p>
       </div>
       <div class="stat">
         <span class="stat-num">{wyrozniony.data.teza.liczba}</span>
