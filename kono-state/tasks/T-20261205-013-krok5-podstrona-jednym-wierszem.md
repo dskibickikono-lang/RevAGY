@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-5-podstrona-bez-rejestracji
 base: agent/normalna-4-zrzuty-glownej
-pr:
-sha:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/163
+sha: f097af9
 ---
 
 # T-20261205-013 — Krok 5: nowa podstrona jednym wierszem w tools/, domyślnie zamknięte kontrole
