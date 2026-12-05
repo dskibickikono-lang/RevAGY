@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-yl0mk0
 base: main (d02fa4a)
-pr: (PR 1a — uzupełniane po otwarciu)
-sha: (uzupełniane po commicie)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/134 (PR 1a)
+sha: 8a19006 (PR 1a)
 ---
 
 # T-20261204-005 — Szkielet bloga /wiedza/
