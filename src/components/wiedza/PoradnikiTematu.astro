@@ -1,0 +1,34 @@
+---
+// Blok „Poradniki do tego tematu” na stronie usługi (T-20261204-011, plan 002 sekcja 9): do 3 opublikowanych wpisów
+// z klastra tej usługi, przed wezwaniem. Bez wpisów nie renderuje niczego. Wygląd z istniejącego systemu podstron
+// (.trio, .trust ze styles.css; kierunek A, D-048), bez wiedza.css. Na kartach tylko klaster i tytuł: opis wpisu
+// często ma liczby, a każda liczba w <main> podstrony wymaga wiersza rejestru twierdzeń dla tej strony.
+import { wczytajBlog } from '../../lib/wiedza/blog';
+import { ADRES_LISTINGU, adresWpisu, poradnikiUslugi } from '../../lib/wiedza/kolekcja.mjs';
+import { klasterPoSlugu } from '../../lib/wiedza/klastry.mjs';
+
+interface Props {
+  // Adres strony usługi od / (np. '/finanse.html'), jak w polu `usluga` wpisu.
+  usluga: string;
+}
+
+const { usluga } = Astro.props;
+const blog = await wczytajBlog();
+const wpisy = blog.wlaczony ? poradnikiUslugi(blog.wpisy, usluga) : [];
+---
+{wpisy.length > 0 && (
+  <section class="section wrap" id="poradniki">
+    <header class="section-head reveal">
+      <h2 class="h2">Poradniki do tego tematu</h2>
+      <p class="lead">Teksty, które pomagają przygotować się do rozmowy. Więcej w dziale <a class="link-btn" href={ADRES_LISTINGU}>Wiedza</a>.</p>
+    </header>
+    <div class="trio">
+      {wpisy.map((w, i) => (
+        <article class="trust reveal" style={i ? `--d:${i * 80}ms` : undefined}>
+          <p>{klasterPoSlugu(w.data.klaster).nazwa}</p>
+          <h3 class="h4"><a href={adresWpisu(w.id)}>{w.data.tytul}</a></h3>
+        </article>
+      ))}
+    </div>
+  </section>
+)}

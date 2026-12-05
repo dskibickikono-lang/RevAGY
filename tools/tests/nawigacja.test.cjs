@@ -169,6 +169,18 @@ test('dist: nagłówek i stopka z jednego komponentu (identyczne na wszystkich s
   }
 });
 
+test('dist: D-067 — „Kanał RSS” w stopce każdej strony, grupa „Wiedza” podświetlona na stronach bloga (T-20261204-011)', { skip: !zbudowane && 'brak builda' }, () => {
+  assert.ok(fs.existsSync(path.join(DIST, 'wiedza', 'rss.xml')), 'brak dist/wiedza/rss.xml, a stopka do niego prowadzi');
+  for (const plik of strony) {
+    const html = fs.readFileSync(path.join(DIST, plik), 'utf8');
+    const stopka = html.slice(html.indexOf('<footer '), html.indexOf('</footer>'));
+    assert.equal((stopka.match(/<a href="\/wiedza\/rss\.xml">Kanał RSS<\/a>/g) || []).length, 1, `${plik}: link „Kanał RSS” w stopce`);
+    const naglowek = html.slice(html.indexOf('<header '), html.indexOf('</header>'));
+    const aktywne = [...naglowek.matchAll(/class="nav-link jest-aktywna"[^>]*>([^<]+)</g)].map((m) => m[1]);
+    if (jestPlikiemBloga(plik)) assert.deepEqual(aktywne, ['Wiedza'], `${plik}: grupa „Wiedza” podświetlona`);
+  }
+});
+
 // #110: adresy stron w podkatalogu i kontrola adresów względnych w walidatorze.
 test('src/config/podstrony.mjs: adresStrony przyjmuje plik w katalogu głównym i w podkatalogu, odrzuca ścieżki względne', async () => {
   const { adresStrony } = await import(pathToFileURL(path.join(ROOT, 'src/config/podstrony.mjs')).href);

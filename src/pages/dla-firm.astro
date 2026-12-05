@@ -8,6 +8,7 @@ import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import { OFERTA, maWartosc, zKropka, cenaPakietu } from '../data/oferta.mjs';
+import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 
 const aktualizacja = '2026-12-01';
 
@@ -191,6 +192,8 @@ const pytania = [
     </header>
     <Pytania pytania={pytania} />
   </section>
+
+  <PoradnikiTematu usluga="/dla-firm.html" />
 
   <section class="section" id="wezwanie">
     <div class="cta">

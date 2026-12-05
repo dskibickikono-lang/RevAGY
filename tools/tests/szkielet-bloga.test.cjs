@@ -35,6 +35,23 @@ const trzy = (d = {}) => [
   wpis('c', { powiazane: ['a', 'b'] }),
 ];
 
+test('poradnikiUslugi: wpisy klastra usługi, najpierw z tą usługą i filar, bez szkiców, najwyżej 3 (T-20261204-011)', async () => {
+  const { poradnikiUslugi } = await imp('src/lib/wiedza/kolekcja.mjs');
+  const integracje = { klaster: 'integracje-i-agenci-ai' };
+  const lista = [
+    wpis('agent', { ...integracje, usluga: '/agenci-ai.html', datePublished: '2026-12-05' }),
+    wpis('stary', { ...integracje, usluga: '/integracja-systemow.html', datePublished: '2026-11-01' }),
+    wpis('nowy', { ...integracje, usluga: '/integracja-systemow.html', datePublished: '2026-12-03' }),
+    wpis('filar', { ...integracje, usluga: '/agenci-ai.html', datePublished: '2026-10-01', filar: true }),
+    wpis('szkic', { ...integracje, usluga: '/integracja-systemow.html', szkic: true, datePublished: '2026-12-06' }),
+    wpis('finanse'),
+  ];
+  assert.deepEqual(poradnikiUslugi(lista, '/integracja-systemow.html').map((w) => w.id), ['nowy', 'stary', 'filar']);
+  assert.deepEqual(poradnikiUslugi(lista, '/agenci-ai.html').map((w) => w.id), ['filar', 'agent', 'nowy']);
+  assert.deepEqual(poradnikiUslugi(lista, '/finanse.html').map((w) => w.id), ['finanse']);
+  assert.deepEqual(poradnikiUslugi(lista, '/sprzedaz.html'), []);
+});
+
 test('klastry: 7 klastrów (P-1 = A), unikalne slugi, usługi z menu, opisy hubów 110–160 znaków', async () => {
   const k = await imp('src/lib/wiedza/klastry.mjs');
   const { GRUPY } = await imp('src/config/nawigacja.mjs');
