@@ -161,14 +161,14 @@ test('obraz udostępnienia: JPEG, tylko dla wpisu z mapy, wskazany w og:image', 
   assert.ok(b3.some((x) => /obraz wpisu, którego nie ma w katalogu/.test(x)), b3.join('\n'));
 });
 
-// T-20261204-011: blok „Poradniki do tego tematu” na stronach usług jest poza sumą strony (htmlBaseline, kontrakt DOM),
-// a sprawdza go sprawdzPoradnikiUslug: 1–3 odnośniki do opublikowanych wpisów /wiedza/<slug>.html.
-test('poradniki na stronie usługi: suma strony bez bloku, odnośniki tylko do opublikowanych wpisów', () => {
-  const { sumaStrony, sprawdzPoradnikiUslug } = require('../validate-dist.cjs');
+// T-20261204-011: blok „Poradniki do tego tematu” na stronach usług sprawdza sprawdzPoradnikiUslug:
+// 1–3 odnośniki do opublikowanych wpisów /wiedza/<slug>.html; kontrola treści liczy stronę bez niego (bezPoradnikow).
+test('poradniki na stronie usługi: blok poza treścią strony, odnośniki tylko do opublikowanych wpisów', () => {
+  const { bezPoradnikow, sprawdzPoradnikiUslug } = require('../validate-dist.cjs');
   const blok = (hrefy) => `<section class="section wrap" id="poradniki" data-llms-ignore>\n<div class="trio">${hrefy.map((h) => `<article class="trust"><p>K</p><h3 class="h4"><a href="${h}">T</a></h3></article>`).join('')}</div>\n</section>`;
   const usluga = (b) => `<!doctype html><html lang="pl"><body><main><section>A</section>\n\n  ${b}\n\n  <section class="section" id="wezwanie">B</section></main></body></html>\n`;
-  assert.deepEqual(sumaStrony(usluga(blok(['/wiedza/a.html']))), sumaStrony(usluga('')));
-  assert.notDeepEqual(sumaStrony(usluga('<p>inna treść</p>')), sumaStrony(usluga('')));
+  assert.equal(bezPoradnikow(usluga(blok(['/wiedza/a.html']))), bezPoradnikow(usluga('')));
+  assert.notEqual(bezPoradnikow(usluga('<p>inna treść</p>')), bezPoradnikow(usluga('')));
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-poradniki-'));
   try {

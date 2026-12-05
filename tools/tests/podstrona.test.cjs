@@ -148,11 +148,8 @@ test('podstrona: akapit z samym odnośnikiem pod odpowiedzią nie jest części�
   assert.ok(sprawdz(zTekstem).some((b) => /FAQPage odpowiedź 2/.test(b)));
 });
 
-test('validate-dist: odnośnik pod odpowiedzią do nieistniejącego pliku na stronie spoza kontraktu jest błędem', () => {
-  const lista = JSON.parse(fs.readFileSync(path.join(TOOLS, 'podstrony.json'), 'utf8')).strony.map((s) => s.plik);
-  const kontrakt = JSON.parse(fs.readFileSync(path.join(TOOLS, 'dom-contract.json'), 'utf8'));
-  const plik = lista.find((p) => !kontrakt.pages[p]);
-  if (!plik) return; // wszystkie podstrony są już w kontrakcie: tę ścieżkę sprawdza pętla po contract.pages
+test('validate-dist: odnośnik pod odpowiedzią do nieistniejącego pliku na podstronie jest błędem', () => {
+  const plik = JSON.parse(fs.readFileSync(path.join(TOOLS, 'podstrony.json'), 'utf8')).strony[0].plik;
   const dir = tmp();
   const adres = `https://revagy.pl/${plik}`;
   let html = strona({ ld: graf({ url: adres }), canonical: adres, ogUrl: adres });

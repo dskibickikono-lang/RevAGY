@@ -25,7 +25,7 @@ function git(repoRoot, args) {
 const opisBledu = (e) => String((e && (e.stderr && e.stderr.length ? e.stderr : e.message)) || e).trim().split('\n')[0];
 
 /** Ref gałęzi bazowej z REVAGY_BAZA_REF albo origin/$GITHUB_BASE_REF (z pobraniem). Pusty tekst: brak wskazania.
-    Błąd pobrania rzuca wyjątek (T-03). Wspólne dla tools/compare-home.cjs, tools/smoke-test.cjs i tools/compare-film.cjs. */
+    Błąd pobrania rzuca wyjątek (T-03). Wspólne dla tools/compare-home.cjs i tools/smoke-test.cjs. */
 function refBazy(repoRoot, env) {
   if (env.REVAGY_BAZA_REF) return { ref: env.REVAGY_BAZA_REF, zmienna: 'REVAGY_BAZA_REF' };
   if (!env.GITHUB_BASE_REF) return { ref: '', zmienna: '' };
