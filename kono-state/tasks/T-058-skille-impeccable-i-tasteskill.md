@@ -3,13 +3,13 @@ id: T-058
 title: Instalacja i konfiguracja skilli projektowych Impeccable i tasteskill w repo
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-05
 branch: claude/project-thread-3y01yq
 base: main (ba075ef)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/132
-sha: cfa3117 (zmiany); karta zaktualizowana w kolejnym commicie
+sha: f27e012
 ---
 
 # T-058 — Skille Impeccable i tasteskill w `.claude/`
@@ -52,3 +52,5 @@ D-007, D-014, D-015, D-021, D-033 i D-048.
 - `npm run check:dist`: OK, 6 kroków (w tym compare-home: strona główna bez zmian).
 - `dist/` nie zawiera plików z `.claude/`, `PRODUCT.md` ani `CLAUDE.md`; nagłówki YAML pięciu plików skilli
   i agentów parsują się poprawnie.
+
+- 05.12.2026: PR scalony na main jako f27e012 (status zmergowane, poprawka zbiorcza integratora).

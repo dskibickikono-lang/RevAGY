@@ -3,13 +3,13 @@ id: T-20261204-013-F
 title: Blog /wiedza/ — fala 1, wpisy 1–3 klastra Finanse (wątek treści 1)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-nzw6e7
 base: main (079b4ef)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/149
-sha: 1547298 (treść)
+sha: 8885064
 ---
 
 # T-20261204-013-F — wpisy Finanse (fala 1, karta 013)
@@ -61,3 +61,5 @@ Aktu prawnego (ustawa z 5.08.2025) nie cytujemy, bo nie sprawdzono jego tekstu w
 1. `tools/rejestr-twierdzen.json`: 8 wierszy z opisu PR (terminy KSeF, teza „2027”, „50–250 osób”).
 2. `src/content/wiedza/szkic-szablonu-filar.md`: zdjąć `filar: true` albo przenieść szkic do innego klastra
    (albo `sprawdzWpisy` ma pomijać szkic-filar, gdy klaster ma opublikowany filar).
+
+- 05.12.2026: PR scalony na main jako 8885064 (status zmergowane, poprawka zbiorcza integratora).

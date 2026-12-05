@@ -3,13 +3,13 @@ id: T-20261204-013-c
 title: Blog /wiedza/ — fala 1, wpisy 7–8 (AI a RODO, protokół MCP po ludzku)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-098k98
 base: main (079b4ef)
-pr: — (otwierany od main po scaleniu karty 012 i wierszy rejestru)
-sha: —
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/154
+sha: 870fe64
 ---
 
 # T-20261204-013-c — wpisy 7 i 8 fali 1
@@ -79,3 +79,5 @@ Pełny przebieg CI po otwarciu PR od main.
   tę stronę do `strony` wiersza.
 - Linux (kontener): `npm run build` OK (34 strony, 12 wpisów), `npm run check:dist` 6/6 (316 pass, 0 fail, 1 skip),
   smoke: patrz opis PR.
+
+- 05.12.2026: PR scalony na main jako 870fe64 (status zmergowane, poprawka zbiorcza integratora).

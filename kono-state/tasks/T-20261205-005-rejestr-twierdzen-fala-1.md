@@ -3,13 +3,13 @@ id: T-20261205-005
 title: Blog /wiedza/ — wiersze rejestru twierdzeń dla wpisów 1–3 i 7–8 oraz szkic filaru (integrator)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-rejestr-fala1-1796488058
 base: main (079b4ef)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/151
-sha: ab95552
+sha: 03a0501
 ---
 
 # T-20261205-005 — rejestr twierdzeń fali 1 (część 1)
@@ -40,3 +40,5 @@ merge wpisów. Część 1: wpisy 1–3 (Finanse, PR #149) i 7–8 (RODO i MCP). 
 
 - `npm run build` + `REVAGY_BAZA_REF=origin/main npm run check:dist`: 6/6 OK, testy 310 pass / 0 fail.
 - Próba z plikami wpisów z PR #149 (bez commita): build + check:dist 6/6 OK, 310 pass / 0 fail.
+
+- 05.12.2026: PR scalony na main jako 03a0501 (status zmergowane, poprawka zbiorcza integratora).

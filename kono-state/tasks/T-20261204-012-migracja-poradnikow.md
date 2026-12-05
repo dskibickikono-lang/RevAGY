@@ -3,13 +3,13 @@ id: T-20261204-012
 title: Blog /wiedza/ — migracja 4 poradników do kolekcji i przekierowania 301 (integrator)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-012-migracja-1796487828
 base: main (c0b5dfc)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/152
-sha: ad75099 (zmiany), karta 061d264
+sha: 150f91e
 ---
 
 # T-20261204-012 — migracja poradników
@@ -46,3 +46,5 @@ Tylko kod w repo: bez SSH i bez zmian na hoście. Wdrożenie nginx razem z wydan
   316 pass, 0 fail, 1 pominięty.
 - `node tools/smoke-test.cjs --serve=dist`: 508 z 509, 0 błędów, 1 pominięty.
 - `sh tools/test-nginx.sh` (nginx 1.24): 86 z 86.
+
+- 05.12.2026: PR scalony na main jako 150f91e (status zmergowane, poprawka zbiorcza integratora).

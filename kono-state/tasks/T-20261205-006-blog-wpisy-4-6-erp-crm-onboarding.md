@@ -3,13 +3,13 @@ id: T-20261205-006
 title: Blog /wiedza/ — wpisy fali 1 nr 4–6 (zamówienia do ERP, lead w CRM, onboarding) — wątek treści 2 karty 013
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-wvajf5
 base: main (079b4ef)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/150
-sha: f468086
+sha: 724f402
 parent: T-20261204-013
 ---
 
@@ -48,3 +48,5 @@ od „1 PR na wpis” uzgodniony z koordynatorem: `powiazane` wymaga opublikowan
   /mnt/project-files/blog-013-wpisy-4-6/.
 - Uwaga: po merge produkcyjny build zawiera stronę /wiedza.html i huby (blog włącza się przy pierwszym
   opublikowanym wpisie). Wydanie na serwer dopiero razem z 011 + 012 (P-9); ten PR niczego nie wdraża.
+
+- 05.12.2026: PR scalony na main jako 724f402 (status zmergowane, poprawka zbiorcza integratora).
