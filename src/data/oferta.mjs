@@ -11,6 +11,14 @@
 import { maWartosc } from './dowody.mjs';
 
 export const OFERTA = {
+  // ——— Warunki wspólne (wpisy bloga /wiedza/: ramka „W skrócie”, #107) ———
+
+  // Kwota audytu (D-028, D-061: kwota netto). Fraza „1 990 zł netto” jest w rejestrze twierdzeń (audyt-cena-netto).
+  cenaAudytu: '1 990 zł netto',
+
+  // Czas pierwszej automatyzacji z warunkiem (D-025). Fraza „14 dni roboczych” jest w rejestrze twierdzeń (wdrozenie-czas).
+  terminPierwszejAutomatyzacji: '14 dni roboczych od dnia, w którym mamy dostęp do systemów',
+
   // ——— /dla-firm.html ———
 
   // Cena „od” pakietu Start (D-029): sama kwota z walutą, ze spacją tysięcy i dopiskiem netto albo brutto,
