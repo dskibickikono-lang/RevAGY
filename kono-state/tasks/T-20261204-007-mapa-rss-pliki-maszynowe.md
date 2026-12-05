@@ -7,7 +7,7 @@ status: w-przegladzie
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-c27jp1
-base: main (ae7b2b1) + szkielet bloga 65985fa (PR #136, scalony do claude/project-thread-yl0mk0, jeszcze nie na main)
+base: main (7e0f227, ze szkieletem bloga z PR #138)
 pr: —
 sha: 446959e
 ---
@@ -47,4 +47,3 @@ sekcje 4 i 7 (#108). Pliki na wyłączność: `integrations/sitemap.mjs`, `integ
 2. `src/layouts/WiedzaLayout.astro`: `<link rel="alternate" type="application/rss+xml" title="Wiedza | REVAGY" href="/wiedza/rss.xml">`
    na listingu, hubach i wpisach oraz `<link rel="alternate" type="text/markdown" href="/<plik>.md">` (lustra już powstają).
 3. `tools/dom-contract.json` / kontrakt: wpisy dla nowych `<link>` po zmianie layoutu.
-4. Szkielet bloga (PR #136) jest na gałęzi `claude/project-thread-yl0mk0`, nie na `main`; ten PR zawiera go przez merge 65985fa.
