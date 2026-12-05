@@ -3,13 +3,13 @@ id: T-20261205-004
 title: Porównanie strony głównej — baza z gita zamiast ręcznego pliku (#98), ?v=, ścisłe wpisy i przeniesienia (#99)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/porownanie-glownej-1796487667
 base: main (079b4ef)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/148
-sha: f7e7a87
+sha: f7e7a87 (merge ec47084)
 ---
 
 # T-20261205-004 — porównanie strony głównej (#98, #99)
