@@ -3,7 +3,7 @@ id: T-20261205-002
 title: Blog /wiedza/ — podpięcie wiedza.css i komponentów karty 010 w szablonach (integrator)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (079b4ef)
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-010-integracja-1796484156
