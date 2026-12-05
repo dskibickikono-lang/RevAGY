@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-c27jp1
 base: main (7e0f227, ze szkieletem bloga z PR #138)
-pr: —
-sha: 446959e
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/140
+sha: 446959e (kod), HEAD 17df4fa
 ---
 
 # T-20261204-007 — mapa strony, RSS, llms* i pliki dla agentów
