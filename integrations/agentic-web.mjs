@@ -313,8 +313,8 @@ function wezlyJsonLd(html, plik) {
 
 /**
  * Wpisy bloga z mapy witryny: strona w /wiedza/ z okruszkami czteropoziomowymi (Strona główna › Wiedza › klaster › wpis).
- * Listing, huby i strona o redakcji mają mniej poziomów, więc nie są wpisami. Dane z JSON-LD gotowej strony (graf z
- * src/lib/wiedza/graf.mjs, czyli z pól wpisu w kolekcji): węzeł strony (headline, description, dateModified),
+ * Listing, huby i strona o redakcji mają mniej poziomów, więc nie są wpisami. Dane z JSON-LD gotowej strony (dane strukturalne
+ * stron bloga z modułu w src/lib/wiedza/, czyli z pól wpisu w kolekcji): węzeł strony (headline, description, dateModified),
  * datePublished i okruszki. Kolejność: od najnowszej publikacji, potem adres.
  * @param {string} distDir katalog wynikowy builda
  * @param {{ strona: string, adres: string, lustro: string }[]} lustra wynik lustraMarkdown dla adresów z sitemapy
@@ -333,7 +333,7 @@ export function zbierzWpisyWiedzy(distDir, lustra) {
     if (!strona) throw new Error(`agentic-web: ${l.strona}: brak węzła strony z dateModified w danych strukturalnych`);
     const publikacje = new Set(wezly.map((w) => w.datePublished).filter(Boolean));
     if (publikacje.size !== 1) throw new Error(`agentic-web: ${l.strona}: oczekiwano jednej daty datePublished wpisu, jest ${publikacje.size}`);
-    const [opublikowano] = publikacje;
+    const [dataPublikacji] = publikacje;
     const klaster = poziomy[2];
     if (!klaster || !klaster.name || !klaster.item) throw new Error(`agentic-web: ${l.strona}: okruszki bez poziomu klastra`);
     for (const [pole, w] of Object.entries({ description: strona.description, 'okruszki[3].name': poziomy[3] && poziomy[3].name })) {
@@ -347,12 +347,12 @@ export function zbierzWpisyWiedzy(distDir, lustra) {
       tytul: artykul ? artykul.headline : poziomy[3].name,
       opis: strona.description,
       klaster: { nazwa: klaster.name, adres: klaster.item },
-      opublikowano,
+      dataPublikacji,
       aktualizacja: strona.dateModified,
       lustroMarkdown: l.lustro,
     });
   }
-  return wpisy.sort((a, b) => b.opublikowano.localeCompare(a.opublikowano) || (a.adres < b.adres ? -1 : a.adres > b.adres ? 1 : 0));
+  return wpisy.sort((a, b) => b.dataPublikacji.localeCompare(a.dataPublikacji) || (a.adres < b.adres ? -1 : a.adres > b.adres ? 1 : 0));
 }
 
 const ADRES_LISTINGU_WIEDZY = 'wiedza.html';
@@ -724,7 +724,7 @@ function schematy({ wiedza = false } = {}) {
             minItems: 1,
             items: obiekt({
               adres: S.url, tytul: S.tekst, opis: S.tekst, klaster: obiekt({ nazwa: S.tekst, adres: S.url }),
-              opublikowano: S.data, aktualizacja: S.data, lustroMarkdown: S.url,
+              dataPublikacji: S.data, aktualizacja: S.data, lustroMarkdown: S.url,
             }),
           },
         }, { wymagane: ['adres', 'wpisy'], opis: 'Artykuły z bloga /wiedza/: lista z kolekcji, treść w lustrach Markdown.' }),
@@ -831,7 +831,7 @@ export function zbudujOpenApi({ zmodyfikowano, lustra = [], marka = MARKA, wiedz
         },
       },
       ...Object.fromEntries(katalogi.map((k) => [`/${k}/{strona}.html.md`, lustroKatalogu(k)])),
-      ...(rss ? { [`/${SCIEZKA_RSS}`]: get('pobierzKanalRss', 'Kanał RSS z najnowszymi artykułami bloga', tekstOdp('Kanał RSS 2.0.', 'application/rss+xml')) } : {}),
+      ...(rss ? { [`/${SCIEZKA_RSS}`]: get('pobierzKanalRss', 'Kanał RSS z najnowszymi artykułami bloga', tekstOdp('Kanał RSS.', 'application/rss+xml')) } : {}),
     },
     components: { schemas: schematy({ wiedza: wiedza.length > 0 }) },
   };

@@ -58,12 +58,12 @@ test('zbierzWpisyWiedzy: tylko wpisy (okruszki 4-poziomowe), dane z JSON-LD goto
     {
       adres: 'https://revagy.pl/wiedza/ksef.html', tytul: 'KSeF w firmie: krok po kroku', opis: 'Opis KSeF | REVAGY',
       klaster: { nazwa: 'Finanse', adres: 'https://revagy.pl/wiedza/finanse.html' },
-      opublikowano: '2026-12-03', aktualizacja: '2026-12-05', lustroMarkdown: 'https://revagy.pl/wiedza/ksef.html.md',
+      dataPublikacji: '2026-12-03', aktualizacja: '2026-12-05', lustroMarkdown: 'https://revagy.pl/wiedza/ksef.html.md',
     },
     {
       adres: 'https://revagy.pl/wiedza/obieg-faktur.html', tytul: 'Obieg faktur kosztowych w firmie 50–250 osób', opis: 'Opis Obieg faktur kosztowych | REVAGY',
       klaster: { nazwa: 'Finanse', adres: 'https://revagy.pl/wiedza/finanse.html' },
-      opublikowano: '2026-12-01', aktualizacja: '2026-12-04', lustroMarkdown: 'https://revagy.pl/wiedza/obieg-faktur.html.md',
+      dataPublikacji: '2026-12-01', aktualizacja: '2026-12-04', lustroMarkdown: 'https://revagy.pl/wiedza/obieg-faktur.html.md',
     },
   ]);
   assert.deepEqual(m.zbierzWpisyWiedzy(dir, m.lustraMarkdown(['https://revagy.pl/'])), [], 'bez stron bloga pusta lista');
@@ -88,7 +88,7 @@ const PODSTRONY = [{
 }];
 const WPIS = {
   adres: 'https://revagy.pl/wiedza/ksef.html', tytul: 'KSeF', opis: 'Opis', klaster: { nazwa: 'Finanse', adres: 'https://revagy.pl/wiedza/finanse.html' },
-  opublikowano: '2026-12-03', aktualizacja: '2026-12-05', lustroMarkdown: 'https://revagy.pl/wiedza/ksef.html.md',
+  dataPublikacji: '2026-12-03', aktualizacja: '2026-12-05', lustroMarkdown: 'https://revagy.pl/wiedza/ksef.html.md',
 };
 
 test('pliki dla agentów: bez wpisów bloga bez pola „wiedza”, bez umiejętności i bez ścieżek /wiedza/ (pliki jak przed blogiem)', async () => {
@@ -138,4 +138,22 @@ test('tekstStrony i sprawdzCytaty: liczy się tylko treść <main>, nie nagłów
   assert.equal(m.sprawdzCytaty(dir, [{ plik: 'a.html', tekst: 'Zdanie w stopce.' }]).length, 1);
   assert.equal(m.sprawdzCytaty(dir, [{ plik: 'a.html', tekst: 'Zdanie w menu.' }]).length, 1);
   assert.match(m.sprawdzCytaty(dir, [{ plik: 'b.html', tekst: 'Zdanie w treści.' }])[0], /nie ma elementu <main>/);
+});
+
+test('pliki dla agentów z wpisami bloga przechodzą kontrolę treści check-tresc (liczby, nazwy systemów, frazy)', async () => {
+  const m = await wczytaj();
+  const { sprawdzJsonTresc } = require('../lib/tresc-maszynowe.cjs');
+  const { wszystkieNazwy } = require('../lib/tresc.cjs');
+  const czytajJson = (rel) => JSON.parse(fs.readFileSync(path.join(REPO, 'tools', rel), 'utf8'));
+  const argumenty = { nazwy: wszystkieNazwy(czytajJson('nazwy-systemow.json')), frazy: czytajJson('zakazane-frazy.json').frazy, rejestr: czytajJson('rejestr-twierdzen.json') };
+  // Prawdziwe podstrony z repo nie są potrzebne: kontrola dotyczy pól dodanych dla bloga (daty, adresy, opisy RSS).
+  const lustra = m.lustraMarkdown(['https://revagy.pl/', 'https://revagy.pl/produkcja-i-logistyka.html', 'https://revagy.pl/wiedza.html', WPIS.adres]);
+  const pliki = m.zbudujWszystko({ zmodyfikowano: ZM, podstrony: PODSTRONY, lustra, znanePodstrony: ['produkcja-i-logistyka.html'], wiedza: [WPIS, { ...WPIS, adres: 'https://revagy.pl/wiedza/b.html', lustroMarkdown: 'https://revagy.pl/wiedza/b.html.md' }], rss: true });
+  const bez = m.zbudujWszystko({ zmodyfikowano: ZM, podstrony: PODSTRONY, lustra: lustra.slice(0, 2), znanePodstrony: ['produkcja-i-logistyka.html'] });
+  for (const [rel, dane] of Object.entries(pliki)) {
+    // Błędy, których nie ma bez bloga, pochodzą z pól bloga.
+    const przed = new Set(sprawdzJsonTresc({ dane: bez[rel], ...argumenty }));
+    const nowe = sprawdzJsonTresc({ dane, ...argumenty }).filter((b) => !przed.has(b));
+    assert.deepEqual(nowe, [], `${rel}:\n${nowe.join('\n')}`);
+  }
 });
