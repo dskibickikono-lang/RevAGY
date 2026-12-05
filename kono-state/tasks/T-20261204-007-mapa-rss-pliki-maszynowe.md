@@ -3,7 +3,7 @@ id: T-20261204-007
 title: Blog /wiedza/ — mapa strony, RSS, llms* i pliki dla agentów
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (25a1266)
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-c27jp1

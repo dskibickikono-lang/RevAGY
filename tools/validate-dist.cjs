@@ -606,7 +606,8 @@ function checkGeneratedFiles(targetDir, spec, actualMap) {
     if (rules.lustro) errs.push(...sprawdzLustro(rel, txt, targetDir));
     if (rules.linksMatchSitemap) {
       const links = [...txt.matchAll(/\]\((https:\/\/revagy\.pl\/[^)\s]*)\)/g)].map((m) => m[1]);
-      const pageLinks = links.filter((u) => !/\.(txt|md|json)$/.test(u));
+      // Pliki maszynowe (.txt, .md, .json, .xml, np. kanał RSS bloga) nie są stronami z mapy witryny.
+      const pageLinks = links.filter((u) => !/\.(txt|md|json|xml)$/.test(u));
       // Lustra Markdown (T-048): dokładnie jedno na każdą stronę z mapy witryny
       const lustra = links.filter((u) => u.endsWith('.md'));
       const oczekiwaneLustra = sitemapUrls.map((u) => `${new URL(`${new URL(u).pathname === '/' ? 'index.html' : new URL(u).pathname.slice(1)}.md`, 'https://revagy.pl/').href}`);
@@ -618,7 +619,7 @@ function checkGeneratedFiles(targetDir, spec, actualMap) {
       const extra = pageLinks.filter((u) => !sitemapUrls.includes(u));
       if (missing.length) errs.push(`${rel}: brak stron z sitemapy: ${missing.join(', ')}`);
       if (extra.length) errs.push(`${rel}: odnośniki spoza sitemapy: ${extra.join(', ')}`);
-      for (const u of links.filter((x) => x.endsWith('.txt'))) {
+      for (const u of links.filter((x) => /\.(txt|xml)$/.test(x))) {
         const f = new URL(u).pathname.slice(1);
         if (!actualMap.has(f)) errs.push(`${rel}: odnośnik ${u} wskazuje na nieistniejący plik`);
       }
@@ -823,6 +824,76 @@ function adresyWzgledne(html) {
   return wynik;
 }
 
+// Blog /wiedza/ (T-20261204-007, zgłoszenie z PR #140): listing, huby, wpisy, strona o redakcji, ich lustra .md
+// i kanał RSS powstają z kolekcji wpisów, więc nie ma ich w kontrakcie. Dopuszczamy je wzorcem i sprawdzamy
+// regułami poniżej (sprawdzBlog), żeby pierwszy opublikowany wpis nie wymagał przepisania dom-contract.json.
+const PLIK_BLOGA = /^(?:wiedza\.html|wiedza\/[a-z0-9]+(?:-[a-z0-9]+)*\.html)(?:\.md)?$|^wiedza\/rss\.xml$/;
+const jestPlikiemBloga = (rel) => PLIK_BLOGA.test(rel);
+const SKRYPTY_BLOGA = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
+const KANAL_RSS = 'wiedza/rss.xml';
+
+function sprawdzBlog(targetDir, actualMap) {
+  const errs = [];
+  const zWersja = (src) => {
+    const entry = actualMap.get(src.replace(/^\//, ''));
+    return entry ? `${src}?v=${entry.sha256.slice(0, 8)}` : src;
+  };
+  const jestKanal = actualMap.has(KANAL_RSS);
+  const indeksowane = new Set();
+  for (const [rel, entry] of actualMap) {
+    if (!jestPlikiemBloga(rel) || !rel.endsWith('.html')) continue;
+    const html = fs.readFileSync(entry.full, 'utf8');
+    const parsed = extractHtmlContract(html);
+    if (html.includes('/_astro/')) errs.push(`${rel}: zawiera zabronioną referencję /_astro/`);
+    if (parsed.stylesCount > 0) errs.push(`${rel}: zawiera wygenerowany blok <style>`);
+    if (parsed.astroAttrs.length > 0) errs.push(`${rel}: zawiera atrybuty Astro (${parsed.astroAttrs.slice(0, 5).join(', ')})`);
+    const oczekiwane = SKRYPTY_BLOGA.map(zWersja);
+    const skrypty = parsed.scripts.map((sk) => sk.src);
+    if (JSON.stringify(skrypty) !== JSON.stringify(oczekiwane)) errs.push(`${rel}: nieprawidłowe skrypty: oczekiwano ${JSON.stringify(oczekiwane)}, jest ${JSON.stringify(skrypty)}`);
+    for (const sk of parsed.scripts) {
+      if (!sk.defer || sk.async || sk.type || sk.hasInlineBody) errs.push(`${rel}: <script src="${sk.src}"> musi mieć tylko defer, bez treści inline`);
+    }
+    for (const ref of parsed.localRefs) {
+      const res = resolveLocalRef(targetDir, rel, ref.val);
+      if (!res.external && !res.exists) errs.push(`${rel}: <${ref.tag} ${ref.attr}="${ref.val}"> wskazuje na nieistniejący plik (${res.relPath})`);
+    }
+    const robots = parsed.meta.find((m) => (m.name || '').toLowerCase() === 'robots');
+    const noindex = Boolean(robots && /noindex/i.test(robots.content || ''));
+    const rss = parsed.links.filter((l) => l.rel === 'alternate' && l.type === 'application/rss+xml');
+    if (jestKanal && (rss.length !== 1 || rss[0].href !== `/${KANAL_RSS}`)) errs.push(`${rel}: brak <link rel="alternate" type="application/rss+xml" href="/${KANAL_RSS}">`);
+    if (!jestKanal && rss.length) errs.push(`${rel}: odnośnik do kanału RSS, którego nie ma w katalogu`);
+    if (noindex) {
+      if (actualMap.has(`${rel}.md`)) errs.push(`${rel}.md: lustro strony z noindex (lustra tylko dla stron z mapy witryny)`);
+      if (parsed.links.some((l) => l.rel === 'alternate' && l.type === 'text/markdown')) errs.push(`${rel}: strona z noindex linkuje lustro Markdown`);
+    } else {
+      indeksowane.add(parsed.canonical);
+      if (!actualMap.has(`${rel}.md`)) errs.push(`${rel}: brak lustra Markdown ${rel}.md`);
+    }
+  }
+  for (const [rel, entry] of actualMap) {
+    if (!jestPlikiemBloga(rel) || !rel.endsWith('.md')) continue;
+    const buf = fs.readFileSync(entry.full);
+    const txt = buf.toString('utf8');
+    if (!Buffer.from(txt, 'utf8').equals(buf)) { errs.push(`${rel}: plik nie jest poprawnym UTF-8`); continue; }
+    if (!txt.startsWith('# ')) errs.push(`${rel}: nie zaczyna się od "# "`);
+    for (const b of sprawdzMarkdown(txt, { istnieje: (r) => actualMap.has(r) })) errs.push(`${rel}: ${b}`);
+    errs.push(...sprawdzLustro(rel, txt, targetDir));
+  }
+  if (jestKanal) {
+    const buf = fs.readFileSync(actualMap.get(KANAL_RSS).full);
+    const txt = buf.toString('utf8');
+    if (!Buffer.from(txt, 'utf8').equals(buf)) errs.push(`${KANAL_RSS}: plik nie jest poprawnym UTF-8`);
+    if (!txt.startsWith('<?xml version="1.0" encoding="UTF-8"?>')) errs.push(`${KANAL_RSS}: brak deklaracji XML w pierwszej linii`);
+    if (!/<rss\b[^>]*\bversion="2\.0"/.test(txt)) errs.push(`${KANAL_RSS}: brak <rss version="2.0">`);
+    const pozycje = [...txt.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>[\s\S]*?<\/item>/g)].map((m) => m[1].trim());
+    if (!pozycje.length) errs.push(`${KANAL_RSS}: kanał bez wpisów`);
+    for (const u of pozycje) {
+      if (!indeksowane.has(u)) errs.push(`${KANAL_RSS}: wpis ${u} nie jest stroną bloga bez noindex`);
+    }
+  }
+  return errs;
+}
+
 const ROOT = path.join(__dirname, '..');
 const SNAPSHOT_PATH = path.join(__dirname, 'baseline', 'index.html');
 const PODSTRONY_PATH = path.join(__dirname, 'podstrony.json');
@@ -989,7 +1060,7 @@ function main() {
     if (!actualMap.has(exp)) errors.push(`Brak wymaganego pliku: ${exp}`);
   }
   for (const act of actualMap.keys()) {
-    if (!expectedAll.has(act)) errors.push(`Nadmiarowy plik w katalogu: ${act}`);
+    if (!expectedAll.has(act) && !jestPlikiemBloga(act)) errors.push(`Nadmiarowy plik w katalogu: ${act}`);
   }
 
   // Sprawdź publiczne assety bajt po bajcie
@@ -1176,6 +1247,7 @@ function main() {
   }
 
   errors.push(...checkGeneratedFiles(targetDir, generatedFiles, actualMap));
+  errors.push(...sprawdzBlog(targetDir, actualMap));
   errors.push(...sprawdzDatySitemapy(targetDir, actualMap));
   errors.push(...sprawdzGrafGlownej(targetDir, actualMap));
 
@@ -1206,5 +1278,5 @@ function main() {
 if (require.main === module) {
   main();
 } else {
-  module.exports = { parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne };
+  module.exports = { parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, sprawdzBlog };
 }
