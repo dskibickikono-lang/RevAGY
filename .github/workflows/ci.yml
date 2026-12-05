@@ -10,9 +10,12 @@ on:
     paths-ignore: ['kono-state/**', 'README.md']
   workflow_dispatch:
 
+# PR: nowszy push anuluje starszy przebieg tej samej gałęzi. main i ręczne uruchomienia: grupa per SHA
+# i bez anulowania, żeby każde scalenie miało własny artefakt wydania revagy-dist-<sha> (#104).
+# (Sama kolejka bez anulowania nie wystarczy: GitHub w jednej grupie trzyma tylko jeden oczekujący przebieg.)
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

@@ -346,6 +346,24 @@ async function poZaladowaniu(page, ms = 400) {
   await page.waitForTimeout(ms);
 }
 
+/* Czeka, aż przewijanie strony się zatrzyma (#96): scrollY bez zmian przez `klatki` kolejnych klatek animacji
+   (płynne przewijanie `scroll-behavior: smooth` trwa różnie długo zależnie od obciążenia maszyny). Zamiast sztywnej
+   pauzy; zwraca false, gdy przewijanie nie ustało w `limit` klatek (asercja po nim pokaże stan). */
+const poUstaniuPrzewijania = (page, { klatki = 5, limit = 900 } = {}) => page.evaluate(([k, lim]) => new Promise((ok) => {
+  let ostatni = NaN;
+  let stale = 0;
+  let n = 0;
+  const f = () => {
+    const y = window.scrollY;
+    stale = y === ostatni ? stale + 1 : 0;
+    ostatni = y;
+    if (stale >= k) ok(true);
+    else if (++n > lim) ok(false);
+    else requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}), [klatki, limit]);
+
 const scrollTo = (page, sel, offset = 120) => page.evaluate(([s, o]) => {
   const el = document.querySelector(s);
   window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - o, behavior: 'instant' });
@@ -677,7 +695,7 @@ if (require.main === module) (async () => {
       const cookies = await context.cookies();
       check('bez decyzji: zero ciasteczek i zero żądań do statystyk', cookies.length === 0 && log.stats.length === 0, `ciasteczka=${cookies.length} żądania=${log.stats.length}`);
       const clarityBezZgody = await page.evaluate(() => ({
-        znacznik: Boolean(document.querySelector('script[src^="assets/js/clarity.js"]')),
+        znacznik: Boolean(document.querySelector('script[src*="assets/js/clarity.js"]')),
         tag: document.querySelectorAll('script[src*="clarity.ms"]').length,
         fn: typeof window.clarity,
       }));
@@ -925,7 +943,7 @@ if (require.main === module) (async () => {
       await page.waitForTimeout(400);
       check('telefon: menu się otwiera', await page.evaluate(() => document.querySelector('.site-header').classList.contains('menu-open')));
       await page.click('.menu-cta a[href="/#kalkulator"]');
-      await page.waitForTimeout(1000);
+      await poUstaniuPrzewijania(page);
       check('telefon: menu zamyka się po wyborze', await page.evaluate(() => !document.querySelector('.site-header').classList.contains('menu-open')));
       const fit = await page.evaluate(() => {
         const d = document.querySelector('.device').getBoundingClientRect();
@@ -1150,7 +1168,7 @@ if (require.main === module) (async () => {
           }
 
           check(`${p} (${szer}): clarity.js na stronie, bez zgody zero żądań do clarity.ms`,
-            (await page.locator('script[src^="assets/js/clarity.js"]').count()) === 1 && log.clarity.length === 0, log.clarity.join(' | '));
+            (await page.locator('script[src*="assets/js/clarity.js"]').count()) === 1 && log.clarity.length === 0, log.clarity.join(' | '));
           check(`${p} (${szer}): brak błędów JS i nieudanych żądań`, log.errors.length === 0 && log.failed.length === 0 && log.blockedExternal.length === 0,
             [...log.errors, ...log.failed, ...log.blockedExternal].join(' | '));
           await context.close();
@@ -1397,6 +1415,16 @@ if (require.main === module) (async () => {
           if (szer === 1280 && zrzutyDir) await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${szer}-panel-${i + 1}.png`) });
         }
         // przełączenie między grupami bez pustej klatki (z otwartego podglądem panelu 3 na grupę 1)
+        // Deterministycznie (#96): start dopiero przy w pełni widocznym panelu 3 i bez klasy nav-bez-animacji;
+        // kursor jednym krokiem na przycisk grupy 1 (pointerleave grupy 3 i pointerenter grupy 1 w tym samym zdarzeniu,
+        // bez przejścia przez szczelinę zależnego od timera zamknięcia 120 ms); ocena po zebraniu wszystkich 30 klatek,
+        // a nie po sztywnej pauzie (wolna maszyna rysuje mniej klatek w tym samym czasie).
+        await page.waitForFunction(() => {
+          const p = document.querySelectorAll('.nav-panel')[2];
+          const cs = getComputedStyle(p);
+          return document.querySelectorAll('.nav-item')[2].classList.contains('is-open') && cs.visibility === 'visible' && Number(cs.opacity) === 1
+            && !document.querySelector('body > header').classList.contains('nav-bez-animacji');
+        }, null, { timeout: 5000 }).catch(() => {});
         await page.evaluate(() => {
           window.__klatki = [];
           const f = () => {
@@ -1407,8 +1435,8 @@ if (require.main === module) (async () => {
           requestAnimationFrame(f);
         });
         const b0 = await page.locator('.nav-item > .nav-link').nth(0).boundingBox();
-        await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2, { steps: 4 });
-        await page.waitForTimeout(700);
+        await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
+        await page.waitForFunction(() => window.__klatki.length >= 30, null, { timeout: 10000 }).catch(() => {});
         const klatki = await page.evaluate(() => window.__klatki);
         check(`nawigacja ${szer}: przełączenie panelu najechaniem bez pustej klatki`, klatki.length >= 10 && Math.min(...klatki) >= 0.99, JSON.stringify(klatki.map((x) => Math.round(x * 100) / 100)));
         // mostek szczeliny: z przycisku w dół do panelu
@@ -1603,6 +1631,18 @@ if (require.main === module) (async () => {
             inert: document.querySelectorAll('[inert]').length, overflow: getComputedStyle(document.documentElement).overflowY };
         });
         const ok = (k) => !k.otwarte && k.inert === 0 && k.overflow !== 'hidden' && k.gora >= k.dolNaglowka - 1 && k.gora < k.okno;
+        // #96: asercja z odpytywaniem — po ustaniu przewijania odczyt, a gdy jeszcze nie spełnia warunku (np. późne
+        // przesunięcie układu po wczytaniu), kolejne odczyty do ~5 s zamiast jednej oceny po sztywnej pauzie.
+        const kalkulatorPoPrzewinieciu = async (page) => {
+          let k;
+          for (let i = 0; i < 25; i++) {
+            await poUstaniuPrzewijania(page);
+            k = await widocznyKalkulator(page);
+            if (ok(k)) break;
+            await page.waitForTimeout(200);
+          }
+          return k;
+        };
         let { context, page } = await otworz({ width: 390, height: 844 }, '/', { extra: { hasTouch: true, isMobile: true } });
         await page.click('.menu-toggle');
         await page.waitForTimeout(300);
@@ -1613,8 +1653,9 @@ if (require.main === module) (async () => {
         await page.click('.menu-toggle');
         await page.waitForTimeout(300);
         await page.click('.menu-cta a[href="/#kalkulator"]');
-        await page.waitForTimeout(1500);
-        const k1 = await widocznyKalkulator(page);
+        // #96: zamiast sztywnych 1500 ms czekamy na koniec płynnego przewijania do sekcji
+        await page.waitForFunction(() => location.hash === '#kalkulator', null, { timeout: 5000 }).catch(() => {});
+        const k1 = await kalkulatorPoPrzewinieciu(page);
         check('nawigacja 390: /#kalkulator na stronie głównej — menu zamknięte, przewijanie odblokowane, kalkulator odsłonięty pod paskiem', ok(k1), JSON.stringify(k1));
         // Wstecz: wraca z #kalkulator i zamyka otwartą nakładkę
         await page.click('.menu-toggle');
@@ -1648,8 +1689,8 @@ if (require.main === module) (async () => {
         await page.click('.menu-toggle');
         await page.waitForTimeout(300);
         await Promise.all([page.waitForURL('**/#kalkulator', { timeout: 10000 }).catch(() => {}), page.click('.menu-cta a[href="/#kalkulator"]')]);
-        await poZaladowaniu(page, 1500);
-        const k2 = await widocznyKalkulator(page);
+        await poZaladowaniu(page, 0);
+        const k2 = await kalkulatorPoPrzewinieciu(page);
         check('nawigacja 390: /#kalkulator z podstrony — strona główna z kalkulatorem odsłoniętym pod paskiem', new URL(page.url()).pathname === '/' && ok(k2), JSON.stringify({ url: page.url(), ...k2 }));
         await context.close();
       }
