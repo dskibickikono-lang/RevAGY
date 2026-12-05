@@ -264,68 +264,68 @@
       "size": 8212
     },
     "agenci-ai.html": {
-      "sha256": "a888a36a6c245fd5468d0322559b6bfd93a016fedac090d2b92fec82d8be2cf5",
-      "size": 39729
+      "sha256": "10afcdf084425224a98191f47b459e542d95ff09fa0d5f95f31d83c08f71cce6",
+      "size": 39757
     },
     "dane-i-bezpieczenstwo.html": {
-      "sha256": "704453e2213f3fe089ee8177d41bee7bc7098442f89a1cbe726db16000e5581e",
-      "size": 28083
+      "sha256": "4418b6d8c156390089a244edffe14aa6a1db0ec3bcdb716a6b10b6d0ce3b8dcd",
+      "size": 28106
     },
     "dla-firm.html": {
-      "sha256": "0203cadf89a561b1d7d9fd48806ed9f2ef40a9e17b2e7b39cf505b057ac471dc",
-      "size": 27590
+      "sha256": "d0128cf0363fa88232b1b39962762e0e8058052ba9e634096ba17c20d14ad0c4",
+      "size": 27620
     },
     "finanse.html": {
-      "sha256": "16901aa31cb97cc88ae07de749f3b219dd279720408c6f7c2de12fa719538ce7",
-      "size": 28329
+      "sha256": "2bd75b1df263d5c383b32c824e8812fc2d8dcd919a4b57c5ac34720194b5491a",
+      "size": 28354
     },
     "ile-kosztuje-audyt-automatyzacji.html": {
-      "sha256": "3dc70435c7574653b8dbe7aa10ac02c3458cee34340e6a0c88b510ac832bb461",
-      "size": 22852
+      "sha256": "439e321b05fc36ccdfdb832de8646ffefebce1882803d9f4fc5674eb2229e17a",
+      "size": 22873
     },
     "index.html": {
       "sha256": "29e60a629e20d8253d14de9943b7af77bc983cf8c8770b1261e64b39aa81c900",
       "size": 58262
     },
     "integracja-systemow.html": {
-      "sha256": "6ace5fa1944a10e838cdfab715dfe83318551e97f4cf8b50775d26f3d691201b",
-      "size": 30380
+      "sha256": "d288457ad6c6c27d28fc8d0d4a692c214a2cd420896aa2d634714755e8069cbb",
+      "size": 30402
     },
     "jak-wybrac-pierwszy-proces.html": {
-      "sha256": "bab57968e3b13597bb0dad403a116e6ce7efcd74b8a22c397156731307eb765d",
-      "size": 27059
+      "sha256": "91375e833dbc623aa60acc057b86d039bc9133c9d76339ba188e8abcf9348500",
+      "size": 27083
     },
     "kadry-i-place.html": {
-      "sha256": "9929375149d58e959bad2c82d98fabea841338d7f685d1131fbd92d7cfd06e1e",
-      "size": 31367
+      "sha256": "e67a2bbc2164ecc30c9d3c769ae19601c99edfb3f4abeb4afe7181ee48403a6c",
+      "size": 31393
     },
     "kontakt.html": {
-      "sha256": "fd3b4faca183f5d6202494b56bf2d9af531a651949e00f404c616931f667cbc5",
-      "size": 16703
+      "sha256": "e46dad840e9569b2a724bfc3c6f6f2961d3c37a18c5bb31b97153743beb2bbfe",
+      "size": 16717
     },
     "koszt-recznego-przepisywania-danych.html": {
-      "sha256": "b613765856c3d9a1fa17e958c272302f02f20866760091b6937b67f68fae7fa8",
-      "size": 26395
+      "sha256": "92139decc3b744da82c4ea63ab216bbf148edbe1aede6aa2505bd6e29ef4b960",
+      "size": 26417
     },
     "polityka-prywatnosci.html": {
-      "sha256": "9f4bec2b0ea02851d7e92fbb18190b1ccf6f0bbfcc64bad1172b1175730ac908",
-      "size": 17930
+      "sha256": "72264d592fc30a9ed2c23ea4c93b4a85351ac1c41d99d52f23f99df2b2ac5d52",
+      "size": 17943
     },
     "porownanie-rozwiazan.html": {
-      "sha256": "197ca951da0fc0146e745b84efa883b86348a27e425429664d55186435ddcb12",
-      "size": 27545
+      "sha256": "f31b076551df2ed54684b88be35add983527823236f9c851707dc609474bae33",
+      "size": 27568
     },
     "produkcja-i-logistyka.html": {
-      "sha256": "432f98f1b6a8b24e1f085b1800f4dc435ba57d7815ae8008fe4d32d8cc482552",
-      "size": 28878
+      "sha256": "51c82b6f14f72b1e89a4f8ebf7ddb47a217f90cf7c53837e0636b9bafc0ef174",
+      "size": 28902
     },
     "sprzedaz.html": {
-      "sha256": "bacb08d2081ae9b5749389b60a03fff1bb79419bf5b3267cb780ab9679330e7a",
-      "size": 39286
+      "sha256": "6eb7bf410f8290c47ead845eed26d59c1d72c456824bb892ffafbea24345b490",
+      "size": 39312
     },
     "wdrozenia.html": {
-      "sha256": "20347590808da1c5cdb9a45680c9cd91d3e547f701e938f9bfa58a0ff9d320d5",
-      "size": 28035
+      "sha256": "fda4ea389416dc903ae8c0aea1cb5a383d9ccdce29298f6c68c8c0e87c1c5886",
+      "size": 28058
     }
   },
   "pages": {
@@ -1465,7 +1465,7 @@
         },
         {
           "rel": "alternate",
-          "href": "agenci-ai.html.md",
+          "href": "/agenci-ai.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -1473,7 +1473,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -1481,7 +1481,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -1489,7 +1489,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -1497,7 +1497,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -1505,7 +1505,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -1513,7 +1513,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -1521,7 +1521,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -1529,7 +1529,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -1537,7 +1537,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -1546,35 +1546,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -2713,7 +2713,7 @@
           "text": "Agenci AI"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -2727,77 +2727,77 @@
           "text": "Zobacz oba moduły"
         },
         {
-          "href": "porownanie-rozwiazan.html",
+          "href": "/porownanie-rozwiazan.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "integracja-systemow.html",
+          "href": "/integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Integracja systemów"
         },
         {
-          "href": "dane-i-bezpieczenstwo.html",
+          "href": "/dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "sprzedaz.html#wdrozenie",
+          "href": "/sprzedaz.html#wdrozenie",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Wdrożenia w sprzedaży"
         },
         {
-          "href": "sprzedaz.html#wdrozenie-lead-engine",
+          "href": "/sprzedaz.html#wdrozenie-lead-engine",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Opis wdrożenia Lead Engine"
         },
         {
-          "href": "ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/ile-kosztuje-audyt-automatyzacji.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Ile kosztuje audyt automatyzacji"
         },
         {
-          "href": "dla-firm.html",
+          "href": "/dla-firm.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dla firm"
         },
         {
-          "href": "dane-i-bezpieczenstwo.html",
+          "href": "/dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/ile-kosztuje-audyt-automatyzacji.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Ile kosztuje audyt automatyzacji"
         },
         {
-          "href": "jak-wybrac-pierwszy-proces.html",
+          "href": "/jak-wybrac-pierwszy-proces.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -2978,52 +2978,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "agenci-ai.html.md"
+          "val": "/agenci-ai.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -3133,7 +3133,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -3143,62 +3143,62 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "porownanie-rozwiazan.html"
+          "val": "/porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "integracja-systemow.html"
+          "val": "/integracja-systemow.html"
         },
         {
           "tag": "img",
           "attr": "src",
-          "val": "assets/video/agenci-ai-kadr.jpg"
+          "val": "/assets/video/agenci-ai-kadr.jpg"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html"
+          "val": "/dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "sprzedaz.html#wdrozenie"
+          "val": "/sprzedaz.html#wdrozenie"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "sprzedaz.html#wdrozenie-lead-engine"
+          "val": "/sprzedaz.html#wdrozenie-lead-engine"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/ile-kosztuje-audyt-automatyzacji.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dla-firm.html"
+          "val": "/dla-firm.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html"
+          "val": "/dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/ile-kosztuje-audyt-automatyzacji.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "jak-wybrac-pierwszy-proces.html"
+          "val": "/jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -3323,27 +3323,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -3469,7 +3469,7 @@
         },
         {
           "rel": "alternate",
-          "href": "dane-i-bezpieczenstwo.html.md",
+          "href": "/dane-i-bezpieczenstwo.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -3477,7 +3477,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -3485,7 +3485,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -3493,7 +3493,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -3501,7 +3501,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -3509,7 +3509,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -3517,7 +3517,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -3525,7 +3525,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -3533,7 +3533,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -3541,7 +3541,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -3550,35 +3550,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -4749,7 +4749,7 @@
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -4763,21 +4763,21 @@
           "text": "Pytania działu IT"
         },
         {
-          "href": "polityka-prywatnosci.html",
+          "href": "/polityka-prywatnosci.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "polityka prywatności"
         },
         {
-          "href": "integracja-systemow.html",
+          "href": "/integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Integracja systemów"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -4955,18 +4955,18 @@
       "videos": [
         {
           "class": null,
-          "poster": "assets/video/dane-i-bezpieczenstwo.jpg?v=666e5eab",
+          "poster": "/assets/video/dane-i-bezpieczenstwo.jpg?v=666e5eab",
           "preload": "none",
           "dataAutoplay": true,
           "dataMainVideo": true,
           "ariaLabel": "Animacja: dane przechodzą przez integrację z minimalnym zakresem dostępu i dziennikiem",
           "sources": [
             {
-              "src": "assets/video/dane-i-bezpieczenstwo.webm?v=29e7e615",
+              "src": "/assets/video/dane-i-bezpieczenstwo.webm?v=29e7e615",
               "type": "video/webm"
             },
             {
-              "src": "assets/video/dane-i-bezpieczenstwo.mp4?v=4258cd85",
+              "src": "/assets/video/dane-i-bezpieczenstwo.mp4?v=4258cd85",
               "type": "video/mp4"
             }
           ]
@@ -4977,52 +4977,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html.md"
+          "val": "/dane-i-bezpieczenstwo.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -5132,7 +5132,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -5142,37 +5142,37 @@
         {
           "tag": "img",
           "attr": "src",
-          "val": "assets/video/dane-i-bezpieczenstwo.jpg?v=666e5eab"
+          "val": "/assets/video/dane-i-bezpieczenstwo.jpg?v=666e5eab"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "polityka-prywatnosci.html"
+          "val": "/polityka-prywatnosci.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "integracja-systemow.html"
+          "val": "/integracja-systemow.html"
         },
         {
           "tag": "video",
           "attr": "poster",
-          "val": "assets/video/dane-i-bezpieczenstwo.jpg?v=666e5eab"
+          "val": "/assets/video/dane-i-bezpieczenstwo.jpg?v=666e5eab"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/dane-i-bezpieczenstwo.webm?v=29e7e615"
+          "val": "/assets/video/dane-i-bezpieczenstwo.webm?v=29e7e615"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/dane-i-bezpieczenstwo.mp4?v=4258cd85"
+          "val": "/assets/video/dane-i-bezpieczenstwo.mp4?v=4258cd85"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -5297,27 +5297,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -5443,7 +5443,7 @@
         },
         {
           "rel": "alternate",
-          "href": "dla-firm.html.md",
+          "href": "/dla-firm.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -5451,7 +5451,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -5459,7 +5459,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -5467,7 +5467,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -5475,7 +5475,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -5483,7 +5483,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -5491,7 +5491,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -5499,7 +5499,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -5507,7 +5507,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -5515,7 +5515,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -5524,35 +5524,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -6591,7 +6591,7 @@
           "text": "Dla firm"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -6605,70 +6605,70 @@
           "text": "Zobacz pakiety"
         },
         {
-          "href": "wdrozenia.html",
+          "href": "/wdrozenia.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "wdrożeń"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-outline",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Zapytaj o Start"
         },
         {
-          "href": "agenci-ai.html",
+          "href": "/agenci-ai.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "agent AI"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-accent",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Zapytaj o Scale"
         },
         {
-          "href": "produkcja-i-logistyka.html",
+          "href": "/produkcja-i-logistyka.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "produkcja i logistyka"
         },
         {
-          "href": "jak-wybrac-pierwszy-proces.html",
+          "href": "/jak-wybrac-pierwszy-proces.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
-          "href": "ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/ile-kosztuje-audyt-automatyzacji.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Ile kosztuje audyt automatyzacji i co w nim jest"
         },
         {
-          "href": "integracja-systemow.html",
+          "href": "/integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Integracja systemów"
         },
         {
-          "href": "dane-i-bezpieczenstwo.html",
+          "href": "/dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -6846,18 +6846,18 @@
       "videos": [
         {
           "class": null,
-          "poster": "assets/video/dla-firm.jpg?v=861129ff",
+          "poster": "/assets/video/dla-firm.jpg?v=861129ff",
           "preload": "none",
           "dataAutoplay": true,
           "dataMainVideo": true,
           "ariaLabel": "Animacja: od konsultacji do opieki, cztery kroki współpracy",
           "sources": [
             {
-              "src": "assets/video/dla-firm.webm?v=86b9f19d",
+              "src": "/assets/video/dla-firm.webm?v=86b9f19d",
               "type": "video/webm"
             },
             {
-              "src": "assets/video/dla-firm.mp4?v=2c833545",
+              "src": "/assets/video/dla-firm.mp4?v=2c833545",
               "type": "video/mp4"
             }
           ]
@@ -6868,52 +6868,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "dla-firm.html.md"
+          "val": "/dla-firm.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -7023,7 +7023,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -7033,72 +7033,72 @@
         {
           "tag": "img",
           "attr": "src",
-          "val": "assets/video/dla-firm.jpg?v=861129ff"
+          "val": "/assets/video/dla-firm.jpg?v=861129ff"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "wdrozenia.html"
+          "val": "/wdrozenia.html"
         },
         {
           "tag": "video",
           "attr": "poster",
-          "val": "assets/video/dla-firm.jpg?v=861129ff"
+          "val": "/assets/video/dla-firm.jpg?v=861129ff"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/dla-firm.webm?v=86b9f19d"
+          "val": "/assets/video/dla-firm.webm?v=86b9f19d"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/dla-firm.mp4?v=2c833545"
+          "val": "/assets/video/dla-firm.mp4?v=2c833545"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "agenci-ai.html"
+          "val": "/agenci-ai.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "produkcja-i-logistyka.html"
+          "val": "/produkcja-i-logistyka.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "jak-wybrac-pierwszy-proces.html"
+          "val": "/jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/ile-kosztuje-audyt-automatyzacji.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "integracja-systemow.html"
+          "val": "/integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html"
+          "val": "/dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -7223,27 +7223,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -7369,7 +7369,7 @@
         },
         {
           "rel": "alternate",
-          "href": "finanse.html.md",
+          "href": "/finanse.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -7377,7 +7377,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -7385,7 +7385,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -7393,7 +7393,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -7401,7 +7401,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -7409,7 +7409,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -7417,7 +7417,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -7425,7 +7425,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -7433,7 +7433,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -7441,7 +7441,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -7450,35 +7450,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -8559,7 +8559,7 @@
           "text": "Finanse"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -8573,42 +8573,42 @@
           "text": "Zobacz, co się zmienia w procesach"
         },
         {
-          "href": "produkcja-i-logistyka.html",
+          "href": "/produkcja-i-logistyka.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "pilot dla produkcji i logistyki"
         },
         {
-          "href": "wdrozenia.html",
+          "href": "/wdrozenia.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Wdrożenia"
         },
         {
-          "href": "dane-i-bezpieczenstwo.html",
+          "href": "/dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "porownanie-rozwiazan.html",
+          "href": "/porownanie-rozwiazan.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "jak-wybrac-pierwszy-proces.html",
+          "href": "/jak-wybrac-pierwszy-proces.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -8786,18 +8786,18 @@
       "videos": [
         {
           "class": null,
-          "poster": "assets/video/finanse.jpg?v=10ddb943",
+          "poster": "/assets/video/finanse.jpg?v=10ddb943",
           "preload": "none",
           "dataAutoplay": true,
           "dataMainVideo": true,
           "ariaLabel": "Animacja: faktura kosztowa od odbioru do akceptacji człowieka",
           "sources": [
             {
-              "src": "assets/video/finanse.webm?v=07b0a507",
+              "src": "/assets/video/finanse.webm?v=07b0a507",
               "type": "video/webm"
             },
             {
-              "src": "assets/video/finanse.mp4?v=a47231d3",
+              "src": "/assets/video/finanse.mp4?v=a47231d3",
               "type": "video/mp4"
             }
           ]
@@ -8808,52 +8808,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "finanse.html.md"
+          "val": "/finanse.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -8963,7 +8963,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -8973,47 +8973,47 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "produkcja-i-logistyka.html"
+          "val": "/produkcja-i-logistyka.html"
         },
         {
           "tag": "video",
           "attr": "poster",
-          "val": "assets/video/finanse.jpg?v=10ddb943"
+          "val": "/assets/video/finanse.jpg?v=10ddb943"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/finanse.webm?v=07b0a507"
+          "val": "/assets/video/finanse.webm?v=07b0a507"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/finanse.mp4?v=a47231d3"
+          "val": "/assets/video/finanse.mp4?v=a47231d3"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "wdrozenia.html"
+          "val": "/wdrozenia.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html"
+          "val": "/dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "porownanie-rozwiazan.html"
+          "val": "/porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "jak-wybrac-pierwszy-proces.html"
+          "val": "/jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -9138,27 +9138,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -9284,7 +9284,7 @@
         },
         {
           "rel": "alternate",
-          "href": "ile-kosztuje-audyt-automatyzacji.html.md",
+          "href": "/ile-kosztuje-audyt-automatyzacji.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -9292,7 +9292,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -9300,7 +9300,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -9308,7 +9308,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -9316,7 +9316,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -9324,7 +9324,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -9332,7 +9332,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -9340,7 +9340,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -9348,7 +9348,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -9356,7 +9356,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -9365,35 +9365,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -10312,7 +10312,7 @@
           "text": "Ile kosztuje audyt automatyzacji"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -10326,35 +10326,35 @@
           "text": "Zobacz, co powstaje w audycie"
         },
         {
-          "href": "koszt-recznego-przepisywania-danych.html",
+          "href": "/koszt-recznego-przepisywania-danych.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Ile kosztuje ręczne przepisywanie danych"
         },
         {
-          "href": "dla-firm.html",
+          "href": "/dla-firm.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dla firm"
         },
         {
-          "href": "jak-wybrac-pierwszy-proces.html",
+          "href": "/jak-wybrac-pierwszy-proces.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
-          "href": "dla-firm.html",
+          "href": "/dla-firm.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dla firm: pakiety i ścieżka współpracy"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -10535,52 +10535,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "ile-kosztuje-audyt-automatyzacji.html.md"
+          "val": "/ile-kosztuje-audyt-automatyzacji.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -10690,7 +10690,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -10700,27 +10700,27 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "koszt-recznego-przepisywania-danych.html"
+          "val": "/koszt-recznego-przepisywania-danych.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dla-firm.html"
+          "val": "/dla-firm.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "jak-wybrac-pierwszy-proces.html"
+          "val": "/jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dla-firm.html"
+          "val": "/dla-firm.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -10845,27 +10845,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -14124,7 +14124,7 @@
         },
         {
           "rel": "alternate",
-          "href": "integracja-systemow.html.md",
+          "href": "/integracja-systemow.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -14132,7 +14132,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -14140,7 +14140,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -14148,7 +14148,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -14156,7 +14156,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -14164,7 +14164,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -14172,7 +14172,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -14180,7 +14180,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -14188,7 +14188,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -14196,7 +14196,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -14205,35 +14205,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -15440,7 +15440,7 @@
           "text": "Integracja systemów bez przepisywania danych"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -15454,14 +15454,14 @@
           "text": "Zobacz, co dostaniesz po rozmowie"
         },
         {
-          "href": "porownanie-rozwiazan.html",
+          "href": "/porownanie-rozwiazan.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -15639,18 +15639,18 @@
       "videos": [
         {
           "class": null,
-          "poster": "assets/video/integracja-systemow.jpg?v=272176cc",
+          "poster": "/assets/video/integracja-systemow.jpg?v=272176cc",
           "preload": "none",
           "dataAutoplay": true,
           "dataMainVideo": true,
           "ariaLabel": "Animacja: rekord pracownika przechodzi z systemu HR do kadr i płac",
           "sources": [
             {
-              "src": "assets/video/integracja-systemow.webm?v=77f742ac",
+              "src": "/assets/video/integracja-systemow.webm?v=77f742ac",
               "type": "video/webm"
             },
             {
-              "src": "assets/video/integracja-systemow.mp4?v=d8955c33",
+              "src": "/assets/video/integracja-systemow.mp4?v=d8955c33",
               "type": "video/mp4"
             }
           ]
@@ -15661,52 +15661,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "integracja-systemow.html.md"
+          "val": "/integracja-systemow.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -15816,7 +15816,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -15826,32 +15826,32 @@
         {
           "tag": "img",
           "attr": "src",
-          "val": "assets/video/integracja-systemow.jpg?v=272176cc"
+          "val": "/assets/video/integracja-systemow.jpg?v=272176cc"
         },
         {
           "tag": "video",
           "attr": "poster",
-          "val": "assets/video/integracja-systemow.jpg?v=272176cc"
+          "val": "/assets/video/integracja-systemow.jpg?v=272176cc"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/integracja-systemow.webm?v=77f742ac"
+          "val": "/assets/video/integracja-systemow.webm?v=77f742ac"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/integracja-systemow.mp4?v=d8955c33"
+          "val": "/assets/video/integracja-systemow.mp4?v=d8955c33"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "porownanie-rozwiazan.html"
+          "val": "/porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -15976,27 +15976,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -16122,7 +16122,7 @@
         },
         {
           "rel": "alternate",
-          "href": "jak-wybrac-pierwszy-proces.html.md",
+          "href": "/jak-wybrac-pierwszy-proces.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -16130,7 +16130,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -16138,7 +16138,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -16146,7 +16146,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -16154,7 +16154,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -16162,7 +16162,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -16170,7 +16170,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -16178,7 +16178,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -16186,7 +16186,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -16194,7 +16194,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -16203,35 +16203,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -17223,7 +17223,7 @@
           "text": "Jak wybrać pierwszy proces"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -17237,56 +17237,56 @@
           "text": "Sprawdź kryteria"
         },
         {
-          "href": "porownanie-rozwiazan.html",
+          "href": "/porownanie-rozwiazan.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "porównania czterech dróg"
         },
         {
-          "href": "koszt-recznego-przepisywania-danych.html",
+          "href": "/koszt-recznego-przepisywania-danych.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Ile kosztuje ręczne przepisywanie danych"
         },
         {
-          "href": "integracja-systemow.html",
+          "href": "/integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Systemy bez przepisywania danych"
         },
         {
-          "href": "wdrozenia.html",
+          "href": "/wdrozenia.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Wdrożenia"
         },
         {
-          "href": "dane-i-bezpieczenstwo.html",
+          "href": "/dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "produkcja-i-logistyka.html",
+          "href": "/produkcja-i-logistyka.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Produkcja i logistyka"
         },
         {
-          "href": "dla-firm.html",
+          "href": "/dla-firm.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dla firm"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -17467,52 +17467,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "jak-wybrac-pierwszy-proces.html.md"
+          "val": "/jak-wybrac-pierwszy-proces.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -17622,7 +17622,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -17632,42 +17632,42 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "porownanie-rozwiazan.html"
+          "val": "/porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "koszt-recznego-przepisywania-danych.html"
+          "val": "/koszt-recznego-przepisywania-danych.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "integracja-systemow.html"
+          "val": "/integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "wdrozenia.html"
+          "val": "/wdrozenia.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html"
+          "val": "/dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "produkcja-i-logistyka.html"
+          "val": "/produkcja-i-logistyka.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dla-firm.html"
+          "val": "/dla-firm.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -17792,27 +17792,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -17938,7 +17938,7 @@
         },
         {
           "rel": "alternate",
-          "href": "kadry-i-place.html.md",
+          "href": "/kadry-i-place.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -17946,7 +17946,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -17954,7 +17954,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -17962,7 +17962,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -17970,7 +17970,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -17978,7 +17978,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -17986,7 +17986,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -17994,7 +17994,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -18002,7 +18002,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -18010,7 +18010,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -18019,35 +18019,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -19195,7 +19195,7 @@
           "text": "Kadry i płace"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -19209,49 +19209,49 @@
           "text": "Zobacz, co obejmuje pakiet"
         },
         {
-          "href": "wdrozenia.html",
+          "href": "/wdrozenia.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Wdrożenia"
         },
         {
-          "href": "dane-i-bezpieczenstwo.html",
+          "href": "/dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "porownanie-rozwiazan.html",
+          "href": "/porownanie-rozwiazan.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "koszt-recznego-przepisywania-danych.html",
+          "href": "/koszt-recznego-przepisywania-danych.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Ile kosztuje ręczne przepisywanie danych"
         },
         {
-          "href": "dane-i-bezpieczenstwo.html",
+          "href": "/dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "dla-firm.html",
+          "href": "/dla-firm.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dla firm"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -19429,18 +19429,18 @@
       "videos": [
         {
           "class": null,
-          "poster": "assets/video/kadry-i-place.jpg?v=6f0a54b6",
+          "poster": "/assets/video/kadry-i-place.jpg?v=6f0a54b6",
           "preload": "none",
           "dataAutoplay": true,
           "dataMainVideo": true,
           "ariaLabel": "Animacja: godziny z arkusza trafiają do kadr i płac, wyjątek czeka na decyzję człowieka",
           "sources": [
             {
-              "src": "assets/video/kadry-i-place.webm?v=00b84ca6",
+              "src": "/assets/video/kadry-i-place.webm?v=00b84ca6",
               "type": "video/webm"
             },
             {
-              "src": "assets/video/kadry-i-place.mp4?v=a5340b9a",
+              "src": "/assets/video/kadry-i-place.mp4?v=a5340b9a",
               "type": "video/mp4"
             }
           ]
@@ -19451,52 +19451,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "kadry-i-place.html.md"
+          "val": "/kadry-i-place.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -19606,7 +19606,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -19616,52 +19616,52 @@
         {
           "tag": "video",
           "attr": "poster",
-          "val": "assets/video/kadry-i-place.jpg?v=6f0a54b6"
+          "val": "/assets/video/kadry-i-place.jpg?v=6f0a54b6"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/kadry-i-place.webm?v=00b84ca6"
+          "val": "/assets/video/kadry-i-place.webm?v=00b84ca6"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/kadry-i-place.mp4?v=a5340b9a"
+          "val": "/assets/video/kadry-i-place.mp4?v=a5340b9a"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "wdrozenia.html"
+          "val": "/wdrozenia.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html"
+          "val": "/dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "porownanie-rozwiazan.html"
+          "val": "/porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "koszt-recznego-przepisywania-danych.html"
+          "val": "/koszt-recznego-przepisywania-danych.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html"
+          "val": "/dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dla-firm.html"
+          "val": "/dla-firm.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -19786,27 +19786,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -19932,7 +19932,7 @@
         },
         {
           "rel": "alternate",
-          "href": "kontakt.html.md",
+          "href": "/kontakt.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -19940,7 +19940,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -19948,7 +19948,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -19956,7 +19956,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -19964,7 +19964,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -19972,7 +19972,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -19980,7 +19980,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -19988,7 +19988,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -19996,7 +19996,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -20005,28 +20005,28 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -20812,47 +20812,47 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "kontakt.html.md"
+          "val": "/kontakt.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "a",
@@ -21092,22 +21092,22 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -21233,7 +21233,7 @@
         },
         {
           "rel": "alternate",
-          "href": "koszt-recznego-przepisywania-danych.html.md",
+          "href": "/koszt-recznego-przepisywania-danych.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -21241,7 +21241,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -21249,7 +21249,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -21257,7 +21257,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -21265,7 +21265,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -21273,7 +21273,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -21281,7 +21281,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -21289,7 +21289,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -21297,7 +21297,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -21305,7 +21305,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -21314,35 +21314,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -22298,7 +22298,7 @@
           "text": "Koszt ręcznego przepisywania danych"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -22312,56 +22312,56 @@
           "text": "Zobacz wzór"
         },
         {
-          "href": "./#kalkulator",
+          "href": "/#kalkulator",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "kalkulator zwrotu na stronie głównej"
         },
         {
-          "href": "jak-wybrac-pierwszy-proces.html",
+          "href": "/jak-wybrac-pierwszy-proces.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
-          "href": "integracja-systemow.html",
+          "href": "/integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Systemy bez przepisywania danych"
         },
         {
-          "href": "porownanie-rozwiazan.html",
+          "href": "/porownanie-rozwiazan.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/ile-kosztuje-audyt-automatyzacji.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Ile kosztuje audyt automatyzacji"
         },
         {
-          "href": "integracja-systemow.html",
+          "href": "/integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Integracja systemów"
         },
         {
-          "href": "jak-wybrac-pierwszy-proces.html",
+          "href": "/jak-wybrac-pierwszy-proces.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -22542,52 +22542,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "koszt-recznego-przepisywania-danych.html.md"
+          "val": "/koszt-recznego-przepisywania-danych.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -22697,7 +22697,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -22707,42 +22707,42 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "./#kalkulator"
+          "val": "/#kalkulator"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "jak-wybrac-pierwszy-proces.html"
+          "val": "/jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "integracja-systemow.html"
+          "val": "/integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "porownanie-rozwiazan.html"
+          "val": "/porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/ile-kosztuje-audyt-automatyzacji.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "integracja-systemow.html"
+          "val": "/integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "jak-wybrac-pierwszy-proces.html"
+          "val": "/jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -22867,27 +22867,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -23013,7 +23013,7 @@
         },
         {
           "rel": "alternate",
-          "href": "polityka-prywatnosci.html.md",
+          "href": "/polityka-prywatnosci.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -23021,7 +23021,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -23029,7 +23029,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -23037,7 +23037,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -23045,7 +23045,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -23053,7 +23053,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -23061,7 +23061,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -23069,7 +23069,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -23077,7 +23077,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -23086,28 +23086,28 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -23858,47 +23858,47 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "polityka-prywatnosci.html.md"
+          "val": "/polityka-prywatnosci.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "a",
@@ -24138,22 +24138,22 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -24279,7 +24279,7 @@
         },
         {
           "rel": "alternate",
-          "href": "porownanie-rozwiazan.html.md",
+          "href": "/porownanie-rozwiazan.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -24287,7 +24287,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -24295,7 +24295,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -24303,7 +24303,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -24311,7 +24311,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -24319,7 +24319,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -24327,7 +24327,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -24335,7 +24335,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -24343,7 +24343,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -24351,7 +24351,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -24360,35 +24360,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -25346,7 +25346,7 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -25360,49 +25360,49 @@
           "text": "Zobacz tabelę porównawczą"
         },
         {
-          "href": "jak-wybrac-pierwszy-proces.html",
+          "href": "/jak-wybrac-pierwszy-proces.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
-          "href": "agenci-ai.html",
+          "href": "/agenci-ai.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Agent AI czy integracja"
         },
         {
-          "href": "integracja-systemow.html",
+          "href": "/integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Systemy bez przepisywania danych"
         },
         {
-          "href": "dane-i-bezpieczenstwo.html",
+          "href": "/dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "produkcja-i-logistyka.html",
+          "href": "/produkcja-i-logistyka.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Produkcja i logistyka"
         },
         {
-          "href": "dla-firm.html",
+          "href": "/dla-firm.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dla firm"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -25583,52 +25583,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "porownanie-rozwiazan.html.md"
+          "val": "/porownanie-rozwiazan.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -25738,7 +25738,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -25748,37 +25748,37 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "jak-wybrac-pierwszy-proces.html"
+          "val": "/jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "agenci-ai.html"
+          "val": "/agenci-ai.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "integracja-systemow.html"
+          "val": "/integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html"
+          "val": "/dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "produkcja-i-logistyka.html"
+          "val": "/produkcja-i-logistyka.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dla-firm.html"
+          "val": "/dla-firm.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -25903,27 +25903,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -26049,7 +26049,7 @@
         },
         {
           "rel": "alternate",
-          "href": "produkcja-i-logistyka.html.md",
+          "href": "/produkcja-i-logistyka.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -26057,7 +26057,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -26065,7 +26065,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -26073,7 +26073,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -26081,7 +26081,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -26089,7 +26089,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -26097,7 +26097,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -26105,7 +26105,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -26113,7 +26113,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -26121,7 +26121,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -26130,35 +26130,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -27255,7 +27255,7 @@
           "text": "Produkcja i logistyka"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -27269,28 +27269,28 @@
           "text": "Zobacz zakres pilota"
         },
         {
-          "href": "dane-i-bezpieczenstwo.html",
+          "href": "/dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "integracja-systemow.html",
+          "href": "/integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Integracja systemów"
         },
         {
-          "href": "dane-i-bezpieczenstwo.html",
+          "href": "/dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -27468,18 +27468,18 @@
       "videos": [
         {
           "class": null,
-          "poster": "assets/video/produkcja-i-logistyka.jpg?v=29ae14d3",
+          "poster": "/assets/video/produkcja-i-logistyka.jpg?v=29ae14d3",
           "preload": "none",
           "dataAutoplay": true,
           "dataMainVideo": true,
           "ariaLabel": "Animacja: 14 dni pilota na jednej linii produkcyjnej",
           "sources": [
             {
-              "src": "assets/video/produkcja-i-logistyka.webm?v=be533473",
+              "src": "/assets/video/produkcja-i-logistyka.webm?v=be533473",
               "type": "video/webm"
             },
             {
-              "src": "assets/video/produkcja-i-logistyka.mp4?v=d2917dac",
+              "src": "/assets/video/produkcja-i-logistyka.mp4?v=d2917dac",
               "type": "video/mp4"
             }
           ]
@@ -27490,52 +27490,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "produkcja-i-logistyka.html.md"
+          "val": "/produkcja-i-logistyka.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -27645,7 +27645,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -27655,42 +27655,42 @@
         {
           "tag": "img",
           "attr": "src",
-          "val": "assets/video/produkcja-i-logistyka.jpg?v=29ae14d3"
+          "val": "/assets/video/produkcja-i-logistyka.jpg?v=29ae14d3"
         },
         {
           "tag": "video",
           "attr": "poster",
-          "val": "assets/video/produkcja-i-logistyka.jpg?v=29ae14d3"
+          "val": "/assets/video/produkcja-i-logistyka.jpg?v=29ae14d3"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/produkcja-i-logistyka.webm?v=be533473"
+          "val": "/assets/video/produkcja-i-logistyka.webm?v=be533473"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/produkcja-i-logistyka.mp4?v=d2917dac"
+          "val": "/assets/video/produkcja-i-logistyka.mp4?v=d2917dac"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html"
+          "val": "/dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "integracja-systemow.html"
+          "val": "/integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html"
+          "val": "/dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -27815,27 +27815,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -27961,7 +27961,7 @@
         },
         {
           "rel": "alternate",
-          "href": "sprzedaz.html.md",
+          "href": "/sprzedaz.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -27969,7 +27969,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -27977,7 +27977,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -27985,7 +27985,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -27993,7 +27993,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -28001,7 +28001,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -28009,7 +28009,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -28017,7 +28017,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -28025,7 +28025,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -28033,7 +28033,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -28042,35 +28042,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -29222,7 +29222,7 @@
           "text": "Sprzedaż"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -29236,49 +29236,49 @@
           "text": "Zobacz, co się zmienia w procesach"
         },
         {
-          "href": "produkcja-i-logistyka.html",
+          "href": "/produkcja-i-logistyka.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "pilot dla produkcji i logistyki"
         },
         {
-          "href": "wdrozenia.html",
+          "href": "/wdrozenia.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Wdrożenia"
         },
         {
-          "href": "agenci-ai.html",
+          "href": "/agenci-ai.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Jak działają agenci AI"
         },
         {
-          "href": "dane-i-bezpieczenstwo.html",
+          "href": "/dane-i-bezpieczenstwo.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Dane i bezpieczeństwo"
         },
         {
-          "href": "porownanie-rozwiazan.html",
+          "href": "/porownanie-rozwiazan.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "jak-wybrac-pierwszy-proces.html",
+          "href": "/jak-wybrac-pierwszy-proces.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Jak wybrać pierwszy proces do automatyzacji"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -29456,18 +29456,18 @@
       "videos": [
         {
           "class": null,
-          "poster": "assets/video/sprzedaz.jpg?v=5e8b1be0",
+          "poster": "/assets/video/sprzedaz.jpg?v=5e8b1be0",
           "preload": "none",
           "dataAutoplay": true,
           "dataMainVideo": true,
           "ariaLabel": "Animacja: zapytanie od odbioru do przypisania handlowca",
           "sources": [
             {
-              "src": "assets/video/sprzedaz.webm?v=a5fa4c61",
+              "src": "/assets/video/sprzedaz.webm?v=a5fa4c61",
               "type": "video/webm"
             },
             {
-              "src": "assets/video/sprzedaz.mp4?v=441637c7",
+              "src": "/assets/video/sprzedaz.mp4?v=441637c7",
               "type": "video/mp4"
             }
           ]
@@ -29478,52 +29478,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "sprzedaz.html.md"
+          "val": "/sprzedaz.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -29633,7 +29633,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -29643,52 +29643,52 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "produkcja-i-logistyka.html"
+          "val": "/produkcja-i-logistyka.html"
         },
         {
           "tag": "video",
           "attr": "poster",
-          "val": "assets/video/sprzedaz.jpg?v=5e8b1be0"
+          "val": "/assets/video/sprzedaz.jpg?v=5e8b1be0"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/sprzedaz.webm?v=a5fa4c61"
+          "val": "/assets/video/sprzedaz.webm?v=a5fa4c61"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/sprzedaz.mp4?v=441637c7"
+          "val": "/assets/video/sprzedaz.mp4?v=441637c7"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "wdrozenia.html"
+          "val": "/wdrozenia.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "agenci-ai.html"
+          "val": "/agenci-ai.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dane-i-bezpieczenstwo.html"
+          "val": "/dane-i-bezpieczenstwo.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "porownanie-rozwiazan.html"
+          "val": "/porownanie-rozwiazan.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "jak-wybrac-pierwszy-proces.html"
+          "val": "/jak-wybrac-pierwszy-proces.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -29813,27 +29813,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [
@@ -29959,7 +29959,7 @@
         },
         {
           "rel": "alternate",
-          "href": "wdrozenia.html.md",
+          "href": "/wdrozenia.html.md",
           "type": "text/markdown",
           "sizes": null,
           "as": null,
@@ -29967,7 +29967,7 @@
         },
         {
           "rel": "icon",
-          "href": "favicon.ico",
+          "href": "/favicon.ico",
           "type": null,
           "sizes": "32x32",
           "as": null,
@@ -29975,7 +29975,7 @@
         },
         {
           "rel": "icon",
-          "href": "assets/img/favicon.svg",
+          "href": "/assets/img/favicon.svg",
           "type": "image/svg+xml",
           "sizes": null,
           "as": null,
@@ -29983,7 +29983,7 @@
         },
         {
           "rel": "apple-touch-icon",
-          "href": "assets/img/apple-touch-icon.png",
+          "href": "/assets/img/apple-touch-icon.png",
           "type": null,
           "sizes": null,
           "as": null,
@@ -29991,7 +29991,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -29999,7 +29999,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/onest-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/onest-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -30007,7 +30007,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -30015,7 +30015,7 @@
         },
         {
           "rel": "preload",
-          "href": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
+          "href": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2",
           "type": "font/woff2",
           "sizes": null,
           "as": "font",
@@ -30023,7 +30023,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/styles.css?v=9585360d",
+          "href": "/assets/css/styles.css?v=9585360d",
           "type": null,
           "sizes": null,
           "as": null,
@@ -30031,7 +30031,7 @@
         },
         {
           "rel": "stylesheet",
-          "href": "assets/css/podstrony.css?v=f3ccbe91",
+          "href": "/assets/css/podstrony.css?v=f3ccbe91",
           "type": null,
           "sizes": null,
           "as": null,
@@ -30040,35 +30040,35 @@
       ],
       "scripts": [
         {
-          "src": "assets/js/nav.js?v=1e471b0f",
+          "src": "/assets/js/nav.js?v=1e471b0f",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/app.js?v=2f6147c2",
+          "src": "/assets/js/app.js?v=2f6147c2",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/wejscie.js?v=bca815f5",
+          "src": "/assets/js/wejscie.js?v=bca815f5",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/analytics.js?v=68aefebb",
+          "src": "/assets/js/analytics.js?v=68aefebb",
           "defer": true,
           "async": false,
           "type": null,
           "hasInlineBody": false
         },
         {
-          "src": "assets/js/clarity.js?v=62081731",
+          "src": "/assets/js/clarity.js?v=62081731",
           "defer": true,
           "async": false,
           "type": null,
@@ -31097,7 +31097,7 @@
           "text": "Wdrożenia"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -31125,28 +31125,28 @@
           "text": "Finanse"
         },
         {
-          "href": "integracja-systemow.html",
+          "href": "/integracja-systemow.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "integracji systemów"
         },
         {
-          "href": "dla-firm.html",
+          "href": "/dla-firm.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "dla firm"
         },
         {
-          "href": "produkcja-i-logistyka.html",
+          "href": "/produkcja-i-logistyka.html",
           "class": "link-btn",
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Produkcja i logistyka"
         },
         {
-          "href": "kontakt.html",
+          "href": "/kontakt.html",
           "class": "btn btn-light btn-lg",
           "dataTrack": null,
           "ariaLabel": null,
@@ -31324,18 +31324,18 @@
       "videos": [
         {
           "class": null,
-          "poster": "assets/video/wdrozenia.jpg?v=3118c474",
+          "poster": "/assets/video/wdrozenia.jpg?v=3118c474",
           "preload": "none",
           "dataAutoplay": true,
           "dataMainVideo": true,
           "ariaLabel": "Animacja: cztery procesy przed i po połączeniu systemów",
           "sources": [
             {
-              "src": "assets/video/wdrozenia.webm?v=cbe35d19",
+              "src": "/assets/video/wdrozenia.webm?v=cbe35d19",
               "type": "video/webm"
             },
             {
-              "src": "assets/video/wdrozenia.mp4?v=33b947aa",
+              "src": "/assets/video/wdrozenia.mp4?v=33b947aa",
               "type": "video/mp4"
             }
           ]
@@ -31346,52 +31346,52 @@
         {
           "tag": "link",
           "attr": "href",
-          "val": "wdrozenia.html.md"
+          "val": "/wdrozenia.html.md"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "favicon.ico"
+          "val": "/favicon.ico"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/favicon.svg"
+          "val": "/assets/img/favicon.svg"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/img/apple-touch-icon.png"
+          "val": "/assets/img/apple-touch-icon.png"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/onest-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/onest-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
+          "val": "/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/styles.css?v=9585360d"
+          "val": "/assets/css/styles.css?v=9585360d"
         },
         {
           "tag": "link",
           "attr": "href",
-          "val": "assets/css/podstrony.css?v=f3ccbe91"
+          "val": "/assets/css/podstrony.css?v=f3ccbe91"
         },
         {
           "tag": "a",
@@ -31501,7 +31501,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -31511,17 +31511,17 @@
         {
           "tag": "video",
           "attr": "poster",
-          "val": "assets/video/wdrozenia.jpg?v=3118c474"
+          "val": "/assets/video/wdrozenia.jpg?v=3118c474"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/wdrozenia.webm?v=cbe35d19"
+          "val": "/assets/video/wdrozenia.webm?v=cbe35d19"
         },
         {
           "tag": "source",
           "attr": "src",
-          "val": "assets/video/wdrozenia.mp4?v=33b947aa"
+          "val": "/assets/video/wdrozenia.mp4?v=33b947aa"
         },
         {
           "tag": "a",
@@ -31536,22 +31536,22 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "integracja-systemow.html"
+          "val": "/integracja-systemow.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "dla-firm.html"
+          "val": "/dla-firm.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "produkcja-i-logistyka.html"
+          "val": "/produkcja-i-logistyka.html"
         },
         {
           "tag": "a",
           "attr": "href",
-          "val": "kontakt.html"
+          "val": "/kontakt.html"
         },
         {
           "tag": "a",
@@ -31676,27 +31676,27 @@
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/nav.js?v=1e471b0f"
+          "val": "/assets/js/nav.js?v=1e471b0f"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/app.js?v=2f6147c2"
+          "val": "/assets/js/app.js?v=2f6147c2"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/wejscie.js?v=bca815f5"
+          "val": "/assets/js/wejscie.js?v=bca815f5"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/analytics.js?v=68aefebb"
+          "val": "/assets/js/analytics.js?v=68aefebb"
         },
         {
           "tag": "script",
           "attr": "src",
-          "val": "assets/js/clarity.js?v=62081731"
+          "val": "/assets/js/clarity.js?v=62081731"
         }
       ],
       "jsonLd": [

@@ -4,13 +4,16 @@
 import { MARKA } from './marka.mjs';
 import { jestDataKalendarzowa } from './daty.mjs';
 
-const PLIK = /^[a-z0-9]+(?:-[a-z0-9]+)*\.html$/;
+// Nazwa pliku w katalogu głównym albo w podkatalogu (#110), np. 'finanse.html', 'wiedza/ksef-faktury-kosztowe.html'.
+const SEGMENT = '[a-z0-9]+(?:-[a-z0-9]+)*';
+export const PLIK = new RegExp(`^(?:${SEGMENT}/)*${SEGMENT}\\.html$`);
 
 // Pełny adres podstrony z nazwy pliku, np. 'integracja-systemow.html'
-// → 'https://revagy.pl/integracja-systemow.html'. Z niego powstają adres kanoniczny i og:url.
+// → 'https://revagy.pl/integracja-systemow.html', 'wiedza/finanse.html' → 'https://revagy.pl/wiedza/finanse.html'.
+// Z niego powstają adres kanoniczny i og:url.
 export function adresStrony(plik) {
   if (typeof plik !== 'string' || !PLIK.test(plik)) {
-    throw new Error(`Podstrona: nieprawidłowa nazwa pliku „${plik}”. Oczekiwano np. „integracja-systemow.html”.`);
+    throw new Error(`Podstrona: nieprawidłowa nazwa pliku „${plik}”. Oczekiwano np. „integracja-systemow.html” albo „wiedza/finanse.html”.`);
   }
   return new URL(plik, MARKA.url).href;
 }

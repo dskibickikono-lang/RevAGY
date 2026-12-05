@@ -8,7 +8,8 @@ interface Pytanie {
   pytanie: string;
   odpowiedz: string;
   // Opcjonalny odnośnik pod odpowiedzią: osobny akapit z jednym <a class="link-btn">.
-  // Nie trafia do FAQPage (tam zostaje sam tekst odpowiedzi). href: plik .html z katalogu głównego strony.
+  // Nie trafia do FAQPage (tam zostaje sam tekst odpowiedzi). href: adres od / ('/plik.html', '/wiedza/plik.html');
+  // względny 'plik.html' tylko na stronie głównej, której bajty są zamrożone (D-015, #110).
   odnosnik?: { href: string; tekst: string };
 }
 
@@ -26,8 +27,8 @@ pytania.forEach((q, i) => {
   }
   if (q.odnosnik !== undefined) {
     const o = q.odnosnik;
-    if (!o || typeof o.href !== 'string' || !/^(\.\/|[a-z0-9][a-z0-9-]*\.html)$/.test(o.href) || typeof o.tekst !== 'string' || !o.tekst.trim()) {
-      throw new Error(`Pytania: pozycja ${i + 1}: „odnosnik” musi mieć postać { href: 'plik.html', tekst: '…' }.`);
+    if (!o || typeof o.href !== 'string' || !/^(\.\/|[a-z0-9][a-z0-9-]*\.html|\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*[a-z0-9]+(?:-[a-z0-9]+)*\.html)$/.test(o.href) || typeof o.tekst !== 'string' || !o.tekst.trim()) {
+      throw new Error(`Pytania: pozycja ${i + 1}: „odnosnik” musi mieć postać { href: '/plik.html', tekst: '…' }.`);
     }
   }
 });

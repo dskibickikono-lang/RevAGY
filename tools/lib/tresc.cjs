@@ -209,7 +209,7 @@ function sprawdzFilm(doc, film) {
       if (i.attrs.width !== '1600' || i.attrs.height !== '900') bledy.push(`stan „kadr”: <img> musi mieć width="1600" height="900" (jest ${i.attrs.width}×${i.attrs.height})`);
       if (!(i.attrs.alt || '').trim()) bledy.push('stan „kadr”: <img> bez niepustego alt');
       const src = (i.attrs.src || '').split('?')[0];
-      if (src !== `assets/video/${film}-kadr.jpg`) bledy.push(`stan „kadr”: src="${i.attrs.src}", oczekiwano assets/video/${film}-kadr.jpg`);
+      if (src !== `/assets/video/${film}-kadr.jpg`) bledy.push(`stan „kadr”: src="${i.attrs.src}", oczekiwano /assets/video/${film}-kadr.jpg`);
     }
     return bledy;
   }
@@ -221,9 +221,10 @@ function sprawdzFilm(doc, film) {
   if (!has(v, 'data-main-video')) bledy.push('stan „film”: <video> bez data-main-video');
   if (!has(v, 'data-autoplay')) bledy.push('stan „film”: <video> bez data-autoplay');
   if (has(v, 'autoplay')) bledy.push('stan „film”: <video> nie może mieć atrybutu autoplay (odtwarzanie włącza app.js)');
-  if ((v.attrs.poster || '').split('?')[0] !== `assets/video/${film}.jpg`) bledy.push(`stan „film”: poster="${v.attrs.poster || ''}", oczekiwano assets/video/${film}.jpg`);
+  if ((v.attrs.poster || '').split('?')[0] !== `/assets/video/${film}.jpg`) bledy.push(`stan „film”: poster="${v.attrs.poster || ''}", oczekiwano /assets/video/${film}.jpg`);
   const zrodla = findAll(v, (e) => e.name === 'source').map((s) => `${(s.attrs.src || '').split('?')[0]}|${s.attrs.type || ''}`);
-  const oczek = [`assets/video/${film}.webm|video/webm`, `assets/video/${film}.mp4|video/mp4`];
+  // Podstrony: adresy od / (#110).
+  const oczek = [`/assets/video/${film}.webm|video/webm`, `/assets/video/${film}.mp4|video/mp4`];
   if (zrodla.join(',') !== oczek.join(',')) bledy.push(`stan „film”: źródła ${JSON.stringify(zrodla)}, oczekiwano ${JSON.stringify(oczek)} (najpierw webm)`);
   return bledy;
 }

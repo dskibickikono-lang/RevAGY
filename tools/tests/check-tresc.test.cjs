@@ -15,12 +15,12 @@ const FRAZY = JSON.parse(fs.readFileSync(path.join(TOOLS, 'zakazane-frazy.json')
 const REJESTR = JSON.parse(fs.readFileSync(path.join(TOOLS, 'rejestr-twierdzen.json'), 'utf8'));
 
 const KADR = `<div class="film-outer"><div class="film" data-scale>
-  <img src="assets/video/integracja-systemow-kadr.jpg" width="1600" height="900" alt="Schemat: dane z systemu ERP trafiają do CRM bez przepisywania" loading="lazy" decoding="async">
+  <img src="/assets/video/integracja-systemow-kadr.jpg" width="1600" height="900" alt="Schemat: dane z systemu ERP trafiają do CRM bez przepisywania" loading="lazy" decoding="async">
 </div></div>`;
 const FILM = `<div class="film-outer"><div class="film" data-scale>
-  <video data-autoplay data-main-video muted loop playsinline preload="none" poster="assets/video/integracja-systemow.jpg" aria-label="Animacja: przepływ danych między systemami">
-    <source src="assets/video/integracja-systemow.webm" type="video/webm">
-    <source src="assets/video/integracja-systemow.mp4" type="video/mp4">
+  <video data-autoplay data-main-video muted loop playsinline preload="none" poster="/assets/video/integracja-systemow.jpg" aria-label="Animacja: przepływ danych między systemami">
+    <source src="/assets/video/integracja-systemow.webm" type="video/webm">
+    <source src="/assets/video/integracja-systemow.mp4" type="video/mp4">
   </video>
   <button class="film-toggle" type="button" data-video-toggle aria-label="Wstrzymaj film" aria-pressed="false"><span></span></button>
 </div></div>`;
@@ -108,7 +108,7 @@ test('check-tresc: błędne miejsca na film', () => {
   assert.ok(f(KADR + KADR).some((x) => /dokładnie jedna ramka/.test(x)));
   assert.ok(f(FILM.replace('<img', '').replace('</video>', '</video><img src="a.jpg" width="1600" height="900" alt="a">')).some((x) => /<img> obok filmu/.test(x)));
   assert.ok(f(FILM.replace(/<button[\s\S]*?<\/button>/, '')).some((x) => /przycisk/.test(x)));
-  assert.ok(f(FILM.replace(/<source src="assets\/video\/integracja-systemow.mp4"[^>]*>/, '')).some((x) => /źródła/.test(x)));
+  assert.ok(f(FILM.replace(/<source src="\/assets\/video\/integracja-systemow.mp4"[^>]*>/, '')).some((x) => /źródła/.test(x)));
   assert.ok(f(KADR.replace('</div></div>', '<button data-video-toggle></button></div></div>')).some((x) => /bez filmu/.test(x)));
   assert.deepEqual(sprawdzFilm(parse('<main></main>'), undefined).length, 1);
 });

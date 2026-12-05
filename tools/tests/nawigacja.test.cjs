@@ -2,7 +2,7 @@
 /* Nawigacja, stopka i okruszki (T-053, D-064) w surowym HTML, bez wykonywania JS.
    1. Funkcje sprawdzNawigacjeSsr i sprawdzOkruszkiSsr (tools/lib/smoke.cjs) na wzorcowym HTML i jego zepsutych wariantach.
    2. Jedno źródło danych src/config/nawigacja.mjs zgodne z wyrocznią NAWIGACJA_D064.
-   3. Zbudowane strony (dist/, 17 plików): skip link, jeden <nav>, 13 adresów w grupach 4/4/4 + „Przykłady wdrożeń”,
+   3. Zbudowane strony (dist/; lista oczekiwanych wyliczana z tools/podstrony.json, #119): skip link, jeden <nav>, 13 adresów w grupach 4/4/4 + „Przykłady wdrożeń”,
       0 martwych odnośników (także 404 pod zagnieżdżonym adresem), stopka 5 kolumn, okruszki 1:1 z BreadcrumbList.
    Testy na dist są pomijane bez builda. */
 const test = require('node:test');
@@ -106,15 +106,37 @@ test('src/config/nawigacja.mjs: jedno źródło zgodne z D-064 (grupy, stopka, o
     { nazwa: 'Strona główna', adres: 'https://revagy.pl/', href: '/' },
     { nazwa: 'Finanse', adres: 'https://revagy.pl/finanse.html', href: '/finanse.html' },
   ]);
+  // Strony w podkatalogu (blog /wiedza/, P-2): poziomy pośrednie od /, 3–4 poziomy.
+  assert.deepEqual(n.okruszkiStrony('Wpis', 'https://revagy.pl/wiedza/wpis.html', [{ nazwa: 'Wiedza', href: '/wiedza.html' }, { nazwa: 'Finanse', href: '/wiedza/finanse.html' }]), [
+    { nazwa: 'Strona główna', adres: 'https://revagy.pl/', href: '/' },
+    { nazwa: 'Wiedza', adres: 'https://revagy.pl/wiedza.html', href: '/wiedza.html' },
+    { nazwa: 'Finanse', adres: 'https://revagy.pl/wiedza/finanse.html', href: '/wiedza/finanse.html' },
+    { nazwa: 'Wpis', adres: 'https://revagy.pl/wiedza/wpis.html', href: '/wiedza/wpis.html' },
+  ]);
+  assert.throws(() => n.okruszkiStrony('Wpis', 'https://revagy.pl/wiedza/wpis.html', [{ nazwa: 'Wiedza', href: 'wiedza.html' }]), /poziom pośredni 1/);
+  assert.throws(() => n.okruszkiStrony('Wpis', 'https://revagy.pl/wiedza/wpis.html', [{ nazwa: '', href: '/wiedza.html' }]));
+  assert.throws(() => n.okruszkiStrony('Wpis', 'https://revagy.pl/wiedza/wpis.html', [{ nazwa: 'Wpis', href: '/wiedza/wpis.html' }]), /bieżącą stroną/);
   assert.throws(() => n.okruszkiStrony('', 'https://revagy.pl/finanse.html'));
   assert.throws(() => n.okruszkiStrony('Obca', 'https://example.com/a.html'));
 });
 
-const strony = fs.existsSync(DIST) ? fs.readdirSync(DIST).filter((f) => f.endsWith('.html')).sort() : [];
+// Strony z BaseLayout (główna, kontakt, polityka, 404) + podstrony z tools/podstrony.json (#119: bez liczb zaszytych w teście).
+const STRONY_BAZOWE = ['index.html', 'kontakt.html', 'polityka-prywatnosci.html', '404.html'];
+const PODSTRONY = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'podstrony.json'), 'utf8')).strony.map((s) => s.plik);
+const OCZEKIWANE = [...STRONY_BAZOWE, ...PODSTRONY].sort();
+const stronyDist = (kat, pref = '') => fs.readdirSync(kat, { withFileTypes: true }).flatMap((e) => (e.isDirectory()
+  ? stronyDist(path.join(kat, e.name), `${pref}${e.name}/`)
+  : e.name.endsWith('.html') ? [`${pref}${e.name}`] : []));
+const strony = fs.existsSync(DIST) ? stronyDist(DIST).sort() : [];
 const zbudowane = strony.includes('index.html');
 
-test('dist: 17 stron (16 z mapy witryny i 404.html) — nawigacja SSR bez martwych odnośników', { skip: !zbudowane && 'brak builda' }, () => {
-  assert.equal(strony.length, 17, strony.join(', '));
+test('lista oczekiwanych stron z tools/podstrony.json: bez duplikatów, bez stron bazowych', () => {
+  assert.equal(new Set(OCZEKIWANE).size, OCZEKIWANE.length, 'zdublowany plik w tools/podstrony.json');
+  assert.ok(PODSTRONY.length > 0);
+});
+
+test('dist: strony bazowe + tools/podstrony.json (i 404.html pod zagnieżdżonym adresem) — nawigacja SSR bez martwych odnośników', { skip: !zbudowane && 'brak builda' }, () => {
+  assert.deepEqual(strony, OCZEKIWANE);
   const glowna = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   const idsGlownej = [...glowna.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   const istnieje = (p) => { const rel = p === '/' ? 'index.html' : decodeURIComponent(p.slice(1)); const f = path.join(DIST, rel); return fs.existsSync(f) && fs.statSync(f).isFile(); };
@@ -127,10 +149,11 @@ test('dist: 17 stron (16 z mapy witryny i 404.html) — nawigacja SSR bez martwy
   const html404 = fs.readFileSync(path.join(DIST, '404.html'), 'utf8');
   problemy.push(...sprawdzNawigacjeSsr(html404, { plik: '404.html', adres: '/nie-ma/takiej/strony', idsGlownej, istnieje }).map((p) => `404 pod /nie-ma/takiej/strony: ${p}`));
   assert.deepEqual(problemy, []);
-  assert.equal(strony.filter(maOkruszki).length, 15);
+  // Okruszki na wszystkich stronach poza główną i 404.
+  assert.equal(strony.filter(maOkruszki).length, OCZEKIWANE.length - 2);
 });
 
-test('dist: nagłówek i stopka z jednego komponentu (identyczne na 17 stronach poza stanem aktywnym)', { skip: !zbudowane && 'brak builda' }, () => {
+test('dist: nagłówek i stopka z jednego komponentu (identyczne na wszystkich stronach poza stanem aktywnym)', { skip: !zbudowane && 'brak builda' }, () => {
   const wytnij = (html, tag) => {
     const od = html.indexOf(`<${tag} `);
     return html.slice(od, html.indexOf(`</${tag}>`, od)).replace(/ aria-current="page"/g, '').replace(/ jest-aktywna/g, '');
@@ -140,4 +163,25 @@ test('dist: nagłówek i stopka z jednego komponentu (identyczne na 17 stronach 
     const html = fs.readFileSync(path.join(DIST, plik), 'utf8');
     for (const tag of ['header', 'footer']) assert.equal(wytnij(html, tag), wytnij(wzor, tag), `${plik}: <${tag}> różni się od strony głównej`);
   }
+});
+
+// #110: adresy stron w podkatalogu i kontrola adresów względnych w walidatorze.
+test('src/config/podstrony.mjs: adresStrony przyjmuje plik w katalogu głównym i w podkatalogu, odrzuca ścieżki względne', async () => {
+  const { adresStrony } = await import(pathToFileURL(path.join(ROOT, 'src/config/podstrony.mjs')).href);
+  assert.equal(adresStrony('finanse.html'), 'https://revagy.pl/finanse.html');
+  assert.equal(adresStrony('wiedza/ksef-faktury-kosztowe.html'), 'https://revagy.pl/wiedza/ksef-faktury-kosztowe.html');
+  for (const zly of ['/finanse.html', '../finanse.html', 'wiedza//a.html', 'Wiedza/a.html', 'wiedza/a.htm', 'wiedza/']) assert.throws(() => adresStrony(zly), zly);
+});
+
+test('tools/validate-dist.cjs: adresyWzgledne wykrywa href/src/poster/srcset bez / na początku', () => {
+  const { adresyWzgledne } = require('../validate-dist.cjs');
+  const html = '<link href="/a.css"><a href="kontakt.html">x</a><a href="#s">y</a><a href="./#k">z</a><a href="mailto:a@b.pl">m</a>'
+    + '<img src="assets/x.jpg" srcset="/a.jpg 1x, b.jpg 2x"><video poster="/p.jpg"></video><a href="https://revagy.pl/">h</a>'
+    + '<!-- <a href="w-komentarzu.html"> --><script type="application/ld+json">{"x":"<a href=\\"w-skrypcie.html\\">"}</script>';
+  assert.deepEqual(adresyWzgledne(html), [
+    { attr: 'href', val: 'kontakt.html' },
+    { attr: 'href', val: './#k' },
+    { attr: 'src', val: 'assets/x.jpg' },
+    { attr: 'srcset', val: 'b.jpg' },
+  ]);
 });

@@ -31,12 +31,12 @@ const pytania = [
   {
     pytanie: 'Od czego zacząć?',
     odpowiedz: 'Od jednego procesu, który jest powtarzalny, częsty i dobrze opisany, na przykład wprowadzania zamówień albo faktur kosztowych. Na bezpłatnej konsultacji sprawdzamy, czy da się go zautomatyzować i od czego zacząć.',
-    odnosnik: { href: 'jak-wybrac-pierwszy-proces.html', tekst: 'Jak wybrać pierwszy proces do automatyzacji' },
+    odnosnik: { href: '/jak-wybrac-pierwszy-proces.html', tekst: 'Jak wybrać pierwszy proces do automatyzacji' },
   },
   {
     pytanie: 'Ile to kosztuje?',
     odpowiedz: `Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i w całości wliczamy go we wdrożenie. ${cenyPakietow}`,
-    odnosnik: { href: 'ile-kosztuje-audyt-automatyzacji.html', tekst: 'Ile kosztuje audyt automatyzacji i co w nim jest' },
+    odnosnik: { href: '/ile-kosztuje-audyt-automatyzacji.html', tekst: 'Ile kosztuje audyt automatyzacji i co w nim jest' },
   },
   {
     pytanie: 'Co jeśli się rozmyślimy?',
@@ -46,7 +46,7 @@ const pytania = [
   {
     pytanie: 'Czy trzeba wymieniać systemy?',
     odpowiedz: 'Nie. Łączymy te, na których pracujesz, na jeden z trzech sposobów: przez interfejs API, wymianę plików albo dostęp do bazy danych za zgodą dostawcy. Kiedy się nie da: program bez eksportu, którego dostawca nie zgadza się na dostęp do danych. Mówimy to na konsultacji, przed audytem. Więcej na stronie integracji systemów.',
-    odnosnik: { href: 'integracja-systemow.html', tekst: 'Integracja systemów' },
+    odnosnik: { href: '/integracja-systemow.html', tekst: 'Integracja systemów' },
   },
   {
     pytanie: 'Kto po naszej stronie musi mieć czas?',
@@ -59,7 +59,7 @@ const pytania = [
   {
     pytanie: 'Co z danymi osobowymi?',
     odpowiedz: 'Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane. Każda integracja dostaje minimalny zakres dostępu. Więcej na stronie dane i bezpieczeństwo.',
-    odnosnik: { href: 'dane-i-bezpieczenstwo.html', tekst: 'Dane i bezpieczeństwo' },
+    odnosnik: { href: '/dane-i-bezpieczenstwo.html', tekst: 'Dane i bezpieczeństwo' },
   },
 ];
 ---
@@ -84,7 +84,7 @@ const pytania = [
       <p class="lead load-in" style="--d:80ms">Łączymy systemy, na których już pracujesz, i oddajemy automatom powtarzalną pracę w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pierwszy krok to bezpłatna, 25-minutowa konsultacja jednego procesu.</p>
       <p class="load-in" style="--d:160ms">REVAGY to firma, która automatyzuje procesy i wdraża AI w firmach B2B, łącząc systemy, na których te firmy już pracują.</p>
       <div class="hero-cta load-in" style="--d:240ms">
-        <a class="btn btn-light btn-lg" href="kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
         <a class="btn btn-glass btn-lg" href="#pakiety">{jestCena ? 'Zobacz pakiety i ceny' : 'Zobacz pakiety'}</a>
       </div>
     </ScenaPodstrony>
@@ -111,7 +111,7 @@ const pytania = [
         </tbody>
       </table>
     </div>
-    <p class="lead uwaga reveal">Jak to wygląda w działających wdrożeniach, opisujemy na stronie <a class="link-btn" href="wdrozenia.html">wdrożeń</a>.</p>
+    <p class="lead uwaga reveal">Jak to wygląda w działających wdrożeniach, opisujemy na stronie <a class="link-btn" href="/wdrozenia.html">wdrożeń</a>.</p>
   </section>
 
   <section class="section wrap" id="jak-zaczac">
@@ -162,7 +162,7 @@ const pytania = [
         <ul class="ticks m-projekt"><li>Audyt jednego obszaru</li><li>1 proces zautomatyzowany od początku do końca</li><li>Do 3 integracji</li><li>Szkolenie zespołu</li></ul>
         <p><strong>Stała opieka</strong></p>
         <ul class="ticks m-opieka"><li>Monitoring przepływów w dni robocze</li><li>Poprawki i drobne zmiany</li><li>Raport kwartalny</li><li>Czas reakcji zapisany w umowie</li></ul>
-        <a class="btn btn-outline" href="kontakt.html">Zapytaj o Start</a>
+        <a class="btn btn-outline" href="/kontakt.html">Zapytaj o Start</a>
       </article>
       <article class="plan plan-featured reveal" style="--d:80ms">
         <span class="plan-flag">Najczęściej wybierany</span>
@@ -170,10 +170,10 @@ const pytania = [
         <p class="plan-for">Dla zespołów, które chcą zautomatyzować cały dział.</p>
         <p class="plan-price">{cenaPakietu(OFERTA.cenaScaleOd)}</p>
         <p><strong>Wdrożenie</strong></p>
-        <ul class="ticks m-projekt"><li>Audyt działu z mapą procesów</li><li>Do 5 procesów i <a class="link-btn" href="agenci-ai.html">agent AI</a></li><li>Integracje CRM, ERP i poczty</li><li>Pulpit zarządczy</li><li>Sprinty co 2 tygodnie</li></ul>
+        <ul class="ticks m-projekt"><li>Audyt działu z mapą procesów</li><li>Do 5 procesów i <a class="link-btn" href="/agenci-ai.html">agent AI</a></li><li>Integracje CRM, ERP i poczty</li><li>Pulpit zarządczy</li><li>Sprinty co 2 tygodnie</li></ul>
         <p><strong>Stała opieka</strong></p>
         <ul class="ticks m-opieka"><li>Monitoring przepływów z alertami</li><li>Rozwój: nowe przepływy co miesiąc</li><li>Raport miesięczny z liczbami</li><li>Krótszy czas reakcji, zapisany w umowie</li><li>Stały opiekun</li></ul>
-        <a class="btn btn-accent" href="kontakt.html">Zapytaj o Scale</a>
+        <a class="btn btn-accent" href="/kontakt.html">Zapytaj o Scale</a>
       </article>
     </div>
   </section>
@@ -181,7 +181,7 @@ const pytania = [
   <section class="section wrap" id="enterprise">
     <header class="section-head reveal">
       <h2 class="h2">Produkcja, magazyn albo wiele spółek?</h2>
-      <p class="lead">Dla zakładów produkcyjnych i firm logistycznych mamy osobny tor. Zaczyna się od płatnego pilota z kryterium sukcesu ustalonym przed startem, a cenę pakietu podajemy po pilocie. Szczegóły na stronie <a class="link-btn" href="produkcja-i-logistyka.html">produkcja i logistyka</a>.</p>
+      <p class="lead">Dla zakładów produkcyjnych i firm logistycznych mamy osobny tor. Zaczyna się od płatnego pilota z kryterium sukcesu ustalonym przed startem, a cenę pakietu podajemy po pilocie. Szczegóły na stronie <a class="link-btn" href="/produkcja-i-logistyka.html">produkcja i logistyka</a>.</p>
     </header>
   </section>
 
@@ -198,7 +198,7 @@ const pytania = [
       <div class="cta-inner">
         <h2 class="display-2">Który proces kosztuje Cię najwięcej godzin?</h2>
         <p class="lead">Opowiedz o nim w 25 minut. Karta procesu zostaje u Ciebie, nawet jeśli na tym skończymy.</p>
-        <a class="btn btn-light btn-lg" href="kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
       </div>
     </div>
   </section>
