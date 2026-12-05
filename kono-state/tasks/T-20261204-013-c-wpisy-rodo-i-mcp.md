@@ -25,14 +25,33 @@ Część karty T-20261204-013 (plan 002, sekcja 12, wpisy 7 i 8), wątek treści
 | 7 | `ai-a-rodo` | Dane i bezpieczeństwo | `/dane-i-bezpieczenstwo.html` | `jak-ai-laczy-sie-z-systemami`, `porownanie-rozwiazan`, `jak-wybrac-pierwszy-proces` |
 | 8 | `jak-ai-laczy-sie-z-systemami` | Integracje i agenci AI | `/integracja-systemow.html` | `ai-a-rodo`, `porownanie-rozwiazan`, `koszt-recznego-przepisywania-danych` |
 
-- Wpis 7: temat prawny, źródła z datą stanu 2026-12-05 (EUR-Lex RODO, UODO, EROD, Rada UE — stanowisko w sprawie
-  zmian RODO; zmiany nieuchwalone, obowiązuje obecne brzmienie). Zdania o AI zgodne z D-063 (brzmienie
+- Wpis 7: temat prawny, źródła z datą stanu 2026-12-05 (EUR-Lex RODO, UODO, EROD, EUR-Lex — procedura 2025/0360/COD
+  zmiany RODO; brak uchwalenia, obowiązuje obecne brzmienie). Zdania o AI zgodne z D-063 (brzmienie
   `aiNaDanychKlienta`), fakty o umowie powierzenia, dzienniku i progach z `/dane-i-bezpieczenstwo.html`.
   Zastrzeżenie „to nie jest porada prawna” w ramce W skrócie (szablon dodaje stopkę redakcyjną).
 - Wpis 8: specyfikacja MCP (wersja bieżąca 2026-07-28): trzy rodzaje elementów serwera, zalecenia bezpieczeństwa
   (człowiek może odrzucić wywołanie, dziennik, adnotacje z nieznanych serwerów niezaufane). „MCP” nie jest na liście
   `tools/nazwy-systemow.json`; nazw dostawców modeli nie ma (D-033). Przykład: serwer `tools/mcp-revagy` (tylko odczyt).
 - Liczby w treści tylko w odwołaniach do artykułów RODO i w tezach; pozostałe liczebniki słownie.
+
+## Korekta merytoryczna (05.12.2026, na prośbę koordynatora)
+
+- RODO sprawdzone w polskim tekście z EUR-Lex (CELEX 32016R0679): art. 4 pkt 1 i 5, motyw 26 (pseudonimizacja,
+  anonimowość), art. 5 ust. 1 lit. b i c, art. 9 ust. 1, art. 22 ust. 1–2, art. 28 ust. 1 i 3, art. 30, art. 35 ust. 1–3,
+  rozdział V. Brzmienia w tekście dopasowane do przepisów (art. 22: skutki prawne lub podobnie istotny wpływ, wyjątki;
+  art. 35: „z dużym prawdopodobieństwem”, przed rozpoczęciem przetwarzania; art. 28: „zwykle” podmiot przetwarzający).
+- UODO: strona „Zanim wdrożysz narzędzie AI…” (aktualność z 06.08.2026), przeczytana w przeglądarce (z chmury 503):
+  cztery zestawy pytań, w tym dla MŚP z gotowymi systemami AI; pytania nie zastępują analizy ryzyka i oceny skutków,
+  nie są wiążącą wykładnią i nie przesądzają o zgodności. Tekst mówi tylko to.
+- EROD: streszczenie opinii 28/2024 (PDF) — anonimowość modelu oceniana indywidualnie, test w trzech krokach dla
+  prawnie uzasadnionego interesu.
+- Zmiana RODO (pakiet cyfrowy): komunikat Rady UE niedostępny do odczytu (403), więc źródłem jest strona procedury
+  w EUR-Lex (wniosek COM(2025) 837, bez aktu przyjętego). Tekst: „w trakcie procedury, nie uchwalony według stanu”.
+- Porada prawna: tabela opisana jako „nasza rekomendacja”, rekomendacje jako „zalecamy”, na końcu zdanie, że tekst nie jest
+  poradą prawną i nie przesądza o zgodności wdrożenia. D-063: brzmienie z `aiNaDanychKlienta` bez obietnic regionu i retencji.
+- MCP sprawdzone w dokumentacji bieżącej wersji 2026-07-28 (intro, server, tools, resources, prompts): „open-source
+  standard”, prompts user-controlled, resources application-driven, tools model-controlled; zalecenia (SHOULD) opisane
+  jako zalecenia, nie wymogi; adnotacje z niezaufanych serwerów jako niepewne; dodane źródło „czym jest protokół”.
 
 ## Zależności (poza zakresem wątku)
 
