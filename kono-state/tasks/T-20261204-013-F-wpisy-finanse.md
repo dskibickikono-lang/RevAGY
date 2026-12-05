@@ -51,7 +51,12 @@ II etapu” (31.03.2026). Minione terminy w czasie przeszłym, w tekście data s
 że tekst nie jest poradą podatkową. Faktur zagranicznych MF nie opisuje: w tekście tylko „część”, z odesłaniem do księgowości.
 Aktu prawnego (ustawa z 5.08.2025) nie cytujemy, bo nie sprawdzono jego tekstu w ISAP w tym wątku.
 
-## Zależności poza zakresem (dla integratora)
+## Po scaleniu PR #151 (05.12.2026)
+
+`main` 03a0501 (wiersze rejestru + szkic filaru bez `filar`) wciągnięty merge'em. Linux, kontener: build OK,
+`check:dist` 6/6 (316 testów OK, 0 błędów, 1 pominięty). Treść wpisów bez zmian od 1e97138.
+
+## Zależności poza zakresem (dla integratora, załatwione w PR #151)
 
 1. `tools/rejestr-twierdzen.json`: 8 wierszy z opisu PR (terminy KSeF, teza „2027”, „50–250 osób”).
 2. `src/content/wiedza/szkic-szablonu-filar.md`: zdjąć `filar: true` albo przenieść szkic do innego klastra
