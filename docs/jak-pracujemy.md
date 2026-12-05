@@ -1,0 +1,86 @@
+# Jak pracujemy nad stroną revagy.pl
+
+Krótka instrukcja dla ludzi i agentów. Opisuje zwykłą ścieżkę: zmiana w `src/`, build, kontrole, PR.
+Decyzje biznesowe są w `kono-state/decisions/REJESTR_DECYZJI_BIZNESOWYCH.md` i mają pierwszeństwo.
+
+## Zwykła zmiana w 4 krokach
+
+```bash
+npm ci
+npm run build          # Astro buduje stronę do dist/
+npm run check:dist     # kontrole zbudowanej strony (kilka sekund)
+npm run test:tools     # testy narzędzi (ok. 30 s)
+```
+
+Potem PR do `main`. CI powtarza to samo na Linuksie i dodaje test przeglądarkowy, test formularza i Lighthouse.
+Scala właściciel albo wskazany przez niego recenzent.
+
+## Gdzie co leży
+
+| Chcę zmienić | Plik |
+|---|---|
+| treść albo układ podstrony | `src/pages/<nazwa>.astro` |
+| menu i stopkę | `src/config/nawigacja.mjs` (jedno źródło; testy czytają ten sam plik) |
+| nazwę, opis usługi w danych strukturalnych | `src/data/uslugi.mjs` |
+| ceny i pakiety | `src/data/oferta.mjs` |
+| wpis na blogu | `src/content/wiedza/<slug>.md` + obraz `public/assets/img/wiedza/<slug>.jpg` |
+| style | `public/assets/css/` |
+| skrypty przeglądarki | `public/assets/js/` |
+
+Parametr `?v=` przy stylach i skryptach liczy build. Nie wpisuj go ręcznie.
+
+## Nowa podstrona ofertowa w 5 krokach
+
+1. Skopiuj najbliższą istniejącą stronę do `src/pages/<nazwa>.astro` i zmień `plik`, tytuł, opis i treść.
+2. Dopisz usługę w `src/data/uslugi.mjs` (bez tego build się zatrzyma i powie, czego brakuje).
+3. Dopisz jeden wiersz w `tools/podstrony.json`: `{ "plik": "<nazwa>.html", "film": "<nazwa filmu>" }`.
+   Strona świadomie bez filmu: `"film": null`. Nowy film wymaga wpisu w `src/config/filmy.mjs` i kadru.
+4. Jeśli na stronie są liczby (kwoty, procenty, terminy), każda potrzebuje wiersza ze źródłem
+   w `tools/rejestr-twierdzen.json`. Kontrola pokaże dokładnie, której liczby brakuje.
+5. Jeśli strona ma trafić do menu albo stopki: `src/config/nawigacja.mjs` (to zmiana wyglądu strony głównej, patrz niżej).
+
+Nie trzeba: aktualizować kontraktu, sum plików, migawek ani listy plików. Tych mechanizmów już nie ma.
+Opcjonalnie: dopisz stronę do `tools/lighthouse.json`, jeśli ma być mierzona w CI.
+
+## Strona główna (D-068)
+
+Strona główna jest chroniona zrzutami ekranu, nie zamrożeniem bajtów.
+
+- CI buduje gałąź bazową i robi zrzuty obu wersji w 4 szerokościach (320, 390, 844, 1280).
+- Zrzuty równe: przechodzi. Zrzuty różne bez deklaracji: PR się zatrzymuje, a obrazy „baza”, „teraz” i „różnica” są w artefakcie podglądu.
+- Zamierzona zmiana wyglądu: wpisz jedno zdanie w `tools/etapy/strona-glowna.json` w polu `wyglad`
+  (oraz sekcje, których wysokość się zmienia, w `sekcje`). Recenzent ogląda zrzuty i akceptuje PR.
+- Tabela zmian HTML strony głównej w podsumowaniu PR jest informacją, nie blokadą.
+- `<main>` w `src/pages/index.astro` zmieniamy tylko za zgodą właściciela (D-015, D-021).
+
+Lokalnie:
+
+```bash
+node tools/zbuduj-baze.cjs origin/main --wyjscie=/tmp/baza-dist
+REVAGY_BAZA_DIST=/tmp/baza-dist npm run check:dist
+node tools/zrzuty-glownej.cjs --baza=/tmp/baza-dist --dist=dist --wyniki=/tmp/zrzuty
+```
+
+## Co zatrzymuje PR, a co tylko informuje
+
+| Kontrola | Skutek | Po co |
+|---|---|---|
+| build Astro | zatrzymuje | strona musi się zbudować |
+| podstawy SEO każdej strony (tytuł, opis, jeden H1, adres kanoniczny, `lang`) | zatrzymuje | widoczność w wyszukiwarce |
+| martwe odnośniki, brakujące pliki, JSON-LD | zatrzymuje | strona bez błędów |
+| treść: liczba bez źródła, nazwa własna systemu (D-033), zakazane frazy | zatrzymuje | wiarygodność oferty |
+| strona bez trybu kontroli treści albo podstrona bez wiersza na liście | zatrzymuje | żadna strona nie omija kontroli |
+| zrzuty strony głównej różne bez deklaracji | zatrzymuje | ochrona strony głównej |
+| test przeglądarkowy (menu, formularz, klawiatura, telefon) | zatrzymuje | strona działa u użytkownika |
+| Lighthouse poniżej progów | zatrzymuje | szybkość, dostępność, SEO |
+| tabela zmian HTML strony głównej | informuje | szybki przegląd dla recenzenta |
+
+Każdy komunikat błędu mówi, który plik poprawić. Jeśli nie mówi, to błąd narzędzia: zgłoś go.
+
+## Zasady
+
+- Praca na własnej gałęzi, PR do `main`, bez `--force`.
+- Małe poprawki (literówka, zdanie, odnośnik) nie wymagają osobnego planu. Nowa strona, zmiana menu albo strony głównej: najpierw krótki plan i zgoda właściciela.
+- Rejestr decyzji zawiera decyzje biznesowe (D-069). Szczegóły techniczne opisujemy tutaj i w README.
+- Wdrożenie na serwer robi się osobno, wyłącznie za zgodą właściciela (`deploy/`).
+- Bez sekretów w kodzie, logach i opisach PR.
