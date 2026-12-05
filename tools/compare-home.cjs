@@ -3,26 +3,20 @@
    node tools/compare-home.cjs --dist=<katalog> [--raport=<plik.md>]
 
    1. <dist>/index.html musi być bajtowo identyczny z migawką tools/baseline/index.html
-      (brak migawki: komunikat i kod 0, narzędzie jeszcze nie jest włączone).
+      (brak migawki: komunikat i kod 0). Do czasu porównania zrzutów (plan T-20261205-008, krok 4).
    2. Migawka jest porównywana z bazą (tools/lib/baza.cjs) na poziomie znaczników, atrybutów i tekstów.
-      Każda różnica musi pasować do wpisu w tools/etapy/zmiana-strony-glownej.json,
-      a każdy wpis musi zostać zużyty dokładnie `razy` razy.
-   3. Lista zmian trafia na wyjście, a przy --raport albo GITHUB_STEP_SUMMARY także do tabeli w Markdownie.
-   Wskazana baza (REVAGY_BAZA_PLIK, REVAGY_BAZA_REF, GITHUB_BASE_REF), której nie da się wczytać, to błąd
-   z kodem 1 (T-03, tools/lib/baza.cjs). Baza: migawka z gałęzi docelowej PR albo z poprzedniego HEAD main (#98).
-   Porównanie pomija parametr ?v=<skrót> w adresach (#99): zgodność skrótu z treścią pliku sprawdza validate-dist,
-   a bajtowa migawka i tak się zmienia, więc lista zmian nie musi opisywać nowych skrótów.
-   Gdy baza jest równa migawce, a lista zmian nie jest pusta: ostrzeżenie (lista z poprzedniego etapu do wyczyszczenia).
-   Kody: 0 zgodnie, 1 różnica spoza listy / niezużyty wpis / migawka różna od builda / niedostępna baza,
-   2 zły sposób wywołania. */
+      Różnice trafiają na wyjście, a przy --raport albo GITHUB_STEP_SUMMARY do tabeli w Markdownie.
+      Ten krok tylko raportuje i nie zmienia kodu wyjścia (D-068): wygląd pilnuje pomiar geometrii w teście dymnym.
+      Baza: migawka z gałęzi docelowej PR albo z poprzedniego HEAD main (#98). Bazy, której nie da się wczytać,
+      nie ma w raporcie (ostrzeżenie).
+   Porównanie pomija parametr ?v=<skrót> w adresach (#99).
+   Kody: 0 zgodnie z migawką, 1 build różny od migawki, 2 zły sposób wywołania. */
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
 const { wczytajBaze, MIGAWKA } = require('./lib/baza.cjs');
-const { porownaj, dopasuj, sprawdzListe, opisz, raportMarkdown } = require('./lib/porownanie.cjs');
-
-const LISTA = 'tools/etapy/zmiana-strony-glownej.json';
+const { porownaj, opisz, raportMarkdown } = require('./lib/porownanie.cjs');
 
 function pierwszaRoznica(a, b) {
   const n = Math.min(a.length, b.length);
@@ -68,55 +62,19 @@ function main(argv = process.argv.slice(2), env = process.env, repoRoot = path.j
   try {
     baza = wczytajBaze({ repoRoot, env, log: (m) => console.log(`compare-home: ${m}`) });
   } catch (e) {
-    console.error(`BŁĄD: compare-home: wskazana baza jest niedostępna: ${e.message}`);
-    return 1;
+    console.log(`OSTRZEŻENIE: compare-home: wskazana baza jest niedostępna, raport zmian pominięty: ${e.message}`);
+    return kod;
   }
   if (!baza) {
     console.log('compare-home: brak bazy do porównania (REVAGY_BAZA_PLIK, REVAGY_BAZA_REF / GITHUB_BASE_REF) — sprawdzona tylko migawka. Lokalnie: REVAGY_BAZA_REF=origin/main.');
     return kod;
   }
   const migawkaHtml = migawka.toString('utf8');
-  if (baza.html === migawkaHtml) {
-    console.log(`OK: migawka jest identyczna z bazą (${baza.zrodlo}); lista zmian nie jest potrzebna.`);
-    const wpisy = liczWpisy(path.join(repoRoot, LISTA));
-    if (wpisy) console.log(`OSTRZEŻENIE: ${LISTA} ma ${wpisy} wpis(ów), a migawka nie różni się od bazy — to lista poprzedniego etapu; wyczyść ją przy najbliższej zmianie strony głównej.`);
-    zapiszRaport(raportMarkdown({ zmiany: [], problemy: [], zrodlo: baza.zrodlo }), raportArg, env);
-    return kod;
-  }
-
-  const listaPath = path.join(repoRoot, LISTA);
-  let lista = null;
-  const problemyListy = [];
-  if (fs.existsSync(listaPath)) {
-    try { lista = JSON.parse(fs.readFileSync(listaPath, 'utf8')); } catch (e) { problemyListy.push(`${LISTA}: niepoprawny JSON (${e.message})`); }
-    if (lista) problemyListy.push(...sprawdzListe(lista).map((p) => `${LISTA}: ${p}`));
-  } else {
-    problemyListy.push(`brak pliku ${LISTA}, a migawka różni się od bazy`);
-  }
-
-  const zmiany = porownaj(baza.html, migawkaHtml);
-  const { problemy } = dopasuj(zmiany, problemyListy.length ? null : lista);
-  const wszystkie = [...problemyListy, ...problemy];
-
-  console.log(`\nZmiany strony głównej względem bazy (${baza.zrodlo}): ${zmiany.length}`);
-  for (const z of zmiany) console.log(`  ${z.wpis ? `[${z.wpis}]` : '[SPOZA LISTY]'} ${opisz(z)}`);
-  zapiszRaport(raportMarkdown({ zmiany, problemy: wszystkie, zrodlo: baza.zrodlo, etap: lista && lista.etap }), raportArg, env);
-
-  if (wszystkie.length) {
-    console.error(`\nBŁĄD: ${wszystkie.length} problem(ów) z listą zmian strony głównej. Pierwsze ${Math.min(20, wszystkie.length)}:`);
-    for (const p of wszystkie.slice(0, 20)) console.error(`  - ${p}`);
-    return 1;
-  }
-  console.log('OK: wszystkie zmiany strony głównej są na liście i każdy wpis został zużyty.');
+  const zmiany = baza.html === migawkaHtml ? [] : porownaj(baza.html, migawkaHtml);
+  console.log(`\nZmiany strony głównej względem bazy (${baza.zrodlo}): ${zmiany.length} (raport, nie blokuje — D-068)`);
+  for (const z of zmiany) console.log(`  ${opisz(z)}`);
+  zapiszRaport(raportMarkdown({ zmiany, zrodlo: baza.zrodlo }), raportArg, env);
   return kod;
-}
-
-/** Liczba wpisów listy zmian (0 przy braku pliku albo błędnym JSON — tym zajmuje się ścieżka z różnicą). */
-function liczWpisy(plik) {
-  try {
-    const sg = JSON.parse(fs.readFileSync(plik, 'utf8'))['strona-glowna'] || {};
-    return ['teksty', 'atrybuty', 'dodane', 'usuniete', 'przeniesione'].reduce((n, s) => n + (Array.isArray(sg[s]) ? sg[s].length : 0), 0);
-  } catch { return 0; }
 }
 
 function zapiszRaport(tresc, raportArg, env) {

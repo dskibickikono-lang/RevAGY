@@ -74,18 +74,15 @@ npm run test:form                            # test formularza kontaktowego (Tur
 npm run test:deploy                          # izolowane testy deploy/wydanie.sh (POSIX sh/dash, flock, staging, rollback)
 ```
 
-`check:dist` woła `tools/check-all.cjs`, który uruchamia po kolei walidator, `compare-home.cjs`, `check-podstrony-css.cjs`, `check-tresc.cjs` i testy narzędzi; zbudowany `index.html` musi być bajtowo równy migawce `tools/baseline/index.html`, a zamierzoną zmianę strony zapisuje się w kontrakcie i migawce poleceniem `node tools/update-contract.cjs <dist> --snapshot`.
+`npm run test:tools` uruchamia testy narzędzi (`tools/tests/`). `check:dist` woła `tools/check-all.cjs`, który uruchamia po kolei walidator, `compare-home.cjs`, `check-podstrony-css.cjs`, `check-tresc.cjs` i `compare-film.cjs`; zbudowany `index.html` musi być bajtowo równy migawce `tools/baseline/index.html`, a zamierzoną zmianę strony zapisuje się w kontrakcie i migawce poleceniem `node tools/update-contract.cjs <dist> --snapshot`.
 
-Procedura zmiany strony głównej (#98, #99):
+Zmiana strony głównej (D-068):
 1. Build z `PUBLIC_TURNSTILE_SITEKEY` (klucz z `data-sitekey` migawki), potem `node tools/update-contract.cjs dist --snapshot`.
-2. `REVAGY_BAZA_REF=origin/main node tools/compare-home.cjs --dist=dist` pokazuje różnice migawki względem `main`; każdą opisz
-   w `tools/etapy/zmiana-strony-glownej.json` (sekcje `teksty`, `atrybuty`, `dodane`, `usuniete`, `przeniesione`; wpisy
-   `dodane`/`usuniete`/`przeniesione` muszą mieć `znacznik` i co najmniej jedno z `klasa`, `href`, `tekst`).
-3. Parametr `?v=<skrót>` w adresach nie jest zmianą (skrót sprawdza `validate-dist`), więc samą zmianę `nav.js` czy `styles.css`
-   pokrywa nowa migawka, bez wpisu na liście.
+2. `REVAGY_BAZA_REF=origin/main node tools/compare-home.cjs --dist=dist` pokazuje różnice migawki względem `main`. W CI ta sama
+   tabela trafia do podsumowania PR. Tabela jest informacyjna i nie blokuje; nie ma listy zmian do wypełniania.
+3. Gdy zmiana świadomie zmienia wysokość sekcji (np. dłuższa stopka), wpisz ją w `tools/etapy/geometria-glownej.json`
+   (`sekcje: [{ selektor, opis }]`; klucz pomiaru `footer`, `header` albo `#id`). Bez wpisu test dymny porównuje wysokości z bazą.
 4. Bazą jest w PR migawka z gałęzi docelowej, a na push do `main` poprzedni HEAD `main` (CI ustawia `REVAGY_BAZA_REF`).
-   Nie ma ręcznie utrzymywanej kopii bazy. Lista z poprzedniego etapu przy migawce równej bazie daje tylko ostrzeżenie;
-   czyści się ją przy najbliższej zmianie strony głównej.
 
 `npm run test:lighthouse` (`tools/lighthouse.cjs`) mierzy Lighthouse'em podstrony z `tools/lighthouse.json` (wydajność, dostępność, SEO; telefon, symulowane łącze, mediana z kilku przebiegów) i kończy się błędem, gdy mediana którejś kategorii spadnie poniżej progu z tego pliku. Mierzy zbudowany `dist/` podawany lokalnie pod nazwą hosta produkcji (pole `host`; TLS z certyfikatem samopodpisanym z `openssl`, gzip), żeby adres kanoniczny zgadzał się z badanym adresem. To nie jest pomiar produkcji. Wymaga Chrome (`CHROME_PATH`) i pobiera Lighthouse przez `npx`, dlatego uruchamia się go w CI, a nie na VPS. Raporty HTML i JSON przebiegów oraz `wynik.md` zapisuje w katalogu `--wyniki=<katalog>`.
 

@@ -1,6 +1,6 @@
 'use strict';
 /* Porównanie dwóch wersji index.html na poziomie znaczników, atrybutów i tekstów
-   oraz dopasowanie różnic do listy dozwolonych zmian etapu (tools/etapy/zmiana-strony-glownej.json). */
+   i tabela różnic do podsumowania PR (informacyjna, D-068). */
 
 const { tokenize, collapse, VOID } = require('./html.cjs');
 
@@ -251,75 +251,6 @@ function porownaj(bazaHtml, migawkaHtml) {
   return zmiany;
 }
 
-const SEKCJE = ['teksty', 'atrybuty', 'dodane', 'usuniete', 'przeniesione'];
-const RODZAJ_SEKCJI = { tekst: 'teksty', atrybut: 'atrybuty', dodane: 'dodane', usuniete: 'usuniete', przeniesione: 'przeniesione' };
-
-function sprawdzListe(lista) {
-  const bledy = [];
-  if (!lista || typeof lista !== 'object') return ['plik listy nie jest obiektem JSON'];
-  const sg = lista['strona-glowna'];
-  if (!sg || typeof sg !== 'object') return ['brak obiektu "strona-glowna"'];
-  for (const s of SEKCJE) {
-    if (sg[s] === undefined) continue;
-    if (!Array.isArray(sg[s])) { bledy.push(`"strona-glowna.${s}" nie jest tablicą`); continue; }
-    sg[s].forEach((w, i) => {
-      if (!w || typeof w !== 'object') { bledy.push(`${s}[${i}] nie jest obiektem`); return; }
-      if (w.razy !== undefined && !(Number.isInteger(w.razy) && w.razy >= 1)) bledy.push(`${s}[${i}].razy musi być liczbą całkowitą ≥ 1`);
-      if (s === 'teksty' && (typeof w.bylo !== 'string' || typeof w.jest !== 'string')) bledy.push(`teksty[${i}] wymaga pól "bylo" i "jest" (tekst)`);
-      if (s === 'atrybuty' && (typeof w.znacznik !== 'string' || typeof w.atrybut !== 'string' || !('bylo' in w) || !('jest' in w))) bledy.push(`atrybuty[${i}] wymaga pól "znacznik", "atrybut", "bylo", "jest"`);
-      // #99: sam znacznik ({"znacznik":"div"}) przepuściłby dowolny element; wymagany znacznik i coś, co go wyróżnia.
-      if ((s === 'dodane' || s === 'usuniete' || s === 'przeniesione')
-        && (typeof w.znacznik !== 'string' || !['klasa', 'href', 'tekst'].some((f) => typeof w[f] === 'string' && w[f] !== ''))) {
-        bledy.push(`${s}[${i}] wymaga pola "znacznik" i co najmniej jednego z pól "klasa", "href", "tekst" (niepustego)`);
-      }
-    });
-  }
-  return bledy;
-}
-
-function pasuje(rodzaj, w, z) {
-  if (rodzaj === 'tekst') return w.bylo === z.bylo && w.jest === z.jest;
-  if (rodzaj === 'atrybut') {
-    return w.znacznik === z.znacznik && w.atrybut === z.atrybut && (w.bylo ?? null) === z.bylo && (w.jest ?? null) === z.jest;
-  }
-  return ['znacznik', 'klasa', 'href', 'tekst'].every((f) => w[f] === undefined || w[f] === z[f]);
-}
-
-/** Dopasowuje różnice do listy. Zwraca { zmiany (z polem wpis), problemy[] }. */
-function dopasuj(zmiany, lista) {
-  const problemy = [];
-  const sg = (lista && lista['strona-glowna']) || {};
-  const licz = {};
-  for (const s of SEKCJE) licz[s] = (sg[s] || []).map(() => 0);
-  for (const z of zmiany) {
-    const s = RODZAJ_SEKCJI[z.rodzaj];
-    const wpisy = sg[s] || [];
-    let idx = -1;
-    let wyczerpany = -1;
-    for (let k = 0; k < wpisy.length; k++) {
-      if (!pasuje(z.rodzaj, wpisy[k], z)) continue;
-      if (licz[s][k] < (wpisy[k].razy ?? 1)) { idx = k; break; }
-      if (wyczerpany === -1) wyczerpany = k;
-    }
-    if (idx !== -1) {
-      licz[s][idx]++;
-      z.wpis = `${s}[${idx}]`;
-    } else {
-      z.wpis = null;
-      problemy.push(wyczerpany !== -1
-        ? `${opisz(z)} — wpis ${s}[${wyczerpany}] został już zużyty ${wpisy[wyczerpany].razy ?? 1} raz(y)`
-        : `${opisz(z)} — zmiana spoza listy`);
-    }
-  }
-  for (const s of SEKCJE) {
-    (sg[s] || []).forEach((w, k) => {
-      const oczek = w.razy ?? 1;
-      if (licz[s][k] !== oczek) problemy.push(`wpis ${s}[${k}] zużyty ${licz[s][k]} z ${oczek} raz(y): ${JSON.stringify(w)}`);
-    });
-  }
-  return { zmiany, problemy };
-}
-
 const skr = (s, max = 200) => {
   if (s === null || s === undefined) return '∅';
   const t = String(s);
@@ -341,12 +272,12 @@ function opisz(z) {
 
 const md = (s) => skr(s, 300).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 
-function raportMarkdown({ zmiany, problemy, zrodlo, etap }) {
+function raportMarkdown({ zmiany, zrodlo }) {
   const out = ['## Strona główna: zmiany względem bazy', ''];
-  out.push(`Baza: ${zrodlo}. ${etap ? `Lista: etap ${etap}.` : ''}`.trim(), '');
+  out.push(`Baza: ${zrodlo}. Tabela informacyjna, nie blokuje PR (D-068); wygląd pilnuje pomiar geometrii w teście dymnym.`, '');
   if (!zmiany.length) out.push('Brak zmian: migawka jest identyczna z bazą.', '');
   else {
-    out.push('| # | Rodzaj | Gdzie | Było | Jest | Wpis listy |', '|---|---|---|---|---|---|');
+    out.push('| # | Rodzaj | Gdzie | Było | Jest |', '|---|---|---|---|---|');
     zmiany.forEach((z, i) => {
       const gdzie = z.linia ? `migawka:${z.linia}` : `baza:${z.liniaBazy}`;
       let rodzaj = z.rodzaj;
@@ -360,17 +291,11 @@ function raportMarkdown({ zmiany, problemy, zrodlo, etap }) {
         else if (z.rodzaj === 'przeniesione') { bylo = `baza:${z.liniaBazy}`; jest = el; }
         else bylo = el;
       }
-      out.push(`| ${i + 1} | ${md(rodzaj)} | ${gdzie} | ${md(bylo)} | ${md(jest)} | ${z.wpis ? z.wpis : '**SPOZA LISTY**'} |`);
+      out.push(`| ${i + 1} | ${md(rodzaj)} | ${gdzie} | ${md(bylo)} | ${md(jest)} |`);
     });
-    out.push('');
-  }
-  if (problemy.length) {
-    out.push(`**Problemy: ${problemy.length}**`, '');
-    for (const p of problemy.slice(0, 20)) out.push(`- ${md(p)}`);
-    if (problemy.length > 20) out.push(`- … i ${problemy.length - 20} kolejnych`);
     out.push('');
   }
   return out.join('\n');
 }
 
-module.exports = { sekwencja, lcs, porownaj, dopasuj, sprawdzListe, opisz, raportMarkdown, bezWersji };
+module.exports = { sekwencja, lcs, porownaj, opisz, raportMarkdown, bezWersji };
