@@ -1,46 +1,52 @@
 {
-  "etap": "T-054-issues-po-review-t053",
-  "opis": "T-054 (#77, D-064): przyciski grup w nagłówku strony głównej w SSR bez aria-expanded i aria-controls (bez JS panele są widoczne, stan „zwinięte” był fałszywy, WCAG 4.1.2); oba atrybuty nadaje nav.js przy przejęciu sterowania. Nowy skrót treści nav.js (#76: Escape wycisza podgląd tylko przy kursorze nad grupą). Wygląd, geometria, treść <main> i kolejność sekcji bez zmian. Baza: migawka z origin/main (7517fcb, po T-053).",
+  "etap": "T-20261204-012",
+  "opis": "Lista zmian strony głównej bieżącego etapu względem bazy: w PR migawka z gałęzi docelowej, na push do main poprzedni HEAD main (#98). Etap T-20261204-012 (migracja 4 poradników do /wiedza/, D-067): nowe adresy w menu Wiedza, stopce i dwóch odnośnikach FAQ. Sekcje: teksty, atrybuty, dodane, usuniete, przeniesione (#99). Parametry ?v= w adresach nie są zmianą (#99).",
   "strona-glowna": {
     "teksty": [],
     "atrybuty": [
       {
-        "znacznik": "button",
-        "atrybut": "aria-expanded",
-        "bylo": "false",
-        "jest": null,
-        "razy": 3
+        "znacznik": "a",
+        "atrybut": "href",
+        "bylo": "/jak-wybrac-pierwszy-proces.html",
+        "jest": "/wiedza/jak-wybrac-pierwszy-proces.html",
+        "razy": 2
       },
       {
-        "znacznik": "button",
-        "atrybut": "aria-controls",
-        "bylo": "panel-rozwiazania",
-        "jest": null,
-        "razy": 1
+        "znacznik": "a",
+        "atrybut": "href",
+        "bylo": "/porownanie-rozwiazan.html",
+        "jest": "/wiedza/porownanie-rozwiazan.html",
+        "razy": 2
       },
       {
-        "znacznik": "button",
-        "atrybut": "aria-controls",
-        "bylo": "panel-dzialy",
-        "jest": null,
-        "razy": 1
+        "znacznik": "a",
+        "atrybut": "href",
+        "bylo": "/ile-kosztuje-audyt-automatyzacji.html",
+        "jest": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+        "razy": 2
       },
       {
-        "znacznik": "button",
-        "atrybut": "aria-controls",
-        "bylo": "panel-wiedza",
-        "jest": null,
-        "razy": 1
+        "znacznik": "a",
+        "atrybut": "href",
+        "bylo": "/koszt-recznego-przepisywania-danych.html",
+        "jest": "/wiedza/koszt-recznego-przepisywania-danych.html",
+        "razy": 2
       },
       {
-        "znacznik": "script",
-        "atrybut": "src",
-        "bylo": "assets/js/nav.js?v=fc6be8ba",
-        "jest": "assets/js/nav.js?v=1e471b0f",
-        "razy": 1
+        "znacznik": "a",
+        "atrybut": "href",
+        "bylo": "jak-wybrac-pierwszy-proces.html",
+        "jest": "/wiedza/jak-wybrac-pierwszy-proces.html"
+      },
+      {
+        "znacznik": "a",
+        "atrybut": "href",
+        "bylo": "porownanie-rozwiazan.html",
+        "jest": "/wiedza/porownanie-rozwiazan.html"
       }
     ],
     "dodane": [],
-    "usuniete": []
+    "usuniete": [],
+    "przeniesione": []
   }
 }

@@ -67,14 +67,14 @@ export const WARUNKI_OFERTY = [
     id: 'audyt',
     nazwa: 'Płatny audyt procesu',
     tekst: 'Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł, jest w całości wliczany we wdrożenie i daje 14 dni na rezygnację z pełnym zwrotem.',
-    strona: 'jak-wybrac-pierwszy-proces.html', kotwica: 'dalej',
+    strona: 'wiedza/jak-wybrac-pierwszy-proces.html', kotwica: 'co-dzieje-się-po-karcie',
     rejestr: ['audyt-czas', 'audyt-cena', 'audyt-zwrot'], decyzje: ['D-019', 'D-028'],
   },
   {
     id: 'pierwsza-automatyzacja',
     nazwa: 'Pierwsza automatyzacja',
     tekst: 'Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do systemów.',
-    strona: 'jak-wybrac-pierwszy-proces.html', kotwica: 'dalej',
+    strona: 'wiedza/jak-wybrac-pierwszy-proces.html', kotwica: 'co-dzieje-się-po-karcie',
     rejestr: ['wdrozenie-czas'], decyzje: ['D-025'],
   },
   {

@@ -4,13 +4,17 @@
 
 const { tokenize, collapse, VOID } = require('./html.cjs');
 
-/** Sekwencja porównywana: znaczniki otwierające (z atrybutami), zamykające i niepuste teksty.
+/** #99: parametr wersji zasobu (?v=<8 znaków skrótu treści>, src/config/zasoby.mjs) nie jest zmianą strony.
+    Zgodność skrótu z treścią pliku sprawdza validate-dist, więc porównanie z bazą go pomija. */
+const bezWersji = (v) => (typeof v === 'string' ? v.replace(/\?v=[0-9a-f]{8}(?=$|[&#])/g, '') : v);
+
+/** Sekwencja porównywana: znaczniki otwierające (z atrybutami bez ?v=), zamykające i niepuste teksty.
     Komentarze, DOCTYPE i teksty złożone z samych białych znaków są pomijane. */
 function sekwencja(html) {
   const out = [];
   for (const t of tokenize(html)) {
     if (t.type === 'start') {
-      const attrs = t.attrs.map(([k, v]) => [k, v]);
+      const attrs = t.attrs.map(([k, v]) => [k, bezWersji(v)]);
       const sorted = [...attrs].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
       out.push({ k: 'start', name: t.name, attrs, line: t.line, self: t.selfClosing || VOID.has(t.name),
         key: `S|${t.name}|${JSON.stringify(sorted)}`, skel: `S|${t.name}` });
@@ -126,6 +130,65 @@ function przesun(seq, s, e, dopasowane) {
   return [s, e];
 }
 
+/** Całe elementy najwyższego poziomu w zakresie [s, e) bez pominiętych indeksów: [początek, koniec] (włącznie).
+    Tylko elementy z co najmniej jednym tekstem: puste <div>/<span> nie są „przeniesieniem”. */
+function elementyGlowne(seq, s, e) {
+  const out = [];
+  let k = s;
+  while (k < e) {
+    const t = seq[k];
+    if (t.k !== 'start') { k++; continue; }
+    let koniec = t.self ? k : -1;
+    if (!t.self) {
+      let d = 0;
+      for (let x = k; x < e; x++) {
+        const u = seq[x];
+        if (u.k === 'start' && !u.self) d++;
+        else if (u.k === 'end') { d--; if (d === 0) { koniec = x; break; } if (d < 0) break; }
+      }
+    }
+    if (koniec === -1) { k++; continue; }
+    let tekst = false;
+    for (let x = k; x <= koniec && !tekst; x++) if (seq[x].k === 'text') tekst = true;
+    if (tekst) out.push([k, koniec]);
+    k = koniec + 1;
+  }
+  return out;
+}
+
+/** #99: element usunięty w jednym miejscu i dodany identycznie (te same znaczniki, atrybuty i teksty) w innym
+    to przeniesienie bloku. Zwraca zmiany „przeniesione” i zbiory zużytych indeksów obu stron. */
+function przeniesienia(a, b, gaps) {
+  const zmiany = [];
+  const zuzyteA = new Set();
+  const zuzyteB = new Set();
+  const podpis = (seq, [p, k]) => seq.slice(p, k + 1).map((t) => t.key).join('\n');
+  const poB = new Map();
+  for (const [, , b0, b1] of gaps) {
+    for (const r of elementyGlowne(b, b0, b1)) {
+      const p = podpis(b, r);
+      if (!poB.has(p)) poB.set(p, []);
+      poB.get(p).push(r);
+    }
+  }
+  for (const [a0, a1] of gaps) {
+    for (const r of elementyGlowne(a, a0, a1)) {
+      const lista = poB.get(podpis(a, r));
+      if (!lista || !lista.length) continue;
+      const rb = lista.shift();
+      for (let x = r[0]; x <= r[1]; x++) zuzyteA.add(x);
+      for (let x = rb[0]; x <= rb[1]; x++) zuzyteB.add(x);
+      const t = a[r[0]];
+      const am = attrMap(t);
+      const teksty = [];
+      for (let x = r[0]; x <= r[1]; x++) if (a[x].k === 'text') teksty.push(a[x].text);
+      zmiany.push({ rodzaj: 'przeniesione', znacznik: t.name, klasa: am.has('class') ? am.get('class') : null,
+        href: am.has('href') ? am.get('href') : null, tekst: collapse(teksty.join(' ')), linia: b[rb[0]].line, liniaBazy: t.line });
+    }
+  }
+  return { zmiany, zuzyteA, zuzyteB };
+}
+
 /** Zwraca listę różnic między bazą a migawką. */
 function porownaj(bazaHtml, migawkaHtml) {
   const a = sekwencja(bazaHtml);
@@ -148,17 +211,23 @@ function porownaj(bazaHtml, migawkaHtml) {
     if (g[0] === g[1]) [g[2], g[3]] = przesun(b, g[2], g[3], dopasowaneB);
     else if (g[2] === g[3]) [g[0], g[1]] = przesun(a, g[0], g[1], dopasowaneA);
   }
+  // Przeniesione bloki wyłączamy z dalszego dopasowania, żeby przestawienie sekcji nie wyglądało jak seria
+  // zmian tekstów i atrybutów między niepowiązanymi elementami.
+  const ruch = przeniesienia(a, b, gaps);
+  zmiany.push(...ruch.zmiany);
   for (const [a0, a1, b0, b1] of gaps) {
-    const ga = a.slice(a0, a1);
-    const gb = b.slice(b0, b1);
-    const skel = lcs(ga.map((t) => t.skel), gb.map((t) => t.skel));
-    const matchedA = new Set();
-    const matchedB = new Set();
+    const ia = [];
+    for (let k = a0; k < a1; k++) if (!ruch.zuzyteA.has(k)) ia.push(k);
+    const ib = [];
+    for (let k = b0; k < b1; k++) if (!ruch.zuzyteB.has(k)) ib.push(k);
+    const skel = lcs(ia.map((k) => a[k].skel), ib.map((k) => b[k].skel));
+    const matchedA = new Set(ruch.zuzyteA);
+    const matchedB = new Set(ruch.zuzyteB);
     for (const [i, j] of skel) {
-      matchedA.add(a0 + i);
-      matchedB.add(b0 + j);
-      const x = ga[i];
-      const y = gb[j];
+      matchedA.add(ia[i]);
+      matchedB.add(ib[j]);
+      const x = a[ia[i]];
+      const y = b[ib[j]];
       if (x.k === 'text' && x.text !== y.text) {
         zmiany.push({ rodzaj: 'tekst', bylo: x.text, jest: y.text, linia: y.line, liniaBazy: x.line });
       } else if (x.k === 'start') {
@@ -182,8 +251,8 @@ function porownaj(bazaHtml, migawkaHtml) {
   return zmiany;
 }
 
-const SEKCJE = ['teksty', 'atrybuty', 'dodane', 'usuniete'];
-const RODZAJ_SEKCJI = { tekst: 'teksty', atrybut: 'atrybuty', dodane: 'dodane', usuniete: 'usuniete' };
+const SEKCJE = ['teksty', 'atrybuty', 'dodane', 'usuniete', 'przeniesione'];
+const RODZAJ_SEKCJI = { tekst: 'teksty', atrybut: 'atrybuty', dodane: 'dodane', usuniete: 'usuniete', przeniesione: 'przeniesione' };
 
 function sprawdzListe(lista) {
   const bledy = [];
@@ -198,7 +267,11 @@ function sprawdzListe(lista) {
       if (w.razy !== undefined && !(Number.isInteger(w.razy) && w.razy >= 1)) bledy.push(`${s}[${i}].razy musi być liczbą całkowitą ≥ 1`);
       if (s === 'teksty' && (typeof w.bylo !== 'string' || typeof w.jest !== 'string')) bledy.push(`teksty[${i}] wymaga pól "bylo" i "jest" (tekst)`);
       if (s === 'atrybuty' && (typeof w.znacznik !== 'string' || typeof w.atrybut !== 'string' || !('bylo' in w) || !('jest' in w))) bledy.push(`atrybuty[${i}] wymaga pól "znacznik", "atrybut", "bylo", "jest"`);
-      if ((s === 'dodane' || s === 'usuniete') && !['znacznik', 'klasa', 'href', 'tekst'].some((f) => w[f] !== undefined)) bledy.push(`${s}[${i}] wymaga co najmniej jednego z pól "znacznik", "klasa", "href", "tekst"`);
+      // #99: sam znacznik ({"znacznik":"div"}) przepuściłby dowolny element; wymagany znacznik i coś, co go wyróżnia.
+      if ((s === 'dodane' || s === 'usuniete' || s === 'przeniesione')
+        && (typeof w.znacznik !== 'string' || !['klasa', 'href', 'tekst'].some((f) => typeof w[f] === 'string' && w[f] !== ''))) {
+        bledy.push(`${s}[${i}] wymaga pola "znacznik" i co najmniej jednego z pól "klasa", "href", "tekst" (niepustego)`);
+      }
     });
   }
   return bledy;
@@ -257,6 +330,10 @@ function opisz(z) {
   const gdzie = z.linia ? `linia ${z.linia} migawki` : `linia ${z.liniaBazy} bazy`;
   if (z.rodzaj === 'tekst') return `tekst (${gdzie}): „${skr(z.bylo)}” → „${skr(z.jest)}”`;
   if (z.rodzaj === 'atrybut') return `atrybut <${z.znacznik} ${z.atrybut}> (${gdzie}): „${skr(z.bylo)}” → „${skr(z.jest)}”`;
+  if (z.rodzaj === 'przeniesione') {
+    const szczP = [z.klasa ? `class="${z.klasa}"` : '', z.href ? `href="${z.href}"` : ''].filter(Boolean).join(' ');
+    return `przeniesiony <${z.znacznik}${szczP ? ' ' + szczP : ''}> (linia ${z.liniaBazy} bazy → linia ${z.linia} migawki): „${skr(z.tekst)}”`;
+  }
   const co = z.rodzaj === 'dodane' ? 'dodany' : 'usunięty';
   const szcz = [z.klasa ? `class="${z.klasa}"` : '', z.href ? `href="${z.href}"` : ''].filter(Boolean).join(' ');
   return `${co} <${z.znacznik}${szcz ? ' ' + szcz : ''}>${z.czesciowy ? ` (${z.czesciowy})` : ''} (${gdzie}): „${skr(z.tekst)}”`;
@@ -279,7 +356,9 @@ function raportMarkdown({ zmiany, problemy, zrodlo, etap }) {
       else if (z.rodzaj === 'atrybut') { rodzaj = `atrybut \`${z.znacznik} ${z.atrybut}\``; bylo = z.bylo ?? '∅'; jest = z.jest ?? '∅'; }
       else {
         const el = `<${z.znacznik}${z.klasa ? ` class="${z.klasa}"` : ''}${z.href ? ` href="${z.href}"` : ''}> ${z.tekst}`;
-        if (z.rodzaj === 'dodane') jest = el; else bylo = el;
+        if (z.rodzaj === 'dodane') jest = el;
+        else if (z.rodzaj === 'przeniesione') { bylo = `baza:${z.liniaBazy}`; jest = el; }
+        else bylo = el;
       }
       out.push(`| ${i + 1} | ${md(rodzaj)} | ${gdzie} | ${md(bylo)} | ${md(jest)} | ${z.wpis ? z.wpis : '**SPOZA LISTY**'} |`);
     });
@@ -294,4 +373,4 @@ function raportMarkdown({ zmiany, problemy, zrodlo, etap }) {
   return out.join('\n');
 }
 
-module.exports = { sekwencja, lcs, porownaj, dopasuj, sprawdzListe, opisz, raportMarkdown };
+module.exports = { sekwencja, lcs, porownaj, dopasuj, sprawdzListe, opisz, raportMarkdown, bezWersji };

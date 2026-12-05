@@ -23,10 +23,10 @@ export const GRUPY = Object.freeze([
     link('Produkcja i logistyka', '/produkcja-i-logistyka.html'),
   ]) }),
   Object.freeze({ id: 'wiedza', etykieta: 'Wiedza', linki: Object.freeze([
-    link('Jak wybrać pierwszy proces', '/jak-wybrac-pierwszy-proces.html'),
-    link('Porównanie rozwiązań', '/porownanie-rozwiazan.html'),
-    link('Ile kosztuje audyt automatyzacji', '/ile-kosztuje-audyt-automatyzacji.html'),
-    link('Ile kosztuje ręczne przepisywanie danych', '/koszt-recznego-przepisywania-danych.html'),
+    link('Jak wybrać pierwszy proces', '/wiedza/jak-wybrac-pierwszy-proces.html'),
+    link('Porównanie rozwiązań', '/wiedza/porownanie-rozwiazan.html'),
+    link('Ile kosztuje audyt automatyzacji', '/wiedza/ile-kosztuje-audyt-automatyzacji.html'),
+    link('Ile kosztuje ręczne przepisywanie danych', '/wiedza/koszt-recznego-przepisywania-danych.html'),
   ]) }),
 ]);
 

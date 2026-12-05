@@ -464,7 +464,7 @@ if (require.main === module) (async () => {
     }
     const distIndex = path.join(path.resolve(serveArg.slice('--serve='.length)), 'index.html');
     if (bladBazy) bazaPomin = `wczytanie bazy nie powiodło się: ${bladBazy}`;
-    else if (!baza && !bazaPomin) bazaPomin = 'brak bazy (REVAGY_BAZA_PLIK, REVAGY_BAZA_REF / GITHUB_BASE_REF, tools/baseline/index.baza.html)';
+    else if (!baza && !bazaPomin) bazaPomin = 'brak bazy (REVAGY_BAZA_PLIK albo REVAGY_BAZA_REF / GITHUB_BASE_REF)';
     else if (baza && fs.existsSync(distIndex) && fs.readFileSync(distIndex, 'utf8') === baza.html) bazaPomin = `baza (${baza.zrodlo}) jest identyczna z bieżącą stroną główną`;
     if (bazaPomin) baza = null;
     harness = await startLocalHarness(serveArg.slice('--serve='.length), { bazaHtml: baza ? baza.html : null });

@@ -1,5 +1,5 @@
 // Opisy usług do danych strukturalnych (Service) z jednego miejsca (T-047).
-// Poradniki (porownanie-rozwiazan.html, jak-wybrac-pierwszy-proces.html) od T-048 mają węzeł Article, nie Service (L11).
+// Poradniki (od T-20261204-012 wpisy /wiedza/<slug>.html) mają węzeł BlogPosting, nie Service (L11).
 // Czytają je podstrony (właściwość `usluga` układu PodstronaLayout → węzeł Service z @id <adres>#usluga)
 // oraz strona główna (Organization.hasOfferCatalog → OfferCatalog z tymi samymi węzłami Service),
 // dzięki czemu nazwa i opis usługi są identyczne w obu miejscach grafu encji.

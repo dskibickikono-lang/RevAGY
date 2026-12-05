@@ -69,22 +69,6 @@
       }
     },
     {
-      "plik": "koszt-recznego-przepisywania-danych.html",
-      "progi": {
-        "performance": 90,
-        "accessibility": 95,
-        "seo": 100
-      }
-    },
-    {
-      "plik": "ile-kosztuje-audyt-automatyzacji.html",
-      "progi": {
-        "performance": 90,
-        "accessibility": 95,
-        "seo": 100
-      }
-    },
-    {
       "plik": "agenci-ai.html",
       "progi": {
         "performance": 90,
@@ -92,5 +76,12 @@
         "seo": 100
       }
     }
-  ]
+  ],
+  "wiedza": {
+    "progi": {
+      "performance": 90,
+      "accessibility": 95,
+      "seo": 100
+    }
+  }
 }

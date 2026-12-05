@@ -16,7 +16,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { extractHtmlContract, pageComparison, collectFiles } = require('./validate-dist.cjs');
+const { extractHtmlContract, pageComparison, collectFiles, jestPlikiemBloga } = require('./validate-dist.cjs');
 
 function main() {
   const args = process.argv.slice(2);
@@ -50,6 +50,8 @@ function main() {
   const formHashes = new Map();
   for (const [rel, entry] of actualMap) { // kolejność: posortowana bajtowo, jak w walidatorze
     if (generated.has(rel)) continue;
+    // Pliki bloga /wiedza/ zależą od wpisów w kolekcji; sprawdza je sprawdzBlog w validate-dist, nie kontrakt (T-20261204-012).
+    if (jestPlikiemBloga(rel)) continue;
     if (rel.endsWith('.html')) {
       const html = fs.readFileSync(entry.full, 'utf8');
       const cmp = pageComparison(rel, html);

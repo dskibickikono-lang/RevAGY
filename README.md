@@ -32,7 +32,7 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 | `src/pages/index.astro` | strona główna; jej wygląd i motyw są chronione migawką (`tools/baseline/index.html`) |
 | `src/pages/kontakt.astro`, `src/pages/polityka-prywatnosci.astro` | strona kontaktu z formularzem i polityka prywatności (`kontakt.html`, `polityka-prywatnosci.html`) |
 | `src/pages/integracja-systemow.astro`, `src/pages/wdrozenia.astro`, `src/pages/dla-firm.astro`, `src/pages/dane-i-bezpieczenstwo.astro`, `src/pages/produkcja-i-logistyka.astro` | podstrony sprzedażowe, każda z miejscem na film (kadr albo film) |
-| `src/pages/porownanie-rozwiazan.astro`, `src/pages/jak-wybrac-pierwszy-proces.astro`, `src/pages/koszt-recznego-przepisywania-danych.astro`, `src/pages/ile-kosztuje-audyt-automatyzacji.astro` | strony poradnikowe i artykuły eksperckie (węzeł `Article`, autor = organizacja, D-062), bez filmu |
+| `src/content/wiedza/*.md` | wpisy bloga /wiedza/ (kolekcja `wiedza`, schemat w `src/content.config.ts`); od karty T-20261204-012 także 4 dawne poradniki (`/wiedza/porownanie-rozwiazan.html`, `/wiedza/jak-wybrac-pierwszy-proces.html`, `/wiedza/koszt-recznego-przepisywania-danych.html`, `/wiedza/ile-kosztuje-audyt-automatyzacji.html`; stare adresy: 301 w `deploy/nginx/revagy.pl.conf`) |
 | `src/pages/agenci-ai.astro` | podstrona ofertowa „REVAGY Agent AI” (`agenci-ai.html`: moduły Agent CRM i Agent Ofert, zabezpieczenia, co trafia do modelu AI, dowody z Grupy KONO) z miejscem na film F9; jedyny odnośnik ze strony głównej w FAQ (D-060, T-052) |
 | `src/pages/finanse.astro` | podstrona działowa „Finanse” (`finanse.html`: faktury kosztowe, windykacja, uzgodnienia) z miejscem na film; prowadzą do niej pozycje „Finanse” w menu i stopce podstron |
 | `src/pages/sprzedaz.astro` | podstrona działowa „Sprzedaż” (`sprzedaz.html`: kwalifikacja leadów, oferty, follow-upy) z miejscem na film i czterema opisami wdrożeń (w tym Agent Ofert, Agent CRM i Lead Engine z Grupy KONO, T-051); prowadzą do niej pozycje „Sprzedaż” w menu i stopce strony głównej i podstron |
@@ -75,6 +75,17 @@ npm run test:deploy                          # izolowane testy deploy/wydanie.sh
 ```
 
 `check:dist` woła `tools/check-all.cjs`, który uruchamia po kolei walidator, `compare-home.cjs`, `check-podstrony-css.cjs`, `check-tresc.cjs` i testy narzędzi; zbudowany `index.html` musi być bajtowo równy migawce `tools/baseline/index.html`, a zamierzoną zmianę strony zapisuje się w kontrakcie i migawce poleceniem `node tools/update-contract.cjs <dist> --snapshot`.
+
+Procedura zmiany strony głównej (#98, #99):
+1. Build z `PUBLIC_TURNSTILE_SITEKEY` (klucz z `data-sitekey` migawki), potem `node tools/update-contract.cjs dist --snapshot`.
+2. `REVAGY_BAZA_REF=origin/main node tools/compare-home.cjs --dist=dist` pokazuje różnice migawki względem `main`; każdą opisz
+   w `tools/etapy/zmiana-strony-glownej.json` (sekcje `teksty`, `atrybuty`, `dodane`, `usuniete`, `przeniesione`; wpisy
+   `dodane`/`usuniete`/`przeniesione` muszą mieć `znacznik` i co najmniej jedno z `klasa`, `href`, `tekst`).
+3. Parametr `?v=<skrót>` w adresach nie jest zmianą (skrót sprawdza `validate-dist`), więc samą zmianę `nav.js` czy `styles.css`
+   pokrywa nowa migawka, bez wpisu na liście.
+4. Bazą jest w PR migawka z gałęzi docelowej, a na push do `main` poprzedni HEAD `main` (CI ustawia `REVAGY_BAZA_REF`).
+   Nie ma ręcznie utrzymywanej kopii bazy. Lista z poprzedniego etapu przy migawce równej bazie daje tylko ostrzeżenie;
+   czyści się ją przy najbliższej zmianie strony głównej.
 
 `npm run test:lighthouse` (`tools/lighthouse.cjs`) mierzy Lighthouse'em podstrony z `tools/lighthouse.json` (wydajność, dostępność, SEO; telefon, symulowane łącze, mediana z kilku przebiegów) i kończy się błędem, gdy mediana którejś kategorii spadnie poniżej progu z tego pliku. Mierzy zbudowany `dist/` podawany lokalnie pod nazwą hosta produkcji (pole `host`; TLS z certyfikatem samopodpisanym z `openssl`, gzip), żeby adres kanoniczny zgadzał się z badanym adresem. To nie jest pomiar produkcji. Wymaga Chrome (`CHROME_PATH`) i pobiera Lighthouse przez `npx`, dlatego uruchamia się go w CI, a nie na VPS. Raporty HTML i JSON przebiegów oraz `wynik.md` zapisuje w katalogu `--wyniki=<katalog>`.
 
