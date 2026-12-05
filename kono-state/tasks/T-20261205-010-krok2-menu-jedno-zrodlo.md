@@ -8,7 +8,7 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-2-menu-jedno-zrodlo
 base: agent/normalna-1-raport-glownej (PR #159)
-pr:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/160
 sha:
 ---
 
