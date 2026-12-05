@@ -1,7 +1,6 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { tmp, zapisz, uruchom, indexBazowy, TOOLS } = require('./pomoc.cjs');
@@ -15,49 +14,41 @@ function compareHome(repo, argv, env = {}) {
   return uruchom(['-e', kod], { env });
 }
 
-function repoZMigawka(migawka, { dist = migawka } = {}) {
+/** Repozytorium testowe z bieżącym buildem (dist/index.html) i opcjonalną bazą (baza/index.html). */
+function repoZBaza(dist, baza) {
   const repo = tmp();
-  if (migawka !== null) zapisz(repo, 'tools/baseline/index.html', migawka);
-  const distDir = path.join(repo, 'dist');
   zapisz(repo, 'dist/index.html', dist);
-  return { repo, distDir };
+  if (baza !== undefined) zapisz(repo, 'baza/index.html', baza);
+  return { repo, distDir: path.join(repo, 'dist'), bazaDir: path.join(repo, 'baza') };
 }
 
 const MALA = '<!doctype html><html><body><main><h2 class="h2">Pracujemy na tym, co już macie</h2>'
   + '<p>Akapit <a class="btn" href="#kontakt">Umów audyt</a></p><p>Drugi</p></main></body></html>';
-
-test('compare-home: brak migawki — komunikat i kod 0', () => {
-  const { repo, distDir } = repoZMigawka(null, { dist: MALA });
-  const r = compareHome(repo, [`--dist=${distDir}`]);
-  assert.equal(r.kod, 0, r.err);
-  assert.match(r.out, /brak migawki/);
-});
 
 test('compare-home: brak --dist — kod 2', () => {
   const r = uruchom([SKRYPT]);
   assert.equal(r.kod, 2);
 });
 
-test('compare-home: zbudowany index.html różny od migawki — kod 1', () => {
-  const { repo, distDir } = repoZMigawka(MALA, { dist: MALA.replace('Drugi', 'Inny') });
+test('compare-home: brak bazy — raport pominięty, kod 0', () => {
+  const { repo, distDir } = repoZBaza(MALA);
   const r = compareHome(repo, [`--dist=${distDir}`]);
-  assert.equal(r.kod, 1);
-  assert.match(r.err, /różni się od migawki/);
+  assert.equal(r.kod, 0, r.err);
+  assert.match(r.out, /brak bazy/);
 });
 
-test('compare-home: baza identyczna z migawką — 0 zmian, kod 0', () => {
-  const { repo, distDir } = repoZMigawka(MALA);
-  const bazaPlik = zapisz(repo, 'baza.html', MALA);
-  const r = compareHome(repo, [`--dist=${distDir}`], { REVAGY_BAZA_PLIK: bazaPlik });
+test('compare-home: baza identyczna z buildem (REVAGY_BAZA_DIST) — 0 zmian, kod 0', () => {
+  const { repo, distDir, bazaDir } = repoZBaza(MALA, MALA);
+  const r = compareHome(repo, [`--dist=${distDir}`], { REVAGY_BAZA_DIST: bazaDir });
   assert.equal(r.kod, 0, r.err);
   assert.match(r.out, /względem bazy .*: 0/);
 });
 
-test('compare-home: brak bazy — sprawdzana tylko migawka', () => {
-  const { repo, distDir } = repoZMigawka(MALA);
-  const r = compareHome(repo, [`--dist=${distDir}`]);
+test('compare-home: zmiana tekstu względem bazy — w raporcie, kod 0 (D-068)', () => {
+  const { repo, distDir, bazaDir } = repoZBaza(MALA.replace('Drugi', 'Drugi akapit'), MALA);
+  const r = compareHome(repo, [`--dist=${distDir}`], { REVAGY_BAZA_DIST: bazaDir });
   assert.equal(r.kod, 0, r.err);
-  assert.match(r.out, /brak bazy/);
+  assert.match(r.out, /„Drugi” → „Drugi akapit”/);
 });
 
 const prawdziwy = indexBazowy();
@@ -66,7 +57,7 @@ test('compare-home: prawdziwa strona główna z jedną zmienioną frazą — rap
   const m = /<h2 class="h2">([^<]+)<\/h2>/.exec(prawdziwy.html);
   assert.ok(m, 'w index.html jest nagłówek h2');
   const nowa = prawdziwy.html.replace(m[0], `<h2 class="h2">${m[1]} i więcej</h2>`);
-  const { repo, distDir } = repoZMigawka(nowa);
+  const { repo, distDir } = repoZBaza(nowa);
   const raport = path.join(repo, 'raport.md');
   const summary = path.join(repo, 'summary.md');
   const r = compareHome(repo, [`--dist=${distDir}`, `--raport=${raport}`], { REVAGY_BAZA_PLIK: prawdziwy.sciezka, GITHUB_STEP_SUMMARY: summary });
@@ -78,27 +69,10 @@ test('compare-home: prawdziwa strona główna z jedną zmienioną frazą — rap
   assert.equal(fs.readFileSync(summary, 'utf8'), md);
 });
 
-test('compare-home: baza z git show <REVAGY_BAZA_REF>:tools/baseline/index.html', () => {
-  const repo = tmp();
-  const git = (...a) => execFileSync('git', ['-C', repo, ...a], { stdio: 'pipe', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
-  git('init', '-q');
-  zapisz(repo, 'tools/baseline/index.html', MALA);
-  git('add', '.');
-  git('commit', '-q', '-m', 'baza');
-  const nowa = MALA.replace('Drugi', 'Drugi akapit');
-  zapisz(repo, 'tools/baseline/index.html', nowa);
-  zapisz(repo, 'dist/index.html', nowa);
-  const z = compareHome(repo, [`--dist=${path.join(repo, 'dist')}`], { REVAGY_BAZA_REF: 'HEAD' });
-  assert.equal(z.kod, 0, z.err);
-  assert.match(z.out, /git HEAD:tools\/baseline\/index\.html/);
-  assert.match(z.out, /„Drugi” → „Drugi akapit”/);
-});
-
-test('compare-home: wskazana baza, której nie da się wczytać — ostrzeżenie, kod z migawki (D-068)', () => {
-  const { repo, distDir } = repoZMigawka(MALA);
+test('compare-home: wskazana baza, której nie da się wczytać — ostrzeżenie, kod 0 (D-068)', () => {
+  const { repo, distDir } = repoZBaza(MALA);
   for (const [env, wzor] of [
-    [{ GITHUB_BASE_REF: 'nie-ma-takiej-galezi' }, /OSTRZEŻENIE: .*git fetch/s],
-    [{ REVAGY_BAZA_REF: 'nie-ma-takiego-refa' }, /OSTRZEŻENIE: .*REVAGY_BAZA_REF/s],
+    [{ REVAGY_BAZA_DIST: path.join(repo, 'nie-ma') }, /OSTRZEŻENIE: .*REVAGY_BAZA_DIST/s],
     [{ REVAGY_BAZA_PLIK: path.join(repo, 'nie-ma.html') }, /OSTRZEŻENIE: .*REVAGY_BAZA_PLIK/s],
   ]) {
     const r = compareHome(repo, [`--dist=${distDir}`], env);
@@ -157,9 +131,9 @@ test('porownanie: przestawienie sekcji to „przeniesione”, nie seria zmian te
   assert.ok(zz.every((x) => x.rodzaj !== 'przeniesione'), JSON.stringify(zz));
 });
 
-test('compare-home: plik listy zmian strony głównej nie istnieje (D-068), wyjątki geometrii w osobnym pliku', () => {
+test('compare-home: bez listy zmian i bez migawki strony głównej (D-068); zmiany deklaruje tools/etapy/strona-glowna.json', () => {
   const REPO = path.join(TOOLS, '..');
   assert.ok(!fs.existsSync(path.join(REPO, 'tools/etapy/zmiana-strony-glownej.json')));
-  assert.ok(!fs.existsSync(path.join(REPO, 'tools/baseline/index.baza.html')), 'baza jest migawką z gałęzi docelowej albo poprzedniego HEAD main (#98)');
-  assert.ok(fs.existsSync(path.join(REPO, 'tools/etapy/geometria-glownej.json')));
+  assert.ok(!fs.existsSync(path.join(REPO, 'tools/baseline')), 'bazą jest build gałęzi bazowej (tools/zbuduj-baze.cjs)');
+  assert.ok(fs.existsSync(path.join(REPO, 'tools/etapy/strona-glowna.json')));
 });

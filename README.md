@@ -29,7 +29,7 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 | `src/config/marka.mjs` | jedno źródło danych marki (nazwa, opis, dane rejestrowe, profil LinkedIn) dla JSON-LD i `llms.txt` |
 | `integrations/llms-txt.mjs` | integracja Astro: po buildzie generuje `dist/llms.txt` i `dist/llms-full.txt` ze stron z `sitemap.xml` |
 | `src/config/kontakt.ts` | konfiguracja klucza witryny Turnstile (`PUBLIC_TURNSTILE_SITEKEY`) i klauzuli RODO formularza |
-| `src/pages/index.astro` | strona główna; jej wygląd i motyw są chronione migawką (`tools/baseline/index.html`) |
+| `src/pages/index.astro` | strona główna; jej wygląd chronią zrzuty porównywane z buildem gałęzi bazowej (`tools/zrzuty-glownej.cjs`, D-068) |
 | `src/pages/kontakt.astro`, `src/pages/polityka-prywatnosci.astro` | strona kontaktu z formularzem i polityka prywatności (`kontakt.html`, `polityka-prywatnosci.html`) |
 | `src/pages/integracja-systemow.astro`, `src/pages/wdrozenia.astro`, `src/pages/dla-firm.astro`, `src/pages/dane-i-bezpieczenstwo.astro`, `src/pages/produkcja-i-logistyka.astro` | podstrony sprzedażowe, każda z miejscem na film (kadr albo film) |
 | `src/content/wiedza/*.md` | wpisy bloga /wiedza/ (kolekcja `wiedza`, schemat w `src/content.config.ts`); od karty T-20261204-012 także 4 dawne poradniki (`/wiedza/porownanie-rozwiazan.html`, `/wiedza/jak-wybrac-pierwszy-proces.html`, `/wiedza/koszt-recznego-przepisywania-danych.html`, `/wiedza/ile-kosztuje-audyt-automatyzacji.html`; stare adresy: 301 w `deploy/nginx/revagy.pl.conf`) |
@@ -57,8 +57,8 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 | `tools/test-formularz.cjs` | test formularza kontaktowego (osobny build z kluczem testowym Turnstile, atrapa `forms-gateway` i Matomo) |
 | `tools/test-wydanie.cjs` | izolowane testy skryptu publikacji i rollbacku `deploy/wydanie.sh` |
 | `tools/podstrony.json`, `tools/rejestr-twierdzen.json` | lista podstron objętych kontrolami oraz rejestr liczb i twierdzeń: każda liczba na podstronie musi mieć tu wiersz ze źródłem |
-| `tools/baseline/`, `tools/etapy/geometria-glownej.json`, `tools/compare-home.cjs` | migawka strony głównej, wyjątki pomiaru geometrii i tabela zmian strony głównej w podsumowaniu PR (informacyjna, D-068) |
-| `tools/check-all.cjs`, `tools/check-tresc.cjs`, `tools/check-podstrony-css.cjs`, `tools/update-contract.cjs` | komplet kontroli katalogu wynikowego, kontrola treści podstron, kontrola stylów podstron, suma formularza i migawka strony głównej z builda |
+| `tools/zbuduj-baze.cjs`, `tools/zrzuty-glownej.cjs`, `tools/compare-home.cjs`, `tools/etapy/strona-glowna.json` | build gałęzi bazowej do porównań, porównanie zrzutów strony głównej (blokuje), tabela zmian HTML strony głównej w podsumowaniu PR (informacyjna) i deklaracja zamierzonej zmiany wyglądu (D-068) |
+| `tools/check-all.cjs`, `tools/check-tresc.cjs`, `tools/check-podstrony-css.cjs`, `tools/update-contract.cjs` | komplet kontroli katalogu wynikowego, kontrola treści podstron, kontrola stylów podstron i suma formularza z builda |
 | `tools/scenes/`, `tools/render-videos.cjs`, `tools/render-kadr.cjs`, `tools/render-images.cjs` | źródła i generatory filmów, kadrów podstron, `og.jpg` i ikon do `public/`; kadry i filmy renderuje w GitHub Actions `.github/workflows/render-media.yml` |
 | `deploy/` | runbook operacyjny (`PROMPT-AGENT-VPS.md`), szablony nginx (wariant A + `/api/kontakt`), Matomo, GoAccess, logrotate i atomowy skrypt wydania `wydanie.sh` |
 | `kono-state/` | rejestr decyzji i karty zadań |
@@ -74,15 +74,18 @@ npm run test:form                            # test formularza kontaktowego (Tur
 npm run test:deploy                          # izolowane testy deploy/wydanie.sh (POSIX sh/dash, flock, staging, rollback)
 ```
 
-`npm run test:tools` uruchamia testy narzędzi (`tools/tests/`). `check:dist` woła `tools/check-all.cjs`, który uruchamia po kolei walidator, `compare-home.cjs`, `check-podstrony-css.cjs`, i `check-tresc.cjs`; zbudowany `index.html` musi być bajtowo równy migawce `tools/baseline/index.html` (zamierzoną zmianę zapisuje `node tools/update-contract.cjs <dist> --snapshot`). Sum stron i plików publicznych nie ma: nowa podstrona albo zmiana stylu nie wymaga aktualizacji kontraktu.
+`npm run test:tools` uruchamia testy narzędzi (`tools/tests/`). `check:dist` woła `tools/check-all.cjs`, który uruchamia po kolei walidator, `compare-home.cjs`, `check-podstrony-css.cjs` i `check-tresc.cjs`. Walidator nie porównuje bajtów stron ani plików: oczekiwane pliki liczy z `public/` i `src/pages/`, więc nowa podstrona, zmiana stylu czy obrazu nie wymaga aktualizacji kontraktu. Build możesz robić z dowolnym kluczem Turnstile (albo bez niego).
 
 Zmiana strony głównej (D-068):
-1. Build z `PUBLIC_TURNSTILE_SITEKEY` (klucz z `data-sitekey` migawki), potem `node tools/update-contract.cjs dist --snapshot`.
-2. `REVAGY_BAZA_REF=origin/main node tools/compare-home.cjs --dist=dist` pokazuje różnice migawki względem `main`. W CI ta sama
-   tabela trafia do podsumowania PR. Tabela jest informacyjna i nie blokuje; nie ma listy zmian do wypełniania.
-3. Gdy zmiana świadomie zmienia wysokość sekcji (np. dłuższa stopka), wpisz ją w `tools/etapy/geometria-glownej.json`
-   (`sekcje: [{ selektor, opis }]`; klucz pomiaru `footer`, `header` albo `#id`). Bez wpisu test dymny porównuje wysokości z bazą.
-4. Bazą jest w PR migawka z gałęzi docelowej, a na push do `main` poprzedni HEAD `main` (CI ustawia `REVAGY_BAZA_REF`).
+1. Zbuduj bazę: `node tools/zbuduj-baze.cjs origin/main --wyjscie=/tmp/baza-dist` (CI robi to sam dla gałęzi docelowej PR).
+2. `REVAGY_BAZA_DIST=/tmp/baza-dist node tools/compare-home.cjs --dist=dist` pokazuje różnice HTML względem bazy. W CI ta sama
+   tabela trafia do podsumowania PR. Tabela jest informacyjna i nie blokuje.
+3. `node tools/zrzuty-glownej.cjs --baza=/tmp/baza-dist --dist=dist --wyniki=/tmp/zrzuty` porównuje zrzuty strony głównej
+   (320, 390, 844 i 1280 px). Różnica wyglądu blokuje CI, chyba że PR opisze ją w `tools/etapy/strona-glowna.json`
+   (pole `wyglad`: jedno zdanie, co i dlaczego). Zrzuty i mapa różnic są w artefakcie `podglad-<sha>`.
+4. Gdy zmiana świadomie zmienia wysokość sekcji (np. dłuższa stopka), wpisz ją w tym samym pliku w `sekcje`
+   (`[{ selektor, opis }]`; klucz pomiaru `footer`, `header` albo `#id`). Test dymny porównuje wysokości z bazą
+   (`REVAGY_BAZA_DIST`).
 
 `npm run test:lighthouse` (`tools/lighthouse.cjs`) mierzy Lighthouse'em podstrony z `tools/lighthouse.json` (wydajność, dostępność, SEO; telefon, symulowane łącze, mediana z kilku przebiegów) i kończy się błędem, gdy mediana którejś kategorii spadnie poniżej progu z tego pliku. Mierzy zbudowany `dist/` podawany lokalnie pod nazwą hosta produkcji (pole `host`; TLS z certyfikatem samopodpisanym z `openssl`, gzip), żeby adres kanoniczny zgadzał się z badanym adresem. To nie jest pomiar produkcji. Wymaga Chrome (`CHROME_PATH`) i pobiera Lighthouse przez `npx`, dlatego uruchamia się go w CI, a nie na VPS. Raporty HTML i JSON przebiegów oraz `wynik.md` zapisuje w katalogu `--wyniki=<katalog>`.
 

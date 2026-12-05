@@ -6,9 +6,9 @@
    z repozytorium.
 
    Użycie:
-     node tools/update-contract.cjs <katalog> [--snapshot]
+     node tools/update-contract.cjs <katalog>
 
-   --snapshot  kopiuje też <katalog>/index.html do tools/baseline/index.html (migawka strony głównej).
+   Migawki strony głównej już nie ma (D-068): bazą porównań jest build gałęzi bazowej (tools/zbuduj-baze.cjs).
 */
 'use strict';
 
@@ -19,10 +19,9 @@ const { pageComparison, collectFiles, jestPlikiemBloga } = require('./validate-d
 function main() {
   const args = process.argv.slice(2);
   const targetArg = args.find((a) => !a.startsWith('--'));
-  const snapshot = args.includes('--snapshot');
-  const unknown = args.filter((a) => a.startsWith('--') && a !== '--snapshot');
+  const unknown = args.filter((a) => a.startsWith('--'));
   if (!targetArg || unknown.length) {
-    console.error('Użycie: node tools/update-contract.cjs <katalog> [--snapshot]');
+    console.error('Użycie: node tools/update-contract.cjs <katalog>');
     process.exit(1);
   }
   const targetDir = path.resolve(targetArg);
@@ -71,18 +70,6 @@ function main() {
   fs.writeFileSync(contractPath, `${JSON.stringify(contract, null, 2)}\n`, 'utf8');
   console.log(`Zapisano ${path.relative(process.cwd(), contractPath) || contractPath}. Zmienione pola: ${zmiana ? 'contactForm.htmlSha256' : 'brak'}`);
 
-  if (snapshot) {
-    const src = actualMap.get('index.html');
-    if (!src) {
-      console.error('Brak index.html w katalogu, migawka nie została zapisana');
-      process.exit(1);
-    }
-    const dst = path.join(__dirname, 'baseline', 'index.html');
-    fs.mkdirSync(path.dirname(dst), { recursive: true });
-    fs.copyFileSync(src.full, dst);
-    fs.chmodSync(dst, 0o644);
-    console.log(`Zapisano migawkę ${path.relative(process.cwd(), dst) || dst} (${src.size} B, ${src.sha256})`);
-  }
 }
 
 main();

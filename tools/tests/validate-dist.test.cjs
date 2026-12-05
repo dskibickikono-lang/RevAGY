@@ -65,7 +65,6 @@ przypadek('dowiązanie symboliczne', (d) => fs.symlinkSync('index.html', path.jo
 przypadek('plik wykonywalny', (d) => fs.chmodSync(path.join(d, 'robots.txt'), 0o755), /Plik wykonywalny zabroniony: robots\.txt/);
 przypadek('zmieniony plik zasobu', (d) => fs.appendFileSync(path.join(d, 'assets/js/app.js'), '\n// zmiana'), /Rozbieżność pliku publicznego assets\/js\/app\.js/);
 przypadek('skrypt wpisany w stronę', (d) => zamien(d, 'kontakt.html', (s) => s.replace('</body>', '<script>alert(1)</script></body>')), /kontakt\.html: wykryto inline <script> bez src/);
-przypadek('zmieniona treść strony głównej', (d) => zamien(d, 'index.html', (s) => s.replace('Procesy, które robią się same', 'Procesy, które robią się same!')), /index\.html różni się od migawki/);
 przypadek('podstrona z dwoma H1', (d) => zamien(d, 'finanse.html', (s) => s.replace('</h1>', '</h1><h1>Drugi</h1>')), /finanse\.html: oczekiwano jednego <h1>, jest 2/);
 przypadek('podstrona bez meta description', (d) => zamien(d, 'finanse.html', (s) => s.replace(/<meta name="description"[^>]*>/, '')), /finanse\.html: brak meta description/);
 przypadek('podstrona z pustym <title>', (d) => zamien(d, 'finanse.html', (s) => s.replace(/<title>[^<]*<\/title>/, '<title></title>')), /finanse\.html: pusty albo brak <title>/);

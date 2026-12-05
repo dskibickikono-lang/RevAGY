@@ -1,4 +1,0 @@
-{
-  "opis": "Sekcje strony głównej, których wysokość świadomie zmienia bieżący PR (test dymny, pomiar geometrii względem bazy). Klucz pomiaru: footer, header albo #id sekcji. Pusta lista = każda sekcja musi mieć wysokość jak w bazie.",
-  "sekcje": []
-}

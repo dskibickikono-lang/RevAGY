@@ -29,13 +29,12 @@ function uruchom(args, { env = {}, cwd = REPO } = {}) {
   return { kod: r.status, out: r.stdout, err: r.stderr };
 }
 
-/** Zbudowana strona główna do testów: zmienna REVAGY_TEST_INDEX, produkcja, dist/ albo migawka. */
+/** Zbudowana strona główna do testów: zmienna REVAGY_TEST_INDEX, produkcja albo dist/. */
 function indexBazowy() {
   const kandydaci = [
     process.env.REVAGY_TEST_INDEX,
     '/var/www/revagy.pl/current/index.html',
     path.join(REPO, 'dist/index.html'),
-    path.join(REPO, 'tools/baseline/index.html'),
   ].filter(Boolean);
   const p = kandydaci.find((x) => fs.existsSync(x));
   return p ? { sciezka: p, html: fs.readFileSync(p, 'utf8') } : null;

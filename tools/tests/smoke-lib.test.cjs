@@ -3,12 +3,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { tmp, zapisz, TOOLS } = require('./pomoc.cjs');
+const { tmp, zapisz, TOOLS, indexBazowy } = require('./pomoc.cjs');
 const {
   porownajWysokosci, roznicaStylow, sprawdzMenuHref, proporcje16x9, ocenRamkeFilmu, nazwaZrzutu, adresKanoniczny,
   zmierzWysokosciWPrzegladarce, zbierzStyleWPrzegladarce,
 } = require('../lib/smoke.cjs');
-const { wczytajPodstrony, wczytajGeometrie } = require('../lib/dane.cjs');
+const { wczytajPodstrony, wczytajGeometrie, wczytajStroneGlowna } = require('../lib/dane.cjs');
 const { wczytajBaze } = require('../lib/baza.cjs');
 
 const W = (pary) => pary.map(([klucz, wysokosc]) => ({ klucz, wysokosc }));
@@ -88,20 +88,38 @@ test('podstrony.json: format i błędy', () => {
 test('plik geometrii: sekcje', () => {
   const repo = tmp();
   assert.deepEqual(wczytajGeometrie(repo), []);
-  zapisz(repo, 'tools/etapy/geometria-glownej.json', { sekcje: [{ selektor: '#faq', opis: 'Dłuższe odpowiedzi.' }, { selektor: 'header', opis: 'Dłuższy przycisk.' }] });
+  zapisz(repo, 'tools/etapy/strona-glowna.json', { sekcje: [{ selektor: '#faq', opis: 'Dłuższe odpowiedzi.' }, { selektor: 'header', opis: 'Dłuższy przycisk.' }] });
   assert.deepEqual(wczytajGeometrie(repo), ['#faq', 'header']);
   for (const zle of ['#faq', ['#faq'], [{ selektor: '#faq' }], [{ selektor: '', opis: 'x' }], [{ selektor: '#faq', opis: ' ' }]]) {
-    zapisz(repo, 'tools/etapy/geometria-glownej.json', { sekcje: zle });
+    zapisz(repo, 'tools/etapy/strona-glowna.json', { sekcje: zle });
     assert.throws(() => wczytajGeometrie(repo), undefined, JSON.stringify(zle));
   }
 });
 
-test('plik geometrii w repozytorium: sekcje to klucze pomiaru testu dymnego dla migawki', () => {
+test('plik strony głównej: pole "wyglad" (deklaracja zmiany wyglądu, D-068)', () => {
+  const repo = tmp();
+  assert.deepEqual(wczytajStroneGlowna(repo), { wyglad: '', sekcje: [] });
+  zapisz(repo, 'tools/etapy/strona-glowna.json', { wyglad: '  Nowy przycisk w hero. ', sekcje: [] });
+  assert.equal(wczytajStroneGlowna(repo).wyglad, 'Nowy przycisk w hero.');
+  zapisz(repo, 'tools/etapy/strona-glowna.json', { wyglad: 1 });
+  assert.throws(() => wczytajStroneGlowna(repo), /"wyglad" musi być tekstem/);
+  // W repozytorium na main deklaracja jest pusta: zrzuty muszą być równe bazie.
+  assert.equal(wczytajStroneGlowna(path.join(__dirname, '..', '..')).wyglad, '');
+});
+
+test('zrzuty-glownej i zbuduj-baze: zły sposób wywołania to kod 2', () => {
+  const { uruchom } = require('./pomoc.cjs');
+  assert.equal(uruchom([path.join(TOOLS, 'zrzuty-glownej.cjs')]).kod, 2);
+  assert.equal(uruchom([path.join(TOOLS, 'zrzuty-glownej.cjs'), '--baza=/tmp']).kod, 2);
+  assert.equal(uruchom([path.join(TOOLS, 'zbuduj-baze.cjs')]).kod, 2);
+  assert.equal(uruchom([path.join(TOOLS, 'zbuduj-baze.cjs'), 'origin/main']).kod, 2);
+});
+
+test('plik strony głównej w repozytorium: sekcje to klucze pomiaru testu dymnego', { skip: !indexBazowy() && 'brak zbudowanego index.html' }, () => {
   const repo = path.join(__dirname, '..', '..');
   const sekcje = wczytajGeometrie(repo);
-  const fs = require('node:fs');
   const { parse, find } = require('../lib/html.cjs');
-  const doc = parse(fs.readFileSync(path.join(repo, 'tools/baseline/index.html'), 'utf8'));
+  const doc = parse(indexBazowy().html);
   const body = find(doc, (e) => e.name === 'body');
   const main = find(doc, (e) => e.name === 'main');
   const el = (n) => n && n.name;
@@ -114,27 +132,18 @@ test('plik geometrii w repozytorium: sekcje to klucze pomiaru testu dymnego dla 
   assert.deepEqual(obce, [], `selektory spoza kluczy pomiaru: ${obce.join(', ')}; dostępne: ${klucze.join(', ')}`);
 });
 
-test('baza: kolejność źródeł REVAGY_BAZA_PLIK → git → null; plik index.baza.html nie jest czytany (#98)', () => {
+test('baza: REVAGY_BAZA_PLIK → REVAGY_BAZA_DIST → null; wskazane, a niedostępne źródło to błąd (T-03)', () => {
   const repo = tmp();
   assert.equal(wczytajBaze({ repoRoot: repo, env: {} }), null);
-  zapisz(repo, 'tools/baseline/index.baza.html', 'lokalna');
-  assert.equal(wczytajBaze({ repoRoot: repo, env: {} }), null, 'stary plik bazy jest ignorowany');
+  zapisz(repo, 'tools/baseline/index.html', 'stara migawka');
+  assert.equal(wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_REF: 'HEAD', GITHUB_BASE_REF: 'main' } }), null, 'migawka i refy git nie są już źródłem bazy');
   const plik = zapisz(repo, 'inna.html', 'z pliku');
   assert.equal(wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_PLIK: plik } }).html, 'z pliku');
-  assert.throws(() => wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_PLIK: path.join(repo, 'nie-ma.html') } }));
-
-  const env = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
-  execFileSync('git', ['-C', repo, 'init', '-q'], { env });
-  zapisz(repo, 'tools/baseline/index.html', 'z gita');
-  execFileSync('git', ['-C', repo, 'add', 'tools/baseline/index.html'], { env });
-  execFileSync('git', ['-C', repo, 'commit', '-q', '-m', 'x'], { env });
-  assert.deepEqual(wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_REF: 'HEAD' } }), { html: 'z gita', zrodlo: 'git HEAD:tools/baseline/index.html' });
-  // T-03 (fail-closed): wskazana baza, której nie da się wczytać, to błąd — bez cichego przejścia do index.baza.html
-  assert.throws(() => wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_REF: 'nie-ma-takiego' } }), /REVAGY_BAZA_REF.*nie-ma-takiego/s);
-  // GITHUB_BASE_REF bez zdalnego origin: fetch zawodzi → błąd, nie plik lokalny
-  assert.throws(() => wczytajBaze({ repoRoot: repo, env: { GITHUB_BASE_REF: 'main' } }), /git fetch.*origin main/s);
-  // GITHUB_BASE_REF z pustą wartością = brak zmiennej (zdarzenie push bez REVAGY_BAZA_REF): brak bazy
-  assert.equal(wczytajBaze({ repoRoot: repo, env: { GITHUB_BASE_REF: '' } }), null);
+  zapisz(repo, 'baza/index.html', 'z buildu');
+  assert.equal(wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_DIST: path.join(repo, 'baza') } }).html, 'z buildu');
+  assert.equal(wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_PLIK: plik, REVAGY_BAZA_DIST: path.join(repo, 'baza') } }).html, 'z pliku');
+  assert.throws(() => wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_PLIK: path.join(repo, 'nie-ma.html') } }), /REVAGY_BAZA_PLIK/);
+  assert.throws(() => wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_DIST: path.join(repo, 'nie-ma') } }), /REVAGY_BAZA_DIST/);
 });
 
 test('film: ocena ramki dla strony z filmem i bez filmu ("film": null)', () => {

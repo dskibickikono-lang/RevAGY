@@ -5,7 +5,6 @@
    - kompletność: każdy oczekiwany plik jest, żadnego nadmiarowego; brak symlinków, hardlinków,
      plików wykonywalnych, katalogu _astro/ i inline JS;
    - pliki z public/ skopiowane do dist/ bez zmian (ta sama suma SHA-256 co w repozytorium);
-   - blokadę strony głównej: dist/index.html bajtowo równy migawce tools/baseline/index.html (do kroku 4 planu);
    - podstawy SEO każdej strony (doctype, lang="pl", <title>, meta description, adres kanoniczny, jeden H1)
      i formularz kontaktowy (contactForm);
    - listę skryptów stron (dla nowych podstron z tools/podstrony.json, jeśli plik istnieje);
@@ -18,11 +17,8 @@
      VideoObject zgodny z nagłówkiem pliku MP4, WebPage.dateModified = <lastmod> w sitemap.xml (T-047).
 
    Użycie:
-     node tools/validate-dist.cjs <katalog> [--manifest-out=<ścieżka>] [--bez-blokad-bajtowych]
-
-   --bez-blokad-bajtowych  wyłącza wyłącznie migawkę strony głównej.
-     Tylko dla tools/test-formularz.cjs, który buduje stronę z testowym kluczem Turnstile, więc strony
-     z formularzem różnią się bajtowo od wydania. Wszystkie pozostałe kontrole działają. Nie używać w CI.
+     node tools/validate-dist.cjs <katalog> [--manifest-out=<ścieżka>]
+   Strona główna: bez bajtowej migawki; wygląd porównują zrzuty (tools/zrzuty-glownej.cjs, D-068).
 
    Eksport (dla tools/update-contract.cjs i narzędzi porównujących):
      parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File
@@ -907,7 +903,6 @@ function sprawdzBlog(targetDir, actualMap) {
 }
 
 const ROOT = path.join(__dirname, '..');
-const SNAPSHOT_PATH = path.join(__dirname, 'baseline', 'index.html');
 const PODSTRONY_PATH = path.join(__dirname, 'podstrony.json');
 
 // Formularz kontaktowy: jedna wspólna suma HTML (klucz witryny zastąpiony stałą), a kontrakt DOM
@@ -942,26 +937,6 @@ function collectFiles(targetDir) {
   return { files, errors, actualMap, manifestLines };
 }
 
-// Blokada strony głównej: bajtowa zgodność z migawką, przy różnicy numer i treść pierwszej innej linii
-function checkSnapshot(actualMap) {
-  const entry = actualMap.get('index.html');
-  if (!entry) return [];
-  const rel = path.relative(ROOT, SNAPSHOT_PATH).split(path.sep).join('/');
-  if (!fs.existsSync(SNAPSHOT_PATH)) return [`Brak migawki strony głównej ${rel}`];
-  const want = fs.readFileSync(SNAPSHOT_PATH);
-  const got = fs.readFileSync(entry.full);
-  if (want.equals(got)) return [];
-  const a = want.toString('utf8').split('\n');
-  const b = got.toString('utf8').split('\n');
-  let i = 0;
-  while (i < a.length && i < b.length && a[i] === b[i]) i++;
-  const cut = (s) => (s === undefined ? '(brak linii)' : JSON.stringify(s.length > 240 ? `${s.slice(0, 240)}…` : s));
-  return [
-    `index.html różni się od migawki ${rel} (${got.length} B, migawka ${want.length} B). Pierwsza różnica w linii ${i + 1}:`
-      + `\n      migawka: ${cut(a[i])}\n      dist:    ${cut(b[i])}`
-      + `\n    Jeśli zmiana jest zamierzona: node tools/update-contract.cjs <dist> --snapshot`,
-  ];
-}
 
 // Oczekiwane pliki wyliczane z repozytorium (bez listy w kontrakcie).
 const ROOT_REPO = path.join(__dirname, '..');
@@ -1066,8 +1041,7 @@ function main() {
   const args = process.argv.slice(2);
   const targetArg = args.find((a) => !a.startsWith('--'));
   const manifestArg = args.find((a) => a.startsWith('--manifest-out='));
-  const bezBlokadBajtowych = args.includes('--bez-blokad-bajtowych');
-  const unknownArgs = args.filter((a) => a.startsWith('--') && !a.startsWith('--manifest-out=') && a !== '--bez-blokad-bajtowych');
+  const unknownArgs = args.filter((a) => a.startsWith('--') && !a.startsWith('--manifest-out='));
   if (unknownArgs.length) {
     console.error(`Nieznane opcje: ${unknownArgs.join(' ')}`);
     process.exit(1);
@@ -1108,12 +1082,6 @@ function main() {
     if (got.sha256 !== want) errors.push(`Rozbieżność pliku publicznego ${rel}: w public/ ${want}, w katalogu ${got.sha256}`);
   }
 
-  // Bajtowa migawka strony głównej (do kroku 4 planu T-20261205-008)
-  if (bezBlokadBajtowych) {
-    console.log('UWAGA: --bez-blokad-bajtowych — migawka strony głównej NIE jest sprawdzana.');
-  } else {
-    errors.push(...checkSnapshot(actualMap));
-  }
   // Blok „Poradniki do tego tematu” (poza kontraktem stron, T-20261204-011)
   errors.push(...sprawdzPoradnikiUslug(targetDir, actualMap));
 
@@ -1291,8 +1259,7 @@ function main() {
 
   const genCount = Object.keys(generatedFiles).length;
   const manifestSha = crypto.createHash('sha256').update(manifestLines.join('')).digest('hex');
-  const bajtowo = bezBlokadBajtowych ? 'migawka głównej POMINIĘTA (--bez-blokad-bajtowych)' : 'index.html zgodny z migawką';
-  console.log(`WALIDACJA OK: ${files.length} plików (${publiczne.length} plików z public/ bez zmian, ${strony.length} stron z podstawami SEO, ${bajtowo}, ${genCount} plików generowanych). Manifest SHA-256: ${manifestSha}`);
+  console.log(`WALIDACJA OK: ${files.length} plików (${publiczne.length} plików z public/ bez zmian, ${strony.length} stron z podstawami SEO, ${genCount} plików generowanych). Manifest SHA-256: ${manifestSha}`);
 }
 
 if (require.main === module) {

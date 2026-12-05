@@ -31,23 +31,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # #98: na push do main bazą porównań (strona główna, kontrakt filmów, geometria w teście dymnym) jest
-      # poprzedni HEAD main, a nie ręcznie utrzymywany plik. W PR bazę daje GITHUB_BASE_REF (tools/lib/baza.cjs).
-      # Nie da się pobrać wskazanej bazy: błąd joba (fail-closed, T-03).
-      - name: Baza porównań (push do main)
-        if: github.event_name == 'push'
-        env:
-          PRZED: ${{ github.event.before }}
-        run: |
-          set -eu
-          if [ -z "$PRZED" ] || [ "$PRZED" = "0000000000000000000000000000000000000000" ]; then
-            echo "Brak poprzedniego commitu gałęzi: porównanie tylko z migawką."
-            exit 0
-          fi
-          git fetch --no-tags --depth=1 origin "$PRZED"
-          echo "REVAGY_BAZA_REF=$PRZED" >> "$GITHUB_ENV"
-          echo "Baza porównań: $PRZED (poprzedni HEAD main)"
-
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -63,6 +46,25 @@ jobs:
           umask 022
           npm run build
 
+      # D-068: bazą porównań strony głównej (tabela zmian, pomiar geometrii, zrzuty) jest zwykły build gałęzi
+      # docelowej PR albo poprzedniego HEAD main, z tym samym kluczem Turnstile. Nie ma migawki w repozytorium.
+      # Nie da się pobrać ani zbudować bazy: błąd joba (fail-closed, T-03).
+      - name: Build bazy porównań (gałąź docelowa albo poprzedni main)
+        env:
+          PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY }}
+          ZDARZENIE: ${{ github.event_name }}
+          GALAZ_BAZY: ${{ github.base_ref }}
+          PRZED: ${{ github.event.before }}
+        run: |
+          set -eu
+          if [ "$ZDARZENIE" = "pull_request" ]; then REF="$GALAZ_BAZY";
+          elif [ "$ZDARZENIE" = "push" ] && [ -n "$PRZED" ] && [ "$PRZED" != "0000000000000000000000000000000000000000" ]; then REF="$PRZED";
+          else echo "Brak bazy porównań dla zdarzenia $ZDARZENIE: porównania strony głównej pominięte."; exit 0; fi
+          git fetch --no-tags --depth=1 origin "$REF"
+          umask 022
+          node tools/zbuduj-baze.cjs FETCH_HEAD --wyjscie="$RUNNER_TEMP/baza-dist"
+          echo "REVAGY_BAZA_DIST=$RUNNER_TEMP/baza-dist" >> "$GITHUB_ENV"
+
       # Testy narzędzi (node --test tools/tests/) po buildzie, żeby testy na dist/ nie były pomijane (T-053, D-064).
       - name: Testy narzędzi
         run: npm run test:tools
@@ -75,6 +77,12 @@ jobs:
 
       - name: Test dymny (lokalny TLS, atrapa Matomo)
         run: npm run test:smoke -- --serve=dist --zrzuty="$RUNNER_TEMP/podglad"
+
+      # D-068: wygląd strony głównej względem bazy (zrzuty 320/390/844/1280 px). Różnica blokuje, chyba że PR
+      # deklaruje zmianę wyglądu w tools/etapy/strona-glowna.json (pole "wyglad"); wtedy tylko raport.
+      - name: Zrzuty strony głównej względem bazy
+        if: env.REVAGY_BAZA_DIST != ''
+        run: node tools/zrzuty-glownej.cjs --baza="$REVAGY_BAZA_DIST" --dist=dist --wyniki="$RUNNER_TEMP/podglad/strona-glowna"
 
       - name: Zrzuty strony do podglądu
         if: always()
