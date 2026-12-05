@@ -3,13 +3,13 @@ id: T-20261204-011
 title: Blog /wiedza/ — menu, stopka z RSS, bloki poradników na stronach usług, FAQ głównej (integrator)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-011-nawigacja-1796488957
 base: main (724f402, po PR 152 i 150)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/153
-sha: a3a2149
+sha: b002735
 ---
 
 # T-20261204-011 — blog w nawigacji
@@ -56,3 +56,5 @@ Zgoda: D-067 (wyjątek od D-015 dla nagłówka i stopki, zmiana D-064 pkt 1), D-
   w tools/etapy/zmiana-strony-glownej.json; nagłówek i sekcje <main> nadal porównywane.
 - build + check:dist (baza origin/main): 6/6 OK, 319 pass, 0 fail, 1 pominięty.
 - smoke z bazą origin/main: 510 z 510, 0 błędów, 0 pominiętych.
+
+- 05.12.2026: PR scalony na main jako b002735 (status zmergowane, poprawka zbiorcza integratora).
