@@ -1,49 +1,14 @@
 {
+  "opis": "Lista podstron ofertowych (układ PodstronaLayout). Nowa podstrona = jeden wiersz: plik i nazwa miejsca na film z src/config/filmy.mjs (strona świadomie bez filmu: \"film\": null). Kolejność = kolejność w sitemap.xml. Pole \"skrypty\" jest opcjonalne (domyślna lista: tools/lib/dane.cjs).",
   "strony": [
-    {
-      "plik": "integracja-systemow.html",
-      "film": "integracja-systemow",
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
-      "plik": "wdrozenia.html",
-      "film": "wdrozenia",
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
-      "plik": "dla-firm.html",
-      "film": "dla-firm",
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
-      "plik": "dane-i-bezpieczenstwo.html",
-      "film": "dane-i-bezpieczenstwo",
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
-      "plik": "produkcja-i-logistyka.html",
-      "film": "produkcja-i-logistyka",
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
-      "plik": "finanse.html",
-      "film": "finanse",
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
-      "plik": "kadry-i-place.html",
-      "film": "kadry-i-place",
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
-      "plik": "agenci-ai.html",
-      "film": "agenci-ai",
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
-      "plik": "sprzedaz.html",
-      "film": "sprzedaz",
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    }
+    { "plik": "integracja-systemow.html", "film": "integracja-systemow" },
+    { "plik": "wdrozenia.html", "film": "wdrozenia" },
+    { "plik": "dla-firm.html", "film": "dla-firm" },
+    { "plik": "dane-i-bezpieczenstwo.html", "film": "dane-i-bezpieczenstwo" },
+    { "plik": "produkcja-i-logistyka.html", "film": "produkcja-i-logistyka" },
+    { "plik": "finanse.html", "film": "finanse" },
+    { "plik": "kadry-i-place.html", "film": "kadry-i-place" },
+    { "plik": "agenci-ai.html", "film": "agenci-ai" },
+    { "plik": "sprzedaz.html", "film": "sprzedaz" }
   ]
 }

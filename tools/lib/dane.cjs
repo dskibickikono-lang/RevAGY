@@ -4,7 +4,20 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-/** tools/podstrony.json → [{ plik, film, skrypty }]. Brak pliku: pusta lista. Zły format: wyjątek. */
+/** Skrypty każdej podstrony ofertowej (układ PodstronaLayout), bez parametru wersji. Wpis w tools/podstrony.json
+    może podać własną listę w polu "skrypty"; zwykle go nie potrzebuje. */
+const SKRYPTY_PODSTRONY = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
+
+/** Strony z src/pages/ (katalog główny), które używają układu PodstronaLayout → nazwy plików .html. */
+function podstronyWZrodlach(repoRoot) {
+  const kat = path.join(repoRoot, 'src', 'pages');
+  if (!fs.existsSync(kat)) return [];
+  return fs.readdirSync(kat)
+    .filter((f) => f.endsWith('.astro') && !f.startsWith('[') && /<PodstronaLayout\b/.test(fs.readFileSync(path.join(kat, f), 'utf8')))
+    .map((f) => f.replace(/\.astro$/, '.html')).sort();
+}
+
+/** tools/podstrony.json → [{ plik, film, skrypty }] (skrypty domyślnie SKRYPTY_PODSTRONY). Brak pliku: pusta lista. Zły format: wyjątek. */
 function wczytajPodstrony(plikJson) {
   if (!fs.existsSync(plikJson)) return [];
   let d;
@@ -25,7 +38,7 @@ function wczytajPodstrony(plikJson) {
       throw new Error(`${plikJson}: strony[${i}].skrypty musi być tablicą tekstów`);
     }
   });
-  return d.strony;
+  return d.strony.map((x) => ({ ...x, skrypty: x.skrypty || SKRYPTY_PODSTRONY }));
 }
 
 /** Zamierzone zmiany strony głównej w bieżącym PR (tools/etapy/strona-glowna.json, D-068):
@@ -50,4 +63,4 @@ function wczytajGeometrie(repoRoot) {
   return wczytajStroneGlowna(repoRoot).sekcje.map((x) => x.selektor);
 }
 
-module.exports = { wczytajPodstrony, wczytajGeometrie, wczytajStroneGlowna, STRONA_GLOWNA };
+module.exports = { SKRYPTY_PODSTRONY, podstronyWZrodlach, wczytajPodstrony, wczytajGeometrie, wczytajStroneGlowna, STRONA_GLOWNA };
