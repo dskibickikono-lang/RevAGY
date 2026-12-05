@@ -3,7 +3,7 @@ id: T-20261204-008
 title: Obrazy udostępnienia wpisów bloga (OG 1200×630)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (aba4c78)
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-008-obrazy-1796483662

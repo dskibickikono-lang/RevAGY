@@ -114,11 +114,11 @@ test('plik etapu w repozytorium: geometria.sekcje to klucze pomiaru testu dymneg
   assert.deepEqual(obce, [], `selektory spoza kluczy pomiaru: ${obce.join(', ')}; dostępne: ${klucze.join(', ')}`);
 });
 
-test('baza: kolejność źródeł REVAGY_BAZA_PLIK → git → index.baza.html → null', () => {
+test('baza: kolejność źródeł REVAGY_BAZA_PLIK → git → null; plik index.baza.html nie jest czytany (#98)', () => {
   const repo = tmp();
   assert.equal(wczytajBaze({ repoRoot: repo, env: {} }), null);
   zapisz(repo, 'tools/baseline/index.baza.html', 'lokalna');
-  assert.deepEqual(wczytajBaze({ repoRoot: repo, env: {} }), { html: 'lokalna', zrodlo: 'plik tools/baseline/index.baza.html' });
+  assert.equal(wczytajBaze({ repoRoot: repo, env: {} }), null, 'stary plik bazy jest ignorowany');
   const plik = zapisz(repo, 'inna.html', 'z pliku');
   assert.equal(wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_PLIK: plik } }).html, 'z pliku');
   assert.throws(() => wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_PLIK: path.join(repo, 'nie-ma.html') } }));
@@ -133,8 +133,8 @@ test('baza: kolejność źródeł REVAGY_BAZA_PLIK → git → index.baza.html �
   assert.throws(() => wczytajBaze({ repoRoot: repo, env: { REVAGY_BAZA_REF: 'nie-ma-takiego' } }), /REVAGY_BAZA_REF.*nie-ma-takiego/s);
   // GITHUB_BASE_REF bez zdalnego origin: fetch zawodzi → błąd, nie plik lokalny
   assert.throws(() => wczytajBaze({ repoRoot: repo, env: { GITHUB_BASE_REF: 'main' } }), /git fetch.*origin main/s);
-  // GITHUB_BASE_REF z pustą wartością = brak zmiennej (zdarzenie push): plik lokalny
-  assert.equal(wczytajBaze({ repoRoot: repo, env: { GITHUB_BASE_REF: '' } }).html, 'lokalna');
+  // GITHUB_BASE_REF z pustą wartością = brak zmiennej (zdarzenie push bez REVAGY_BAZA_REF): brak bazy
+  assert.equal(wczytajBaze({ repoRoot: repo, env: { GITHUB_BASE_REF: '' } }), null);
 });
 
 test('film: ocena ramki dla strony z filmem i bez filmu ("film": null)', () => {
