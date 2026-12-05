@@ -838,7 +838,7 @@ const KANAL_RSS = 'wiedza/rss.xml';
 // Blok „Poradniki do tego tematu” na stronach usług (T-20261204-011) zależy od wpisów w kolekcji „wiedza”. Kontrakt
 // strony (htmlBaseline i pages) liczymy bez niego, żeby nowy wpis nie zmieniał sum stron usług; blok sprawdza
 // sprawdzPoradnikiUslug: do 3 odnośników, każdy do opublikowanego (bez noindex) wpisu /wiedza/<slug>.html.
-const BLOK_PORADNIKOW = /<section class="section wrap" id="poradniki">[\s\S]*?<\/section>/;
+const BLOK_PORADNIKOW = /<section class="section wrap" id="poradniki" data-llms-ignore>[\s\S]*?<\/section>/;
 const bezPoradnikow = (html) => html.replace(BLOK_PORADNIKOW, '');
 function sumaStrony(html) {
   const buf = Buffer.from(bezPoradnikow(html), 'utf8');

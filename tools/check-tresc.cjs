@@ -37,6 +37,7 @@ const PROFILE_STALE = [
 ];
 const { wczytajPodstrony } = require('./lib/dane.cjs');
 const { sprawdzWiedze } = require('./lib/wiedza-kontrole.cjs');
+const { bezPoradnikow } = require('./validate-dist.cjs');
 
 // Wartości oferty (src/data/oferta.mjs, ESM bez zależności) do kontroli ramki „W skrócie” (#107).
 function wczytajOferte(root) {
@@ -92,7 +93,8 @@ function main(argv = process.argv.slice(2)) {
   for (const s of strony) {
     const p = path.join(dist, s.plik);
     if (!fs.existsSync(p)) { bledy.push(`${s.plik}: brak pliku w ${dist}`); continue; }
-    const wynik = sprawdzStrone({ plik: s.plik, html: fs.readFileSync(p, 'utf8'), strona: s, nazwy, frazy, rejestr });
+    // Blok „Poradniki do tego tematu” (T-20261204-011) powtarza tytuły wpisów; sprawdza je strona wpisu, nie strona usługi.
+    const wynik = sprawdzStrone({ plik: s.plik, html: bezPoradnikow(fs.readFileSync(p, 'utf8')), strona: s, nazwy, frazy, rejestr });
     if (!wynik.length) console.log(`OK: ${s.plik} (${s.tryb})`);
     bledy.push(...wynik.map((b) => `${s.plik}: ${b}`));
   }

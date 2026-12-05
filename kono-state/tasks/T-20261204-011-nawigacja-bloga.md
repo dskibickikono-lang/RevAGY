@@ -39,3 +39,12 @@ Zgoda: D-067 (wyjątek od D-015 dla nagłówka i stopki, zmiana D-064 pkt 1), D-
 - build + `REVAGY_BAZA_REF=origin/main npm run check:dist`: 6/6 OK, 319 pass, 0 fail, 1 pominięty.
 - smoke: 508 z 509, 0 błędów, 1 pominięty.
 - Blok widoczny na 6 stronach usług (z wpisami 012 i PR 150).
+
+### Poprawka po czerwonym CI (merge main 8885064 z PR 149)
+
+- Przyczyna: tytuł wpisu „Obieg faktur kosztowych w firmie 50–250 osób” trafiał w bloku na finanse.html, do lustra
+  finanse.html.md i llms-full.txt; check-tresc zgłaszał liczbę „50” bez wiersza rejestru.
+- Poprawka: sekcja bloku ma `data-llms-ignore` (poza lustrami Markdown i llms-full.txt), check-tresc sprawdza podstrony
+  bez bloku (`bezPoradnikow`); tytuły wpisów sprawdza strażnik bloga na stronach wpisów. Kontrakt: nowe sumy luster .md.
+- build + `REVAGY_BAZA_REF=origin/main npm run check:dist`: 6/6 OK, 319 pass, 0 fail, 1 pominięty.
+- smoke: 508 z 509, 0 błędów, 1 pominięty.

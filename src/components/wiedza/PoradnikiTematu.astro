@@ -4,7 +4,7 @@
 // (.trio, .trust ze styles.css; kierunek A, D-048), bez wiedza.css. Na kartach tylko klaster i tytuł: opis wpisu
 // często ma liczby, a każda liczba w <main> podstrony wymaga wiersza rejestru twierdzeń dla tej strony.
 // Blok jest poza sumą strony w kontrakcie (validate-dist: sumaStrony, sprawdzPoradnikiUslug), więc nowy wpis nie wymaga
-// aktualizacji tools/dom-contract.json. Znacznik <section class="section wrap" id="poradniki"> musi zostać bez zmian.
+// aktualizacji tools/dom-contract.json. Znacznik <section class="section wrap" id="poradniki" data-llms-ignore> musi zostać bez zmian.
 import { wczytajBlog } from '../../lib/wiedza/blog';
 import { ADRES_LISTINGU, adresWpisu, poradnikiUslugi } from '../../lib/wiedza/kolekcja.mjs';
 import { klasterPoSlugu } from '../../lib/wiedza/klastry.mjs';
@@ -19,7 +19,7 @@ const blog = await wczytajBlog();
 const wpisy = blog.wlaczony ? poradnikiUslugi(blog.wpisy, usluga) : [];
 ---
 {wpisy.length > 0 && (
-  <section class="section wrap" id="poradniki">
+  <section class="section wrap" id="poradniki" data-llms-ignore>
     <header class="section-head reveal">
       <h2 class="h2">Poradniki do tego tematu</h2>
       <p class="lead">Teksty, które pomagają przygotować się do rozmowy. Więcej w dziale <a class="link-btn" href={ADRES_LISTINGU}>Wiedza</a>.</p>

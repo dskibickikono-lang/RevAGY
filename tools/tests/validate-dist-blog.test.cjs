@@ -165,7 +165,7 @@ test('obraz udostępnienia: JPEG, tylko dla wpisu z mapy, wskazany w og:image', 
 // a sprawdza go sprawdzPoradnikiUslug: 1–3 odnośniki do opublikowanych wpisów /wiedza/<slug>.html.
 test('poradniki na stronie usługi: suma strony bez bloku, odnośniki tylko do opublikowanych wpisów', () => {
   const { sumaStrony, sprawdzPoradnikiUslug } = require('../validate-dist.cjs');
-  const blok = (hrefy) => `<section class="section wrap" id="poradniki">\n<div class="trio">${hrefy.map((h) => `<article class="trust"><p>K</p><h3 class="h4"><a href="${h}">T</a></h3></article>`).join('')}</div>\n</section>`;
+  const blok = (hrefy) => `<section class="section wrap" id="poradniki" data-llms-ignore>\n<div class="trio">${hrefy.map((h) => `<article class="trust"><p>K</p><h3 class="h4"><a href="${h}">T</a></h3></article>`).join('')}</div>\n</section>`;
   const usluga = (b) => `<!doctype html><html lang="pl"><body><main><section>A</section>\n\n  ${b}\n\n  <section class="section" id="wezwanie">B</section></main></body></html>\n`;
   assert.deepEqual(sumaStrony(usluga(blok(['/wiedza/a.html']))), sumaStrony(usluga('')));
   assert.notDeepEqual(sumaStrony(usluga('<p>inna treść</p>')), sumaStrony(usluga('')));
