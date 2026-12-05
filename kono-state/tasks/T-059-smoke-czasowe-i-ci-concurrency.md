@@ -3,7 +3,7 @@ id: T-059
 title: Deterministyczne testy czasowe smoke (#96) i anulowanie CI tylko dla PR (#104)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (ac1e346)
 created: 2026-12-05
 updated: 2026-12-05
 branch: agent/ci-smoke-96-104
