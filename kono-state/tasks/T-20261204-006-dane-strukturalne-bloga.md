@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: (gałąź wątku integratora, od main po scaleniu PR #138)
 base: main
-pr: (uzupełniane po otwarciu)
-sha: (uzupełniane po commicie)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/141
+sha: f286ad9 (zmiany), 1ca7593 (karty)
 ---
 
 # T-20261204-006 — Dane strukturalne i okruszki bloga
