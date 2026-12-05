@@ -1,0 +1,9 @@
+---
+// Treść wpisu z Markdown (karta T-20261204-010): owija wyrenderowany Markdown i poprawia go pod blog.
+// Użycie w szablonie wpisu: <TrescWpisu><tresc.Content /></TrescWpisu> wewnątrz .tresc.
+// Tabele dostają przewijany region dostępny z klawiatury (#123), listy wygląd .ticks. Logika: tresc.mjs.
+import { przetworzTresc } from './tresc.mjs';
+
+const html = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+---
+<Fragment set:html={przetworzTresc(html)} />

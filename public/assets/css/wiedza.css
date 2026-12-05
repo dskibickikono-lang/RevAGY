@@ -1,0 +1,117 @@
+/* REVAGY — style bloga /wiedza/ (karta T-20261204-010, plan 003, makiety w kono-state/notes/2026-12-blog-makiety/).
+   Ładowany wyłącznie przez src/layouts/WiedzaLayout.astro, po styles.css i podstrony.css. Zasady jak w podstrony.css:
+   bez kolorów wpisanych wprost, bez nowych krojów, bez własnych zmiennych i bez wartości rozmiaru pisma, grubości,
+   interlinii, odstępów i zaokrągleń spoza styles.css (kontrola: tools/check-podstrony-css.cjs --css=…/wiedza.css).
+   Bez nowych animacji: scena używa load-in, a ograniczony ruch wyłącza je regułą ze styles.css. */
+
+/* ---------- scena: chipy tematów (linki SSR do hubów, bez JS) ---------- */
+.klastry ul { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; }
+.klastry a { text-decoration: none; min-height: 44px; height: auto; }
+.klastry a:hover { background: var(--paper); color: var(--ink); }
+.klastry a[aria-current="page"] { background: var(--paper); color: var(--ink); }
+
+/* ---------- linia metadanych wpisu: podpis, daty, czas czytania ---------- */
+.meta-wpisu { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-small); color: var(--ink-2); }
+.scena .meta-wpisu { color: var(--on-night-2); }
+.meta-wpisu a { color: inherit; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 24px; }
+
+/* ---------- etykieta klastra: chip na jasnym tle karty, szkło na ciemnym ---------- */
+.etykieta { display: inline-flex; align-items: center; align-self: flex-start; justify-self: start; min-height: 24px; padding: 5px 12px; border-radius: 999px; font-size: var(--fs-small); font-weight: 600; background: var(--paper); color: var(--ink); }
+a.etykieta { text-decoration: none; }
+.card-night .etykieta, .scena .etykieta { background: var(--glass-light); color: var(--on-night); }
+.scena a.etykieta:hover { background: var(--paper); color: var(--ink); }
+
+/* ---------- karta wpisu: .card bez wysokości 500 px, cała karta klikalna przez link w tytule ---------- */
+.wpisy-siatka { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; }
+.wpisy-siatka > li { display: grid; min-width: 0; }
+.wpis-karta { min-height: 0; gap: 16px; }
+.wpis-karta p { color: var(--ink-2); }
+.wpis-karta h3 a { color: inherit; text-decoration: none; }
+.wpis-karta h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.wpis-karta h3 a:focus-visible { outline: none; }
+.wpis-karta:has(h3 a:focus-visible) { outline: 2px solid var(--accent-deep); outline-offset: 4px; overflow: visible; }
+.wpis-karta .meta-wpisu { margin-top: auto; }
+
+/* ---------- wpis wyróżniony (listing) i tekst filarowy (hub) ---------- */
+.wpis-wyrozniony { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px 40px; align-items: end; }
+.wpis-wyrozniony .card-copy { max-width: 62ch; }
+.wpis-wyrozniony h3 a { color: inherit; text-decoration: none; }
+.wpis-wyrozniony h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wpis-wyrozniony .stat { display: grid; gap: 12px; }
+.wpis-wyrozniony .stat-num { color: var(--on-night); }
+.wpis-wyrozniony .stat-label { color: var(--on-night-2); max-width: 32ch; }
+@media (max-width: 1100px) { .wpisy-siatka { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .wpis-wyrozniony { grid-template-columns: 1fr; align-items: start; } }
+@media (max-width: 560px) { .wpisy-siatka { grid-template-columns: 1fr; } }
+
+/* ---------- kafle tematów (huby klastrów) ---------- */
+.tematy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; }
+.tematy > li { display: grid; min-width: 0; }
+.tematy a { display: grid; align-content: start; gap: 8px; padding: clamp(24px, 3vw, 40px); border-radius: var(--r-lg); background: var(--mist); color: var(--ink); text-decoration: none; min-height: 44px; }
+.tematy a:hover { background: var(--mist-2); }
+.tematy a:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 4px; }
+.tematy span { color: var(--ink-2); font-size: var(--fs-small); }
+@media (max-width: 900px) { .tematy { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tematy { grid-template-columns: 1fr; } }
+
+/* ---------- blok „Usługa” na hubie ---------- */
+.blok-uslugi { min-height: 0; gap: 16px; }
+.blok-uslugi p { color: var(--on-night-2); max-width: 62ch; }
+.blok-uslugi p:has(.btn) { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 560px) { .blok-uslugi .btn { white-space: normal; text-align: center; height: auto; min-height: 44px; } }
+
+/* ---------- treść wpisu i strony o redakcji: kolumna ok. 70 znaków ---------- */
+.tresc { max-width: 70ch; margin-inline: auto; display: grid; gap: 20px; font-size: var(--fs-body); min-width: 0; }
+.tresc > * { min-width: 0; }
+.tresc h2 { font-size: var(--fs-h3); font-weight: 680; line-height: 1.12; letter-spacing: -.022em; margin-top: 24px; scroll-margin-top: calc(var(--header-h) + 16px); }
+.tresc h3 { font-size: var(--fs-h4); font-weight: 650; line-height: 1.2; margin-top: 16px; scroll-margin-top: calc(var(--header-h) + 16px); }
+.tresc p, .tresc li { line-height: 1.65; }
+.tresc strong { color: var(--ink); font-weight: 600; }
+.tresc a:not(.btn) { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
+.tresc ol:not(.spis ol) { display: grid; gap: 10px; padding-left: 20px; list-style: decimal; }
+.tresc code { font-family: var(--font-mono); font-size: .875rem; }
+.tresc hr { border: 0; border-top: 1px solid var(--line); }
+
+/* zdanie do cytowania: blockquote z Markdown (> …) albo akapit .zdanie; pomarańczowa kreska jak .dowod blockquote */
+.tresc blockquote, .zdanie { margin: 0; border-left: 2px solid var(--accent); padding-left: 14px; font-family: var(--font-display); font-weight: 650; font-size: var(--fs-lead); line-height: 1.4; }
+.tresc blockquote p { line-height: 1.4; }
+
+/* tabela z Markdown w przewijanym regionie (TrescWpisu, #123): wygląd .doc-table ze styles.css, widoczny fokus */
+.tresc .doc-table { margin-top: 0; }
+.doc-table[tabindex]:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
+
+/* ramka „W skrócie” (RamkaWSkrocie) */
+.w-skrocie { border-radius: var(--r-md); background: var(--mist); padding: clamp(24px, 3vw, 40px); display: grid; gap: 16px; }
+.w-skrocie h2 { margin-top: 0; font-size: var(--fs-h4); }
+.w-skrocie dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; }
+.w-skrocie dt { font-weight: 600; }
+.w-skrocie dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 560px) { .w-skrocie dl { grid-template-columns: 1fr; gap: 2px; } .w-skrocie dd + dt { margin-top: 10px; } }
+
+/* spis treści: zwykła lista odnośników do h2, bez JS */
+.spis { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 16px; display: grid; gap: 8px; }
+.spis h2 { margin-top: 0; font-size: var(--fs-small); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+.spis ol { display: grid; gap: 4px; padding-left: 20px; list-style: decimal; }
+.spis a { display: inline-flex; min-height: 32px; align-items: center; }
+
+/* CTA w treści: ciemna ramka z jasnym przyciskiem */
+.cta-wpisu { border-radius: var(--r-md); background: var(--night); color: var(--on-night); padding: clamp(24px, 3vw, 40px); display: grid; gap: 14px; justify-items: start; }
+.cta-wpisu p { color: var(--on-night-2); }
+@media (max-width: 560px) { .cta-wpisu .btn { white-space: normal; text-align: center; height: auto; min-height: 44px; } }
+
+/* „Dotyczy usługi”, źródła z datą stanu */
+.dotyczy { font-size: var(--fs-small); color: var(--ink-2); }
+.zrodla { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+.zrodla h2 { margin-top: 0; font-size: var(--fs-h4); }
+.zrodla ul { display: grid; gap: 8px; font-size: var(--fs-small); color: var(--ink-2); }
+.zrodla a { overflow-wrap: anywhere; }
+
+/* pytania pod wpisem: ta sama szerokość co treść */
+#pytania .faq-list, #pytania .faq { max-width: 70ch; margin-inline: auto; }
+
+/* druk: bez sceny i wezwań, sama treść */
+@media print {
+  .site-header, .okruszki, .cta-wpisu, #czytaj-dalej, #wezwanie, .site-footer, .consent { display: none; }
+  .scena { background: none; color: var(--ink); }
+  .scena .meta-wpisu { color: var(--ink-2); }
+}

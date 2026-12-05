@@ -1,0 +1,21 @@
+---
+// Ramka „W skrócie” we wpisie (plan 003, 3.3; karta T-20261204-010). Lista definicji: dla kogo, co zmienia, ile trwa,
+// ile kosztuje. Wartości oferty nie są przepisywane do wpisu: pole `wSkrocie` używa miejsc {{oferta.<pole>}},
+// a komponent wstawia wartość z src/data/oferta.mjs (#107). Brak pola albo null zatrzymuje build.
+import { rozwinOferte } from './tresc.mjs';
+
+interface Props {
+  pozycje: { etykieta: string; tresc: string }[];
+}
+
+const { pozycje = [] } = Astro.props;
+const wiersze = pozycje.map((p) => ({ etykieta: p.etykieta, tresc: rozwinOferte(p.tresc) }));
+---
+{wiersze.length > 0 && (
+  <aside class="w-skrocie" aria-labelledby="w-skrocie">
+    <h2 id="w-skrocie">W skrócie</h2>
+    <dl>
+      {wiersze.map((p) => (<Fragment><dt>{p.etykieta}</dt><dd>{p.tresc}</dd></Fragment>))}
+    </dl>
+  </aside>
+)}
