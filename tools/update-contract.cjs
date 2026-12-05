@@ -16,7 +16,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { extractHtmlContract, pageComparison, collectFiles, jestPlikiemBloga } = require('./validate-dist.cjs');
+const { extractHtmlContract, pageComparison, collectFiles, jestPlikiemBloga, sumaStrony } = require('./validate-dist.cjs');
 
 function main() {
   const args = process.argv.slice(2);
@@ -63,7 +63,8 @@ function main() {
         formHashes.set(rel, cmp.formHash);
       }
       pages[rel] = extractHtmlContract(cmp.comparisonHtml);
-      htmlBaseline[rel] = { sha256: entry.sha256, size: entry.size };
+      // Suma bez bloku „Poradniki do tego tematu” (zależy od wpisów bloga, T-20261204-011).
+      htmlBaseline[rel] = sumaStrony(html);
     } else {
       publicFiles[rel] = { sha256: entry.sha256, size: entry.size };
     }

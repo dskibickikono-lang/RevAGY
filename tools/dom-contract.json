@@ -256,56 +256,56 @@
   },
   "htmlBaseline": {
     "404.html": {
-      "sha256": "720d04f2648e2f04f7daa48a98176d1ed7638a1ac158121c1765b923848b7d15",
-      "size": 8268
+      "sha256": "e2397018424e231896d65c2cbd5666b15d167a97e8b411747acd42d78b663bd9",
+      "size": 8220
     },
     "agenci-ai.html": {
-      "sha256": "a42bcd98d1a18f1831211423ae44fd6451470f0951df5db368defc0e53cf4b88",
-      "size": 39841
+      "sha256": "db129388668a4a7625f6d7576d173f0a1f08fc71962888c53de11ccc264a503a",
+      "size": 39797
     },
     "dane-i-bezpieczenstwo.html": {
-      "sha256": "d06d0c7145d2c424a5289037b00fd3f5954df67eb77040ec43987e03c2cdfb9f",
-      "size": 28162
+      "sha256": "811e1b0dce9e72050a8135cc84c6bd9f72a78b7c7d86bc9f96be69979d530087",
+      "size": 28118
     },
     "dla-firm.html": {
-      "sha256": "d6810c480c66caab28d2434f6b7cb478cbe5f74b67040919f20513d24bac6684",
-      "size": 27690
+      "sha256": "4c2eb9845453fb412727068aef684c3943c01c057ec60a5e22ac9ae76c4afc1a",
+      "size": 27646
     },
     "finanse.html": {
-      "sha256": "43d61ef42cfc20f99a1bcf76682dab85fb39d753fa2fa33398543a26e474b263",
-      "size": 28424
+      "sha256": "f8f404f8a6dc7172d26e163b39e2ec96df1960499b9c549a630fc7999cd7dbc8",
+      "size": 28380
     },
     "index.html": {
-      "sha256": "b974eef95d10e84f4dfbe50a2ef273a879a714a9281ea8e8121d03665a1036b1",
-      "size": 58334
+      "sha256": "6e590876b46093e72c0cd992235d3b44ceb3f1b4c6d8c673d6d976f7dd628385",
+      "size": 58400
     },
     "integracja-systemow.html": {
-      "sha256": "a0c685c9c14fa0ff81bad8eb56655eba602edc9c4a877829c0f2b66b02c2edc9",
-      "size": 30465
+      "sha256": "bf2375ecdb993b3e0e7f701828d31b0536125c70be4efe6c2188449d65100665",
+      "size": 30421
     },
     "kadry-i-place.html": {
-      "sha256": "aba3d69a2d46401ae6b9d09a9f54e7d1d9d2186709eb1b418bceeff8680cb782",
-      "size": 31463
+      "sha256": "3aaf8270c8019d80fb433a174f2260927607f0b79e583bc8c93481e50f5a6323",
+      "size": 31419
     },
     "kontakt.html": {
-      "sha256": "828a9de22a52311b2abd8d338c5cc0ea94eee0c23ea6bb08d2cddc46eb0d570d",
-      "size": 16773
+      "sha256": "4e4578478008c65f9ebe236bc98c46d91746ede80835eaf694c43d43b92b983d",
+      "size": 16725
     },
     "polityka-prywatnosci.html": {
-      "sha256": "cee451b186307639473d2a66651b05d4616fae212eb0d1c4bba66e17649e405c",
-      "size": 17999
+      "sha256": "ea7e500665d123b0474a500f0f14e60e32dc77874bbad8a30f8e3fac4b1f4313",
+      "size": 17951
     },
     "produkcja-i-logistyka.html": {
-      "sha256": "9900d0956e6e3de12ed83b9ecb598c7e7e16e91d4789b43565c3f8d7098db661",
-      "size": 28958
+      "sha256": "667acf5dadbf4edb518b71608bcc1d80fd0a332ca03661b92f02e5a44fd1e7c0",
+      "size": 28914
     },
     "sprzedaz.html": {
-      "sha256": "5907fe12f64d63cd6450be3163e6f6588a1da7344906ae9bbcefeaf452bbc0dd",
-      "size": 39382
+      "sha256": "81bd309d5b4d21502cd390677af32eba3649e67c486cc18c3791a18d3fff2033",
+      "size": 39338
     },
     "wdrozenia.html": {
-      "sha256": "1e0e83abda9bc6d5df2c9b90c8861a1bbd1567de355836034400d76b07e4bc53",
-      "size": 28114
+      "sha256": "f94569d7feb9872260c80fdaadcdf4dab6616628a4d85f19fd832b9257301933",
+      "size": 28066
     }
   },
   "pages": {
@@ -841,11 +841,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -974,11 +974,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -1056,6 +1056,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -1151,7 +1158,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -1246,7 +1253,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -1302,6 +1309,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -2637,11 +2649,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -2861,11 +2873,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -2943,6 +2955,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -3073,7 +3092,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -3238,7 +3257,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -3294,6 +3313,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -4673,11 +4697,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -4841,11 +4865,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -4923,6 +4947,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -5072,7 +5103,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -5212,7 +5243,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -5268,6 +5299,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -6515,11 +6551,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -6732,11 +6768,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -6814,6 +6850,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -6963,7 +7006,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -7138,7 +7181,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -7194,6 +7237,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -8483,11 +8531,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -8672,11 +8720,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -8754,6 +8802,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -8903,7 +8958,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -9053,7 +9108,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -9109,6 +9164,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -11259,11 +11319,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -11399,6 +11459,13 @@
           "text": "Jak działają agenci AI"
         },
         {
+          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "class": "link-btn",
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Zobacz, co dostajesz w audycie"
+        },
+        {
           "href": "mailto:kontakt@revagy.pl?subject=Bezp%C5%82atna%20konsultacja",
           "class": "cta-mail",
           "dataTrack": "E-mail: adres",
@@ -11490,11 +11557,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -11572,6 +11639,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -11981,7 +12055,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -12126,6 +12200,11 @@
         {
           "tag": "a",
           "attr": "href",
+          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
           "val": "mailto:kontakt@revagy.pl?subject=Bezp%C5%82atna%20konsultacja"
         },
         {
@@ -12191,7 +12270,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -12247,6 +12326,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -13657,11 +13741,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -13818,11 +13902,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -13900,6 +13984,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -14049,7 +14140,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -14184,7 +14275,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -14240,6 +14331,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -15596,11 +15692,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -15792,11 +15888,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -15874,6 +15970,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -16023,7 +16126,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -16178,7 +16281,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -16234,6 +16337,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -17025,11 +17133,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -17172,11 +17280,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -17254,6 +17362,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -17379,7 +17494,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -17484,7 +17599,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -17540,6 +17655,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -18291,11 +18411,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -18438,11 +18558,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -18520,6 +18640,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -18645,7 +18772,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -18750,7 +18877,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -18806,6 +18933,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -20106,11 +20238,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -20281,11 +20413,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -20363,6 +20495,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -20512,7 +20651,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -20657,7 +20796,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -20713,6 +20852,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -22073,11 +22217,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -22269,11 +22413,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -22351,6 +22495,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -22500,7 +22651,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -22655,7 +22806,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -22711,6 +22862,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",
@@ -23948,11 +24104,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -24137,11 +24293,11 @@
           "text": "Porównanie rozwiązań"
         },
         {
-          "href": "/wiedza/ile-kosztuje-audyt-automatyzacji.html",
+          "href": "/wiedza.html",
           "class": null,
           "dataTrack": null,
           "ariaLabel": null,
-          "text": "Ile kosztuje audyt automatyzacji"
+          "text": "Wszystkie artykuły"
         },
         {
           "href": "/wiedza/koszt-recznego-przepisywania-danych.html",
@@ -24219,6 +24375,13 @@
           "dataTrack": null,
           "ariaLabel": null,
           "text": "Polityka prywatności"
+        },
+        {
+          "href": "/wiedza/rss.xml",
+          "class": null,
+          "dataTrack": null,
+          "ariaLabel": null,
+          "text": "Kanał RSS"
         },
         {
           "href": "mailto:kontakt@revagy.pl",
@@ -24368,7 +24531,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -24518,7 +24681,7 @@
         {
           "tag": "a",
           "attr": "href",
-          "val": "/wiedza/ile-kosztuje-audyt-automatyzacji.html"
+          "val": "/wiedza.html"
         },
         {
           "tag": "a",
@@ -24574,6 +24737,11 @@
           "tag": "a",
           "attr": "href",
           "val": "/polityka-prywatnosci.html"
+        },
+        {
+          "tag": "a",
+          "attr": "href",
+          "val": "/wiedza/rss.xml"
         },
         {
           "tag": "a",

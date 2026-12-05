@@ -9,6 +9,7 @@ import { MARKA } from './marka.mjs';
 const link = (etykieta, href) => Object.freeze({ etykieta, href });
 
 // Trzy symetryczne grupy 4/4/4 (D-064). Kolejność i etykiety są wspólne dla nagłówka i stopki.
+// Grupa „Wiedza”: „Wszystkie artykuły” (listing bloga) zamiast „Ile kosztuje audyt automatyzacji” (D-067, T-20261204-011).
 export const GRUPY = Object.freeze([
   Object.freeze({ id: 'rozwiazania', etykieta: 'Rozwiązania', linki: Object.freeze([
     link('Automatyzacja procesów', '/dla-firm.html'),
@@ -25,10 +26,13 @@ export const GRUPY = Object.freeze([
   Object.freeze({ id: 'wiedza', etykieta: 'Wiedza', linki: Object.freeze([
     link('Jak wybrać pierwszy proces', '/wiedza/jak-wybrac-pierwszy-proces.html'),
     link('Porównanie rozwiązań', '/wiedza/porownanie-rozwiazan.html'),
-    link('Ile kosztuje audyt automatyzacji', '/wiedza/ile-kosztuje-audyt-automatyzacji.html'),
+    link('Wszystkie artykuły', '/wiedza.html'),
     link('Ile kosztuje ręczne przepisywanie danych', '/wiedza/koszt-recznego-przepisywania-danych.html'),
   ]) }),
 ]);
+
+// Kanał RSS bloga: odnośnik w dolnym wierszu stopki (D-067).
+export const KANAL_RSS = link('Kanał RSS', '/wiedza/rss.xml');
 
 // Link bezpośredni w pasku (poza grupami).
 export const BEZPOSREDNI = link('Przykłady wdrożeń', '/wdrozenia.html');

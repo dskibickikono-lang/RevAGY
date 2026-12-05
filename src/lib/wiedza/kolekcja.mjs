@@ -49,6 +49,19 @@ export function widoczne(wpisy, szkice) {
   return posortuj(wpisy.filter((w) => szkice || !w.data.szkic));
 }
 
+// Blok „Poradniki do tego tematu” na stronie usługi (T-20261204-011, plan 002 sekcja 9): do `ile` opublikowanych wpisów
+// z klastrów, do których należy usługa. Najpierw wpisy z tą usługą w polu `usluga`, potem tekst filarowy, potem najnowsze.
+// Szkice nigdy (strona usługi trafia do produkcji także w podglądzie szkiców). Brak wpisów: pusta lista (bloku nie ma).
+export function poradnikiUslugi(wpisy, usluga, ile = 3) {
+  const klastry = new Set(KLASTRY.filter((k) => k.uslugi.includes(usluga)).map((k) => k.slug));
+  const ranga = (w) => (w.data.usluga === usluga ? 0 : 1) * 2 + (w.data.filar ? 0 : 1);
+  const kolejnosc = new Map(posortuj(wpisy).map((w, i) => [w.id, i]));
+  return wpisy
+    .filter((w) => !w.data.szkic && klastry.has(w.data.klaster))
+    .sort((a, b) => ranga(a) - ranga(b) || kolejnosc.get(a.id) - kolejnosc.get(b.id))
+    .slice(0, ile);
+}
+
 // Najpóźniejsza data zmiany w liście wpisów (dateModified listingu i huba). Pusta lista: null.
 export function ostatniaZmiana(wpisy) {
   return wpisy.reduce((m, w) => (m === null || w.data.dateModified > m ? w.data.dateModified : m), null);

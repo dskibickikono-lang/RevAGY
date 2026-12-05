@@ -11,6 +11,7 @@ import Pytania from '../components/Pytania.astro';
 import OpisWdrozenia from '../components/OpisWdrozenia.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
+import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 
 const aktualizacja = '2026-12-01';
 
@@ -218,6 +219,8 @@ const pytania = [
     </header>
     <Pytania pytania={pytania} />
   </section>
+
+  <PoradnikiTematu usluga="/kadry-i-place.html" />
 
   <section class="section" id="wezwanie">
     <div class="cta">

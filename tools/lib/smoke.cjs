@@ -124,7 +124,7 @@ const NAWIGACJA_D064 = {
   grupy: [
     { etykieta: 'Rozwiązania', linki: [['Automatyzacja procesów', '/dla-firm.html'], ['Agenci AI', '/agenci-ai.html'], ['Integracja systemów', '/integracja-systemow.html'], ['Dane i bezpieczeństwo', '/dane-i-bezpieczenstwo.html']] },
     { etykieta: 'Dla działów', linki: [['Sprzedaż', '/sprzedaz.html'], ['Finanse', '/finanse.html'], ['Kadry i płace', '/kadry-i-place.html'], ['Produkcja i logistyka', '/produkcja-i-logistyka.html']] },
-    { etykieta: 'Wiedza', linki: [['Jak wybrać pierwszy proces', '/wiedza/jak-wybrac-pierwszy-proces.html'], ['Porównanie rozwiązań', '/wiedza/porownanie-rozwiazan.html'], ['Ile kosztuje audyt automatyzacji', '/wiedza/ile-kosztuje-audyt-automatyzacji.html'], ['Ile kosztuje ręczne przepisywanie danych', '/wiedza/koszt-recznego-przepisywania-danych.html']] },
+    { etykieta: 'Wiedza', linki: [['Jak wybrać pierwszy proces', '/wiedza/jak-wybrac-pierwszy-proces.html'], ['Porównanie rozwiązań', '/wiedza/porownanie-rozwiazan.html'], ['Wszystkie artykuły', '/wiedza.html'], ['Ile kosztuje ręczne przepisywanie danych', '/wiedza/koszt-recznego-przepisywania-danych.html']] },
   ],
   bezposredni: ['Przykłady wdrożeń', '/wdrozenia.html'],
   cta: [['Policz oszczędność czasu', '/#kalkulator'], ['Umów konsultację', '/kontakt.html']],
@@ -216,7 +216,9 @@ function sprawdzNawigacjeSsr(html, { plik, adres, idsGlownej = [], istnieje = ()
     if (powinien !== (a.attrs['aria-current'] === 'page')) problemy.push(`<nav> „${tekst(a)}”: aria-current="${a.attrs['aria-current'] || ''}", oczekiwano ${powinien ? '"page"' : 'braku'}`);
   }
   for (const g of grupy) {
-    const powinna = g.linki.some(([, h]) => h === biezaca);
+    // Strony bloga (/wiedza.html, /wiedza/…) podświetlają grupę „Wiedza”, także gdy ich adresu nie ma w grupie (D-067).
+    const blog = biezaca !== null && (biezaca === '/wiedza.html' || biezaca.startsWith('/wiedza/'));
+    const powinna = g.linki.some(([, h]) => h === biezaca) || (blog && g.etykieta === 'Wiedza');
     if (powinna !== hasClass(g.przycisk, 'jest-aktywna')) problemy.push(`przycisk grupy „${g.etykieta}”: stan aktywny ${powinna ? 'brak' : 'nadmiarowy'}`);
   }
 

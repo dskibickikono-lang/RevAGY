@@ -20,6 +20,7 @@ import OpisWdrozenia from '../components/OpisWdrozenia.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import { wdrozenie, maWartosc } from '../data/dowody.mjs';
+import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 
 const aktualizacja = '2026-12-01';
 const zapytania = wdrozenie('sprzedaz-zapytania');
@@ -280,6 +281,8 @@ const pytania = [
     </header>
     <Pytania pytania={pytania} />
   </section>
+
+  <PoradnikiTematu usluga="/sprzedaz.html" />
 
   <section class="section" id="wezwanie">
     <div class="cta">
