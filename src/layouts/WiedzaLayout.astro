@@ -1,0 +1,103 @@
+---
+// Układ stron bloga /wiedza/ (T-20261204-005): listing, huby klastrów, wpisy i strona o redakcji.
+// Ten sam szkielet co PodstronaLayout (nagłówek, okruszki, stopka, kroje z wyprzedzeniem, skrypty), ale:
+// - wszystkie adresy od / (#110), bo strony stoją także w podkatalogu /wiedza/;
+// - okruszki 3–4-poziomowe z poziomami pośrednimi (P-2 z 05.12.2026), 1:1 z BreadcrumbList;
+// - dane strukturalne z jednego modułu src/lib/wiedza/graf.mjs (#109), karta 006 dokłada tam BlogPosting.
+// Na później (inne karty): wiedza.css (010), og:type=article i obraz wpisu (008), RSS i lustro .md (007).
+// Lustra .md nie linkujemy, dopóki integracja llms-txt nie generuje go dla stron bloga (karta 007).
+import { MARKA, jsonDoSkryptu } from '../config/marka.mjs';
+import { adresStrony, sprawdzDate } from '../config/podstrony.mjs';
+import Clarity from '../components/Clarity.astro';
+import Naglowek from '../components/Naglowek.astro';
+import Stopka from '../components/Stopka.astro';
+import Okruszki from '../components/Okruszki.astro';
+import { sciezkaZAdresu } from '../config/nawigacja.mjs';
+import { zasob } from '../config/zasoby.mjs';
+import { grafStronyWiedzy } from '../lib/wiedza/graf.mjs';
+
+interface Pytanie {
+  pytanie: string;
+  odpowiedz: string;
+}
+
+interface Props {
+  // Plik wynikowy, np. 'wiedza.html', 'wiedza/finanse.html'.
+  plik: string;
+  // <title> i og:title (z dopiskiem „ | REVAGY”).
+  tytul: string;
+  opis: string;
+  // Nazwa w okruszkach i WebPage.name.
+  okruszek: string;
+  // Poziomy pośrednie okruszków (listing: brak; hub: Wiedza; wpis: Wiedza, klaster).
+  posrednie?: { nazwa: string; href: string }[];
+  typ: 'WebPage' | 'CollectionPage' | 'AboutPage';
+  // RRRR-MM-DD.
+  aktualizacja: string;
+  opublikowano?: string;
+  pytania?: Pytanie[];
+  // 'noindex' dla szkiców, hubów poniżej progu i podglądu bez opublikowanych wpisów.
+  robots?: string;
+}
+
+const { plik, tytul, opis, okruszek, posrednie = [], typ, aktualizacja, opublikowano, pytania = [], robots } = Astro.props;
+for (const [pole, wartosc] of Object.entries({ tytul, opis, okruszek })) {
+  if (typeof wartosc !== 'string' || !wartosc.trim()) throw new Error(`WiedzaLayout (${plik}): puste pole „${pole}”.`);
+}
+sprawdzDate(aktualizacja, 'aktualizacja');
+if (opublikowano !== undefined) sprawdzDate(opublikowano, 'opublikowano');
+
+const adres = adresStrony(plik);
+const biezaca = sciezkaZAdresu(adres);
+const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie, tytul, opis, aktualizacja, opublikowano, pytania }));
+---
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{tytul}</title>
+<meta name="description" content={opis}>
+<link rel="canonical" href={adres}>
+{robots && <meta name="robots" content={robots}>}
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={MARKA.nazwa}>
+<meta property="og:locale" content="pl_PL">
+<meta property="og:url" content={adres}>
+<meta property="og:title" content={tytul}>
+<meta property="og:description" content={opis}>
+<meta property="og:image" content={MARKA.obraz}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={tytul}>
+<meta name="twitter:description" content={opis}>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/onest-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href={'/' + zasob('assets/css/styles.css')}>
+<link rel="stylesheet" href={'/' + zasob('assets/css/podstrony.css')}>
+<script is:inline type="application/ld+json" set:html={jsonLd}></script>
+</head>
+<body>
+<a class="skip" href="#start">Przejdź do treści</a>
+
+<Naglowek biezaca={biezaca} />
+<Okruszki nazwa={okruszek} adres={adres} posrednie={posrednie} />
+
+<slot />
+
+<Stopka biezaca={biezaca} />
+
+<script is:inline src={'/' + zasob('assets/js/nav.js')} defer></script>
+<script is:inline src={'/' + zasob('assets/js/app.js')} defer></script>
+<script is:inline src={'/' + zasob('assets/js/wejscie.js')} defer></script>
+<script is:inline src={'/' + zasob('assets/js/analytics.js')} defer></script>
+<Clarity base="/" />
+</body>
+</html>

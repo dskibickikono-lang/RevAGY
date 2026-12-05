@@ -3,13 +3,13 @@ id: T-20261204-005
 title: Szkielet bloga /wiedza/ — fundament (PR 1a) i szablony (PR 1b)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-yl0mk0
 base: main (d02fa4a)
-pr: https://github.com/dskibickikono-lang/RevAGY/pull/134 (PR 1a)
-sha: 8a19006 (PR 1a)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/134 (PR 1a), https://github.com/dskibickikono-lang/RevAGY/pull/136 (PR 1b, gałąź claude/project-thread-yl0mk0-1b, zgoda właściciela 05.12)
+sha: 8a19006 (PR 1a, zmergowany 05.12 jako ae7b2b1), 2e1e423 (PR 1b)
 ---
 
 # T-20261204-005 — Szkielet bloga /wiedza/
@@ -43,4 +43,26 @@ Gałąź: wątek może pushować tylko na `claude/project-thread-yl0mk0` (nie `a
 
 ## PR 1b — kolekcja i szablony
 
-(w toku)
+- `src/content.config.ts`: kolekcja `wiedza` (glob `src/content/wiedza/*.md`), schemat pól z planu 002, sekcja 5 (+ `temaPrawny`).
+- `src/lib/wiedza/klastry.mjs`: 7 klastrów (P-1 = A: „Automatyzacja procesów” → `/dla-firm.html`), wstępy i opisy hubów.
+- `src/lib/wiedza/kolekcja.mjs`: reguły między wpisami (slug, zarezerwowane adresy, daty, usługa klastra, `powiazane`,
+  jeden filar na klaster, temat prawny → źródła, `<title>` ≤ 60), tryb szkiców, czas czytania, noindex hubu < 3 wpisów.
+- `src/lib/wiedza/graf.mjs`: WebPage/CollectionPage/AboutPage + BreadcrumbList + FAQPage z jednego modułu (#109); BlogPosting = karta 006.
+- `src/layouts/WiedzaLayout.astro`, `src/pages/[wiedza].astro` (listing), `src/pages/wiedza/[strona].astro` (hub, wpis, strona o redakcji),
+  `src/lib/wiedza/KartaWpisu.astro`. Znaczniki i klasy z makiet; style (`wiedza.css`) dokłada karta 010.
+- Szkic niewidoczny w produkcji: strony bloga powstają tylko przy ≥ 1 widocznym wpisie. 3 szkice techniczne w `src/content/wiedza/`
+  → produkcyjny `dist/` bez zmian; podgląd: `REVAGY_SZKICE=1 npx astro build --outDir <katalog>` albo `astro dev` (wszystko `noindex`).
+- Listing jako trasa `[wiedza].astro` (nie `wiedza.astro`), bo zwykła strona powstawałaby zawsze, także bez wpisów.
+- Test `tools/tests/szkielet-bloga.test.cjs`: reguły kolekcji + build ze szkicami do katalogu tymczasowego.
+
+Dla kolejnych kart (poza zakresem 005): tabela z Markdown bez `doc-table`/`role="region"` (#123) i listy bez `ticks` → 010
+(wtyczka rehype w `astro.config.mjs` zgłaszana integratorowi); CTA w środku treści (po 1.–2. sekcji) → 010/013; identyfikatory
+nagłówków z polskimi znakami (slugger Astro) → 010; aktywna grupa „Wiedza” w nagłówku → 011; lustro `.md`, RSS, mapa → 007;
+og:type=article i obraz wpisu → 008; BlogPosting, ItemList → 006. Tekst strony o redakcji do akceptacji właściciela.
+
+## Testy PR 1b (Linux, kontener chmurowy, 05.12.2026)
+
+- `npm run build`: 17 stron, `dist/` zgodny z kontraktem PR 1a (validate-dist OK), `dist/index.html` bajtowo jak `main`.
+- Build ze szkicami: 24 strony (listing, 2 huby, 3 wpisy, strona o redakcji), 0 błędów JS, bez poziomego przewijania (1280, 390).
+- `npm run check:dist`: 6/6; `npm run test:tools`: 264/264 (w tym `szkielet-bloga.test.cjs` 7/7).
+- Smoke: produkcyjny `dist/` HTML identyczny z PR 1a (kontrakt htmlBaseline), więc wynik 598/598 z PR 1a obowiązuje.
