@@ -1,7 +1,7 @@
 ---
 // Strony w /wiedza/ (T-20261204-005, plan 003, 3.2–3.3; makiety makieta-hub-finanse.html i makieta-wpis.html):
 // - hub klastra /wiedza/<klaster>.html (CollectionPage; noindex poniżej 3 opublikowanych wpisów, E0-4),
-// - wpis /wiedza/<slug>.html z kolekcji „wiedza” (WebPage; BlogPosting dokłada karta 006),
+// - wpis /wiedza/<slug>.html z kolekcji „wiedza” (WebPage + BlogPosting, karta 006),
 // - strona o redakcji /wiedza/jak-powstaja-materialy.html (AboutPage, E0-3).
 // Jedna trasa, bo wszystkie trzy rodzaje dzielą katalog i przestrzeń slugów (unikalność sprawdza kolekcja.mjs).
 // Strony powstają tylko przy co najmniej jednym widocznym wpisie (jak listing); hub tylko dla klastra z wpisami.
@@ -13,7 +13,7 @@ import Pytania from '../../components/Pytania.astro';
 import KartaWpisu from '../../lib/wiedza/KartaWpisu.astro';
 import { wczytajBlog } from '../../lib/wiedza/blog';
 import {
-  ADRES_LISTINGU, ADRES_REDAKCJI, REDAKCJA, PROG_SPISU_SLOW, adresHuba, czasCzytania, liczbaSlow, tytulStrony,
+  ADRES_LISTINGU, ADRES_REDAKCJI, REDAKCJA, PROG_SPISU_SLOW, adresHuba, adresWpisu, czasCzytania, liczbaSlow, tytulStrony,
 } from '../../lib/wiedza/kolekcja.mjs';
 import { klasterPoSlugu, naglowekHuba, opisHuba, tytulHuba } from '../../lib/wiedza/klastry.mjs';
 import { GRUPY } from '../../config/nawigacja.mjs';
@@ -60,6 +60,7 @@ if (rodzaj === 'wpis') {
   posrednie={[{ nazwa: 'Wiedza', href: ADRES_LISTINGU }]}
   typ="CollectionPage"
   aktualizacja={klaster.aktualizacja}
+  lista={klaster.wpisy.map((w) => ({ nazwa: w.data.tytul, href: adresWpisu(w.id) }))}
   robots={klaster.indeksowany ? undefined : 'noindex'}
 >
 <main id="start">
@@ -135,6 +136,7 @@ if (rodzaj === 'wpis') {
   aktualizacja={wpis.data.dateModified}
   opublikowano={wpis.data.datePublished}
   pytania={wpis.data.pytania ?? []}
+  artykul={{ naglowek: wpis.data.tytul, sekcja: tresc.k.nazwa, usluga: wpis.data.usluga, slowa: liczbaSlow(wpis.body), redakcja: ADRES_REDAKCJI }}
   robots={wpis.data.szkic ? 'noindex' : undefined}
 >
 <main id="start">
