@@ -28,20 +28,26 @@ function wczytajPodstrony(plikJson) {
   return d.strony;
 }
 
-/** Sekcje strony głównej, których wysokość może się zmienić w bieżącym PR (tools/etapy/geometria-glownej.json):
-    sekcje = [{ selektor, opis }] (opis: jedno zdanie uzasadnienia). Zwraca same selektory. Wpis dodaje PR, który
-    świadomie zmienia wysokość sekcji; po merge można go usunąć (baza to wtedy nowa wersja). */
-const GEOMETRIA = 'tools/etapy/geometria-glownej.json';
+/** Zamierzone zmiany strony głównej w bieżącym PR (tools/etapy/strona-glowna.json, D-068):
+    wyglad = jedno zdanie (zrzuty mogą się różnić od bazy) albo pusty tekst; sekcje = [{ selektor, opis }]
+    (wysokości, które mogą się zmienić w pomiarze geometrii). Brak pliku = brak zmian. */
+const STRONA_GLOWNA = 'tools/etapy/strona-glowna.json';
 
-function wczytajGeometrie(repoRoot) {
-  const p = path.join(repoRoot, GEOMETRIA);
-  if (!fs.existsSync(p)) return [];
+function wczytajStroneGlowna(repoRoot) {
+  const p = path.join(repoRoot, STRONA_GLOWNA);
+  if (!fs.existsSync(p)) return { wyglad: '', sekcje: [] };
   const d = JSON.parse(fs.readFileSync(p, 'utf8'));
-  const s = d && d.sekcje;
-  if (s === undefined) return [];
+  const s = d && d.sekcje !== undefined ? d.sekcje : [];
   const ok = (x) => x && typeof x === 'object' && typeof x.selektor === 'string' && x.selektor.trim() && typeof x.opis === 'string' && x.opis.trim();
   if (!Array.isArray(s) || !s.every(ok)) throw new Error(`${p}: "sekcje" musi być tablicą obiektów { "selektor": "…", "opis": "…" } z niepustymi polami`);
-  return s.map((x) => x.selektor);
+  const wyglad = d && d.wyglad !== undefined ? d.wyglad : '';
+  if (typeof wyglad !== 'string') throw new Error(`${p}: "wyglad" musi być tekstem`);
+  return { wyglad: wyglad.trim(), sekcje: s };
 }
 
-module.exports = { wczytajPodstrony, wczytajGeometrie, GEOMETRIA };
+/** Same selektory sekcji (dla pomiaru geometrii w teście dymnym). */
+function wczytajGeometrie(repoRoot) {
+  return wczytajStroneGlowna(repoRoot).sekcje.map((x) => x.selektor);
+}
+
+module.exports = { wczytajPodstrony, wczytajGeometrie, wczytajStroneGlowna, STRONA_GLOWNA };

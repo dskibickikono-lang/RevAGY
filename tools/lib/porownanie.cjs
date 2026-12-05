@@ -274,7 +274,7 @@ const md = (s) => skr(s, 300).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 
 function raportMarkdown({ zmiany, zrodlo }) {
   const out = ['## Strona główna: zmiany względem bazy', ''];
-  out.push(`Baza: ${zrodlo}. Tabela informacyjna, nie blokuje PR (D-068); wygląd pilnuje pomiar geometrii w teście dymnym.`, '');
+  out.push(`Baza: ${zrodlo}. Tabela informacyjna, nie blokuje PR (D-068); wygląd pilnują zrzuty (tools/zrzuty-glownej.cjs) i pomiar geometrii w teście dymnym.`, '');
   if (!zmiany.length) out.push('Brak zmian: migawka jest identyczna z bazą.', '');
   else {
     out.push('| # | Rodzaj | Gdzie | Było | Jest |', '|---|---|---|---|---|');
