@@ -3,7 +3,7 @@ id: T-20261204-013-c
 title: Blog /wiedza/ — fala 1, wpisy 7–8 (AI a RODO, protokół MCP po ludzku)
 channel: pm-local
 requested_by: owner
-status: czeka-na-zaleznosci
+status: w-przegladzie
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-098k98
@@ -23,7 +23,7 @@ Część karty T-20261204-013 (plan 002, sekcja 12, wpisy 7 i 8), wątek treści
 | # | Slug | Klaster | Usługa | Powiązane |
 |---|---|---|---|---|
 | 7 | `ai-a-rodo` | Dane i bezpieczeństwo | `/dane-i-bezpieczenstwo.html` | `jak-ai-laczy-sie-z-systemami`, `porownanie-rozwiazan`, `jak-wybrac-pierwszy-proces` |
-| 8 | `jak-ai-laczy-sie-z-systemami` | Integracje i agenci AI | `/integracja-systemow.html` | `ai-a-rodo`, `porownanie-rozwiazan`, `koszt-recznego-przepisywania-danych` |
+| 8 | `jak-ai-laczy-sie-z-systemami` | Integracje i agenci AI | `/integracja-systemow.html` | `ai-a-rodo`, `porownanie-rozwiazan`, `ile-kosztuje-audyt-automatyzacji` |
 
 - Wpis 7: temat prawny, źródła z datą stanu 2026-12-05 (EUR-Lex RODO, UODO, EROD, EUR-Lex — procedura 2025/0360/COD
   zmiany RODO; brak uchwalenia, obowiązuje obecne brzmienie). Zdania o AI zgodne z D-063 (brzmienie
@@ -69,3 +69,13 @@ test sceny OG bez headless shell w kontenerze), `test:tools` 310/0/1, obrazy OG 
 (`render-images.cjs --wiedza`). Bez wierszy rejestru: `check-tresc` zgłasza dokładnie 5 liczb z pkt 2 zależności.
 Zrzuty 320×800, 390×844, 844×390, 1280×900 (bez przewijania poziomego): `/mnt/project-files/blog-013-rodo-mcp/`.
 Pełny przebieg CI po otwarciu PR od main.
+
+## Po scaleniu zależności (05.12.2026, main 8885064)
+
+- Gałąź zsynchronizowana z main przez merge (bez rebase). Karta 012 (#152) i wiersze rejestru (#149–#151) na main.
+- Wpis 8: `koszt-recznego-przepisywania-danych` zamieniony w `powiazane` na `ile-kosztuje-audyt-automatyzacji`:
+  karta tamtego wpisu ma w opisie „4,33 tygodnia”, a wiersz `kpd-4-33-tygodnia` nie obejmuje
+  `wiedza/jak-ai-laczy-sie-z-systemami.html` (plik wspólny). Jeśli wolimy wrócić do tamtego wpisu, integrator dopisuje
+  tę stronę do `strony` wiersza.
+- Linux (kontener): `npm run build` OK (34 strony, 12 wpisów), `npm run check:dist` 6/6 (316 pass, 0 fail, 1 skip),
+  smoke: patrz opis PR.

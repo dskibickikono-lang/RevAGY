@@ -5,7 +5,7 @@ opis: "Czym jest protokół MCP, jak model AI dostaje przez niego dostęp do sys
 lead: "MCP (Model Context Protocol) to otwarty standard łączenia aplikacji AI z systemami firmy. Serwer MCP opisuje, co udostępnia: narzędzia, dane i gotowe polecenia. W typowym układzie dostęp do systemu ma serwer, a model widzi listę dozwolonych czynności i ich wyniki. Ich zakres ustalasz Ty, w serwerze i w uprawnieniach konta, z którego serwer korzysta."
 klaster: integracje-i-agenci-ai
 usluga: /integracja-systemow.html
-powiazane: [ai-a-rodo, porownanie-rozwiazan, koszt-recznego-przepisywania-danych]
+powiazane: [ai-a-rodo, porownanie-rozwiazan, ile-kosztuje-audyt-automatyzacji]
 datePublished: "2026-12-05"
 dateModified: "2026-12-05"
 fraza: "MCP integracja AI z systemami"
