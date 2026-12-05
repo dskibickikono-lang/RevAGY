@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-6-jak-pracujemy
 base: agent/normalna-5-podstrona-bez-rejestracji
-pr:
-sha:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/164
+sha: 5711c03
 ---
 
 # T-20261205-014 — Krok 6: docs/jak-pracujemy.md, instrukcja pracy dla ludzi i agentów
