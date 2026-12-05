@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /* Walidator katalogu wynikowego (dist/) dla strony REVAGY.
-   Liczby plików i stron bierze z tools/dom-contract.json (nic nie jest wpisane na stałe). Sprawdza:
-   - kompletność: każdy plik z kontraktu jest, żadnego nadmiarowego; brak symlinków, hardlinków,
+   Oczekiwane pliki wylicza z repozytorium (plan T-20261205-008, krok 3): pliki z public/, strony z src/pages/*.astro,
+   pliki generowane z tools/dom-contract.json (generatedFiles) i pliki bloga. Bez sum bajtowych stron. Sprawdza:
+   - kompletność: każdy oczekiwany plik jest, żadnego nadmiarowego; brak symlinków, hardlinków,
      plików wykonywalnych, katalogu _astro/ i inline JS;
-   - sumy SHA-256 i rozmiary plików publicznych (publicFiles) oraz stron HTML (htmlBaseline);
-   - blokadę strony głównej: dist/index.html bajtowo równy migawce tools/baseline/index.html;
-   - pełny kontrakt DOM/SEO każdej strony (pages) i formularz kontaktowy (contactForm);
+   - pliki z public/ skopiowane do dist/ bez zmian (ta sama suma SHA-256 co w repozytorium);
+   - blokadę strony głównej: dist/index.html bajtowo równy migawce tools/baseline/index.html (do kroku 4 planu);
+   - podstawy SEO każdej strony (doctype, lang="pl", <title>, meta description, adres kanoniczny, jeden H1)
+     i formularz kontaktowy (contactForm);
    - listę skryptów stron (dla nowych podstron z tools/podstrony.json, jeśli plik istnieje);
    - mapę witryny: adresy z sitemap.xml = adresy kanoniczne stron bez noindex, w obie strony;
    - limity wagi mediów (mediaBudget);
@@ -18,7 +20,7 @@
    Użycie:
      node tools/validate-dist.cjs <katalog> [--manifest-out=<ścieżka>] [--bez-blokad-bajtowych]
 
-   --bez-blokad-bajtowych  wyłącza wyłącznie migawkę strony głównej i htmlBaseline (sumy stron HTML).
+   --bez-blokad-bajtowych  wyłącza wyłącznie migawkę strony głównej.
      Tylko dla tools/test-formularz.cjs, który buduje stronę z testowym kluczem Turnstile, więc strony
      z formularzem różnią się bajtowo od wydania. Wszystkie pozostałe kontrole działają. Nie używać w CI.
 
@@ -461,41 +463,6 @@ function walkDirStrict(baseDir) {
   return { files, errors };
 }
 
-function deepEqualJson(a, b, where = 'root', diffs = []) {
-  if (a === b) return diffs;
-  if (typeof a !== typeof b || a === null || b === null) {
-    diffs.push(`${where}: oczekiwano ${JSON.stringify(b)}, jest ${JSON.stringify(a)}`);
-    return diffs;
-  }
-  if (Array.isArray(a) || Array.isArray(b)) {
-    if (!Array.isArray(a) || !Array.isArray(b)) {
-      diffs.push(`${where}: niezgodność tablicy i obiektu`);
-      return diffs;
-    }
-    if (a.length !== b.length) {
-      diffs.push(`${where}.length: oczekiwano ${b.length}, jest ${a.length}`);
-    }
-    const len = Math.min(a.length, b.length);
-    for (let i = 0; i < len; i++) {
-      deepEqualJson(a[i], b[i], `${where}[${i}]`, diffs);
-      if (diffs.length >= 25) break;
-    }
-    return diffs;
-  }
-  if (typeof a === 'object') {
-    const keys = Array.from(new Set([...Object.keys(a), ...Object.keys(b)])).sort();
-    for (const k of keys) {
-      if (!(k in a)) diffs.push(`${where}.${k}: brak pola`);
-      else if (!(k in b)) diffs.push(`${where}.${k}: nadmiarowe pole`);
-      else deepEqualJson(a[k], b[k], `${where}.${k}`, diffs);
-      if (diffs.length >= 25) break;
-    }
-    return diffs;
-  }
-  diffs.push(`${where}: oczekiwano ${JSON.stringify(b)}, jest ${JSON.stringify(a)}`);
-  return diffs;
-}
-
 function resolveLocalRef(targetDir, pageRel, refVal) {
   if (/^(https?:|mailto:|data:|tel:|#)/i.test(refVal)) return { external: true };
   const clean = refVal.split('#')[0].split('?')[0];
@@ -835,15 +802,11 @@ const jestPlikiemBloga = (rel) => PLIK_BLOGA.test(rel);
 const SKRYPTY_BLOGA = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
 const KANAL_RSS = 'wiedza/rss.xml';
 
-// Blok „Poradniki do tego tematu” na stronach usług (T-20261204-011) zależy od wpisów w kolekcji „wiedza”. Kontrakt
-// strony (htmlBaseline i pages) liczymy bez niego, żeby nowy wpis nie zmieniał sum stron usług; blok sprawdza
-// sprawdzPoradnikiUslug: do 3 odnośników, każdy do opublikowanego (bez noindex) wpisu /wiedza/<slug>.html.
+// Blok „Poradniki do tego tematu” na stronach usług (T-20261204-011) zależy od wpisów w kolekcji „wiedza”. Kontrola
+// treści (check-tresc) liczy stronę bez niego; blok sprawdza sprawdzPoradnikiUslug: do 3 odnośników, każdy do
+// opublikowanego (bez noindex) wpisu /wiedza/<slug>.html.
 const BLOK_PORADNIKOW = /<section class="section wrap" id="poradniki" data-llms-ignore>[\s\S]*?<\/section>/;
 const bezPoradnikow = (html) => html.replace(BLOK_PORADNIKOW, '');
-function sumaStrony(html) {
-  const buf = Buffer.from(bezPoradnikow(html), 'utf8');
-  return { sha256: crypto.createHash('sha256').update(buf).digest('hex'), size: buf.length };
-}
 function sprawdzPoradnikiUslug(targetDir, actualMap) {
   const errs = [];
   for (const [rel, entry] of actualMap) {
@@ -1000,17 +963,40 @@ function checkSnapshot(actualMap) {
   ];
 }
 
-// htmlBaseline: suma i rozmiar każdej strony wpisanej w to pole
-function checkHtmlBaseline(contract, actualMap) {
+// Oczekiwane pliki wyliczane z repozytorium (bez listy w kontrakcie).
+const ROOT_REPO = path.join(__dirname, '..');
+function plikiKatalogu(dir, base = '') {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory()
+    ? plikiKatalogu(path.join(dir, e.name), `${base}${e.name}/`)
+    : [`${base}${e.name}`]));
+}
+/** Strony statyczne: src/pages/<nazwa>.astro → <nazwa>.html (trasy dynamiczne [..] to blog, sprawdza sprawdzBlog). */
+function stronyZrodlowe(root = ROOT_REPO) {
+  return fs.readdirSync(path.join(root, 'src/pages')).filter((f) => f.endsWith('.astro') && !f.startsWith('[')).map((f) => f.replace(/\.astro$/, '.html')).sort();
+}
+function plikiPubliczne(root = ROOT_REPO) {
+  return plikiKatalogu(path.join(root, 'public')).sort();
+}
+
+// Podstawy SEO strony (zamiast zamrożonego kontraktu DOM): doctype, lang, tytuł, opis, adres kanoniczny, jeden H1.
+// Strona błędu (404) nie ma adresu kanonicznego ani opisu i ma noindex.
+function sprawdzSeoStrony(rel, parsed) {
   const errs = [];
-  for (const [rel, meta] of Object.entries(contract.htmlBaseline || {})) {
-    const got = actualMap.get(rel);
-    if (!got) { errs.push(`htmlBaseline: brak strony ${rel}`); continue; }
-    const suma = sumaStrony(fs.readFileSync(got.full, 'utf8'));
-    if (suma.sha256 !== meta.sha256 || suma.size !== meta.size) {
-      errs.push(`htmlBaseline: rozbieżność strony ${rel}: oczekiwano ${meta.sha256} (${meta.size} B), jest ${suma.sha256} (${suma.size} B)`);
-    }
+  if (parsed.doctype !== 'html') errs.push(`${rel}: brak <!doctype html>`);
+  if (parsed.htmlLang !== 'pl') errs.push(`${rel}: <html lang> = ${JSON.stringify(parsed.htmlLang)}, oczekiwano "pl"`);
+  if (!parsed.title || !parsed.title.trim()) errs.push(`${rel}: pusty albo brak <title>`);
+  const meta = (n) => parsed.meta.find((m) => (m.name || '').toLowerCase() === n);
+  const h1 = parsed.headings.filter((h) => h.tag === 'h1').length;
+  if (h1 !== 1) errs.push(`${rel}: oczekiwano jednego <h1>, jest ${h1}`);
+  if (rel === '404.html') {
+    if (parsed.canonical) errs.push('404.html: strona błędu nie może mieć adresu kanonicznego');
+    if (!/noindex/i.test((meta('robots') || {}).content || '')) errs.push('404.html: brak meta robots noindex');
+    return errs;
   }
+  const oczek = `https://revagy.pl/${rel === 'index.html' ? '' : rel}`;
+  if (parsed.canonical !== oczek) errs.push(`${rel}: adres kanoniczny ${JSON.stringify(parsed.canonical)}, oczekiwano ${oczek}`);
+  if (!((meta('description') || {}).content || '').trim()) errs.push(`${rel}: brak meta description`);
   return errs;
 }
 
@@ -1102,32 +1088,30 @@ function main() {
   const { files, errors, actualMap, manifestLines } = collectFiles(targetDir);
 
   const generatedFiles = contract.generatedFiles || {};
-  const expectedAll = new Set([
-    ...Object.keys(contract.publicFiles),
-    ...Object.keys(contract.pages),
-    ...Object.keys(generatedFiles),
-  ]);
+  const publiczne = plikiPubliczne();
+  const strony = stronyZrodlowe();
+  const expectedAll = new Set([...publiczne, ...strony, ...Object.keys(generatedFiles)]);
   for (const exp of expectedAll) {
     if (!actualMap.has(exp)) errors.push(`Brak wymaganego pliku: ${exp}`);
   }
+  // Lustro Markdown strony (<strona>.md) jest dozwolone dla każdej strony; wymagane wymienia generatedFiles.
+  const lustroStrony = (rel) => rel.endsWith('.html.md') && strony.includes(rel.slice(0, -3));
   for (const act of actualMap.keys()) {
-    if (!expectedAll.has(act) && !jestPlikiemBloga(act)) errors.push(`Nadmiarowy plik w katalogu: ${act}`);
+    if (!expectedAll.has(act) && !jestPlikiemBloga(act) && !lustroStrony(act)) errors.push(`Nadmiarowy plik w katalogu: ${act}`);
   }
 
-  // Sprawdź publiczne assety bajt po bajcie
-  for (const [rel, meta] of Object.entries(contract.publicFiles)) {
+  // Pliki z public/ skopiowane bez zmian (suma jak w repozytorium)
+  for (const rel of publiczne) {
     const got = actualMap.get(rel);
     if (!got) continue;
-    if (got.sha256 !== meta.sha256 || got.size !== meta.size) {
-      errors.push(`Rozbieżność pliku publicznego ${rel}: oczekiwano ${meta.sha256} (${meta.size} B), jest ${got.sha256} (${got.size} B)`);
-    }
+    const want = sha256File(path.join(ROOT_REPO, 'public', rel));
+    if (got.sha256 !== want) errors.push(`Rozbieżność pliku publicznego ${rel}: w public/ ${want}, w katalogu ${got.sha256}`);
   }
 
-  // Strony HTML: sumy z htmlBaseline i bajtowa migawka strony głównej
+  // Bajtowa migawka strony głównej (do kroku 4 planu T-20261205-008)
   if (bezBlokadBajtowych) {
-    console.log('UWAGA: --bez-blokad-bajtowych — migawka strony głównej i htmlBaseline NIE są sprawdzane.');
+    console.log('UWAGA: --bez-blokad-bajtowych — migawka strony głównej NIE jest sprawdzana.');
   } else {
-    errors.push(...checkHtmlBaseline(contract, actualMap));
     errors.push(...checkSnapshot(actualMap));
   }
   // Blok „Poradniki do tego tematu” (poza kontraktem stron, T-20261204-011)
@@ -1169,7 +1153,7 @@ function main() {
     }
   }
 
-  // Sprawdź każdą stronę HTML i pełny kontrakt DOM
+  // Sprawdź każdą stronę HTML ze źródeł: skrypty, odnośniki, JSON-LD i podstawy SEO
   // Układ strony z 9f8c86f: app.js na stronie głównej (i podstronach z tools/podstrony.json), analytics.js i clarity.js (T-022) wszędzie
   // (podstrony ścieżką względną).
   // Nowe podstrony: lista skryptów z tools/podstrony.json (ma pierwszeństwo przed tablicą poniżej).
@@ -1191,7 +1175,7 @@ function main() {
     ...podstrony.map,
   };
 
-  for (const [pageRel, expectedDom] of Object.entries(contract.pages)) {
+  for (const pageRel of strony) {
     const entry = actualMap.get(pageRel);
     if (!entry) continue;
     const html = fs.readFileSync(entry.full, 'utf8');
@@ -1200,7 +1184,6 @@ function main() {
     const parsed = extractHtmlContract(html);
     let pageScripts = expectedScripts[pageRel] || defaultPageScripts;
     const cmp = pageComparison(pageRel, html);
-    const { comparisonHtml } = cmp;
     if (cmp.hasForm) {
       if (cmp.formCount !== 1) errors.push(`${pageRel}: oczekiwano jednego formularza`);
       if (!cmp.sitekeyOk) errors.push(`${pageRel}: formularz bez klucza witryny`);
@@ -1262,11 +1245,8 @@ function main() {
       }
     }
 
-    // Porównanie pełnego kontraktu DOM (bez localRefs i JSON-LD, które porównujemy osobno)
-    const { localRefs: _a, jsonLd: _c, ...actualDom } = extractHtmlContract(comparisonHtml);
-    const { localRefs: _b, jsonLd: _d, ...baselineDom } = expectedDom;
-    const domDiffs = deepEqualJson(actualDom, baselineDom, pageRel);
-    for (const d of domDiffs) errors.push(`DOM ${d}`);
+    // Podstawy SEO (zamiast zamrożonego kontraktu DOM, plan T-20261205-008 krok 3)
+    errors.push(...sprawdzSeoStrony(pageRel, parsed));
   }
 
   // Nowe podstrony: jeden blok danych strukturalnych, jeden adres strony, FAQPage = widoczne pytania,
@@ -1280,14 +1260,6 @@ function main() {
     for (const v of plikiVideoObject(htmlPodstrony)) {
       if (v.rel === null) errors.push(`${plik}: VideoObject.${v.pole} nie jest adresem URL (${v.adres})`);
       else if (!actualMap.has(v.rel)) errors.push(`${plik}: VideoObject.${v.pole} wskazuje na nieistniejący plik ${v.rel}`);
-    }
-    // Strona spoza kontraktu (pierwszy build etapu): odwołania lokalne sprawdzamy tutaj,
-    // bo pętla po contract.pages jej jeszcze nie obejmuje (np. odnośnik w odpowiedzi FAQ, kadr filmu).
-    if (!contract.pages[plik]) {
-      for (const ref of extractHtmlContract(htmlPodstrony).localRefs) {
-        const res = resolveLocalRef(targetDir, plik, ref.val);
-        if (!res.external && !res.exists) errors.push(`${plik}: <${ref.tag} ${ref.attr}="${ref.val}"> wskazuje na nieistniejący plik (${res.relPath})`);
-      }
     }
   }
 
@@ -1317,19 +1289,14 @@ function main() {
     process.exit(1);
   }
 
-  const publicCount = Object.keys(contract.publicFiles).length;
-  const pageCount = Object.keys(contract.pages).length;
   const genCount = Object.keys(generatedFiles).length;
   const manifestSha = crypto.createHash('sha256').update(manifestLines.join('')).digest('hex');
-  const baselineCount = Object.keys(contract.htmlBaseline || {}).length;
-  const bajtowo = bezBlokadBajtowych
-    ? 'htmlBaseline i migawka POMINIĘTE (--bez-blokad-bajtowych)'
-    : `${baselineCount}/${baselineCount} stron zgodnych z htmlBaseline, index.html zgodny z migawką`;
-  console.log(`WALIDACJA OK: ${files.length} plików (${publicCount}/${publicCount} assetów zgodnych bajtowo, ${pageCount}/${pageCount} stron zgodnych z kontraktem DOM, ${bajtowo}, ${genCount} plików generowanych). Manifest SHA-256: ${manifestSha}`);
+  const bajtowo = bezBlokadBajtowych ? 'migawka głównej POMINIĘTA (--bez-blokad-bajtowych)' : 'index.html zgodny z migawką';
+  console.log(`WALIDACJA OK: ${files.length} plików (${publiczne.length} plików z public/ bez zmian, ${strony.length} stron z podstawami SEO, ${bajtowo}, ${genCount} plików generowanych). Manifest SHA-256: ${manifestSha}`);
 }
 
 if (require.main === module) {
   main();
 } else {
-  module.exports = { parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, sprawdzBlog, sumaStrony, bezPoradnikow, sprawdzPoradnikiUslug };
+  module.exports = { parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, sprawdzBlog, bezPoradnikow, sprawdzPoradnikiUslug, sprawdzSeoStrony, stronyZrodlowe };
 }

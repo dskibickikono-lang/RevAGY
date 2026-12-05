@@ -52,13 +52,13 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 | `public/favicon.ico`, `public/robots.txt`, `public/sitemap.xml`, `public/site.webmanifest` | pliki główne kopiowane bezpośrednio do `dist/` |
 | `public/BingSiteAuth.xml`, `public/<klucz>.txt` | weryfikacja Bing Webmaster Tools i publiczny klucz IndexNow |
 | `tools/indexnow-ping.cjs` | ręczne zgłoszenie adresów z `public/sitemap.xml` do IndexNow po wydaniu (nie jest częścią CI) |
-| `tools/dom-contract.json`, `tools/validate-dist.cjs` | kontrakt DOM/SEO oraz walidator kompletności, sum SHA-256, braku inline JS/`/_astro/`, danych strukturalnych JSON-LD i plików `llms*.txt` |
+| `tools/dom-contract.json`, `tools/validate-dist.cjs` | reguły plików generowanych, danych strukturalnych i formularza oraz walidator kompletności (oczekiwane pliki liczone z `public/` i `src/pages/`), podstaw SEO każdej strony, braku inline JS/`/_astro/`, JSON-LD i plików `llms*.txt` |
 | `tools/smoke-test.cjs` | rozszerzony test dymny w Chromium (Playwright) z wbudowanym serwerem TLS (`--serve=dist`) i atrapą Matomo |
 | `tools/test-formularz.cjs` | test formularza kontaktowego (osobny build z kluczem testowym Turnstile, atrapa `forms-gateway` i Matomo) |
 | `tools/test-wydanie.cjs` | izolowane testy skryptu publikacji i rollbacku `deploy/wydanie.sh` |
 | `tools/podstrony.json`, `tools/rejestr-twierdzen.json` | lista podstron objętych kontrolami oraz rejestr liczb i twierdzeń: każda liczba na podstronie musi mieć tu wiersz ze źródłem |
-| `tools/baseline/`, `tools/etapy/`, `tools/compare-home.cjs` | migawka strony głównej, lista zamierzonych zmian etapu i porównanie, które odrzuca każdą zmianę strony głównej spoza listy |
-| `tools/check-all.cjs`, `tools/check-tresc.cjs`, `tools/check-podstrony-css.cjs`, `tools/update-contract.cjs` | komplet kontroli katalogu wynikowego, kontrola treści podstron, kontrola stylów podstron i odtworzenie kontraktu z builda CI |
+| `tools/baseline/`, `tools/etapy/geometria-glownej.json`, `tools/compare-home.cjs` | migawka strony głównej, wyjątki pomiaru geometrii i tabela zmian strony głównej w podsumowaniu PR (informacyjna, D-068) |
+| `tools/check-all.cjs`, `tools/check-tresc.cjs`, `tools/check-podstrony-css.cjs`, `tools/update-contract.cjs` | komplet kontroli katalogu wynikowego, kontrola treści podstron, kontrola stylów podstron, suma formularza i migawka strony głównej z builda |
 | `tools/scenes/`, `tools/render-videos.cjs`, `tools/render-kadr.cjs`, `tools/render-images.cjs` | źródła i generatory filmów, kadrów podstron, `og.jpg` i ikon do `public/`; kadry i filmy renderuje w GitHub Actions `.github/workflows/render-media.yml` |
 | `deploy/` | runbook operacyjny (`PROMPT-AGENT-VPS.md`), szablony nginx (wariant A + `/api/kontakt`), Matomo, GoAccess, logrotate i atomowy skrypt wydania `wydanie.sh` |
 | `kono-state/` | rejestr decyzji i karty zadań |
@@ -68,13 +68,13 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 ```bash
 npm ci
 npm run build
-npm run check:dist                           # waliduje dist/ (SHA-256 assetów i stron, kontrakt DOM każdej strony, JSON-LD, llms*.txt) i uruchamia narzędzia ochrony motywu
+npm run check:dist                           # waliduje dist/ (komplet plików, podstawy SEO każdej strony, JSON-LD, llms*.txt, treść) i raport zmian strony głównej
 npm run test:smoke -- --serve=dist           # pełny test dymny na lokalnym TLS z atrapą Matomo (strona główna + podstrony z tools/podstrony.json)
 npm run test:form                            # test formularza kontaktowego (Turnstile + forms-gateway + CSP + Matomo)
 npm run test:deploy                          # izolowane testy deploy/wydanie.sh (POSIX sh/dash, flock, staging, rollback)
 ```
 
-`npm run test:tools` uruchamia testy narzędzi (`tools/tests/`). `check:dist` woła `tools/check-all.cjs`, który uruchamia po kolei walidator, `compare-home.cjs`, `check-podstrony-css.cjs`, `check-tresc.cjs` i `compare-film.cjs`; zbudowany `index.html` musi być bajtowo równy migawce `tools/baseline/index.html`, a zamierzoną zmianę strony zapisuje się w kontrakcie i migawce poleceniem `node tools/update-contract.cjs <dist> --snapshot`.
+`npm run test:tools` uruchamia testy narzędzi (`tools/tests/`). `check:dist` woła `tools/check-all.cjs`, który uruchamia po kolei walidator, `compare-home.cjs`, `check-podstrony-css.cjs`, i `check-tresc.cjs`; zbudowany `index.html` musi być bajtowo równy migawce `tools/baseline/index.html` (zamierzoną zmianę zapisuje `node tools/update-contract.cjs <dist> --snapshot`). Sum stron i plików publicznych nie ma: nowa podstrona albo zmiana stylu nie wymaga aktualizacji kontraktu.
 
 Zmiana strony głównej (D-068):
 1. Build z `PUBLIC_TURNSTILE_SITEKEY` (klucz z `data-sitekey` migawki), potem `node tools/update-contract.cjs dist --snapshot`.

@@ -102,7 +102,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     execFileSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', dist], {
       cwd: root, env: { ...process.env, PUBLIC_TURNSTILE_SITEKEY: '1x00000000000000000000AA' }, stdio: 'pipe',
     });
-    // Testowy klucz Turnstile zmienia bajty stron z formularzem: wyłączamy wyłącznie migawkę i htmlBaseline.
+    // Testowy klucz Turnstile zmienia bajty stron z formularzem: wyłączamy wyłącznie migawkę strony głównej.
     execFileSync(process.execPath, ['tools/validate-dist.cjs', dist, '--bez-blokad-bajtowych'], { cwd: root, stdio: 'pipe' });
     ok('osobny build z formularzem i pełny kontrakt wydania');
     harness = await startLocalHarness(dist);
