@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-010-integracja-1796484156
 base: main (1c8415b)
-pr: (uzupełniane po otwarciu)
-sha: (uzupełniane po commicie)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/146
+sha: c3427e2
 ---
 
 # T-20261205-002 — podpięcie stylów i komponentów bloga
