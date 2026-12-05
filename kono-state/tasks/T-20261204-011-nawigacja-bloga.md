@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-011-nawigacja-1796488957
 base: main (724f402, po PR 152 i 150)
-pr: (uzupełnić)
-sha: (uzupełnić)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/153
+sha: a3a2149
 ---
 
 # T-20261204-011 — blog w nawigacji
