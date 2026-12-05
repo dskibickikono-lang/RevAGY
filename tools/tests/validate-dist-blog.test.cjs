@@ -18,7 +18,7 @@ const trescSkryptu = (n) => `// ${n}\n`;
 const wersja = (n) => crypto.createHash('sha256').update(trescSkryptu(n)).digest('hex').slice(0, 8);
 const SKRYPTY = NAZWY_SKRYPTOW.map((n) => `<script src="/assets/js/${n}.js?v=${wersja(n)}" defer></script>`).join('\n');
 
-function strona({ tytul, adres, noindex = false, rss = true, lustro = true }) {
+function strona({ tytul, adres, noindex = false, rss = true, lustro = true, obraz = 'https://revagy.pl/assets/img/og.jpg' }) {
   const plik = new URL(adres).pathname;
   return `<!doctype html>
 <html lang="pl">
@@ -26,6 +26,7 @@ function strona({ tytul, adres, noindex = false, rss = true, lustro = true }) {
 <meta charset="utf-8">
 <title>${tytul}</title>
 <link rel="canonical" href="${adres}">
+<meta property="og:image" content="${obraz}">
 ${noindex ? '<meta name="robots" content="noindex">' : ''}
 ${rss ? '<link rel="alternate" type="application/rss+xml" href="/wiedza/rss.xml" title="RSS">' : ''}
 ${lustro ? `<link rel="alternate" type="text/markdown" href="${plik}.md" title="Markdown">` : ''}
@@ -60,6 +61,8 @@ ${adresy.map((a) => `    <item><title>Wpis</title><link>${a}</link></item>`).joi
 </rss>
 `;
 
+const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]);
+const OBRAZ = 'https://revagy.pl/assets/img/wiedza/pierwszy-wpis.jpg';
 const LISTING = 'https://revagy.pl/wiedza.html';
 const WPIS = 'https://revagy.pl/wiedza/pierwszy-wpis.html';
 const HUB = 'https://revagy.pl/wiedza/finanse.html';
@@ -68,7 +71,8 @@ function katalog(zmien = () => {}) {
   const pliki = {
     'wiedza.html': strona({ tytul: 'Wiedza | REVAGY', adres: LISTING }),
     'wiedza.html.md': lustroMd('Wiedza | REVAGY', LISTING),
-    'wiedza/pierwszy-wpis.html': strona({ tytul: 'Pierwszy wpis | REVAGY', adres: WPIS }),
+    'wiedza/pierwszy-wpis.html': strona({ tytul: 'Pierwszy wpis | REVAGY', adres: WPIS, obraz: OBRAZ }),
+    'assets/img/wiedza/pierwszy-wpis.jpg': JPEG,
     'wiedza/pierwszy-wpis.html.md': lustroMd('Pierwszy wpis | REVAGY', WPIS),
     'wiedza/finanse.html': strona({ tytul: 'Finanse | REVAGY', adres: HUB, noindex: true, lustro: false }),
     'wiedza/rss.xml': rss([WPIS]),
@@ -95,10 +99,10 @@ function bledy(zmien) {
 }
 
 test('wzorzec plików bloga: strony, lustra i kanał; nic poza /wiedza/', () => {
-  for (const rel of ['wiedza.html', 'wiedza.html.md', 'wiedza/finanse.html', 'wiedza/jak-powstaja-materialy.html.md', 'wiedza/rss.xml']) {
+  for (const rel of ['wiedza.html', 'wiedza.html.md', 'wiedza/finanse.html', 'wiedza/jak-powstaja-materialy.html.md', 'wiedza/rss.xml', 'assets/img/wiedza/pierwszy-wpis.jpg']) {
     assert.ok(jestPlikiemBloga(rel), rel);
   }
-  for (const rel of ['wiedza.xml', 'wiedza/rss2.xml', 'wiedza/a/b.html', 'wiedza/Duze.html', 'wiedza/x.js', 'kontakt.html', 'wiedzax.html']) {
+  for (const rel of ['wiedza.xml', 'wiedza/rss2.xml', 'wiedza/a/b.html', 'wiedza/Duze.html', 'wiedza/x.js', 'kontakt.html', 'wiedzax.html', 'assets/img/wiedza/a.png', 'assets/img/wiedza/x/a.jpg']) {
     assert.ok(!jestPlikiemBloga(rel), rel);
   }
 });
@@ -145,4 +149,14 @@ test('skrypty i odnośniki lokalne stron bloga', () => {
   });
   assert.ok(b.some((x) => /wiedza\.html: nieprawidłowe skrypty/.test(x)), b.join('\n'));
   assert.ok(b.some((x) => /wiedza\.html: <a href="\/brak\.html"> wskazuje na nieistniejący plik/.test(x)), b.join('\n'));
+});
+
+test('obraz udostępnienia: JPEG, tylko dla wpisu z mapy, wskazany w og:image', () => {
+  const b1 = bledy((p) => { p['assets/img/wiedza/finanse.jpg'] = Buffer.from('nie jpeg'); });
+  assert.ok(b1.some((x) => /finanse\.jpg: plik nie jest JPEG/.test(x)), b1.join('\n'));
+  assert.ok(b1.some((x) => /finanse\.jpg: obraz wpisu z noindex/.test(x)), b1.join('\n'));
+  const b2 = bledy((p) => { p['wiedza/pierwszy-wpis.html'] = strona({ tytul: 'Pierwszy wpis | REVAGY', adres: WPIS }); });
+  assert.ok(b2.some((x) => /og:image nie wskazuje obrazu wpisu/.test(x)), b2.join('\n'));
+  const b3 = bledy((p) => { p['assets/img/wiedza/nie-ma-wpisu.jpg'] = JPEG; });
+  assert.ok(b3.some((x) => /obraz wpisu, którego nie ma w katalogu/.test(x)), b3.join('\n'));
 });

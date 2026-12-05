@@ -85,7 +85,8 @@ test('build ze szkicami: graf każdej strony bloga spójny, ItemList = karty, ab
     assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`.slice(-3000));
     const { KLASTRY } = await imp('src/lib/wiedza/klastry.mjs');
     const huby = new Set(KLASTRY.map((k) => `wiedza/${k.slug}.html`));
-    const pliki = ['wiedza.html', ...fs.readdirSync(path.join(out, 'wiedza')).map((f) => `wiedza/${f}`)];
+    // Tylko strony HTML (po pierwszym opublikowanym wpisie w katalogu są też lustra .md i rss.xml).
+    const pliki = ['wiedza.html', ...fs.readdirSync(path.join(out, 'wiedza')).filter((f) => f.endsWith('.html')).map((f) => `wiedza/${f}`)];
     let wpisow = 0;
     for (const plik of pliki) {
       const html = fs.readFileSync(path.join(out, plik), 'utf8');
@@ -96,6 +97,8 @@ test('build ze szkicami: graf każdej strony bloga spójny, ItemList = karty, ab
       const odwolania = JSON.stringify(g).match(/"@id":"[^"]+"/g).map((x) => x.slice(7, -1)).filter((id) => id.startsWith(`${adres}#`));
       for (const id of odwolania) assert.ok(ids.has(id), `${plik}: odwołanie do brakującego węzła ${id}`);
       const karty = [...html.matchAll(/<article class="card card-mist wpis-karta">[\s\S]*?<h3 class="h4"><a href="([^"]+)">([^<]+)<\/a>/g)];
+      const jestWpisem = plik !== 'wiedza.html' && !huby.has(plik) && plik !== 'wiedza/jak-powstaja-materialy.html';
+      if (!jestWpisem) assert.match(html, /<meta property="og:type" content="website">/, `${plik}: og:type website poza wpisem`);
       if (plik === 'wiedza/jak-powstaja-materialy.html') {
         assert.ok(wezel(g, 'AboutPage'), `${plik}: AboutPage`);
       } else if (plik === 'wiedza.html' || huby.has(plik)) {
@@ -116,6 +119,14 @@ test('build ze szkicami: graf każdej strony bloga spójny, ItemList = karty, ab
           assert.match(fs.readFileSync(path.join(DIST, usluga), 'utf8'), new RegExp(`"@type":"Service","@id":"${bp.about['@id']}"`), `${plik}: brak Service na ${usluga}`);
         }
         assert.equal(Boolean(wezel(g, 'FAQPage')), /class="faq"/.test(html), `${plik}: FAQPage tylko przy widocznych pytaniach`);
+        // Karta 008: meta artykułu; ten sam obraz w og:image, twitter:image i BlogPosting.image (szkic: og.jpg).
+        const meta = (atr, nazwa) => (html.match(new RegExp(`<meta ${atr}="${nazwa}" content="([^"]*)">`)) || [])[1];
+        assert.equal(meta('property', 'og:type'), 'article', `${plik}: og:type`);
+        assert.equal(meta('property', 'article:published_time'), bp.datePublished);
+        assert.equal(meta('property', 'article:modified_time'), bp.dateModified);
+        assert.equal(meta('property', 'article:section'), bp.articleSection);
+        assert.equal(meta('property', 'og:image'), bp.image, `${plik}: og:image ≠ BlogPosting.image`);
+        assert.equal(meta('name', 'twitter:image'), bp.image, `${plik}: twitter:image ≠ BlogPosting.image`);
       }
     }
     assert.ok(wpisow >= 1, 'brak wpisu w podglądzie');

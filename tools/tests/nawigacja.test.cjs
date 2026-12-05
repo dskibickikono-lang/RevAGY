@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { NAWIGACJA_D064, sprawdzNawigacjeSsr, sprawdzOkruszkiSsr, maOkruszki, sciezkaStrony } = require('../lib/smoke.cjs');
+const { jestPlikiemBloga } = require('../validate-dist.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DIST = path.join(ROOT, 'dist');
@@ -128,6 +129,9 @@ const stronyDist = (kat, pref = '') => fs.readdirSync(kat, { withFileTypes: true
   ? stronyDist(path.join(kat, e.name), `${pref}${e.name}/`)
   : e.name.endsWith('.html') ? [`${pref}${e.name}`] : []));
 const strony = fs.existsSync(DIST) ? stronyDist(DIST).sort() : [];
+// Strony bloga /wiedza/ powstają z kolekcji wpisów (od pierwszego opublikowanego wpisu), więc nie ma ich w
+// tools/podstrony.json; dopuszczamy je tym samym wzorcem co walidator wydania i sprawdzamy nawigację jak każdą stronę.
+const stronyBloga = strony.filter(jestPlikiemBloga);
 const zbudowane = strony.includes('index.html');
 
 test('lista oczekiwanych stron z tools/podstrony.json: bez duplikatów, bez stron bazowych', () => {
@@ -136,7 +140,7 @@ test('lista oczekiwanych stron z tools/podstrony.json: bez duplikatów, bez stro
 });
 
 test('dist: strony bazowe + tools/podstrony.json (i 404.html pod zagnieżdżonym adresem) — nawigacja SSR bez martwych odnośników', { skip: !zbudowane && 'brak builda' }, () => {
-  assert.deepEqual(strony, OCZEKIWANE);
+  assert.deepEqual(strony.filter((p) => !jestPlikiemBloga(p)), OCZEKIWANE);
   const glowna = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   const idsGlownej = [...glowna.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   const istnieje = (p) => { const rel = p === '/' ? 'index.html' : decodeURIComponent(p.slice(1)); const f = path.join(DIST, rel); return fs.existsSync(f) && fs.statSync(f).isFile(); };
@@ -150,7 +154,7 @@ test('dist: strony bazowe + tools/podstrony.json (i 404.html pod zagnieżdżonym
   problemy.push(...sprawdzNawigacjeSsr(html404, { plik: '404.html', adres: '/nie-ma/takiej/strony', idsGlownej, istnieje }).map((p) => `404 pod /nie-ma/takiej/strony: ${p}`));
   assert.deepEqual(problemy, []);
   // Okruszki na wszystkich stronach poza główną i 404.
-  assert.equal(strony.filter(maOkruszki).length, OCZEKIWANE.length - 2);
+  assert.equal(strony.filter(maOkruszki).length, OCZEKIWANE.length - 2 + stronyBloga.length);
 });
 
 test('dist: nagłówek i stopka z jednego komponentu (identyczne na wszystkich stronach poza stanem aktywnym)', { skip: !zbudowane && 'brak builda' }, () => {

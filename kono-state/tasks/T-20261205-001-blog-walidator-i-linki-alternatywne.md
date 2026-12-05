@@ -3,7 +3,7 @@ id: T-20261205-001
 title: Blog /wiedza/ — walidator wydania i odnośniki RSS/Markdown (zgłoszenia z PR #140, karta 007)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (2a29f13)
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-007-integracja-1796482434

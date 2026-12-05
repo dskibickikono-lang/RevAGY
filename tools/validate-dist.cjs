@@ -827,7 +827,10 @@ function adresyWzgledne(html) {
 // Blog /wiedza/ (T-20261204-007, zgłoszenie z PR #140): listing, huby, wpisy, strona o redakcji, ich lustra .md
 // i kanał RSS powstają z kolekcji wpisów, więc nie ma ich w kontrakcie. Dopuszczamy je wzorcem i sprawdzamy
 // regułami poniżej (sprawdzBlog), żeby pierwszy opublikowany wpis nie wymagał przepisania dom-contract.json.
-const PLIK_BLOGA = /^(?:wiedza\.html|wiedza\/[a-z0-9]+(?:-[a-z0-9]+)*\.html)(?:\.md)?$|^wiedza\/rss\.xml$/;
+// Obrazy udostępnienia wpisów (T-20261204-008): assets/img/wiedza/<slug>.jpg z tools/render-images.cjs --wiedza.
+const PLIK_BLOGA = /^(?:wiedza\.html|wiedza\/[a-z0-9]+(?:-[a-z0-9]+)*\.html)(?:\.md)?$|^wiedza\/rss\.xml$|^assets\/img\/wiedza\/[a-z0-9]+(?:-[a-z0-9]+)*\.jpg$/;
+const OBRAZ_WPISU = /^assets\/img\/wiedza\/([a-z0-9-]+)\.jpg$/;
+const MAKS_OBRAZ_WPISU = 150000;
 const jestPlikiemBloga = (rel) => PLIK_BLOGA.test(rel);
 const SKRYPTY_BLOGA = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
 const KANAL_RSS = 'wiedza/rss.xml';
@@ -878,6 +881,21 @@ function sprawdzBlog(targetDir, actualMap) {
     if (!txt.startsWith('# ')) errs.push(`${rel}: nie zaczyna się od "# "`);
     for (const b of sprawdzMarkdown(txt, { istnieje: (r) => actualMap.has(r) })) errs.push(`${rel}: ${b}`);
     errs.push(...sprawdzLustro(rel, txt, targetDir));
+  }
+  // Obraz udostępnienia: JPEG do 150 kB, tylko dla wpisu bez noindex, wskazany w og:image tego wpisu.
+  for (const [rel, entry] of actualMap) {
+    const m = OBRAZ_WPISU.exec(rel);
+    if (!m) continue;
+    const wpis = `wiedza/${m[1]}.html`;
+    const buf = fs.readFileSync(entry.full);
+    if (!(buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff)) errs.push(`${rel}: plik nie jest JPEG`);
+    if (entry.size > MAKS_OBRAZ_WPISU) errs.push(`${rel}: za duży (${entry.size} B > ${MAKS_OBRAZ_WPISU} B)`);
+    const strona = actualMap.get(wpis);
+    if (!strona) { errs.push(`${rel}: obraz wpisu, którego nie ma w katalogu (${wpis})`); continue; }
+    const parsed = extractHtmlContract(fs.readFileSync(strona.full, 'utf8'));
+    if (!indeksowane.has(parsed.canonical)) errs.push(`${rel}: obraz wpisu z noindex (obrazy tylko dla opublikowanych wpisów)`);
+    const og = parsed.meta.find((x) => x.property === 'og:image');
+    if (!og || og.content !== `https://revagy.pl/${rel}`) errs.push(`${wpis}: og:image nie wskazuje obrazu wpisu https://revagy.pl/${rel}`);
   }
   if (jestKanal) {
     const buf = fs.readFileSync(actualMap.get(KANAL_RSS).full);
