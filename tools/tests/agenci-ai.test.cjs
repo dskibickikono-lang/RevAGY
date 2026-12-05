@@ -63,7 +63,7 @@ test('agenci-ai: oświadczenie D-063, ujawnienie, bez wyników integracji i licz
   assert.match(main, /Liczb z tego wdrożenia nie publikujemy/);
   assert.doesNotMatch(main, /region(?:ie)? UE|Unii Europejskiej|zerow\w* retencj/i, 'niepotwierdzone gwarancje (D-063)');
   for (const id of ['moduly', 'systemy', 'film', 'granice', 'dane', 'wdrozenie', 'kroki', 'pytania', 'wezwanie']) assert.match(main, new RegExp(`id="${id}"`), `sekcja #${id}`);
-  for (const href of ['sprzedaz.html#wdrozenie', 'sprzedaz.html#wdrozenie-lead-engine', 'porownanie-rozwiazan.html', 'integracja-systemow.html', 'dane-i-bezpieczenstwo.html', 'jak-wybrac-pierwszy-proces.html', 'dla-firm.html', 'ile-kosztuje-audyt-automatyzacji.html', 'kontakt.html']) {
+  for (const href of ['sprzedaz.html#wdrozenie', 'sprzedaz.html#wdrozenie-lead-engine', 'wiedza/porownanie-rozwiazan.html', 'integracja-systemow.html', 'dane-i-bezpieczenstwo.html', 'wiedza/jak-wybrac-pierwszy-proces.html', 'dla-firm.html', 'wiedza/ile-kosztuje-audyt-automatyzacji.html', 'kontakt.html']) {
     assert.ok(main.includes(`href="/${href}"`), `brak odnośnika do /${href}`);
   }
 });

@@ -33,7 +33,12 @@ const wiedza = defineCollection({
     teza: z.object({ liczba: tekst(1, 24), opis: tekst(1, 140) }).strict(),
     wSkrocie: z.array(z.object({ etykieta: tekst(1, 40), tresc: tekst(1, 240) }).strict()).min(1).max(6).optional(),
     // Tylko realne pytania; z nich FAQ na stronie i w danych strukturalnych.
-    pytania: z.array(z.object({ pytanie: tekst(1, 200), odpowiedz: tekst(1, 1200) }).strict()).min(1).optional(),
+    // odnosnik: opcjonalny link pod odpowiedzią (jak na podstronach, komponent Pytania); nie trafia do FAQPage.
+    pytania: z.array(z.object({
+      pytanie: tekst(1, 200),
+      odpowiedz: tekst(1, 1200),
+      odnosnik: z.object({ href: z.string().regex(/^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*[a-z0-9]+(?:-[a-z0-9]+)*\.html$/), tekst: tekst(1, 80) }).strict().optional(),
+    }).strict()).min(1).optional(),
     // Temat prawny (KSeF, RODO, AI Act): źródło urzędowe i data stanu prawnego.
     temaPrawny: z.boolean().default(false),
     zrodla: z.array(z.object({ nazwa: tekst(1, 160), adres: z.url({ protocol: /^https$/ }), stan: z.string().regex(DATA) }).strict()).min(1).optional(),

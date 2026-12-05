@@ -26,16 +26,6 @@
       "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
     },
     {
-      "plik": "porownanie-rozwiazan.html",
-      "film": null,
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
-      "plik": "jak-wybrac-pierwszy-proces.html",
-      "film": null,
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
       "plik": "finanse.html",
       "film": "finanse",
       "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
@@ -53,16 +43,6 @@
     {
       "plik": "sprzedaz.html",
       "film": "sprzedaz",
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
-      "plik": "koszt-recznego-przepisywania-danych.html",
-      "film": null,
-      "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
-    },
-    {
-      "plik": "ile-kosztuje-audyt-automatyzacji.html",
-      "film": null,
       "skrypty": ["/assets/js/nav.js", "/assets/js/app.js", "/assets/js/wejscie.js", "/assets/js/analytics.js", "/assets/js/clarity.js"]
     }
   ]

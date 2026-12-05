@@ -124,7 +124,7 @@ const NAWIGACJA_D064 = {
   grupy: [
     { etykieta: 'Rozwiązania', linki: [['Automatyzacja procesów', '/dla-firm.html'], ['Agenci AI', '/agenci-ai.html'], ['Integracja systemów', '/integracja-systemow.html'], ['Dane i bezpieczeństwo', '/dane-i-bezpieczenstwo.html']] },
     { etykieta: 'Dla działów', linki: [['Sprzedaż', '/sprzedaz.html'], ['Finanse', '/finanse.html'], ['Kadry i płace', '/kadry-i-place.html'], ['Produkcja i logistyka', '/produkcja-i-logistyka.html']] },
-    { etykieta: 'Wiedza', linki: [['Jak wybrać pierwszy proces', '/jak-wybrac-pierwszy-proces.html'], ['Porównanie rozwiązań', '/porownanie-rozwiazan.html'], ['Ile kosztuje audyt automatyzacji', '/ile-kosztuje-audyt-automatyzacji.html'], ['Ile kosztuje ręczne przepisywanie danych', '/koszt-recznego-przepisywania-danych.html']] },
+    { etykieta: 'Wiedza', linki: [['Jak wybrać pierwszy proces', '/wiedza/jak-wybrac-pierwszy-proces.html'], ['Porównanie rozwiązań', '/wiedza/porownanie-rozwiazan.html'], ['Ile kosztuje audyt automatyzacji', '/wiedza/ile-kosztuje-audyt-automatyzacji.html'], ['Ile kosztuje ręczne przepisywanie danych', '/wiedza/koszt-recznego-przepisywania-danych.html']] },
   ],
   bezposredni: ['Przykłady wdrożeń', '/wdrozenia.html'],
   cta: [['Policz oszczędność czasu', '/#kalkulator'], ['Umów konsultację', '/kontakt.html']],
