@@ -99,6 +99,15 @@ ma "style: pamięć podręczna 1 dzień" "$(naglowki revagy.pl /assets/css/style
 H="$(naglowki revagy.pl /oferta.html)"
 ma "stary adres /oferta.html → /dla-firm.html" "$H" "^location: /dla-firm.html"
 ma "przekierowanie: HSTS" "$H" "^strict-transport-security"
+# Blog /wiedza/ (karta T-20261204-012): 4 poradniki, stary /porownanie.html bez łańcucha, adresy katalogu na listing.
+for P in jak-wybrac-pierwszy-proces porownanie-rozwiazan ile-kosztuje-audyt-automatyzacji koszt-recznego-przepisywania-danych; do
+    oczekuj "poradnik /$P.html: 301" 301 "$(kod revagy.pl GET "/$P.html")"
+    ma "poradnik /$P.html → /wiedza/$P.html" "$(naglowki revagy.pl "/$P.html")" "^location: /wiedza/$P.html"
+done
+ma "stary adres /porownanie.html → /wiedza/porownanie-rozwiazan.html" "$(naglowki revagy.pl /porownanie.html)" "^location: /wiedza/porownanie-rozwiazan.html"
+for U in /wiedza /wiedza/; do
+    ma "katalog $U → /wiedza.html" "$(naglowki revagy.pl "$U")" "^location: /wiedza.html"
+done
 H="$(naglowki www.revagy.pl /x?a=1)"
 ma "www → domena główna" "$H" "^location: https://revagy.pl/x?a=1"
 ma "www: HSTS" "$H" "^strict-transport-security"

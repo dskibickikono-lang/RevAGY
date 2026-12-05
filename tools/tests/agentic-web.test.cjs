@@ -32,7 +32,10 @@ const POTWIERDZONE = REJESTR.twierdzenia.filter((t) => t.status === 'potwierdzon
 const POTWIERDZONE_WSZEDZIE = POTWIERDZONE.map((t) => ({ ...t, strony: ['*'] }));
 
 const norm = (s) => spacje(String(s)).replace(/\s+/g, ' ').trim();
-const zrodloStrony = (plik) => norm(czytaj(`src/pages/${plik.replace(/\.html$/, '')}.astro`));
+// Wpis bloga (wiedza/<slug>.html) ma źródło w src/content/wiedza/<slug>.md (karta T-20261204-012), podstrona w src/pages.
+const zrodloStrony = (plik) => norm(czytaj(plik.startsWith('wiedza/')
+  ? `src/content/${plik.replace(/\.html$/, '')}.md`
+  : `src/pages/${plik.replace(/\.html$/, '')}.astro`));
 
 const ZMODYFIKOWANO = '2026-11-22';
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
@@ -527,7 +530,7 @@ test('agentic-web: brak nazw własnych systemów (D-033) i zakazanych fraz w ca�
 test('agentic-web: każda liczba w faktach i ofercie ma pokrycie w rejestrze twierdzeń albo w źródłach prawdy', async () => {
   const { pliki } = await zestaw();
   const zrodla = [
-    'src/config/marka.mjs', 'src/data/dowody.mjs', 'src/data/oferta.mjs', 'src/data/bezpieczenstwo.mjs', 'src/data/poradniki.mjs',
+    'src/config/marka.mjs', 'src/data/dowody.mjs', 'src/data/oferta.mjs', 'src/data/bezpieczenstwo.mjs',
     'src/pages/index.astro', 'public/assets/js/app.js',
   ].map(czytaj).join('\n');
   const zeZrodel = new Set([...spacje(zrodla).matchAll(LICZBA_RE)].map((x) => naLiczbe(x[0])));
@@ -561,6 +564,7 @@ function fikstura(m) {
     const p = PODSTRONY.find((x) => x.plik === plik);
     const tresc = teksty.map((t) => `<p>${t.replace(/&/g, '&amp;')}</p>`).join('\n');
     const html = p ? htmlPodstrony(p, { tresc }) : `<!doctype html><html lang="pl"><head><title>t</title></head><body><main>${tresc}</main></body></html>\n`;
+    fs.mkdirSync(path.dirname(path.join(dir, plik)), { recursive: true });
     fs.writeFileSync(path.join(dir, plik), html);
   }
   return dir;
@@ -591,14 +595,14 @@ test('agentic-web: integracja zatrzymuje build, gdy cytowanego zdania nie ma ju�
   const m = await wczytaj();
   const dir = fikstura(m);
   try {
-    const cytat = m.wymaganeCytaty().find((c) => c.plik === 'jak-wybrac-pierwszy-proces.html');
+    const cytat = m.wymaganeCytaty().find((c) => c.plik === 'wiedza/jak-wybrac-pierwszy-proces.html');
     const p = path.join(dir, cytat.plik);
     fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(cytat.tekst.replace(/&/g, '&amp;'), 'Inne zdanie.'));
     assert.deepEqual(m.sprawdzCytaty(dir, [cytat]).length, 1);
     const integracja = m.default({ podstrony: PODSTRONY.map((x) => x.plik) });
     await assert.rejects(
       async () => integracja.hooks['astro:build:done']({ dir: pathToFileURL(`${dir}/`), logger: { info() {} } }),
-      /jak-wybrac-pierwszy-proces\.html/,
+      /wiedza\/jak-wybrac-pierwszy-proces\.html/,
     );
     assert.equal(fs.existsSync(path.join(dir, 'api-static', 'facts.json')), false);
   } finally {

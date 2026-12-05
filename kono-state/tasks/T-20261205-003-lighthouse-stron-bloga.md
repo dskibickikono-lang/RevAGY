@@ -3,13 +3,13 @@ id: T-20261205-003
 title: Blog /wiedza/ — Lighthouse dla listingu, hubów i każdego wpisu w CI
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-lighthouse-1796487411
 base: main (079b4ef)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/147
-sha: ea69171
+sha: ea69171 (merge c0b5dfc)
 ---
 
 # T-20261205-003 — Lighthouse stron bloga
