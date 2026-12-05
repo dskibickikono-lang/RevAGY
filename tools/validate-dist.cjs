@@ -1016,25 +1016,18 @@ function checkMediaBudget(contract, actualMap) {
   return errs;
 }
 
-// tools/podstrony.json (opcjonalny): { "strony": [ { "plik": "…html", "film": "…" | null, "skrypty": ["…"] } ] }
-// Bez "skrypty" strona dostaje listę domyślną (analytics.js).
-function readPodstronyScripts() {
-  if (!fs.existsSync(PODSTRONY_PATH)) return { map: {}, pliki: [], errors: [] };
-  try {
-    const data = JSON.parse(fs.readFileSync(PODSTRONY_PATH, 'utf8'));
-    const map = {};
-    const pliki = [];
-    for (const s of data.strony || []) {
-      if (!s || typeof s.plik !== 'string' || (s.skrypty !== undefined && !Array.isArray(s.skrypty))) {
-        return { map: {}, pliki: [], errors: ['tools/podstrony.json: każda strona musi mieć pole "plik", a "skrypty" (jeśli jest) musi być tablicą'] };
-      }
-      pliki.push(s.plik);
-      if (s.skrypty) map[s.plik] = s.skrypty;
-    }
-    return { map, pliki, errors: [] };
-  } catch (e) {
-    return { map: {}, pliki: [], errors: [`tools/podstrony.json: niepoprawny JSON (${e.message})`] };
-  }
+// tools/podstrony.json: { "strony": [ { "plik": "…html", "film": "…" | null } ] }; skrypty domyślne z tools/lib/dane.cjs.
+// Strona z układem PodstronaLayout bez wiersza na liście to błąd: inaczej ominęłaby kontrole podstron, ofertę i mapę strony.
+function readPodstronyScripts(plik = PODSTRONY_PATH, root = ROOT_REPO) {
+  const { wczytajPodstrony, podstronyWZrodlach } = require('./lib/dane.cjs');
+  let lista;
+  try { lista = wczytajPodstrony(plik); } catch (e) { return { map: {}, pliki: [], errors: [e.message] }; }
+  const map = {};
+  for (const s of lista) map[s.plik] = s.skrypty;
+  const pliki = lista.map((s) => s.plik);
+  const errors = podstronyWZrodlach(root).filter((f) => !pliki.includes(f))
+    .map((f) => `${f}: strona używa układu PodstronaLayout, a nie ma wiersza w tools/podstrony.json. Dopisz { "plik": "${f}", "film": "<nazwa z src/config/filmy.mjs>" } (strona bez filmu: "film": null)`);
+  return { map, pliki, errors };
 }
 
 function main() {
@@ -1265,5 +1258,5 @@ function main() {
 if (require.main === module) {
   main();
 } else {
-  module.exports = { parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, sprawdzBlog, bezPoradnikow, sprawdzPoradnikiUslug, sprawdzSeoStrony, stronyZrodlowe };
+  module.exports = { readPodstronyScripts, parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, sprawdzBlog, bezPoradnikow, sprawdzPoradnikiUslug, sprawdzSeoStrony, stronyZrodlowe };
 }

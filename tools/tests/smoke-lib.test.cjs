@@ -2,6 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
+const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const { tmp, zapisz, TOOLS, indexBazowy } = require('./pomoc.cjs');
 const {
@@ -156,4 +158,29 @@ test('film: ocena ramki dla strony z filmem i bez filmu ("film": null)', () => {
   const zbedna = ocenRamkeFilmu(null, ramka);
   assert.equal(zbedna.ok, false);
   assert.equal(zbedna.dalej, false);
+});
+
+/* ---------- krok 5 (T-20261205-013): podstrona = jeden wiersz w tools/podstrony.json ---------- */
+test('podstrony: skrypty domyślne, lista zgodna ze źródłami, brak wiersza = czytelny błąd', () => {
+  const dane = require('../lib/dane.cjs');
+  const repo = path.join(__dirname, '..', '..');
+  const lista = dane.wczytajPodstrony(path.join(repo, 'tools', 'podstrony.json'));
+  for (const s of lista) assert.deepEqual(s.skrypty, dane.SKRYPTY_PODSTRONY, s.plik);
+  assert.deepEqual(dane.podstronyWZrodlach(repo), lista.map((s) => s.plik).sort());
+  const { readPodstronyScripts } = require('../validate-dist.cjs');
+  assert.deepEqual(readPodstronyScripts().errors, []);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'podstrony-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'src', 'pages'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src', 'pages', 'nowa-usluga.astro'), '<PodstronaLayout plik="nowa-usluga.html" film="nowa-usluga"></PodstronaLayout>');
+    fs.writeFileSync(path.join(dir, 'src', 'pages', 'inna.astro'), '<BaseLayout></BaseLayout>');
+    fs.writeFileSync(path.join(dir, 'p.json'), JSON.stringify({ strony: [] }));
+    const r = readPodstronyScripts(path.join(dir, 'p.json'), dir);
+    assert.equal(r.errors.length, 1);
+    assert.match(r.errors[0], /nowa-usluga\.html: strona używa układu PodstronaLayout.*tools\/podstrony\.json/);
+    fs.writeFileSync(path.join(dir, 'p.json'), JSON.stringify({ strony: [{ plik: 'nowa-usluga.html', film: 'nowa-usluga' }] }));
+    const ok = readPodstronyScripts(path.join(dir, 'p.json'), dir);
+    assert.deepEqual(ok.errors, []);
+    assert.deepEqual(ok.map['nowa-usluga.html'], dane.SKRYPTY_PODSTRONY);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

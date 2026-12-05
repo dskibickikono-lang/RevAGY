@@ -56,7 +56,7 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 | `tools/smoke-test.cjs` | rozszerzony test dymny w Chromium (Playwright) z wbudowanym serwerem TLS (`--serve=dist`) i atrapą Matomo |
 | `tools/test-formularz.cjs` | test formularza kontaktowego (osobny build z kluczem testowym Turnstile, atrapa `forms-gateway` i Matomo) |
 | `tools/test-wydanie.cjs` | izolowane testy skryptu publikacji i rollbacku `deploy/wydanie.sh` |
-| `tools/podstrony.json`, `tools/rejestr-twierdzen.json` | lista podstron objętych kontrolami oraz rejestr liczb i twierdzeń: każda liczba na podstronie musi mieć tu wiersz ze źródłem |
+| `tools/podstrony.json`, `tools/rejestr-twierdzen.json` | lista podstron ofertowych (jeden wiersz na stronę: plik i film; strona z układem `PodstronaLayout` bez wiersza zatrzymuje `check:dist` z podpowiedzią) oraz rejestr liczb i twierdzeń: każda liczba na podstronie musi mieć tu wiersz ze źródłem |
 | `tools/zbuduj-baze.cjs`, `tools/zrzuty-glownej.cjs`, `tools/compare-home.cjs`, `tools/etapy/strona-glowna.json` | build gałęzi bazowej do porównań, porównanie zrzutów strony głównej (blokuje), tabela zmian HTML strony głównej w podsumowaniu PR (informacyjna) i deklaracja zamierzonej zmiany wyglądu (D-068) |
 | `tools/check-all.cjs`, `tools/check-tresc.cjs`, `tools/check-podstrony-css.cjs`, `tools/update-contract.cjs` | komplet kontroli katalogu wynikowego, kontrola treści podstron, kontrola stylów podstron i suma formularza z builda |
 | `tools/scenes/`, `tools/render-videos.cjs`, `tools/render-kadr.cjs`, `tools/render-images.cjs` | źródła i generatory filmów, kadrów podstron, `og.jpg` i ikon do `public/`; kadry i filmy renderuje w GitHub Actions `.github/workflows/render-media.yml` |

@@ -330,6 +330,15 @@ test('check-tresc CLI: stałe profile index.html, kontakt.html i polityka-prywat
   const zle = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`, '--tylko-strony']);
   assert.equal(zle.kod, 1);
   assert.match(zle.err, /kontakt\.html: nazwa własna systemu „Pipedrive”/);
+  // strona w katalogu głównym bez trybu kontroli (ani podstrony.json, ani profil stały) to błąd (krok 5, T-20261205-013)
+  zapisz(dir, 'dist/kontakt.html', glowna('<p>Wrócimy z terminem.</p>'));
+  zapisz(dir, 'dist/nowa-usluga.html', glowna('<p>Nowa strona.</p>'));
+  zapisz(dir, 'dist/404.html', glowna('<p>Nie ma takiej strony.</p>'));
+  const nieznana = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`, '--tylko-strony']);
+  assert.equal(nieznana.kod, 1, nieznana.out);
+  assert.match(nieznana.err, /nowa-usluga\.html: strona bez kontroli treści/);
+  assert.doesNotMatch(nieznana.err, /404\.html: strona bez kontroli/);
+  fs.rmSync(path.join(dist, 'nowa-usluga.html'));
   // bez --tylko-strony brak lustra i plików JSON to błąd (fail-closed, T-048)
   const pelna = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`]);
   assert.equal(pelna.kod, 1);

@@ -35,6 +35,8 @@ const PROFILE_STALE = [
   { plik: 'kontakt.html', tryb: 'kontakt' },
   { plik: 'polityka-prywatnosci.html', tryb: 'dokument-prawny' },
 ];
+// Strony bez profilu treści: strona błędu i listing bloga (blog sprawdza tools/lib/wiedza-kontrole.cjs).
+const BEZ_PROFILU = ['404.html', 'wiedza.html'];
 const { wczytajPodstrony } = require('./lib/dane.cjs');
 const { sprawdzWiedze } = require('./lib/wiedza-kontrole.cjs');
 const { bezPoradnikow } = require('./validate-dist.cjs');
@@ -69,6 +71,14 @@ function main(argv = process.argv.slice(2)) {
     const tylkoWiedza = argv.includes('--tylko-wiedza');
     strony = tylkoWiedza ? [] : wczytajPodstrony(opt('podstrony', path.join(tools, 'podstrony.json'))).map((s) => ({ ...s, tryb: 'podstrona' }));
     if (!argv.includes('--tylko-podstrony') && !tylkoWiedza) strony.push(...PROFILE_STALE);
+    // Każda strona w katalogu głównym dist/ musi mieć tryb kontroli treści (domyślnie zamknięte): nowa strona spoza
+    // tools/podstrony.json i spoza profili stałych nie przejdzie niezauważona.
+    if (!tylkoWiedza && !argv.includes('--tylko-podstrony') && fs.existsSync(dist)) {
+      const znane = new Set([...strony.map((s) => s.plik), ...BEZ_PROFILU]);
+      for (const f of fs.readdirSync(dist).filter((x) => x.endsWith('.html')).sort()) {
+        if (!znane.has(f)) bledyRejestru.push(`${f}: strona bez kontroli treści. Podstrona ofertowa: dopisz wiersz w tools/podstrony.json; inny rodzaj strony: dopisz profil w tools/check-tresc.cjs (PROFILE_STALE)`);
+      }
+    }
     if (!strony.length && !tylkoWiedza) {
       console.log('check-tresc: lista podstron w tools/podstrony.json jest pusta — nie ma czego sprawdzać.');
       return 0;
