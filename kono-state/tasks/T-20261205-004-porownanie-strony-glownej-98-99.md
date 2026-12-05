@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: claude/porownanie-glownej-1796487667
 base: main (079b4ef)
-pr: (uzupełniane po otwarciu)
-sha: (uzupełniane po commicie)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/148
+sha: f7e7a87
 ---
 
 # T-20261205-004 — porównanie strony głównej (#98, #99)
