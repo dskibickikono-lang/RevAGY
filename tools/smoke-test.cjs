@@ -1643,7 +1643,11 @@ if (require.main === module) (async () => {
           }
           return k;
         };
-        let { context, page } = await otworz({ width: 390, height: 844 }, '/', { extra: { hasTouch: true, isMobile: true } });
+        // #96: reducedMotion — skok do kotwicy bez płynnego przewijania i bez rotacji listy w hero (app.js). Przy płynnym
+        // przewijaniu rotacja listy w hero zmienia wysokość strony nad kalkulatorem o ~17 px w losowym momencie; gdy
+        // trafi w trwające przewijanie, sekcja kończy 2 px pod paskiem (odtworzone pod obciążeniem CPU).
+        const KOTWICA = { hasTouch: true, isMobile: true, reducedMotion: 'reduce' };
+        let { context, page } = await otworz({ width: 390, height: 844 }, '/', { extra: KOTWICA });
         await page.click('.menu-toggle');
         await page.waitForTimeout(300);
         await page.click('.menu-zamknij');
@@ -1685,7 +1689,7 @@ if (require.main === module) (async () => {
           }
         }
         await context.close();
-        ({ context, page } = await otworz({ width: 390, height: 844 }, '/finanse.html', { extra: { hasTouch: true, isMobile: true } }));
+        ({ context, page } = await otworz({ width: 390, height: 844 }, '/finanse.html', { extra: KOTWICA }));
         await page.click('.menu-toggle');
         await page.waitForTimeout(300);
         await Promise.all([page.waitForURL('**/#kalkulator', { timeout: 10000 }).catch(() => {}), page.click('.menu-cta a[href="/#kalkulator"]')]);
