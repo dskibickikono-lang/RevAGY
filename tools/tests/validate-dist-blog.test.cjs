@@ -1,0 +1,148 @@
+'use strict';
+/* Walidator wydania a blog /wiedza/ (T-20261204-007, zgłoszenie z PR #140): pliki bloga są dopuszczone wzorcem
+   (bez wpisów w dom-contract.json) i sprawdzane regułami sprawdzBlog: skrypty, odnośniki lokalne, <link rel="alternate">
+   do kanału RSS i lustra Markdown, lustra tylko dla stron bez noindex, kanał RSS wskazuje strony bloga z mapy witryny.
+   Testy działają na małym katalogu tymczasowym, bez buildu. */
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { test } = require('node:test');
+
+const { jestPlikiemBloga, sprawdzBlog, collectFiles } = require('../validate-dist.cjs');
+
+// Skrypty z parametrem ?v= = 8 znaków SHA-256 treści pliku (src/config/zasoby.mjs), jak w prawdziwym dist/.
+const NAZWY_SKRYPTOW = ['nav', 'app', 'wejscie', 'analytics', 'clarity'];
+const trescSkryptu = (n) => `// ${n}\n`;
+const wersja = (n) => crypto.createHash('sha256').update(trescSkryptu(n)).digest('hex').slice(0, 8);
+const SKRYPTY = NAZWY_SKRYPTOW.map((n) => `<script src="/assets/js/${n}.js?v=${wersja(n)}" defer></script>`).join('\n');
+
+function strona({ tytul, adres, noindex = false, rss = true, lustro = true }) {
+  const plik = new URL(adres).pathname;
+  return `<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>${tytul}</title>
+<link rel="canonical" href="${adres}">
+${noindex ? '<meta name="robots" content="noindex">' : ''}
+${rss ? '<link rel="alternate" type="application/rss+xml" href="/wiedza/rss.xml" title="RSS">' : ''}
+${lustro ? `<link rel="alternate" type="text/markdown" href="${plik}.md" title="Markdown">` : ''}
+</head>
+<body>
+<main id="start"><h1>${tytul}</h1><a href="/wiedza.html">Wiedza</a></main>
+${SKRYPTY}
+</body>
+</html>
+`;
+}
+
+const lustroMd = (tytul, adres) => `# ${tytul}
+
+> Opis strony do testu walidatora, wystarczająco długi, żeby przypominał prawdziwe lustro strony bloga.
+
+- Adres: ${adres}
+- Lustro Markdown: ${adres}.md
+- Aktualizacja: 2026-12-05
+
+---
+
+Treść strony.
+`;
+
+const rss = (adresy) => `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Wiedza</title>
+${adresy.map((a) => `    <item><title>Wpis</title><link>${a}</link></item>`).join('\n')}
+  </channel>
+</rss>
+`;
+
+const LISTING = 'https://revagy.pl/wiedza.html';
+const WPIS = 'https://revagy.pl/wiedza/pierwszy-wpis.html';
+const HUB = 'https://revagy.pl/wiedza/finanse.html';
+
+function katalog(zmien = () => {}) {
+  const pliki = {
+    'wiedza.html': strona({ tytul: 'Wiedza | REVAGY', adres: LISTING }),
+    'wiedza.html.md': lustroMd('Wiedza | REVAGY', LISTING),
+    'wiedza/pierwszy-wpis.html': strona({ tytul: 'Pierwszy wpis | REVAGY', adres: WPIS }),
+    'wiedza/pierwszy-wpis.html.md': lustroMd('Pierwszy wpis | REVAGY', WPIS),
+    'wiedza/finanse.html': strona({ tytul: 'Finanse | REVAGY', adres: HUB, noindex: true, lustro: false }),
+    'wiedza/rss.xml': rss([WPIS]),
+    'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset><url><loc>${LISTING}</loc><lastmod>2026-12-05</lastmod></url><url><loc>${WPIS}</loc><lastmod>2026-12-05</lastmod></url></urlset>\n`,
+  };
+  for (const n of NAZWY_SKRYPTOW) pliki[`assets/js/${n}.js`] = trescSkryptu(n);
+  zmien(pliki);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-walidator-bloga-'));
+  for (const [rel, tresc] of Object.entries(pliki)) {
+    if (tresc === null) continue;
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), tresc);
+  }
+  return dir;
+}
+
+function bledy(zmien) {
+  const dir = katalog(zmien);
+  try {
+    return sprawdzBlog(dir, collectFiles(dir).actualMap);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('wzorzec plików bloga: strony, lustra i kanał; nic poza /wiedza/', () => {
+  for (const rel of ['wiedza.html', 'wiedza.html.md', 'wiedza/finanse.html', 'wiedza/jak-powstaja-materialy.html.md', 'wiedza/rss.xml']) {
+    assert.ok(jestPlikiemBloga(rel), rel);
+  }
+  for (const rel of ['wiedza.xml', 'wiedza/rss2.xml', 'wiedza/a/b.html', 'wiedza/Duze.html', 'wiedza/x.js', 'kontakt.html', 'wiedzax.html']) {
+    assert.ok(!jestPlikiemBloga(rel), rel);
+  }
+});
+
+test('poprawny blog przechodzi bez błędów', () => {
+  assert.deepEqual(bledy(), []);
+});
+
+test('brak linku RSS przy istniejącym kanale = błąd', () => {
+  const b = bledy((p) => { p['wiedza.html'] = strona({ tytul: 'Wiedza | REVAGY', adres: LISTING, rss: false }); });
+  assert.ok(b.some((x) => /wiedza\.html: brak <link rel="alternate" type="application\/rss\+xml"/.test(x)), b.join('\n'));
+});
+
+test('link RSS bez kanału w katalogu = błąd', () => {
+  const b = bledy((p) => { p['wiedza/rss.xml'] = null; });
+  assert.ok(b.some((x) => /odnośnik do kanału RSS, którego nie ma/.test(x)), b.join('\n'));
+});
+
+test('strona z mapy bez lustra albo bez linku do lustra = błąd', () => {
+  const b1 = bledy((p) => { p['wiedza/pierwszy-wpis.html.md'] = null; });
+  assert.ok(b1.some((x) => /brak lustra Markdown wiedza\/pierwszy-wpis\.html\.md/.test(x)), b1.join('\n'));
+  const b2 = bledy((p) => { p['wiedza/pierwszy-wpis.html'] = strona({ tytul: 'Pierwszy wpis | REVAGY', adres: WPIS, lustro: false }); });
+  assert.ok(b2.some((x) => /brak <link rel="alternate" type="text\/markdown"/.test(x)), b2.join('\n'));
+});
+
+test('strona z noindex nie ma lustra ani linku do niego', () => {
+  const b = bledy((p) => {
+    p['wiedza/finanse.html'] = strona({ tytul: 'Finanse | REVAGY', adres: HUB, noindex: true });
+    p['wiedza/finanse.html.md'] = lustroMd('Finanse | REVAGY', HUB);
+  });
+  assert.ok(b.some((x) => /lustro strony z noindex/.test(x)), b.join('\n'));
+  assert.ok(b.some((x) => /strona z noindex linkuje lustro Markdown/.test(x)), b.join('\n'));
+});
+
+test('kanał RSS: wpis spoza stron bloga z mapy i brak deklaracji XML = błąd', () => {
+  const b = bledy((p) => { p['wiedza/rss.xml'] = rss([HUB]).replace(/^<\?xml[^\n]*\n/, ''); });
+  assert.ok(b.some((x) => /wiedza\/rss\.xml: wpis https:\/\/revagy\.pl\/wiedza\/finanse\.html nie jest stroną bloga bez noindex/.test(x)), b.join('\n'));
+  assert.ok(b.some((x) => /brak deklaracji XML/.test(x)), b.join('\n'));
+});
+
+test('skrypty i odnośniki lokalne stron bloga', () => {
+  const b = bledy((p) => {
+    p['wiedza.html'] = p['wiedza.html'].replace(`<script src="/assets/js/app.js?v=${wersja('app')}" defer></script>\n`, '').replace('href="/wiedza.html">Wiedza', 'href="/brak.html">Wiedza');
+  });
+  assert.ok(b.some((x) => /wiedza\.html: nieprawidłowe skrypty/.test(x)), b.join('\n'));
+  assert.ok(b.some((x) => /wiedza\.html: <a href="\/brak\.html"> wskazuje na nieistniejący plik/.test(x)), b.join('\n'));
+});

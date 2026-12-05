@@ -9,6 +9,7 @@
 import { MARKA, jsonDoSkryptu } from '../config/marka.mjs';
 import { adresStrony, sprawdzDate } from '../config/podstrony.mjs';
 import Clarity from '../components/Clarity.astro';
+import { wczytajBlog } from '../lib/wiedza/blog';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
 import Okruszki from '../components/Okruszki.astro';
@@ -48,6 +49,10 @@ sprawdzDate(aktualizacja, 'aktualizacja');
 if (opublikowano !== undefined) sprawdzDate(opublikowano, 'opublikowano');
 
 const adres = adresStrony(plik);
+// Odnośniki alternatywne (T-20261204-007, zgłoszenie z PR #140): kanał RSS istnieje tylko przy ≥1 opublikowanym wpisie
+// (src/pages/wiedza/[rss].xml.ts), lustro .md tylko dla stron z mapy witryny, czyli bez noindex (integrations/llms-txt.mjs).
+const { indeksowany: jestKanalRss } = await wczytajBlog();
+const lustro = robots ? null : `/${plik}.md`;
 const biezaca = sciezkaZAdresu(adres);
 const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie, tytul, opis, aktualizacja, opublikowano, pytania }));
 ---
@@ -59,6 +64,8 @@ const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie,
 <title>{tytul}</title>
 <meta name="description" content={opis}>
 <link rel="canonical" href={adres}>
+{jestKanalRss && <link rel="alternate" type="application/rss+xml" href="/wiedza/rss.xml" title="Wiedza REVAGY: kanał RSS">}
+{lustro && <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">}
 {robots && <meta name="robots" content={robots}>}
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
