@@ -11,6 +11,8 @@ import WiedzaLayout from '../../layouts/WiedzaLayout.astro';
 import ScenaPodstrony from '../../components/ScenaPodstrony.astro';
 import Pytania from '../../components/Pytania.astro';
 import KartaWpisu from '../../lib/wiedza/KartaWpisu.astro';
+import RamkaWSkrocie from '../../components/wiedza/RamkaWSkrocie.astro';
+import TrescWpisu from '../../components/wiedza/TrescWpisu.astro';
 import { wczytajBlog } from '../../lib/wiedza/blog';
 import {
   ADRES_LISTINGU, ADRES_REDAKCJI, REDAKCJA, PROG_SPISU_SLOW, adresHuba, adresWpisu, czasCzytania, liczbaSlow, tytulStrony,
@@ -85,6 +87,7 @@ if (rodzaj === 'wpis') {
           <span class="etykieta">Tekst filarowy</span>
           <h3 class="h3"><a href={`/wiedza/${klaster.filar.id}.html`}>{klaster.filar.data.tytul}</a></h3>
           <p>{klaster.filar.data.opis}</p>
+          <p class="meta-wpisu"><span>{czasCzytania(klaster.filar.body)} min czytania</span><span>Aktualizacja <time datetime={klaster.filar.data.dateModified}>{dataSlownie(klaster.filar.data.dateModified)}</time></span></p>
         </div>
         <div class="stat">
           <span class="stat-num">{klaster.filar.data.teza.liczba}</span>
@@ -154,14 +157,7 @@ if (rodzaj === 'wpis') {
       <div class="tresc">
         <p class="dotyczy">Dotyczy usługi: <a href={wpis.data.usluga}>{etykietaUslugi(wpis.data.usluga)}</a></p>
 
-        {wpis.data.wSkrocie && (
-          <aside class="w-skrocie" aria-labelledby="w-skrocie">
-            <h2 id="w-skrocie">W skrócie</h2>
-            <dl>
-              {wpis.data.wSkrocie.map((p) => (<><dt>{p.etykieta}</dt><dd>{p.tresc}</dd></>))}
-            </dl>
-          </aside>
-        )}
+        {wpis.data.wSkrocie && <RamkaWSkrocie pozycje={wpis.data.wSkrocie} />}
 
         {tresc.spis.length > 0 && (
           <nav class="spis" aria-labelledby="spis">
@@ -172,7 +168,7 @@ if (rodzaj === 'wpis') {
           </nav>
         )}
 
-        <tresc.Content />
+        <TrescWpisu><tresc.Content /></TrescWpisu>
 
         <div class="cta-wpisu">
           <p>Masz proces, który powtarza się co tydzień?</p>
