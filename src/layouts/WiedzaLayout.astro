@@ -3,7 +3,7 @@
 // Ten sam szkielet co PodstronaLayout (nagłówek, okruszki, stopka, kroje z wyprzedzeniem, skrypty), ale:
 // - wszystkie adresy od / (#110), bo strony stoją także w podkatalogu /wiedza/;
 // - okruszki 3–4-poziomowe z poziomami pośrednimi (P-2 z 05.12.2026), 1:1 z BreadcrumbList;
-// - dane strukturalne z jednego modułu src/lib/wiedza/graf.mjs (#109), karta 006 dokłada tam BlogPosting.
+// - dane strukturalne z jednego modułu src/lib/wiedza/schema.mjs (#109): BlogPosting, ItemList, FAQPage (karta 006).
 // Na później (inne karty): wiedza.css (010), og:type=article i obraz wpisu (008), RSS i lustro .md (007).
 // Lustra .md nie linkujemy, dopóki integracja llms-txt nie generuje go dla stron bloga (karta 007).
 import { MARKA, jsonDoSkryptu } from '../config/marka.mjs';
@@ -14,7 +14,7 @@ import Stopka from '../components/Stopka.astro';
 import Okruszki from '../components/Okruszki.astro';
 import { sciezkaZAdresu } from '../config/nawigacja.mjs';
 import { zasob } from '../config/zasoby.mjs';
-import { grafStronyWiedzy } from '../lib/wiedza/graf.mjs';
+import { grafStronyWiedzy } from '../lib/wiedza/schema.mjs';
 
 interface Pytanie {
   pytanie: string;
@@ -36,11 +36,14 @@ interface Props {
   aktualizacja: string;
   opublikowano?: string;
   pytania?: Pytanie[];
+  // Wpis: dane BlogPosting (schema.mjs). Listing i hub: wpisy na stronie (ItemList).
+  artykul?: { naglowek: string; sekcja: string; usluga: string; slowa: number; redakcja: string; obraz?: string };
+  lista?: { nazwa: string; href: string }[];
   // 'noindex' dla szkiców, hubów poniżej progu i podglądu bez opublikowanych wpisów.
   robots?: string;
 }
 
-const { plik, tytul, opis, okruszek, posrednie = [], typ, aktualizacja, opublikowano, pytania = [], robots } = Astro.props;
+const { plik, tytul, opis, okruszek, posrednie = [], typ, aktualizacja, opublikowano, pytania = [], artykul, lista, robots } = Astro.props;
 for (const [pole, wartosc] of Object.entries({ tytul, opis, okruszek })) {
   if (typeof wartosc !== 'string' || !wartosc.trim()) throw new Error(`WiedzaLayout (${plik}): puste pole „${pole}”.`);
 }
@@ -49,7 +52,7 @@ if (opublikowano !== undefined) sprawdzDate(opublikowano, 'opublikowano');
 
 const adres = adresStrony(plik);
 const biezaca = sciezkaZAdresu(adres);
-const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie, tytul, opis, aktualizacja, opublikowano, pytania }));
+const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie, tytul, opis, aktualizacja, opublikowano, pytania, artykul, lista }));
 ---
 <!doctype html>
 <html lang="pl">

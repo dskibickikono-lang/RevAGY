@@ -5,6 +5,9 @@
 //   dist/.well-known/agent.json       — karta agenta w stylu A2A: katalog statyczny tylko do odczytu,
 //   dist/.well-known/mcp.json         — manifest lokalnego serwera MCP (tools/mcp-revagy) i zasobów statycznych,
 //   dist/openapi.json                 — OpenAPI 3.1 dla wszystkich powyższych adresów GET i luster Markdown.
+// Blog /wiedza/ (T-20261204-007, #108): offerings.json dostaje pole „wiedza” z listą wpisów (tytuł, opis, adres, klaster,
+// daty, lustro), czytaną z danych strukturalnych zbudowanych stron wpisów, czyli z kolekcji „wiedza” — bez ręcznej
+// kopii treści w tym pliku. Bez opublikowanych wpisów pliki są takie jak przed blogiem.
 //
 // Zasady:
 // - Treść pochodzi ze źródeł prawdy strony: src/config/marka.mjs, src/data/*.mjs, gotowe strony w dist/
@@ -23,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { MARKA } from '../src/config/marka.mjs';
 import { DOWODY, maWartosc } from '../src/data/dowody.mjs';
 import { OFERTA, cenaPakietu, zKropka, BEZ_CENY_PILOTA } from '../src/data/oferta.mjs';
-import { dekoduj } from './llms-txt.mjs';
+import { dekoduj, jestWiedza, SCIEZKA_RSS } from './llms-txt.mjs';
 import { STALE_ROI, WERSJA_PROTOKOLU, obliczRoi, definicjeNarzedzi } from '../tools/mcp-revagy/definicje.mjs';
 
 export const REPOZYTORIUM = 'https://github.com/dskibickikono-lang/RevAGY';
@@ -296,6 +299,64 @@ export function zbierzPodstrony(distDir, pliki = znanePodstronyZRepo()) {
   });
 }
 
+// ——— Wpisy bloga z gotowych stron (#108) ———
+
+function wezlyJsonLd(html, plik) {
+  const wezly = [];
+  for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let dane;
+    try { dane = JSON.parse(m[1]); } catch (e) { throw new Error(`agentic-web: ${plik}: niepoprawny JSON-LD (${e.message})`); }
+    wezly.push(...(Array.isArray(dane['@graph']) ? dane['@graph'] : [dane]));
+  }
+  return wezly;
+}
+
+/**
+ * Wpisy bloga z mapy witryny: strona w /wiedza/ z okruszkami czteropoziomowymi (Strona główna › Wiedza › klaster › wpis).
+ * Listing, huby i strona o redakcji mają mniej poziomów, więc nie są wpisami. Dane z JSON-LD gotowej strony (dane strukturalne
+ * stron bloga z modułu w src/lib/wiedza/, czyli z pól wpisu w kolekcji): węzeł strony (headline, description, dateModified),
+ * datePublished i okruszki. Kolejność: od najnowszej publikacji, potem adres.
+ * @param {string} distDir katalog wynikowy builda
+ * @param {{ strona: string, adres: string, lustro: string }[]} lustra wynik lustraMarkdown dla adresów z sitemapy
+ */
+export function zbierzWpisyWiedzy(distDir, lustra) {
+  const wpisy = [];
+  for (const l of lustra) {
+    if (!jestWiedza(l.strona)) continue;
+    const pelna = path.join(distDir, l.strona);
+    if (!fs.existsSync(pelna)) throw new Error(`agentic-web: brak strony ${l.strona} w katalogu wynikowym`);
+    const wezly = wezlyJsonLd(fs.readFileSync(pelna, 'utf8'), l.strona);
+    const okruszki = wezly.find((w) => w['@type'] === 'BreadcrumbList');
+    const poziomy = okruszki && Array.isArray(okruszki.itemListElement) ? okruszki.itemListElement : [];
+    if (poziomy.length !== 4) continue;
+    const strona = wezly.find((w) => w.url === l.adres && w.dateModified);
+    if (!strona) throw new Error(`agentic-web: ${l.strona}: brak węzła strony z dateModified w danych strukturalnych`);
+    const publikacje = new Set(wezly.map((w) => w.datePublished).filter(Boolean));
+    if (publikacje.size !== 1) throw new Error(`agentic-web: ${l.strona}: oczekiwano jednej daty datePublished wpisu, jest ${publikacje.size}`);
+    const [dataPublikacji] = publikacje;
+    const klaster = poziomy[2];
+    if (!klaster || !klaster.name || !klaster.item) throw new Error(`agentic-web: ${l.strona}: okruszki bez poziomu klastra`);
+    for (const [pole, w] of Object.entries({ description: strona.description, 'okruszki[3].name': poziomy[3] && poziomy[3].name })) {
+      if (typeof w !== 'string' || !w.trim()) throw new Error(`agentic-web: ${l.strona}: puste pole ${pole} węzła strony`);
+    }
+    // Tytuł wpisu (H1): headline węzła BlogPosting (karta 006), a bez niego ostatni poziom okruszków (tytuł wpisu,
+    // nie <title> z tytulSeo i dopiskiem „ | REVAGY”).
+    const artykul = wezly.find((w) => w['@type'] === 'BlogPosting' && typeof w.headline === 'string' && w.headline.trim());
+    wpisy.push({
+      adres: l.adres,
+      tytul: artykul ? artykul.headline : poziomy[3].name,
+      opis: strona.description,
+      klaster: { nazwa: klaster.name, adres: klaster.item },
+      dataPublikacji,
+      aktualizacja: strona.dateModified,
+      lustroMarkdown: l.lustro,
+    });
+  }
+  return wpisy.sort((a, b) => b.dataPublikacji.localeCompare(a.dataPublikacji) || (a.adres < b.adres ? -1 : a.adres > b.adres ? 1 : 0));
+}
+
+const ADRES_LISTINGU_WIEDZY = 'wiedza.html';
+
 // ——— Budowanie obiektów ———
 
 const adresZrodla = (strona, kotwica, m = MARKA) => {
@@ -353,7 +414,7 @@ export function zbudujFakty({
 
 export function zbudujOferte({
   zmodyfikowano, podstrony, marka = MARKA, oferta = OFERTA, pakiety = PAKIETY, sciezka = SCIEZKA_WSPOLPRACY, pilot = PILOT,
-  znanePodstrony = znanePodstronyZRepo(),
+  znanePodstrony = znanePodstronyZRepo(), wiedza = [], rss = false,
 } = {}) {
   sprawdzDate(zmodyfikowano);
   if (!Array.isArray(podstrony) || !podstrony.length) {
@@ -388,6 +449,13 @@ export function zbudujOferte({
       aktualizacja: p.aktualizacja,
       lustroMarkdown: `${p.adres}.md`,
     })),
+    ...(wiedza.length ? {
+      wiedza: {
+        adres: new URL(ADRES_LISTINGU_WIEDZY, marka.url).href,
+        ...(rss ? { rss: new URL(SCIEZKA_RSS, marka.url).href } : {}),
+        wpisy: wiedza.map((w) => ({ ...w, klaster: { ...w.klaster } })),
+      },
+    } : {}),
     sciezkaWspolpracy: {
       naglowek: sciezka.naglowek,
       zrodlo: adresZrodla(sciezka.strona, sciezka.kotwica, marka),
@@ -447,7 +515,7 @@ export function zbudujWdrozenia({ zmodyfikowano, dowody = DOWODY, marka = MARKA 
 
 const adresPliku = (rel, m = MARKA) => new URL(rel, m.url).href;
 
-export function zbudujKarteAgenta({ zmodyfikowano, lustra = [], marka = MARKA } = {}) {
+export function zbudujKarteAgenta({ zmodyfikowano, lustra = [], marka = MARKA, wiedza = [], rss = false } = {}) {
   sprawdzDate(zmodyfikowano);
   const json = ['application/json'];
   return {
@@ -496,6 +564,14 @@ export function zbudujKarteAgenta({ zmodyfikowano, lustra = [], marka = MARKA } 
         inputModes: [],
         outputModes: json,
       },
+      ...(wiedza.length ? [{
+        id: 'wiedza',
+        name: 'Artykuły z bloga',
+        description: `Lista artykułów z bloga /wiedza/ z adresem, klastrem i datami (pole „wiedza” w ${adresPliku(PLIKI.oferta, marka)}).${rss ? ` Kanał RSS: ${adresPliku(SCIEZKA_RSS, marka)}` : ''}`,
+        tags: ['wiedza', 'artykuły', 'poradniki'],
+        inputModes: [],
+        outputModes: rss ? [...json, 'application/rss+xml'] : json,
+      }] : []),
       {
         id: 'lustra-markdown',
         name: 'Strony w Markdown',
@@ -508,7 +584,7 @@ export function zbudujKarteAgenta({ zmodyfikowano, lustra = [], marka = MARKA } 
   };
 }
 
-export function zbudujManifestMcp({ zmodyfikowano, lustra = [], marka = MARKA, kalkulator = KALKULATOR } = {}) {
+export function zbudujManifestMcp({ zmodyfikowano, lustra = [], marka = MARKA, kalkulator = KALKULATOR, rss = false } = {}) {
   sprawdzDate(zmodyfikowano);
   const narzedzia = definicjeNarzedzi(kalkulator.parametry, lustra.map((l) => l.strona));
   const api = [
@@ -550,6 +626,7 @@ export function zbudujManifestMcp({ zmodyfikowano, lustra = [], marka = MARKA, k
       { url: adresPliku(PLIKI.openapi, marka), mimeType: 'application/json', description: 'Opis wszystkich adresów GET w OpenAPI 3.1.' },
       { url: adresPliku(PLIKI.agent, marka), mimeType: 'application/json', description: 'Karta agenta: katalog statyczny tylko do odczytu.' },
       { url: adresPliku(PLIKI.mcp, marka), mimeType: 'application/json', description: 'Ten manifest.' },
+      ...(rss ? [{ url: adresPliku(SCIEZKA_RSS, marka), mimeType: 'application/rss+xml', description: 'Kanał RSS z najnowszymi artykułami bloga.' }] : []),
       ...lustra.map((l) => ({ url: l.lustro, mimeType: 'text/markdown', description: `Strona ${l.adres} w Markdown.` })),
     ],
   };
@@ -573,7 +650,7 @@ const obiekt = (properties, { wymagane = Object.keys(properties), opis } = {}) =
 });
 const ref = (n) => ({ $ref: `#/components/schemas/${n}` });
 
-function schematy() {
+function schematy({ wiedza = false } = {}) {
   const parametrSuwaka = obiekt({
     etykieta: S.tekst, jednostka: S.tekst, min: { type: 'number' }, max: { type: 'number' }, krok: { type: 'number' }, domyslnie: { type: 'number' },
   });
@@ -638,6 +715,20 @@ function schematy() {
         type: 'array',
         items: obiekt({ adres: S.url, tytul: S.tekst, opis: S.tekst, aktualizacja: S.data, lustroMarkdown: S.url }),
       },
+      ...(wiedza ? {
+        wiedza: obiekt({
+          adres: S.url,
+          rss: S.url,
+          wpisy: {
+            type: 'array',
+            minItems: 1,
+            items: obiekt({
+              adres: S.url, tytul: S.tekst, opis: S.tekst, klaster: obiekt({ nazwa: S.tekst, adres: S.url }),
+              dataPublikacji: S.data, aktualizacja: S.data, lustroMarkdown: S.url,
+            }),
+          },
+        }, { wymagane: ['adres', 'wpisy'], opis: 'Artykuły z bloga /wiedza/: lista z kolekcji, treść w lustrach Markdown.' }),
+      } : {}),
       sciezkaWspolpracy: obiekt({ naglowek: S.tekst, zrodlo: S.url, kroki: { type: 'array', items: obiekt({ nazwa: S.tekst, tekst: S.tekst }) } }),
       pakiety: obiekt({
         tekst: S.tekst, zrodlo: S.url, szczegoly: S.url, modele: S.teksty,
@@ -653,7 +744,7 @@ function schematy() {
         pilot: { type: 'array', items: obiekt({ parametr: S.tekst, ustalenie: S.tekst }) },
         nieObejmuje: S.tekst, poPilocie: S.tekst, lustroMarkdown: S.url,
       }),
-    }, { opis: 'Zawartość /api-static/offerings.json.' }),
+    }, { wymagane: ['zmodyfikowano', 'jezyk', 'zrodlo', 'opis', 'uslugi', 'poradniki', 'sciezkaWspolpracy', 'pakiety', 'torProdukcjaILogistyka'], opis: 'Zawartość /api-static/offerings.json.' }),
     Wdrozenia: obiekt({
       zmodyfikowano: S.data,
       jezyk: S.tekst,
@@ -678,12 +769,31 @@ function schematy() {
   };
 }
 
-export function zbudujOpenApi({ zmodyfikowano, lustra = [], marka = MARKA } = {}) {
+export function zbudujOpenApi({ zmodyfikowano, lustra = [], marka = MARKA, wiedza = [], rss = false } = {}) {
   sprawdzDate(zmodyfikowano);
   const jsonOdp = (opis, schemat) => ({ description: opis, content: { 'application/json': { schema: schemat } } });
   const get = (operationId, summary, odpowiedz, extra = {}) => ({ get: { operationId, summary, ...extra, responses: { 200: odpowiedz } } });
   const tekstOdp = (opis, typ) => ({ description: opis, content: { [typ]: { schema: { type: 'string' } } } });
   const plaskie = lustra.filter((l) => !l.plik.includes('/'));
+  // Lustra stron w podkatalogach (blog /wiedza/): osobna ścieżka na katalog.
+  const katalogi = [...new Set(lustra.filter((l) => l.plik.includes('/')).map((l) => l.plik.slice(0, l.plik.lastIndexOf('/'))))].sort();
+  const lustroKatalogu = (katalog) => ({
+    get: {
+      operationId: `pobierzLustroMarkdown_${katalog.replace(/[^a-z0-9]+/gi, '_')}`,
+      summary: `Treść jednej strony z katalogu /${katalog}/ w Markdown`,
+      parameters: [{
+        name: 'strona',
+        in: 'path',
+        required: true,
+        description: `Nazwa strony z katalogu /${katalog}/ bez rozszerzenia.`,
+        schema: { type: 'string', enum: lustra.filter((l) => l.plik.startsWith(`${katalog}/`) && !l.plik.slice(katalog.length + 1).includes('/')).map((l) => l.plik.slice(katalog.length + 1).replace(/\.html\.md$/, '')) },
+      }],
+      responses: {
+        200: tekstOdp('Lustro Markdown strony.', 'text/markdown'),
+        404: { description: 'Nie ma takiej strony.' },
+      },
+    },
+  });
   return {
     openapi: '3.1.0',
     info: {
@@ -720,22 +830,24 @@ export function zbudujOpenApi({ zmodyfikowano, lustra = [], marka = MARKA } = {}
           },
         },
       },
+      ...Object.fromEntries(katalogi.map((k) => [`/${k}/{strona}.html.md`, lustroKatalogu(k)])),
+      ...(rss ? { [`/${SCIEZKA_RSS}`]: get('pobierzKanalRss', 'Kanał RSS z najnowszymi artykułami bloga', tekstOdp('Kanał RSS.', 'application/rss+xml')) } : {}),
     },
-    components: { schemas: schematy() },
+    components: { schemas: schematy({ wiedza: wiedza.length > 0 }) },
   };
 }
 
 /** Wszystkie pliki: ścieżka względna w dist → obiekt. */
-export function zbudujWszystko({ zmodyfikowano, podstrony, lustra = [], marka = MARKA, ...reszta } = {}) {
+export function zbudujWszystko({ zmodyfikowano, podstrony, lustra = [], marka = MARKA, wiedza = [], rss = false, ...reszta } = {}) {
   sprawdzDate(zmodyfikowano);
   const fakty = zbudujFakty({ zmodyfikowano, marka, ...pick(reszta, ['warunki', 'segment', 'zasady', 'drogi', 'kalkulator']) });
   return {
     [PLIKI.fakty]: fakty,
-    [PLIKI.oferta]: zbudujOferte({ zmodyfikowano, podstrony, marka, ...pick(reszta, ['oferta', 'pakiety', 'sciezka', 'pilot', 'znanePodstrony']) }),
+    [PLIKI.oferta]: zbudujOferte({ zmodyfikowano, podstrony, marka, wiedza, rss, ...pick(reszta, ['oferta', 'pakiety', 'sciezka', 'pilot', 'znanePodstrony']) }),
     [PLIKI.wdrozenia]: zbudujWdrozenia({ zmodyfikowano, marka, ...pick(reszta, ['dowody']) }),
-    [PLIKI.agent]: zbudujKarteAgenta({ zmodyfikowano, lustra, marka }),
-    [PLIKI.mcp]: zbudujManifestMcp({ zmodyfikowano, lustra, marka, ...pick(reszta, ['kalkulator']) }),
-    [PLIKI.openapi]: zbudujOpenApi({ zmodyfikowano, lustra, marka }),
+    [PLIKI.agent]: zbudujKarteAgenta({ zmodyfikowano, lustra, marka, wiedza, rss }),
+    [PLIKI.mcp]: zbudujManifestMcp({ zmodyfikowano, lustra, marka, rss, ...pick(reszta, ['kalkulator']) }),
+    [PLIKI.openapi]: zbudujOpenApi({ zmodyfikowano, lustra, marka, wiedza, rss }),
   };
 }
 
@@ -781,9 +893,15 @@ export function wymaganeCytaty() {
 
 const normalizuj = (s) => String(s).replace(/[\u00a0\u2007\u202f\u2009\u200a\u2002\u2003]/g, ' ').replace(/\s+/g, ' ').trim();
 
-/** Tekst gotowej strony: bez znaczników, z rozwiniętymi encjami, ze zwykłymi spacjami. */
-function tekstStrony(html) {
-  return normalizuj(dekoduj(html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]*>/g, ' ')));
+/**
+ * Tekst treści gotowej strony: tylko <main> (#108: zdanie z nagłówka, stopki albo danych w <head> nie liczy się jako
+ * obecne na stronie), bez znaczników, z rozwiniętymi encjami, ze zwykłymi spacjami. Strona bez <main> = null.
+ */
+export function tekstStrony(html) {
+  const bez = String(html).replace(/<!--[\s\S]*?-->/g, ' ');
+  const main = bez.match(/<main\b[^>]*>([\s\S]*)<\/main>/i);
+  if (!main) return null;
+  return normalizuj(dekoduj(main[1].replace(/<[^>]*>/g, ' ')));
 }
 
 /** Zwraca listę błędów: zdania, których nie ma już na wskazanej stronie w katalogu wynikowym. */
@@ -793,10 +911,11 @@ export function sprawdzCytaty(distDir, cytaty = wymaganeCytaty()) {
   for (const { plik, tekst } of cytaty) {
     if (!teksty.has(plik)) {
       const p = path.join(distDir, plik);
-      teksty.set(plik, fs.existsSync(p) ? tekstStrony(fs.readFileSync(p, 'utf8')) : null);
+      teksty.set(plik, fs.existsSync(p) ? tekstStrony(fs.readFileSync(p, 'utf8')) ?? false : null);
     }
     const t = teksty.get(plik);
     if (t === null) bledy.push(`${plik}: brak strony w katalogu wynikowym`);
+    else if (t === false) bledy.push(`${plik}: strona nie ma elementu <main>`);
     else if (!t.includes(normalizuj(tekst))) bledy.push(`${plik}: na stronie nie ma już zdania „${tekst}”`);
   }
   return bledy;
@@ -817,13 +936,15 @@ export default function agenticWeb(opcje = {}) {
         const zmodyfikowano = najnowszyLastmod(sitemap);
         const lustra = lustraMarkdown(adresyZSitemapy(sitemap));
         const podstrony = zbierzPodstrony(distDir, opcje.podstrony);
+        const wiedza = zbierzWpisyWiedzy(distDir, lustra);
+        const rss = fs.existsSync(path.join(distDir, SCIEZKA_RSS));
         const bledy = sprawdzCytaty(distDir);
         if (bledy.length) {
           throw new Error(`agentic-web: treść stron różni się od plików dla agentów (popraw stałe w integrations/agentic-web.mjs albo stronę):\n  - ${bledy.join('\n  - ')}`);
         }
-        const pliki = zbudujWszystko({ zmodyfikowano, podstrony, lustra });
+        const pliki = zbudujWszystko({ zmodyfikowano, podstrony, lustra, wiedza, rss });
         zapiszPliki(distDir, pliki);
-        logger.info(`pliki dla agentów: ${Object.keys(pliki).length} (data ${zmodyfikowano}, ${podstrony.length} podstron, ${lustra.length} luster Markdown)`);
+        logger.info(`pliki dla agentów: ${Object.keys(pliki).length} (data ${zmodyfikowano}, ${podstrony.length} podstron, ${wiedza.length} wpisów bloga, ${lustra.length} luster Markdown)`);
       },
     },
   };
