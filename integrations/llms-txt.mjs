@@ -32,6 +32,9 @@ const POMIJANE = new Set(['script', 'style', 'svg', 'template', 'noscript', 'for
 const BLOKOWE = new Set(['p', 'div', 'section', 'article', 'header', 'footer', 'main', 'address', 'figure', 'figcaption', 'details', 'dl', 'dt', 'dd', 'fieldset', 'legend', 'hr']);
 // Strony pomocnicze: w llms.txt trafiają do sekcji „Opcjonalne”
 const OPCJONALNE = new Set(['polityka-prywatnosci.html']);
+// Blog /wiedza/ (T-20261204-007): listing, huby, strona o redakcji i wpisy trafiają do osobnej sekcji „Wiedza”
+// (kolejność z sitemap.xml), a nie do „Strony”. Szkic i hub poniżej progu mają noindex, więc ich tu nie ma.
+export const jestWiedza = (plik) => plik === 'wiedza.html' || plik.startsWith('wiedza/');
 
 // Znaczniki pomocnicze w buforze wyniku (usuwane przed zapisem; z tekstu strony są wycinane wcześniej):
 // MIEKKA — granica elementu liniowego: znika przy interpunkcji i na brzegu wiersza, inaczej zamienia się w spację
@@ -400,7 +403,7 @@ export function zbierzStrony(distDir, m = MARKA) {
     const opis = (metaZawartosc(html, 'description') || '').trim();
     const tekst = tekstZHtml(html, adres);
     if (!tytul || !tekst) throw new Error(`llms-txt: strona ${plik} nie ma tytułu albo treści <main>`);
-    strony.push({ adres, plik, tytul, opis, tekst, aktualizacja, opcjonalna: OPCJONALNE.has(plik) });
+    strony.push({ adres, plik, tytul, opis, tekst, aktualizacja, opcjonalna: OPCJONALNE.has(plik), wiedza: jestWiedza(plik) });
   }
   return strony;
 }
@@ -425,20 +428,32 @@ export function adresLustra(adres, m = MARKA) {
   return new URL(`${plikDlaAdresu(adres)}.md`, m.url).href;
 }
 
+// Kanał RSS bloga (src/pages/wiedza/[rss].xml.ts); w llms.txt tylko wtedy, gdy plik jest w dist/.
+export const SCIEZKA_RSS = 'wiedza/rss.xml';
+
 /**
  * @param {object[]} strony wynik zbierzStrony
  * @param {object} m dane marki
  * @param {{ tytul: string, sciezka: string }[]} zasobyAgentow pliki dla agentów i narzędzi (ścieżki względem MARKA.url)
+ * @param {{ rss?: boolean }} opcje rss: kanał RSS bloga jest w dist/ (wiersz w sekcji „Wiedza”)
  */
-export function zbudujLlmsTxt(strony, m = MARKA, zasobyAgentow = []) {
+export function zbudujLlmsTxt(strony, m = MARKA, zasobyAgentow = [], { rss = false } = {}) {
   const wiersz = (s) => `- [${s.tytul}](${s.adres})${s.opis ? `: ${s.opis}` : ''}`;
+  const wiedza = strony.filter((s) => s.wiedza && !s.opcjonalna);
   return [
     ...naglowek(m),
     '',
     '## Strony',
     '',
-    ...strony.filter((s) => !s.opcjonalna).map(wiersz),
+    ...strony.filter((s) => !s.opcjonalna && !s.wiedza).map(wiersz),
     '',
+    ...(wiedza.length ? [
+      '## Wiedza',
+      '',
+      ...wiedza.map(wiersz),
+      ...(rss ? [`- [Kanał RSS z najnowszymi artykułami](${new URL(SCIEZKA_RSS, m.url).href})`] : []),
+      '',
+    ] : []),
     '## Lustra Markdown',
     '',
     ...strony.map((s) => `- [${s.tytul}](${adresLustra(s.adres, m)})`),
@@ -497,7 +512,8 @@ export default function llmsTxt(opcje = {}) {
         const distDir = fileURLToPath(dir);
         const strony = zbierzStrony(distDir);
         const zapisz = (rel, tresc) => fs.writeFileSync(path.join(distDir, rel), tresc, { encoding: 'utf8', mode: 0o644 });
-        zapisz('llms.txt', zbudujLlmsTxt(strony, MARKA, opcje.zasobyAgentow || []));
+        const rss = fs.existsSync(path.join(distDir, SCIEZKA_RSS));
+        zapisz('llms.txt', zbudujLlmsTxt(strony, MARKA, opcje.zasobyAgentow || [], { rss }));
         zapisz('llms-full.txt', zbudujLlmsFull(strony));
         for (const s of strony) {
           const rel = `${plikDlaAdresu(s.adres)}.md`;

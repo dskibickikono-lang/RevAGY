@@ -6,7 +6,11 @@
 //   czyli jawna stała `aktualizacja` w pliku strony. Bez bieżącej daty: dwa buildy dają identyczny plik.
 // - Strona bez noindex, bez adresu kanonicznego albo bez poprawnej daty (RRRR-MM-DD istniejącej w kalendarzu)
 //   zatrzymuje build. Adres spoza MARKA.url też.
-// - Kolejność: strona główna, podstrony w kolejności tools/podstrony.json, pozostałe strony alfabetycznie.
+// - Kolejność: strona główna, podstrony w kolejności tools/podstrony.json, pozostałe strony alfabetycznie, na końcu
+//   blog /wiedza/ (T-20261204-007): listing, huby w kolejności klastrów, strona o redakcji, wpisy alfabetycznie.
+//   Szkic i hub poniżej progu mają noindex, więc nie trafiają do mapy (plan 002, sekcja 8).
+// - Kanał RSS bloga (/wiedza/rss.xml) składa zbudujRss() z danych kolekcji „wiedza”; wywołuje ją trasa
+//   src/pages/wiedza/[rss].xml.ts. Daty z wpisów, bez bieżącego czasu: dwa buildy dają identyczny plik.
 // Bez zależności zewnętrznych.
 
 import fs from 'node:fs';
@@ -14,9 +18,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MARKA } from '../src/config/marka.mjs';
 import { jestDataKalendarzowa } from '../src/config/daty.mjs';
-import { atrybuty } from './llms-txt.mjs';
+import { atrybuty, jestWiedza } from './llms-txt.mjs';
+import { SLUGI_KLASTROW } from '../src/lib/wiedza/klastry.mjs';
+import { REDAKCJA } from '../src/lib/wiedza/kolekcja.mjs';
 
-const TYPY_STRONY = new Set(['WebPage', 'ContactPage', 'Article', 'AboutPage', 'CollectionPage']);
+// BlogPosting: wpis bloga (karta 006) ma tę samą dateModified co jego WebPage, więc mapa nadal widzi jedną datę.
+const TYPY_STRONY = new Set(['WebPage', 'ContactPage', 'Article', 'BlogPosting', 'AboutPage', 'CollectionPage']);
 
 function znaczniki(html, nazwa) {
   return [...html.matchAll(new RegExp(`<${nazwa}\\b((?:"[^"]*"|'[^']*'|[^'">])*)>`, 'gi'))].map((m) => atrybuty(m[1]));
@@ -49,9 +56,17 @@ export function wpisStrony(plik, html, m = MARKA) {
   return { adres, lastmod };
 }
 
-/** Kolejność: strona główna, potem pliki z listy `kolejnosc`, potem reszta alfabetycznie. */
-export function uporzadkuj(wpisy, kolejnosc = []) {
-  const ranga = (w) => (w.plik === 'index.html' ? -1 : kolejnosc.includes(w.plik) ? kolejnosc.indexOf(w.plik) : kolejnosc.length);
+// Blog /wiedza/: listing, huby (kolejność klastrów), strona o redakcji, wpisy (alfabetycznie).
+export const KOLEJNOSC_BLOGA = Object.freeze(['wiedza.html', ...SLUGI_KLASTROW.map((k) => `wiedza/${k}.html`), `wiedza/${REDAKCJA}.html`]);
+
+/** Kolejność: strona główna, potem pliki z listy `kolejnosc`, potem reszta alfabetycznie, na końcu blog (KOLEJNOSC_BLOGA). */
+export function uporzadkuj(wpisy, kolejnosc = [], blog = KOLEJNOSC_BLOGA) {
+  const ranga = (w) => {
+    if (w.plik === 'index.html') return -1;
+    if (kolejnosc.includes(w.plik)) return kolejnosc.indexOf(w.plik);
+    if (!jestWiedza(w.plik)) return kolejnosc.length;
+    return kolejnosc.length + 1 + (blog.includes(w.plik) ? blog.indexOf(w.plik) : blog.length);
+  };
   return [...wpisy].sort((a, b) => ranga(a) - ranga(b) || (a.plik < b.plik ? -1 : a.plik > b.plik ? 1 : 0));
 }
 
@@ -95,6 +110,86 @@ export function sitemapZKatalogu(distDir, kolejnosc = kolejnoscZRepo()) {
   }
   if (!wpisy.length) throw new Error('sitemap: żadna strona nie trafiła do mapy witryny');
   return zbudujSitemap(uporzadkuj(wpisy, kolejnosc));
+}
+
+// ——— Kanał RSS bloga (/wiedza/rss.xml) ———
+
+export const MAKS_WPISOW_RSS = 20;
+
+const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+const DNI = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MIESIACE = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * Data RRRR-MM-DD jako data RFC 822 (RSS 2.0) o północy czasu polskiego, z przesunięciem +0100 albo +0200 (czas letni).
+ * Bez bieżącego czasu: ta sama data daje zawsze ten sam napis.
+ */
+export function dataRss(data) {
+  if (!jestDataKalendarzowa(data)) throw new Error(`rss: data „${data}” nie jest datą RRRR-MM-DD istniejącą w kalendarzu`);
+  const [r, m, d] = data.split('-').map(Number);
+  const dzien = new Date(Date.UTC(r, m - 1, d));
+  // Przesunięcie sprawdzane 90 minut przed północą UTC: to chwila tuż przed albo tuż po północy w Polsce, więc dzień
+  // zmiany czasu (ostatnia niedziela marca i października) dostaje przesunięcie obowiązujące o północy.
+  const strefa = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Warsaw', timeZoneName: 'shortOffset' })
+    .formatToParts(new Date(dzien.getTime() - 90 * 60 * 1000)).find((p) => p.type === 'timeZoneName').value;
+  const godzin = Number((strefa.match(/^GMT([+-]\d+)$/) || [])[1]);
+  if (godzin !== 1 && godzin !== 2) throw new Error(`rss: nieoczekiwana strefa czasu Europe/Warsaw „${strefa}” dla ${data}`);
+  return `${DNI[dzien.getUTCDay()]}, ${String(d).padStart(2, '0')} ${MIESIACE[m - 1]} ${r} 00:00:00 +0${godzin}00`;
+}
+
+/**
+ * Kanał RSS 2.0 bloga. Wpisy w kolejności od najnowszego (datePublished, potem dateModified, potem adres), najwyżej
+ * MAKS_WPISOW_RSS. lastBuildDate = najpóźniejsza dateModified z kanału, więc plik zmienia się tylko przy zmianie wpisów.
+ * @param {object} k
+ * @param {string} k.tytul, k.opis, k.adres (pełny adres listingu), k.adresKanalu (pełny adres pliku RSS)
+ * @param {{ tytul: string, opis: string, adres: string, klaster: string, opublikowano: string, zmieniono: string }[]} k.wpisy
+ */
+export function zbudujRss({ tytul, opis, adres, adresKanalu, wpisy, m = MARKA }) {
+  const origin = new URL(m.url).origin;
+  for (const [pole, w] of Object.entries({ tytul, opis, adres, adresKanalu })) {
+    if (typeof w !== 'string' || !w.trim()) throw new Error(`rss: puste pole „${pole}” kanału`);
+  }
+  for (const a of [adres, adresKanalu]) if (new URL(a).origin !== origin) throw new Error(`rss: adres ${a} spoza ${m.url}`);
+  if (!Array.isArray(wpisy) || !wpisy.length) throw new Error('rss: kanał bez wpisów');
+  const adresy = new Set();
+  for (const w of wpisy) {
+    for (const pole of ['tytul', 'opis', 'adres', 'klaster']) {
+      if (typeof w[pole] !== 'string' || !w[pole].trim()) throw new Error(`rss: wpis ${w.adres || '?'} bez pola „${pole}”`);
+    }
+    if (new URL(w.adres).origin !== origin) throw new Error(`rss: adres wpisu ${w.adres} spoza ${m.url}`);
+    if (adresy.has(w.adres)) throw new Error(`rss: zdublowany wpis ${w.adres}`);
+    adresy.add(w.adres);
+    if (w.zmieniono < w.opublikowano) throw new Error(`rss: wpis ${w.adres}: data zmiany wcześniejsza niż data publikacji`);
+  }
+  const lista = [...wpisy]
+    .sort((a, b) => b.opublikowano.localeCompare(a.opublikowano) || b.zmieniono.localeCompare(a.zmieniono) || (a.adres < b.adres ? -1 : 1))
+    .slice(0, MAKS_WPISOW_RSS);
+  const ostatnia = lista.reduce((x, w) => (w.zmieniono > x ? w.zmieniono : x), lista[0].zmieniono);
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    `    <title>${xml(tytul)}</title>`,
+    `    <link>${xml(adres)}</link>`,
+    `    <description>${xml(opis)}</description>`,
+    '    <language>pl-PL</language>',
+    `    <copyright>${xml(m.nazwa)}</copyright>`,
+    `    <lastBuildDate>${dataRss(ostatnia)}</lastBuildDate>`,
+    `    <atom:link href="${xml(adresKanalu)}" rel="self" type="application/rss+xml"/>`,
+    ...lista.flatMap((w) => [
+      '    <item>',
+      `      <title>${xml(w.tytul)}</title>`,
+      `      <link>${xml(w.adres)}</link>`,
+      `      <guid isPermaLink="true">${xml(w.adres)}</guid>`,
+      `      <description>${xml(w.opis)}</description>`,
+      `      <category>${xml(w.klaster)}</category>`,
+      `      <pubDate>${dataRss(w.opublikowano)}</pubDate>`,
+      '    </item>',
+    ]),
+    '  </channel>',
+    '</rss>',
+    '',
+  ].join('\n');
 }
 
 export default function sitemap() {
