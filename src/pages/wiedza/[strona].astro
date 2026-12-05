@@ -1,0 +1,270 @@
+---
+// Strony w /wiedza/ (T-20261204-005, plan 003, 3.2–3.3; makiety makieta-hub-finanse.html i makieta-wpis.html):
+// - hub klastra /wiedza/<klaster>.html (CollectionPage; noindex poniżej 3 opublikowanych wpisów, E0-4),
+// - wpis /wiedza/<slug>.html z kolekcji „wiedza” (WebPage; BlogPosting dokłada karta 006),
+// - strona o redakcji /wiedza/jak-powstaja-materialy.html (AboutPage, E0-3).
+// Jedna trasa, bo wszystkie trzy rodzaje dzielą katalog i przestrzeń slugów (unikalność sprawdza kolekcja.mjs).
+// Strony powstają tylko przy co najmniej jednym widocznym wpisie (jak listing); hub tylko dla klastra z wpisami.
+// Wygląd nowych bloków (ramka „W skrócie”, spis, karta, kafle) daje wiedza.css z karty 010.
+import { render } from 'astro:content';
+import WiedzaLayout from '../../layouts/WiedzaLayout.astro';
+import ScenaPodstrony from '../../components/ScenaPodstrony.astro';
+import Pytania from '../../components/Pytania.astro';
+import KartaWpisu from '../../lib/wiedza/KartaWpisu.astro';
+import { wczytajBlog } from '../../lib/wiedza/blog';
+import {
+  ADRES_LISTINGU, ADRES_REDAKCJI, REDAKCJA, PROG_SPISU_SLOW, adresHuba, czasCzytania, liczbaSlow, tytulStrony,
+} from '../../lib/wiedza/kolekcja.mjs';
+import { klasterPoSlugu, naglowekHuba, opisHuba, tytulHuba } from '../../lib/wiedza/klastry.mjs';
+import { GRUPY } from '../../config/nawigacja.mjs';
+import { dataSlownie } from '../../config/podstrony.mjs';
+
+export async function getStaticPaths() {
+  const blog = await wczytajBlog();
+  if (!blog.wlaczony) return [];
+  const poSlugu = new Map(blog.wpisy.map((w) => [w.id, w]));
+  return [
+    ...blog.klastry.filter((k) => k.wpisy.length).map((k) => ({ params: { strona: k.slug }, props: { rodzaj: 'hub', klaster: k, blog } })),
+    ...blog.wpisy.map((w) => ({
+      params: { strona: w.id },
+      props: { rodzaj: 'wpis', wpis: w, powiazane: w.data.powiazane.map((p) => poSlugu.get(p)).filter(Boolean), blog },
+    })),
+    { params: { strona: REDAKCJA }, props: { rodzaj: 'redakcja', blog } },
+  ];
+}
+
+const { rodzaj, klaster, wpis, powiazane = [], blog } = Astro.props;
+const etykietaUslugi = (href) => GRUPY.flatMap((g) => g.linki).find((l) => l.href === href)?.etykieta ?? href;
+const KONSULTACJA = '/kontakt.html';
+// Strona o redakcji: data ostatniej zmiany jej treści (stała w pliku, jak `aktualizacja` podstron).
+const AKTUALIZACJA_REDAKCJI = '2026-12-05';
+
+let tresc = null;
+if (rodzaj === 'wpis') {
+  const { Content, headings } = await render(wpis);
+  const k = klasterPoSlugu(wpis.data.klaster);
+  tresc = {
+    Content,
+    k,
+    spis: liczbaSlow(wpis.body) > PROG_SPISU_SLOW ? headings.filter((h) => h.depth === 2) : [],
+    minuty: czasCzytania(wpis.body),
+  };
+}
+---
+{rodzaj === 'hub' && (
+<WiedzaLayout
+  plik={`wiedza/${klaster.slug}.html`}
+  tytul={tytulHuba(klaster)}
+  opis={opisHuba(klaster)}
+  okruszek={klaster.nazwa}
+  posrednie={[{ nazwa: 'Wiedza', href: ADRES_LISTINGU }]}
+  typ="CollectionPage"
+  aktualizacja={klaster.aktualizacja}
+  robots={klaster.indeksowany ? undefined : 'noindex'}
+>
+<main id="start">
+
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <span class="etykieta load-in">Temat</span>
+      <h1 class="display-2 load-in">{naglowekHuba(klaster)}</h1>
+      <p class="lead load-in" style="--d:80ms">{klaster.wstep}</p>
+      <div class="hero-cta load-in" style="--d:160ms">
+        <a class="btn btn-light btn-lg" href={klaster.uslugi[0]}>{klaster.przycisk}</a>
+        <a class="btn btn-glass btn-lg" href={KONSULTACJA}>Umów bezpłatną konsultację</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  {klaster.filar && (
+    <section class="section-tight wrap" id="filar" aria-labelledby="filar-tytul">
+      <h2 class="sr" id="filar-tytul">Tekst filarowy</h2>
+      <article class="card card-night wpis-wyrozniony">
+        <div class="card-copy">
+          <span class="etykieta">Tekst filarowy</span>
+          <h3 class="h3"><a href={`/wiedza/${klaster.filar.id}.html`}>{klaster.filar.data.tytul}</a></h3>
+          <p>{klaster.filar.data.opis}</p>
+        </div>
+        <div class="stat">
+          <span class="stat-num">{klaster.filar.data.teza.liczba}</span>
+          <span class="stat-label">{klaster.filar.data.teza.opis}</span>
+        </div>
+      </article>
+    </section>
+  )}
+
+  <section class="section-tight wrap" id="artykuly">
+    <header class="section-head left"><h2 class="h2">Artykuły w tym temacie</h2></header>
+    <ul class="wpisy-siatka">
+      {klaster.wpisy.map((w) => (<li><KartaWpisu wpis={w} /></li>))}
+    </ul>
+  </section>
+
+  <section class="section-tight wrap" id="usluga">
+    <div class="card card-night blok-uslugi">
+      <p class="etykieta">Usługa</p>
+      <h2 class="h3">{klaster.uslugi.map(etykietaUslugi).join(' i ')}</h2>
+      <p>Opis usługi, zakres i sposób wdrożenia znajdziesz na {klaster.uslugi.length > 1 ? 'stronach usług' : 'stronie usługi'}.</p>
+      <p>{klaster.uslugi.map((u) => (<a class="btn btn-light" href={u}>Przejdź do strony „{etykietaUslugi(u)}”</a>))}</p>
+    </div>
+  </section>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Masz proces do sprawdzenia?</h2>
+        <p class="lead">Przynieś jeden proces. Po 25 minutach masz kartę procesu, która zostaje u Ciebie.</p>
+        <a class="btn btn-light btn-lg" href={KONSULTACJA}>Umów bezpłatną konsultację</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+</WiedzaLayout>
+)}
+
+{rodzaj === 'wpis' && (
+<WiedzaLayout
+  plik={`wiedza/${wpis.id}.html`}
+  tytul={tytulStrony(wpis.data)}
+  opis={wpis.data.opis}
+  okruszek={wpis.data.tytul}
+  posrednie={[{ nazwa: 'Wiedza', href: ADRES_LISTINGU }, { nazwa: tresc.k.nazwa, href: adresHuba(tresc.k.slug) }]}
+  typ="WebPage"
+  aktualizacja={wpis.data.dateModified}
+  opublikowano={wpis.data.datePublished}
+  pytania={wpis.data.pytania ?? []}
+  robots={wpis.data.szkic ? 'noindex' : undefined}
+>
+<main id="start">
+  <article>
+    <section class="hero-outer" id="wstep">
+      <ScenaPodstrony>
+        <a class="etykieta load-in" href={adresHuba(tresc.k.slug)}>{tresc.k.nazwa}</a>
+        <h1 class="display-2 load-in">{wpis.data.tytul}</h1>
+        <p class="lead load-in" style="--d:80ms">{wpis.data.lead}</p>
+        <p class="meta-wpisu load-in" style="--d:160ms"><a href={ADRES_REDAKCJI}>Zespół REVAGY</a><span>Opublikowano <time datetime={wpis.data.datePublished}>{dataSlownie(wpis.data.datePublished)}</time></span><span>Aktualizacja <time datetime={wpis.data.dateModified}>{dataSlownie(wpis.data.dateModified)}</time></span><span>{tresc.minuty} min czytania</span></p>
+      </ScenaPodstrony>
+    </section>
+
+    <div class="section-tight wrap">
+      <div class="tresc">
+        <p class="dotyczy">Dotyczy usługi: <a href={wpis.data.usluga}>{etykietaUslugi(wpis.data.usluga)}</a></p>
+
+        {wpis.data.wSkrocie && (
+          <aside class="w-skrocie" aria-labelledby="w-skrocie">
+            <h2 id="w-skrocie">W skrócie</h2>
+            <dl>
+              {wpis.data.wSkrocie.map((p) => (<><dt>{p.etykieta}</dt><dd>{p.tresc}</dd></>))}
+            </dl>
+          </aside>
+        )}
+
+        {tresc.spis.length > 0 && (
+          <nav class="spis" aria-labelledby="spis">
+            <h2 id="spis">Spis treści</h2>
+            <ol>
+              {tresc.spis.map((h) => (<li><a href={`#${h.slug}`}>{h.text}</a></li>))}
+            </ol>
+          </nav>
+        )}
+
+        <tresc.Content />
+
+        <div class="cta-wpisu">
+          <p>Masz proces, który powtarza się co tydzień?</p>
+          <a class="btn btn-light" href={KONSULTACJA}>Umów bezpłatną konsultację</a>
+        </div>
+
+        {wpis.data.zrodla && (
+          <section class="zrodla" aria-labelledby="zrodla">
+            <h2 id="zrodla">Źródła</h2>
+            <ul>
+              {wpis.data.zrodla.map((z) => (<li><a href={z.adres} rel="noopener">{z.nazwa}</a>, stan na <time datetime={z.stan}>{dataSlownie(z.stan)}</time></li>))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+
+  {wpis.data.pytania && (
+    <section class="section-tight wrap" id="pytania">
+      <header class="section-head left"><h2 class="h2">Pytania i odpowiedzi</h2></header>
+      <Pytania pytania={wpis.data.pytania} otwarte={-1} />
+    </section>
+  )}
+
+  <section class="section-tight wrap" id="czytaj-dalej">
+    <header class="section-head left"><h2 class="h2">Czytaj dalej</h2></header>
+    <ul class="wpisy-siatka">
+      {powiazane.map((w) => (<li><KartaWpisu wpis={w} /></li>))}
+    </ul>
+  </section>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Sprawdźmy jeden proces w Twojej firmie</h2>
+        <p class="lead">Przynieś jeden proces. Po 25 minutach masz kartę procesu, która zostaje u Ciebie.</p>
+        <a class="btn btn-light btn-lg" href={KONSULTACJA}>Umów bezpłatną konsultację</a>
+      </div>
+    </div>
+  </section>
+</main>
+</WiedzaLayout>
+)}
+
+{rodzaj === 'redakcja' && (
+<WiedzaLayout
+  plik={`wiedza/${REDAKCJA}.html`}
+  tytul="Jak powstają nasze materiały | REVAGY"
+  opis="Kto pisze poradniki REVAGY, skąd biorą się liczby w tekstach, jak podajemy źródła prawne i jak zgłosić błąd. Zasady redakcji bloga Wiedza."
+  okruszek="Jak powstają nasze materiały"
+  posrednie={[{ nazwa: 'Wiedza', href: ADRES_LISTINGU }]}
+  typ="AboutPage"
+  aktualizacja={AKTUALIZACJA_REDAKCJI}
+  robots={blog.indeksowany ? undefined : 'noindex'}
+>
+<main id="start">
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Jak powstają nasze materiały</h1>
+      <p class="lead load-in" style="--d:80ms">Poradniki w dziale Wiedza pisze zespół REVAGY, czyli ludzie, którzy automatyzują procesy i wdrażają AI w firmach B2B. Poniżej zasady, których trzymamy się w każdym tekście.</p>
+    </ScenaPodstrony>
+  </section>
+
+  <div class="section-tight wrap">
+    <div class="tresc">
+      <h2 id="autor">Kto pisze</h2>
+      <p>Autorem tekstów jest REVAGY jako firma, nie pojedyncza osoba. Każdy tekst przechodzi przegląd przed publikacją, a przy wpisie podajemy datę publikacji i datę ostatniej aktualizacji.</p>
+
+      <h2 id="liczby">Skąd biorą się liczby</h2>
+      <p>Każda liczba w tekście ma źródło: cennik i warunki z naszej oferty, wynik wdrożenia opisany razem ze sposobem pomiaru albo dokument zewnętrzny. Jeśli czegoś nie mierzyliśmy, piszemy to wprost i nie podajemy szacunku jako wyniku.</p>
+
+      <h2 id="prawo">Przepisy i źródła</h2>
+      <p>Przy tematach prawnych podajemy źródło urzędowe i datę stanu prawnego. Tekst nie zastępuje porady prawnej ani podatkowej; przy decyzjach w Twojej firmie skonsultuj je z doradcą.</p>
+
+      <h2 id="systemy">Nazwy systemów</h2>
+      <p>Piszemy o kategoriach systemów, na przykład „system ERP” albo „program kadrowo-płacowy”, a nie o nazwach produktów. Opis ma pasować do systemu, na którym pracujesz.</p>
+
+      <h2 id="bledy">Jak zgłosić błąd</h2>
+      <p>Jeśli widzisz błąd albo nieaktualną informację, napisz przez <a href="/kontakt.html">stronę kontaktu</a>. Poprawiony tekst dostaje nową datę aktualizacji.</p>
+    </div>
+  </div>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Wróć do poradników</h2>
+        <p class="lead">Wszystkie teksty w jednym miejscu, pogrupowane według działów firmy.</p>
+        <a class="btn btn-light btn-lg" href={ADRES_LISTINGU}>Wszystkie artykuły</a>
+      </div>
+    </div>
+  </section>
+</main>
+</WiedzaLayout>
+)}

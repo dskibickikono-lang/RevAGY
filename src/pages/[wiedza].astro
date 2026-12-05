@@ -1,0 +1,87 @@
+---
+// Listing bloga /wiedza.html (T-20261204-005, plan 003, 3.1; makieta kono-state/notes/2026-12-blog-makiety/makieta-wiedza.html).
+// Trasa z parametrem zamiast wiedza.astro: strona powstaje tylko wtedy, gdy kolekcja ma widoczny wpis. Dopóki są same
+// szkice, produkcyjny build nie ma strony /wiedza.html (P-9), a podgląd daje REVAGY_SZKICE=1 albo `astro dev`.
+// Bez JS: chipy tematów to zwykłe odnośniki do hubów (SSR). Wygląd siatki, kart i kafli daje wiedza.css (karta 010).
+import WiedzaLayout from '../layouts/WiedzaLayout.astro';
+import ScenaPodstrony from '../components/ScenaPodstrony.astro';
+import KartaWpisu from '../lib/wiedza/KartaWpisu.astro';
+import { wczytajBlog } from '../lib/wiedza/blog';
+import { adresHuba, adresWpisu, artykuly } from '../lib/wiedza/kolekcja.mjs';
+import { klasterPoSlugu } from '../lib/wiedza/klastry.mjs';
+
+export async function getStaticPaths() {
+  const blog = await wczytajBlog();
+  return blog.wlaczony ? [{ params: { wiedza: 'wiedza' }, props: { blog } }] : [];
+}
+
+const { blog } = Astro.props;
+const tematy = blog.klastry.filter((k) => k.wpisy.length);
+// Wpis wyróżniony: najnowszy tekst filarowy, a bez filarów najnowszy wpis.
+const wyrozniony = blog.wpisy.find((w) => w.data.filar) || blog.wpisy[0];
+---
+<WiedzaLayout
+  plik="wiedza.html"
+  tytul="Wiedza o automatyzacji procesów | REVAGY"
+  opis="Poradniki REVAGY dla finansów, sprzedaży, kadr i produkcji: co oddać automatowi, ile to kosztuje i od czego zacząć. Każdy tekst kończy się konkretem."
+  okruszek="Wiedza"
+  typ="CollectionPage"
+  aktualizacja={blog.aktualizacja}
+  robots={blog.indeksowany ? undefined : 'noindex'}
+>
+<main id="start">
+
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Wiedza o automatyzacji procesów</h1>
+      <p class="lead load-in" style="--d:80ms">Poradniki dla zespołów finansów, sprzedaży, kadr i produkcji. Każdy tekst kończy się konkretem: wyliczeniem, listą kontrolną albo schematem przepływu.</p>
+      <nav class="klastry load-in" style="--d:160ms" aria-label="Tematy">
+        <ul>
+          {tematy.map((k) => (<li><a class="chip chip-glass" href={adresHuba(k.slug)}>{k.nazwa}</a></li>))}
+        </ul>
+      </nav>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section-tight wrap" id="wyroznione" aria-labelledby="wyroznione-tytul">
+    <h2 class="sr" id="wyroznione-tytul">Wyróżniony artykuł</h2>
+    <article class="card card-night wpis-wyrozniony">
+      <div class="card-copy">
+        <span class="etykieta">{klasterPoSlugu(wyrozniony.data.klaster).nazwa}</span>
+        <h3 class="h3"><a href={adresWpisu(wyrozniony.id)}>{wyrozniony.data.tytul}</a></h3>
+        <p>{wyrozniony.data.opis}</p>
+      </div>
+      <div class="stat">
+        <span class="stat-num">{wyrozniony.data.teza.liczba}</span>
+        <span class="stat-label">{wyrozniony.data.teza.opis}</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="section-tight wrap" id="wszystkie">
+    <header class="section-head left"><h2 class="h2">Wszystkie artykuły</h2><p class="lead">Najnowsze na górze. Temat wybierzesz wyżej albo w kaflach na dole strony.</p></header>
+    <ul class="wpisy-siatka">
+      {blog.wpisy.map((w) => (<li><KartaWpisu wpis={w} /></li>))}
+    </ul>
+  </section>
+
+  <section class="section wrap" id="tematy">
+    <header class="section-head left"><h2 class="h2">Tematy</h2></header>
+    <ul class="tematy">
+      {tematy.map((k) => (<li><a href={adresHuba(k.slug)}><strong class="h4">{k.nazwa}</strong><span>{k.temat} · {artykuly(k.wpisy.length)}</span></a></li>))}
+    </ul>
+  </section>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Masz proces do sprawdzenia?</h2>
+        <p class="lead">Przynieś jeden proces. Po 25 minutach masz kartę procesu, która zostaje u Ciebie.</p>
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+</WiedzaLayout>
