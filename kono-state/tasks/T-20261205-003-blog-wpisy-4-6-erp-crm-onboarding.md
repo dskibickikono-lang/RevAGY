@@ -3,13 +3,13 @@ id: T-20261205-003
 title: Blog /wiedza/ — wpisy fali 1 nr 4–6 (zamówienia do ERP, lead w CRM, onboarding) — wątek treści 2 karty 013
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie
 created: 2026-12-05
 updated: 2026-12-05
 branch: claude/project-thread-wvajf5
 base: main (079b4ef)
-pr: —
-sha: —
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/150
+sha: f468086
 parent: T-20261204-013
 ---
 
