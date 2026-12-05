@@ -3,7 +3,7 @@ id: T-20261204-006
 title: Dane strukturalne i okruszki bloga /wiedza/
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie
 created: 2026-12-05
 updated: 2026-12-05
 branch: (gałąź wątku integratora, od main po scaleniu PR #138)
@@ -32,5 +32,6 @@ Migracja 4 poradników `Article` → `BlogPosting` (to samo `@id`) należy do ka
 
 ## Testy (Linux, kontener chmurowy, 05.12.2026)
 
-- `npm run build`: 17 stron, produkcyjny `dist/` bez zmian (same szkice); `npm run check:dist`: 6/6.
+- Od main a8207ad: `npm run build` 17 stron, produkcyjny `dist/` bez zmian (same szkice); `npm run check:dist` 6/6 (268 testów, 0 błędów).
 - `wiedza-schema.test.cjs` 4/4, `szkielet-bloga.test.cjs` 7/7.
+- Uwaga wątku B (PR 140): `BlogPosting` ma te same `datePublished`/`dateModified` co `WebPage` (jedno źródło dat), `headline` = H1 wpisu.
