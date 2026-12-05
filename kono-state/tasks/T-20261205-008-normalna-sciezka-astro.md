@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-sciezka-astro
 base: main (e9ee248)
-pr:
-sha:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/157
+sha: a7e308d (gałąź, przed merge)
 ---
 
 # T-20261205-008 — normalna ścieżka Astro (audyt + plan, bez zmian w kodzie)
