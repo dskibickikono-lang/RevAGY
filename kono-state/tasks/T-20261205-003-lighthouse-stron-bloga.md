@@ -8,8 +8,8 @@ created: 2026-12-05
 updated: 2026-12-05
 branch: claude/blog-lighthouse-1796487411
 base: main (079b4ef)
-pr: (uzupełniane po otwarciu)
-sha: (uzupełniane po commicie)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/147
+sha: ea69171
 ---
 
 # T-20261205-003 — Lighthouse stron bloga
