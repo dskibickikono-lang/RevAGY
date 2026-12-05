@@ -3,8 +3,9 @@ id: T-054
 title: Zamknięcie issues po review T-053, pakiet A (#74, #76, #77)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: zmergowane
 pr: 78
+sha: 7e2143fc62cdff6139cf8dfeb0bacaf4abef9e80
 created: 2026-12-04
 updated: 2026-12-04
 branch: claude/project-thread-dq90yd
@@ -39,3 +40,4 @@ bez wpisu D-065. #75 (ręczny test iOS Safari + VoiceOver) zostaje po stronie w�
 ## Stan
 
 - 2026-12-04: PR #78 do `main` (kod: 1de37c1, poprawka listy zmian po CI: patrz commit), czeka na merge właściciela.
+- 2026-12-04: PR #78 scalony przez właściciela do `main` jako merge `7e2143f` (7e2143fc62cdff6139cf8dfeb0bacaf4abef9e80); wydanie na revagy.pl w T-055. Status uzupełniony w T-056.
