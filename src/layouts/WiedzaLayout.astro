@@ -4,7 +4,8 @@
 // - wszystkie adresy od / (#110), bo strony stoją także w podkatalogu /wiedza/;
 // - okruszki 3–4-poziomowe z poziomami pośrednimi (P-2 z 05.12.2026), 1:1 z BreadcrumbList;
 // - dane strukturalne z jednego modułu src/lib/wiedza/schema.mjs (#109): BlogPosting, ItemList, FAQPage (karta 006).
-// Na później (inne karty): wiedza.css (010), og:type=article i obraz wpisu (008), RSS i lustro .md (007).
+// Wpis (karta 008): og:type=article, article:*, własny obraz w og:image, twitter:image i BlogPosting.image.
+// Na później (inne karty): wiedza.css (010), RSS i lustro .md (007).
 // Lustra .md nie linkujemy, dopóki integracja llms-txt nie generuje go dla stron bloga (karta 007).
 import { MARKA, jsonDoSkryptu } from '../config/marka.mjs';
 import { adresStrony, sprawdzDate } from '../config/podstrony.mjs';
@@ -39,11 +40,13 @@ interface Props {
   // Wpis: dane BlogPosting (schema.mjs). Listing i hub: wpisy na stronie (ItemList).
   artykul?: { naglowek: string; sekcja: string; usluga: string; slowa: number; redakcja: string; obraz?: string };
   lista?: { nazwa: string; href: string }[];
+  // Pełny adres obrazu udostępnienia (wpis: src/lib/wiedza/obrazy.mjs). Bez wartości: wspólny og.jpg.
+  obraz?: string;
   // 'noindex' dla szkiców, hubów poniżej progu i podglądu bez opublikowanych wpisów.
   robots?: string;
 }
 
-const { plik, tytul, opis, okruszek, posrednie = [], typ, aktualizacja, opublikowano, pytania = [], artykul, lista, robots } = Astro.props;
+const { plik, tytul, opis, okruszek, posrednie = [], typ, aktualizacja, opublikowano, pytania = [], artykul, lista, obraz = MARKA.obraz, robots } = Astro.props;
 for (const [pole, wartosc] of Object.entries({ tytul, opis, okruszek })) {
   if (typeof wartosc !== 'string' || !wartosc.trim()) throw new Error(`WiedzaLayout (${plik}): puste pole „${pole}”.`);
 }
@@ -52,7 +55,7 @@ if (opublikowano !== undefined) sprawdzDate(opublikowano, 'opublikowano');
 
 const adres = adresStrony(plik);
 const biezaca = sciezkaZAdresu(adres);
-const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie, tytul, opis, aktualizacja, opublikowano, pytania, artykul, lista }));
+const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie, tytul, opis, aktualizacja, opublikowano, pytania, artykul: artykul && { ...artykul, obraz }, lista }));
 ---
 <!doctype html>
 <html lang="pl">
@@ -64,18 +67,22 @@ const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie,
 <link rel="canonical" href={adres}>
 {robots && <meta name="robots" content={robots}>}
 <meta name="theme-color" content="#ffffff">
-<meta property="og:type" content="website">
+<meta property="og:type" content={artykul ? 'article' : 'website'}>
 <meta property="og:site_name" content={MARKA.nazwa}>
 <meta property="og:locale" content="pl_PL">
 <meta property="og:url" content={adres}>
 <meta property="og:title" content={tytul}>
 <meta property="og:description" content={opis}>
-<meta property="og:image" content={MARKA.obraz}>
+<meta property="og:image" content={obraz}>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content={tytul}>
 <meta name="twitter:description" content={opis}>
+<meta name="twitter:image" content={obraz}>
+{artykul && opublikowano && <meta property="article:published_time" content={opublikowano}>}
+{artykul && <meta property="article:modified_time" content={aktualizacja}>}
+{artykul && <meta property="article:section" content={artykul.sekcja}>}
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">

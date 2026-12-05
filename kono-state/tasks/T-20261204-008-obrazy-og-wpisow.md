@@ -1,0 +1,39 @@
+---
+id: T-20261204-008
+title: Obrazy udostępnienia wpisów bloga (OG 1200×630)
+channel: pm-local
+requested_by: owner
+status: w-toku
+created: 2026-12-05
+updated: 2026-12-05
+branch: (gałąź wątku integratora, po scaleniu PR karty 006)
+base: main
+pr: (uzupełniane po otwarciu)
+sha: (uzupełniane po commicie)
+---
+
+# T-20261204-008 — Obrazy udostępnienia wpisów
+
+Etap 2 planu 004 (wątek A, integrator), po karcie 006. Zakres z planu 002, sekcja 7, i planu 003, 3.5 (makieta `makieta-og.html`); część #128 dla bloga.
+
+## Zmiany
+
+- `tools/scenes/og-wpis.html`: scena z makiety (poświaty, logo „REVAGY · Wiedza”, etykieta klastra, tytuł do 3 wierszy,
+  teza: liczba + opis do 2 wierszy, pigułka adresu). Dane w części adresu po `#`, wstawiane tylko jako tekst.
+- `tools/render-images.cjs --wiedza [--slug=] [--szkice]` i skrypt `npm run render:obrazy-wiedzy`: obraz każdego
+  opublikowanego wpisu do `public/assets/img/wiedza/<slug>.jpg` (JPEG z Chromium, bez ffmpeg); tekst przycięty = błąd.
+  Szkice tylko do katalogu tymczasowego. `CHROMIUM_PATH` dla przeglądarki spoza Playwright.
+- `src/lib/wiedza/obrazy.mjs`: opublikowany wpis bez obrazu zatrzymuje build (z poleceniem do uruchomienia); szkic → og.jpg.
+- `WiedzaLayout.astro`: na wpisie `og:type=article`, `article:published_time`, `article:modified_time`, `article:section`,
+  ten sam obraz w `og:image`, `twitter:image` i `BlogPosting.image`. Listing, huby i strona o redakcji: og.jpg (bez zmian).
+- Testy: `tools/tests/obrazy-wpisow.test.cjs` (moduł + scena w Chromium), meta artykułu w `wiedza-schema.test.cjs`.
+
+Dla kart treści (013): wpis + obraz w jednym PR (`npm run render:obrazy-wiedzy -- --slug=<slug>`), potem
+`node tools/update-contract.cjs dist` (nowy plik publiczny w kontrakcie). Krok CI renderujący obrazy: niepotrzebny
+(obraz commitowany jak og.jpg); test sceny w CI jest pomijany, bo Chromium instaluje się dopiero przed smoke.
+
+## Testy (Linux, kontener chmurowy, 05.12.2026)
+
+- `npm run build`: produkcyjny `dist/` bez zmian (same szkice); `npm run check:dist`: 6/6 (269 testów, 1 pominięty: scena bez Chromium).
+- `CHROMIUM_PATH=/opt/pw-browsers/chromium node --test tools/tests/obrazy-wpisow.test.cjs tools/tests/wiedza-schema.test.cjs`: 6/6.
+- `render:obrazy-wiedzy -- --szkice`: 3 obrazy podglądu (53–54 kB), wygląd zgodny z makietą.

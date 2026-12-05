@@ -1,6 +1,12 @@
 #!/usr/bin/env node
 /* Generuje grafikę do udostępniania (og.jpg) i ikony strony z własnych źródeł.
-   Użycie:  node tools/render-images.cjs      Wymaga: playwright (Chromium) i ffmpeg. */
+   Użycie:  node tools/render-images.cjs      Wymaga: playwright (Chromium) i ffmpeg.
+
+   Obrazy wpisów bloga (karta T-20261204-008): node tools/render-images.cjs --wiedza [--slug=<slug>] [--szkice]
+   Dla każdego opublikowanego wpisu z src/content/wiedza/*.md zapisuje public/assets/img/wiedza/<slug>.jpg (1200×630)
+   ze sceny tools/scenes/og-wpis.html: etykieta klastra, tytuł (do 3 wierszy), teza (liczba + opis do 2 wierszy).
+   Tekst przycięty w obrazie = błąd. --szkice renderuje także szkice do katalogu tymczasowego (podgląd; nie do public/).
+   Bez ffmpeg (JPEG z Chromium). Chromium spoza Playwright: zmienna CHROMIUM_PATH (np. /opt/pw-browsers/chromium). */
 const { chromium } = require('playwright');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -12,9 +18,58 @@ const ROOT = path.resolve(__dirname, '..');
 const IMG = path.join(ROOT, 'public', 'assets', 'img');
 const ffmpeg = (args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 
-(async () => {
+const ARGS = process.argv.slice(2);
+const uruchom = (opcje = {}) => chromium.launch(process.env.CHROMIUM_PATH ? { ...opcje, executablePath: process.env.CHROMIUM_PATH } : opcje);
+
+// Frontmatter wpisu: blok YAML między pierwszymi dwiema liniami „---”. Parser `yaml` jest w drzewie zależności Astro
+// (astro → @astrojs/internal-helpers, vite); ten sam parser czyta frontmatter przy buildzie.
+function frontmatter(plik) {
+  const tekst = fs.readFileSync(plik, 'utf8');
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(tekst);
+  if (!m) throw new Error(`${path.relative(ROOT, plik)}: brak frontmattera`);
+  return require('yaml').parse(m[1]);
+}
+
+async function obrazyWiedzy() {
+  const { pathToFileURL: doUrl } = require('node:url');
+  const { klasterPoSlugu } = await import(doUrl(path.join(ROOT, 'src', 'lib', 'wiedza', 'klastry.mjs')).href);
+  const katalog = path.join(ROOT, 'src', 'content', 'wiedza');
+  const cel = path.join(IMG, 'wiedza');
+  const slug = (ARGS.find((a) => a.startsWith('--slug=')) || '').slice('--slug='.length);
+  const szkice = ARGS.includes('--szkice');
+  const wpisy = fs.readdirSync(katalog).filter((f) => f.endsWith('.md')).sort()
+    .map((f) => ({ slug: f.slice(0, -3), d: frontmatter(path.join(katalog, f)) }))
+    .filter((w) => (!slug || w.slug === slug) && (szkice || !w.d.szkic));
+  if (slug && !wpisy.length) throw new Error(`brak wpisu „${slug}” (albo to szkic: dodaj --szkice)`);
+  const katalogSzkicow = path.join(os.tmpdir(), 'revagy-obrazy-szkicow');
+  if (wpisy.some((w) => !w.d.szkic)) fs.mkdirSync(cel, { recursive: true });
+  if (wpisy.some((w) => w.d.szkic)) fs.mkdirSync(katalogSzkicow, { recursive: true });
+  const browser = await uruchom();
+  const bledy = [];
+  for (const w of wpisy) {
+    const dane = { klaster: klasterPoSlugu(w.d.klaster).nazwa, tytul: w.d.tytul, liczba: w.d.teza && w.d.teza.liczba, opis: w.d.teza && w.d.teza.opis };
+    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+    await page.goto(`${pathToFileURL(path.join(__dirname, 'scenes', 'og-wpis.html')).href}#${encodeURIComponent(JSON.stringify(dane))}`);
+    const stan = await page.evaluate(() => window.ready);
+    if (stan.tytulPrzyciety) bledy.push(`${w.slug}: tytuł nie mieści się w 3 wierszach obrazu`);
+    if (stan.opisPrzyciety) bledy.push(`${w.slug}: opis tezy nie mieści się w 2 wierszach obrazu`);
+    if (stan.liczbaZaSzeroka) bledy.push(`${w.slug}: liczba tezy szersza niż kolumna obrazu`);
+    // Szkic: obraz tylko do podglądu, poza public/ (szkice nie trafiają do dist/ ani do repo).
+    const plik = w.d.szkic ? path.join(katalogSzkicow, `${w.slug}.jpg`) : path.join(cel, `${w.slug}.jpg`);
+    await page.screenshot({ path: plik, type: 'jpeg', quality: 85 });
+    await page.close();
+    console.log(`${(fs.statSync(plik).size / 1024).toFixed(0).padStart(5)} kB  ${w.d.szkic ? plik : `assets/img/wiedza/${w.slug}.jpg`}`);
+  }
+  await browser.close();
+  if (!wpisy.length) console.log('Brak opublikowanych wpisów: nic do renderowania (szkice: --szkice).');
+  if (bledy.length) throw new Error(`obrazy wpisów:\n- ${bledy.join('\n- ')}`);
+}
+
+if (ARGS.includes('--wiedza')) {
+  obrazyWiedzy().catch((e) => { console.error(e.message || e); process.exit(1); });
+} else (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-img-'));
-  const browser = await chromium.launch();
+  const browser = await uruchom();
 
   // grafika do udostępniania 1200×630
   const og = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });

@@ -17,6 +17,7 @@ import {
 } from '../../lib/wiedza/kolekcja.mjs';
 import { klasterPoSlugu, naglowekHuba, opisHuba, tytulHuba } from '../../lib/wiedza/klastry.mjs';
 import { GRUPY } from '../../config/nawigacja.mjs';
+import { obrazWpisu } from '../../lib/wiedza/obrazy.mjs';
 import { dataSlownie } from '../../config/podstrony.mjs';
 
 export async function getStaticPaths() {
@@ -136,6 +137,7 @@ if (rodzaj === 'wpis') {
   aktualizacja={wpis.data.dateModified}
   opublikowano={wpis.data.datePublished}
   pytania={wpis.data.pytania ?? []}
+  obraz={obrazWpisu(wpis)}
   artykul={{ naglowek: wpis.data.tytul, sekcja: tresc.k.nazwa, usluga: wpis.data.usluga, slowa: liczbaSlow(wpis.body), redakcja: ADRES_REDAKCJI }}
   robots={wpis.data.szkic ? 'noindex' : undefined}
 >
