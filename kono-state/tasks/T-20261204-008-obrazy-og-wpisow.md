@@ -3,11 +3,11 @@ id: T-20261204-008
 title: Obrazy udostępnienia wpisów bloga (OG 1200×630)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie
 created: 2026-12-05
 updated: 2026-12-05
-branch: (gałąź wątku integratora, po scaleniu PR karty 006)
-base: main
+branch: claude/blog-008-obrazy-1796483662
+base: main (60fbbc2)
 pr: (uzupełniane po otwarciu)
 sha: (uzupełniane po commicie)
 ---
@@ -34,6 +34,6 @@ Dla kart treści (013): wpis + obraz w jednym PR (`npm run render:obrazy-wiedzy 
 
 ## Testy (Linux, kontener chmurowy, 05.12.2026)
 
-- `npm run build`: produkcyjny `dist/` bez zmian (same szkice); `npm run check:dist`: 6/6 (269 testów, 1 pominięty: scena bez Chromium).
+- Od main 60fbbc2: `npm run build` — produkcyjny `dist/` bajtowo identyczny z main (`diff -r`, same szkice); `npm run check:dist` 6/6 (287 testów, 1 pominięty: scena bez Chromium, jak w CI).
 - `CHROMIUM_PATH=/opt/pw-browsers/chromium node --test tools/tests/obrazy-wpisow.test.cjs tools/tests/wiedza-schema.test.cjs`: 6/6.
 - `render:obrazy-wiedzy -- --szkice`: 3 obrazy podglądu (53–54 kB), wygląd zgodny z makietą.

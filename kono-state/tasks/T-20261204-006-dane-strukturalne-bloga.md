@@ -3,7 +3,7 @@ id: T-20261204-006
 title: Dane strukturalne i okruszki bloga /wiedza/
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (60fbbc2)
 created: 2026-12-05
 updated: 2026-12-05
 branch: (gałąź wątku integratora, od main po scaleniu PR #138)
