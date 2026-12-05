@@ -48,3 +48,11 @@ Zgoda: D-067 (wyjątek od D-015 dla nagłówka i stopki, zmiana D-064 pkt 1), D-
   bez bloku (`bezPoradnikow`); tytuły wpisów sprawdza strażnik bloga na stronach wpisów. Kontrakt: nowe sumy luster .md.
 - build + `REVAGY_BAZA_REF=origin/main npm run check:dist`: 6/6 OK, 319 pass, 0 fail, 1 pominięty.
 - smoke: 508 z 509, 0 błędów, 1 pominięty.
+
+### Poprawka po recenzji (geometria stopki strony głównej)
+
+- Smoke z bazą origin/main (`REVAGY_BAZA_REF=origin/main`) pokazał stopkę niższą o 22,5 px (1280) i 12,5 px (390):
+  wcześniejszy przebieg bez bazy pominął ten test. Dopisano `geometria.sekcje` = `footer` z opisem D-067
+  w tools/etapy/zmiana-strony-glownej.json; nagłówek i sekcje <main> nadal porównywane.
+- build + check:dist (baza origin/main): 6/6 OK, 319 pass, 0 fail, 1 pominięty.
+- smoke z bazą origin/main: 510 z 510, 0 błędów, 0 pominiętych.

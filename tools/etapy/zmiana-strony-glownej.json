@@ -35,5 +35,13 @@
     ],
     "usuniete": [],
     "przeniesione": []
+  },
+  "geometria": {
+    "sekcje": [
+      {
+        "selektor": "footer",
+        "opis": "D-067 (karta T-20261204-011): w stopce „Wszystkie artykuły” zastępuje dłuższą etykietę poradnika i dochodzi link „Kanał RSS”, więc kolumny stopki zawijają się inaczej; nagłówek i sekcje <main> dalej porównywane z bazą."
+      }
+    ]
   }
 }
