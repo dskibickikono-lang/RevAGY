@@ -64,3 +64,7 @@ bez nowych procesów na serwerze):
 Kontrola po wdrożeniu: `curl -sI https://revagy.pl/index.html.md` (typ `text/markdown`),
 `curl -sI https://revagy.pl/.well-known/mcp.json` (typ JSON i `access-control-allow-origin: *`).
 Rollback: poprzedni plik vhosta, `nginx -t`, `systemctl reload nginx`.
+
+## Podgląd PR (`podglad.revagy.pl.conf`)
+
+Osobny vhost podglądu jednego PR (hasło, noindex, analityka i `/api/` wyłączone). Instalacja wymaga zgody właściciela; opis w `deploy/PODGLAD.md`.

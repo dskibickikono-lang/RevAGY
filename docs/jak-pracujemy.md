@@ -61,6 +61,10 @@ REVAGY_BAZA_DIST=/tmp/baza-dist npm run check:dist
 node tools/zrzuty-glownej.cjs --baza=/tmp/baza-dist --dist=dist --wyniki=/tmp/zrzuty
 ```
 
+## Podgląd PR przed scaleniem
+
+Po uruchomieniu na serwerze (osobna zgoda właściciela): nadaj PR-owi etykietę `podglad`, a po zielonym CI obejrzysz go pod `https://podglad.revagy.pl/` (hasło, bez indeksowania, jeden PR naraz). Opis: `deploy/PODGLAD.md`. Do tego czasu zrzuty stron są w artefakcie `podglad-<sha>` każdego przebiegu CI.
+
 ## Co zatrzymuje PR, a co tylko informuje
 
 | Kontrola | Skutek | Po co |

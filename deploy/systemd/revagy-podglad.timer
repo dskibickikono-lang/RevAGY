@@ -1,0 +1,11 @@
+# Co 5 minut sprawdza, który PR ma etykietę „podglad”. Wyłączenie: systemctl disable --now revagy-podglad.timer
+[Unit]
+Description=REVAGY: podglad PR co 5 minut
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

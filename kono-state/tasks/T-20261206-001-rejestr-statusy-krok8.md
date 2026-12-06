@@ -3,7 +3,7 @@ id: T-20261206-001
 title: Krok 8: statusy decyzji w rejestrze (7 wierszy)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-06
 updated: 2026-12-06
 branch: agent/rejestr-statusy-krok8
