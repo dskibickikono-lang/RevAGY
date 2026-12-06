@@ -8,8 +8,8 @@ created: 2026-12-06
 updated: 2026-12-06
 branch: agent/rejestr-statusy-krok8
 base: main
-pr:
-sha:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/166
+sha: ddb077c
 ---
 
 # T-20261206-001 — Krok 8: statusy decyzji w rejestrze (7 wierszy)
