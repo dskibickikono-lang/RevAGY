@@ -23,7 +23,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { sprawdzStrone, sprawdzRejestr, sprawdzWyjatki, sprawdzOdmiany, wszystkieNazwy } = require('./lib/tresc.cjs');
+const { sprawdzStrone, sprawdzRejestr, sprawdzWyjatki, sprawdzOdmiany, sprawdzDopuszczone, wszystkieNazwy } = require('./lib/tresc.cjs');
 const { sprawdzMarkdownTresc, sprawdzJsonTresc } = require('./lib/tresc-maszynowe.cjs');
 
 // Pliki JSON dla agentów i narzędzi (integrations/agentic-web.mjs).
@@ -65,6 +65,7 @@ function main(argv = process.argv.slice(2)) {
   let strony;
   let nazwy;
   let frazy;
+  let dopuszczone = [];
   let rejestr;
   const bledyRejestru = [];
   const ostrzezenia = [];
@@ -91,6 +92,8 @@ function main(argv = process.argv.slice(2)) {
     frazy = czytajJson(opt('frazy', path.join(tools, 'zakazane-frazy.json')), 'lista zakazanych fraz').frazy;
     rejestr = czytajJson(opt('rejestr', path.join(tools, 'rejestr-twierdzen.json')), 'rejestr twierdzeń');
     bledyRejestru.push(...sprawdzWyjatki(listaNazw.wyjatki, nazwy));
+    bledyRejestru.push(...sprawdzDopuszczone(listaNazw.dopuszczone, listaNazw.nazwy));
+    dopuszczone = Array.isArray(listaNazw.dopuszczone) ? listaNazw.dopuszczone : [];
     if (!Array.isArray(frazy) || !frazy.every((x) => typeof x === 'string' && x.trim())) throw new Error('zakazane-frazy.json: "frazy" musi być tablicą niepustych tekstów');
     const r = sprawdzRejestr(rejestr);
     bledyRejestru.push(...r.bledy);
@@ -105,7 +108,7 @@ function main(argv = process.argv.slice(2)) {
     const p = path.join(dist, s.plik);
     if (!fs.existsSync(p)) { bledy.push(`${s.plik}: brak pliku w ${dist}`); continue; }
     // Blok „Poradniki do tego tematu” (T-20261204-011) powtarza tytuły wpisów; sprawdza je strona wpisu, nie strona usługi.
-    const wynik = sprawdzStrone({ plik: s.plik, html: bezPoradnikow(fs.readFileSync(p, 'utf8')), strona: s, nazwy, frazy, rejestr });
+    const wynik = sprawdzStrone({ plik: s.plik, html: bezPoradnikow(fs.readFileSync(p, 'utf8')), strona: s, nazwy, frazy, rejestr, dopuszczone });
     if (!wynik.length) console.log(`OK: ${s.plik} (${s.tryb})`);
     bledy.push(...wynik.map((b) => `${s.plik}: ${b}`));
   }
