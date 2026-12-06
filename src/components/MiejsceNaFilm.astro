@@ -1,6 +1,6 @@
 ---
 // Miejsce na film (D-022, plan rozdział 3.1). Stan wybiera build po obecności plików:
-// „kadr” — obraz <nazwa>-kadr.jpg 1600×900; „film” — znacznik jak w src/pages/index.astro:372-379.
+// „kadr” — obraz <nazwa>-kadr.jpg 1600×900; „film” — znacznik jak film strony głównej w src/pages/index.astro.
 // Komponent daje samą ramkę (.film-outer). Sekcję <section class="section" id="film">
 // i tekst obok (nagłówek, zdanie, lista kroków) pisze strona.
 import { stanFilmu, WYMIARY_KADRU } from '../config/filmy.mjs';
@@ -28,7 +28,7 @@ const film = stanFilmu(nazwa);
         </button>
       </>
     ) : (
-      <img src={'/' + film.kadr} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} loading="lazy" decoding="async">
+      <img src={'/' + zasob(film.kadr)} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} loading="lazy" decoding="async">
     )}
   </div>
 </div>

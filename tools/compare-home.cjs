@@ -14,9 +14,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { wczytajBaze } = require('./lib/baza.cjs');
 const { porownaj, opisz, raportMarkdown } = require('./lib/porownanie.cjs');
+const { opcja } = require('./lib/argv.cjs');
 
 function main(argv = process.argv.slice(2), env = process.env, repoRoot = path.join(__dirname, '..')) {
-  const opt = (name) => { const a = argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : null; };
+  const opt = (name) => opcja(argv, name);
   const distArg = opt('dist');
   const raportArg = opt('raport');
   if (!distArg) {
