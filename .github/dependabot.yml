@@ -1,0 +1,21 @@
+# Aktualizacje akcji GitHub (#87). Akcje są przypięte do pełnych SHA z komentarzem wersji;
+# Dependabot podbija SHA i komentarz razem, w jednym PR tygodniowo.
+# Zależności npm świadomie poza tym plikiem (decyzja o zakresie w osobnym torze, #105).
+# Alerty i aktualizacje bezpieczeństwa włącza właściciel w Settings → Code security.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Warsaw
+    open-pull-requests-limit: 5
+    groups:
+      akcje-github:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci(akcje)"
+    labels:
+      - "obszar:ci"

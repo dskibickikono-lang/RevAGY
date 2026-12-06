@@ -29,9 +29,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      # Bez tokenu w .git/config: ten job buduje artefakt wydania, a kroki npm/node nie potrzebują zapisu do repo.
+      # Repo jest publiczne, więc późniejszy `git fetch` bazy porównań działa bez poświadczeń (#87).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -90,7 +94,7 @@ jobs:
 
       - name: Zrzuty strony do podglądu
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: podglad-${{ github.sha }}
           path: ${{ runner.temp }}/podglad/
@@ -131,7 +135,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: revagy-dist-${{ github.sha }}
           path: ${{ runner.temp }}/release/
@@ -140,7 +144,7 @@ jobs:
 
       - name: Katalog dist przy błędzie (do odtworzenia kontraktu)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dist-roboczy-${{ github.sha }}
           path: dist/
