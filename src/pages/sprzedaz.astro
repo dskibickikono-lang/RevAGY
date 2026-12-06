@@ -21,6 +21,7 @@ import Ujawnienie from '../components/Ujawnienie.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import { wdrozenie, maWartosc } from '../data/dowody.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
+import { OFERTA } from '../data/oferta.mjs';
 
 const aktualizacja = '2026-12-01';
 const zapytania = wdrozenie('sprzedaz-zapytania');
@@ -53,7 +54,7 @@ const pytania = [
   },
   {
     pytanie: 'Ile to kosztuje?',
-    odpowiedz: 'Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.',
+    odpowiedz: `Konsultacja jest bezpłatna. Audyt kosztuje ${OFERTA.kwotaAudytu} i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.`,
   },
 ];
 ---
@@ -184,8 +185,8 @@ const pytania = [
     </header>
     <ol class="ticks kroki reveal">
       <li>Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajecie jednostronicową kartę procesu, która zostaje u Was.</li>
-      <li>Audyt procesu, 3–5 dni roboczych, 1 990 zł, w całości wliczane we wdrożenie. 14 dni na rezygnację z pełnym zwrotem.</li>
-      <li>Wdrożenie. Pierwsza automatyzacja: 14 dni roboczych od dnia, w którym mamy dostęp do systemów.</li>
+      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczane we wdrożenie. 14 dni na rezygnację z pełnym zwrotem.</li>
+      <li>Wdrożenie. Pierwsza automatyzacja: {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do systemów.</li>
       <li>Opieka: monitoring i czas reakcji zapisane w umowie.</li>
     </ol>
   </section>

@@ -1,0 +1,67 @@
+---
+// Formularz kontaktowy lead.v1 (#106): jedna kopia dla strony głównej (#kontakt) i strony kontaktu.
+// Identyfikatory pól (kontakt-<pole>, kontakt-<pole>-error, kontakt-challenge) czyta public/assets/js/kontakt.js.
+// Listy tematów i skali z src/config/kontakt.ts; skrypt sprawdza wybraną wartość z opcjami tego <select>.
+// Wcięcia wierszy odpowiadają miejscu wstawienia (10 spacji), żeby HTML strony głównej się nie zmienił (D-015).
+import { TURNSTILE_SITEKEY, KONTAKT_NOTICE, TEMATY_KONTAKTU, SKALE_KONTAKTU } from '../config/kontakt';
+
+// Każda opcja w osobnym wierszu, jak w HTML przed wydzieleniem komponentu.
+const WCIECIE_OPCJI = '\n' + ' '.repeat(18);
+---
+<form id="kontakt-form" class="kontakt-form" action="/api/kontakt" method="post" novalidate data-notice-version={KONTAKT_NOTICE.version} data-sitekey={TURNSTILE_SITEKEY}>
+            <p class="kontakt-help">Pola oznaczone „wymagane” trzeba uzupełnić.</p>
+            <div class="kontakt-grid">
+              <div class="kontakt-field">
+                <label for="kontakt-name">Imię i nazwisko (wymagane)</label>
+                <input id="kontakt-name" name="name" type="text" autocomplete="name" maxlength="120" minlength="2" required aria-required="true" aria-describedby="kontakt-name-error" aria-invalid="false">
+                <span id="kontakt-name-error" class="kontakt-error"></span>
+              </div>
+              <div class="kontakt-field">
+                <label for="kontakt-email">Służbowy e-mail (wymagane)</label>
+                <input id="kontakt-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-required="true" aria-describedby="kontakt-email-error" aria-invalid="false">
+                <span id="kontakt-email-error" class="kontakt-error"></span>
+              </div>
+              <div class="kontakt-field">
+                <label for="kontakt-company">Firma (wymagane)</label>
+                <input id="kontakt-company" name="company" type="text" autocomplete="organization" maxlength="160" required aria-required="true" aria-describedby="kontakt-company-error" aria-invalid="false">
+                <span id="kontakt-company-error" class="kontakt-error"></span>
+              </div>
+              <div class="kontakt-field">
+                <label for="kontakt-phone">Telefon (opcjonalnie)</label>
+                <input id="kontakt-phone" name="phone" type="tel" autocomplete="tel" maxlength="32" minlength="6" pattern="[+0-9 \(\)\-]{6,32}" aria-describedby="kontakt-phone-error" aria-invalid="false">
+                <span id="kontakt-phone-error" class="kontakt-error"></span>
+              </div>
+              <div class="kontakt-field">
+                <label for="kontakt-topic">Temat (wymagane)</label>
+                <select id="kontakt-topic" name="topic" required aria-required="true" aria-describedby="kontakt-topic-error" aria-invalid="false">
+                  <option value="">Wybierz temat</option>
+                  {TEMATY_KONTAKTU.map((t, i) => <>{i > 0 && WCIECIE_OPCJI}<option value={t.wartosc}>{t.etykieta}</option></>)}
+                </select>
+                <span id="kontakt-topic-error" class="kontakt-error"></span>
+              </div>
+              <div class="kontakt-field">
+                <label for="kontakt-volume">Ilu pracowników lub kandydatów miesięcznie obsługujecie? (opcjonalnie)</label>
+                <select id="kontakt-volume" name="volume" aria-describedby="kontakt-volume-error" aria-invalid="false">
+                  <option value="">Nie podaję</option>
+                  {SKALE_KONTAKTU.map((t, i) => <>{i > 0 && WCIECIE_OPCJI}<option value={t.wartosc}>{t.etykieta}</option></>)}
+                </select>
+                <span id="kontakt-volume-error" class="kontakt-error"></span>
+              </div>
+            </div>
+            <div class="kontakt-field">
+              <label for="kontakt-message">Wiadomość (opcjonalnie)</label>
+              <textarea id="kontakt-message" name="message" rows="6" maxlength="4000" aria-describedby="kontakt-message-count kontakt-message-error" aria-invalid="false"></textarea>
+              <span id="kontakt-message-count">0 / 4000 znaków</span>
+              <span id="kontakt-message-error" class="kontakt-error"></span>
+            </div>
+            <div class="kontakt-honeypot" aria-hidden="true">
+              <label for="kontakt-website">Zostaw to pole puste</label>
+              <input id="kontakt-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <div id="kontakt-challenge" aria-describedby="kontakt-challenge-error"></div>
+            <p id="kontakt-challenge-error" class="kontakt-error"></p>
+            <button class="btn btn-accent btn-lg" type="submit" disabled aria-busy="false">Wyślij zapytanie</button>
+            <p class="kontakt-notice">{KONTAKT_NOTICE.text}<a href="/polityka-prywatnosci.html">{KONTAKT_NOTICE.url}</a></p>
+            <p class="kontakt-status" data-status role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+            <noscript><p>Do wysłania formularza potrzebna jest obsługa JavaScript. Napisz: <a href="mailto:kontakt@revagy.pl">kontakt@revagy.pl</a>.</p></noscript>
+          </form>

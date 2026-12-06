@@ -10,14 +10,23 @@
 
 import { maWartosc } from './dowody.mjs';
 
+// Kwota audytu i liczba dni do pierwszej automatyzacji w postaci, w jakiej stoją w zdaniach stron (#107).
+const KWOTA_AUDYTU = '1 990 zł';
+const DNI_PIERWSZEJ_AUTOMATYZACJI = '14 dni roboczych';
+
 export const OFERTA = {
   // ——— Warunki wspólne (wpisy bloga /wiedza/: ramka „W skrócie”, #107) ———
 
   // Kwota audytu (D-028, D-061: kwota netto). Fraza „1 990 zł netto” jest w rejestrze twierdzeń (audyt-cena-netto).
-  cenaAudytu: '1 990 zł netto',
+  cenaAudytu: `${KWOTA_AUDYTU} netto`,
 
   // Czas pierwszej automatyzacji z warunkiem (D-025). Fraza „14 dni roboczych” jest w rejestrze twierdzeń (wdrozenie-czas).
-  terminPierwszejAutomatyzacji: '14 dni roboczych od dnia, w którym mamy dostęp do systemów',
+  terminPierwszejAutomatyzacji: `${DNI_PIERWSZEJ_AUTOMATYZACJI} od dnia, w którym mamy dostęp do systemów`,
+
+  // Te same wartości bez dopisków, do składania zdań na stronach i w integrations/agentic-web.mjs (#107):
+  // „Audyt kosztuje 1 990 zł”, „Pierwsza automatyzacja: 14 dni roboczych od dostępu do systemów”.
+  kwotaAudytu: KWOTA_AUDYTU,
+  dniPierwszejAutomatyzacji: DNI_PIERWSZEJ_AUTOMATYZACJI,
 
   // ——— /dla-firm.html ———
 

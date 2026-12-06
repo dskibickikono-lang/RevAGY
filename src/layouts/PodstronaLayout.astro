@@ -9,7 +9,7 @@
 // więc strona nie wpisuje ich ręcznie.
 import { MARKA, jsonDoSkryptu } from '../config/marka.mjs';
 import { adresStrony, sprawdzDate } from '../config/podstrony.mjs';
-import { stanFilmu, videoObject } from '../config/filmy.mjs';
+import { stanFilmu, videoObject, WYMIARY_KADRU } from '../config/filmy.mjs';
 import Clarity from '../components/Clarity.astro';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
@@ -69,6 +69,10 @@ sprawdzDate(aktualizacja, 'aktualizacja');
 const adres = adresStrony(plik);
 const organizacja = { '@id': `${MARKA.url}#organizacja` };
 const stanMiejscaNaFilm = film ? stanFilmu(film) : null;
+// Podgląd linku (og:image) z kadru filmu strony zamiast wspólnego og.jpg (#128): plakat w stanie „film”, kadr w stanie „kadr”.
+const obrazUdostepnien = stanMiejscaNaFilm
+  ? new URL(stanMiejscaNaFilm.stan === 'film' ? stanMiejscaNaFilm.poster : stanMiejscaNaFilm.kadr, MARKA.url).href
+  : undefined;
 
 const graf: Record<string, unknown>[] = wezlyStrony({
   adres, okruszek, tytul, opis, aktualizacja,
@@ -134,7 +138,7 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
 <link rel="canonical" href={adres}>
 {robots && <meta name="robots" content={robots}>}
 <meta name="theme-color" content="#ffffff">
-<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} />
+<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} {...(obrazUdostepnien ? { obraz: obrazUdostepnien, szerokosc: WYMIARY_KADRU.szerokosc, wysokosc: WYMIARY_KADRU.wysokosc } : {})} />
 <link rel="alternate" type="text/markdown" href={`/${plik}.md`} title="Treść strony w Markdown">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">

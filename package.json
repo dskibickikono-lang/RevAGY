@@ -18,14 +18,21 @@
     "render:obrazy-wiedzy": "node tools/render-images.cjs --wiedza",
     "test:nginx": "sh tools/test-nginx.sh",
     "test:kopia": "sh tools/test-matomo-kopia.sh",
-    "check:prod": "node tools/check-produkcja.cjs"
+    "check:prod": "node tools/check-produkcja.cjs",
+    "typecheck": "astro check",
+    "lint": "eslint ."
   },
   "dependencies": {
     "astro": "^7.4.12"
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.12",
     "@babel/parser": "^7.29.14",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
     "lighthouse": "13.6.0",
-    "playwright": "1.65.1"
+    "playwright": "1.65.1",
+    "typescript": "6.0.3"
   }
 }
