@@ -87,6 +87,7 @@
     const seen = new Set();
     const visibleSince = new Map();
     const totals = new Map();
+    const inView = new Set(); // sekcje teraz w kadrze: po powrocie na kartę pomiar startuje od nowa (#113)
     const closeSpan = (el) => {
       if (!visibleSince.has(el)) return;
       totals.set(el, (totals.get(el) || 0) + (performance.now() - visibleSince.get(el)) / 1000);
@@ -97,9 +98,10 @@
         entries.forEach((entry) => {
           const el = entry.target;
           if (entry.isIntersecting) {
+            inView.add(el);
             if (!document.hidden) visibleSince.set(el, performance.now());
             if (!seen.has(el)) { seen.add(el); track('Sekcja', 'Widok', sectionName(el)); }
-          } else closeSpan(el);
+          } else { inView.delete(el); closeSpan(el); }
         });
       }, { threshold: 0.3 });
       sections.forEach((el) => io.observe(el));
@@ -147,7 +149,12 @@
     };
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) flush();
-      else { flushed = false; totals.clear(); }
+      else {
+        flushed = false;
+        totals.clear();
+        const now = performance.now();
+        inView.forEach((el) => visibleSince.set(el, now));
+      }
     });
     window.addEventListener('pagehide', flush);
   }
