@@ -57,8 +57,8 @@ export const STOPKA = Object.freeze([
   Object.freeze({ naglowek: 'Kontakt', linki: Object.freeze([
     link(CTA.konsultacja.etykieta, CTA.konsultacja.href),
     link(MARKA.email, `mailto:${MARKA.email}`),
-    link('+48 504 037 538', 'tel:+48504037538'),
-    Object.freeze({ etykieta: 'LinkedIn', href: 'https://www.linkedin.com/company/revagy/', rel: 'me' }),
+    link(MARKA.telefonCzytelny, `tel:${MARKA.telefon}`),
+    Object.freeze({ etykieta: 'LinkedIn', href: MARKA.profile[0], rel: 'me' }),
   ]) }),
 ]);
 
