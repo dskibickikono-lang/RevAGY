@@ -762,6 +762,24 @@ if (require.main === module) (async () => {
           clarityZgoda.wywolania.some((c) => c[0] === 'consentv2' && c[1] && c[1].analytics_Storage === 'granted' && c[1].ad_Storage === 'denied'),
           JSON.stringify(clarityZgoda.wywolania));
 
+        // #113: po powrocie na kartę sekcja, która cały czas jest w kadrze, znowu nalicza czas
+        const przedPowrotem = paq.filter((c) => c.includes('Czas w kadrze')).length;
+        await page.evaluate(() => {
+          const ustaw = (ukryta) => {
+            Object.defineProperty(document, 'hidden', { configurable: true, get: () => ukryta });
+            Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (ukryta ? 'hidden' : 'visible') });
+            document.dispatchEvent(new Event('visibilitychange'));
+          };
+          ustaw(true);
+          ustaw(false);
+          window.__ustawWidocznosc = ustaw;
+        });
+        await page.waitForTimeout(1300);
+        await page.evaluate(() => { window.__ustawWidocznosc(true); window.__ustawWidocznosc(false); delete document.hidden; delete document.visibilityState; });
+        const poPowrocie = (await page.evaluate(() => (window.__wyslane || []).map((c) => c.slice(0, 4).join(' › '))))
+          .filter((c) => c.includes('Czas w kadrze')).length;
+        check('zgoda: po powrocie na kartę czas w kadrze liczy się dalej (#113)', poPowrocie > przedPowrotem, `przed=${przedPowrotem} po=${poPowrocie}`);
+
         // Zapamiętana zgoda po reloadzie
         log.stats.length = 0;
         log.clarity.length = 0;
