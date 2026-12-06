@@ -14,7 +14,9 @@ import Clarity from '../components/Clarity.astro';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
 import Okruszki from '../components/Okruszki.astro';
-import { okruszkiStrony, sciezkaZAdresu } from '../config/nawigacja.mjs';
+import { sciezkaZAdresu } from '../config/nawigacja.mjs';
+import { wezlyStrony } from '../config/graf-strony.mjs';
+import MetaUdostepnien from '../components/MetaUdostepnien.astro';
 import { zasob } from '../config/zasoby.mjs';
 
 interface Pytanie {
@@ -68,28 +70,13 @@ const adres = adresStrony(plik);
 const organizacja = { '@id': `${MARKA.url}#organizacja` };
 const stanMiejscaNaFilm = film ? stanFilmu(film) : null;
 
-const graf: Record<string, unknown>[] = [
-  {
-    '@type': 'WebPage',
-    '@id': `${adres}#strona`,
-    url: adres,
-    name: okruszek,
-    headline: tytul,
-    description: opis,
-    inLanguage: 'pl-PL',
-    isPartOf: { '@id': `${MARKA.url}#strona` },
-    publisher: organizacja,
-    dateModified: aktualizacja,
-    breadcrumb: { '@id': `${adres}#okruszki` },
+const graf: Record<string, unknown>[] = wezlyStrony({
+  adres, okruszek, tytul, opis, aktualizacja,
+  poOkruszkach: {
     ...(usluga ? { about: { '@id': `${adres}#usluga` } } : {}),
     ...(artykul ? { mainEntity: { '@id': `${adres}#artykul` } } : {}),
   },
-  {
-    '@type': 'BreadcrumbList',
-    '@id': `${adres}#okruszki`,
-    itemListElement: okruszkiStrony(okruszek, adres).map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: o.nazwa, item: o.adres })),
-  },
-];
+});
 if (usluga) {
   graf.push({
     '@type': 'Service',
@@ -147,18 +134,7 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
 <link rel="canonical" href={adres}>
 {robots && <meta name="robots" content={robots}>}
 <meta name="theme-color" content="#ffffff">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content={MARKA.nazwa}>
-<meta property="og:locale" content="pl_PL">
-<meta property="og:url" content={adres}>
-<meta property="og:title" content={tytul}>
-<meta property="og:description" content={opis}>
-<meta property="og:image" content={MARKA.obraz}>
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content={tytul}>
-<meta name="twitter:description" content={opis}>
+<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} />
 <link rel="alternate" type="text/markdown" href={`/${plik}.md`} title="Treść strony w Markdown">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
