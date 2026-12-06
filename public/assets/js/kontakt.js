@@ -27,6 +27,8 @@
   const names = ['name', 'email', 'company', 'phone', 'topic', 'volume', 'message'];
   const fields = Object.fromEntries(names.map((name) => [name, form.elements.namedItem(name)]));
   const hasField = (name) => Object.prototype.hasOwnProperty.call(fields, name);
+  // Niepuste wartości opcji listy <select> (pusta opcja to „nie wybrano”).
+  const opcjePola = (name) => (fields[name] && fields[name].options ? Array.from(fields[name].options, (o) => o.value).filter(Boolean) : []);
   const genericError = 'Nie udało się wysłać. Spróbuj ponownie albo napisz:';
   const preloadError = 'Ochrona przed spamem nie załadowała się, więc formularz może nie zadziałać. Możesz też napisać:';
   // Brak miejsca na komunikat ochrony w HTML nie może przerwać wysyłki: wtedy komunikat trafia do elementu poza stroną (#115).
@@ -279,8 +281,9 @@
     if (!body.company.trim() || body.company.length > 160) invalid.add('company');
     const phone = body.phone.trim();
     if (phone && !/^[+0-9 ()-]{6,32}$/.test(phone)) invalid.add('phone');
-    if (!['audyt', 'wdrozenie', 'kalkulator-roi', 'inne'].includes(body.topic)) invalid.add('topic');
-    if (body.volume && !['do-50', '50-200', '200-1000', 'ponad-1000'].includes(body.volume)) invalid.add('volume');
+    // Dozwolone wartości to opcje list na stronie (jedno źródło: src/config/kontakt.ts, #106).
+    if (!opcjePola('topic').includes(body.topic)) invalid.add('topic');
+    if (body.volume && !opcjePola('volume').includes(body.volume)) invalid.add('volume');
     if (body.message.length > 4000) invalid.add('message');
     invalid.forEach(markError);
     return invalid.size === 0;
