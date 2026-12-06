@@ -88,13 +88,13 @@ export const WARUNKI_OFERTY = [
   },
 ];
 
-// Do kogo kierujemy ofertę — brzmienie ze stron (D-016; D-044: zakres „50–250 osób” jest dziś tylko na stronie kadr i płac).
+// Do kogo kierujemy ofertę — brzmienie ze stron (D-016, D-044, D-071: firmy 50–250 osób).
 export const SEGMENT = {
   firmy: {
-    zakres: '5–250 osób',
-    tekst: 'Automatyzacja dla firmy od 5 do 250 osób. Zaczynasz od jednego procesu.',
+    zakres: '50–250 osób',
+    tekst: 'Automatyzacja dla firmy od 50 do 250 osób. Zaczynasz od jednego procesu.',
     strona: 'dla-firm.html', kotwica: 'wstep',
-    rejestr: ['segment-firmy', 'df-segment-od-5-do-250'], decyzje: ['D-016'],
+    rejestr: ['segment-firmy', 'df-segment-od-50-do-250'], decyzje: ['D-016', 'D-071'],
   },
   kadryIPlace: {
     zakres: '50–250 osób',

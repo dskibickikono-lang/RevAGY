@@ -238,10 +238,10 @@ test('agentic-web: fakty — warunki oferty dosłownie ze stron, z pokryciem lic
   }
 });
 
-test('agentic-web: fakty — segment jak na stronach (5–250 osób; 50–250 osób na stronie kadr i płac), zasady i trzy drogi łączenia', async () => {
+test('agentic-web: fakty — segment jak na stronach (50–250 osób, D-071), zasady i trzy drogi łączenia', async () => {
   const { pliki } = await zestaw();
   const f = pliki['api-static/facts.json'];
-  assert.equal(f.segment.firmy.zakres, '5–250 osób');
+  assert.equal(f.segment.firmy.zakres, '50–250 osób');
   assert.equal(f.segment.kadryIPlace.zakres, '50–250 osób');
   for (const s of Object.values(f.segment)) {
     const plik = new URL(s.zrodlo).pathname.replace(/^\//, '') || 'index.html';

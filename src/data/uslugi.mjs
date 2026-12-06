@@ -17,7 +17,7 @@ export const USLUGI = {
     opis: 'Automatyzacja procesów i łączenie systemów, na których firma już pracuje: dane z umów, raportów, terminów i zgłoszeń trafiają tam, gdzie mają trafić, bez ręcznego przepisywania.',
   },
   'dla-firm.html': {
-    nazwa: 'Automatyzacja procesów i wdrożenia AI dla firm od 5 do 250 osób',
+    nazwa: 'Automatyzacja procesów i wdrożenia AI dla firm od 50 do 250 osób',
     opis: 'Łączenie systemów, na których firma już pracuje, i automatyzacja powtarzalnej pracy w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pakiety Start i Scale, a na początek bezpłatna konsultacja jednego procesu.',
     rodzaj: 'Automatyzacja procesów',
   },
