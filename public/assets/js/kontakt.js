@@ -13,6 +13,7 @@
     status.textContent = text;
     if (mail) {
       const link = document.createElement('a');
+      // Adres jak w src/config/marka.mjs (MARKA.email); skrypt z public/ nie importuje konfiguracji builda.
       link.href = 'mailto:kontakt@revagy.pl';
       link.textContent = 'kontakt@revagy.pl';
       status.append(' ', link);
@@ -376,7 +377,8 @@
         } else if (code === 400 && data && data.error === 'challenge_failed') {
           say('Potwierdź, że nie jesteś botem, i wyślij ponownie.');
         } else if (code === 409 && data && data.error === 'notice_outdated') {
-          say('Odśwież stronę i wyślij ponownie — zaktualizowaliśmy informację o danych. Wpisana treść zostanie w formularzu, jeśli nie zamkniesz karty.');
+          // Strona nie zapisuje treści formularza (bez sessionStorage z danymi osobowymi), więc komunikat nie obiecuje jej zachowania (#115).
+          say('Odśwież stronę i wyślij ponownie — zaktualizowaliśmy informację o danych. Przed odświeżeniem skopiuj treść wiadomości: po odświeżeniu formularz może być pusty.');
         } else if (code === 409 && data && data.error === 'idempotency_conflict') {
           key = null;
           say('Wyślij zapytanie ponownie. Wpisana treść została zachowana.');

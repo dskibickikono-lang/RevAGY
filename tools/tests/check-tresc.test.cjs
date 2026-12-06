@@ -345,3 +345,57 @@ test('check-tresc CLI: stałe profile index.html, kontakt.html i polityka-prywat
   assert.match(pelna.err, /index\.html\.md: brak lustra Markdown/);
   assert.match(pelna.err, /api-static\/facts\.json: brak pliku/);
 });
+
+/* ---------- D-070 (D-059 Wariant 1): biała lista nazw systemów na podstronach ---------- */
+test('check-tresc: lista <ul data-nazwy-systemow> — tylko nazwy dopuszczone na tej stronie, reszta strony nadal pod D-033', () => {
+  const { sprawdzDopuszczone, dozwoloneNaStronie } = require('../lib/tresc.cjs');
+  const dop = [
+    { nazwa: 'Pipedrive', strony: ['integracja-systemow.html'], dowod: 'potwierdzenie właściciela', droga: 'API', decyzja: 'D-070' },
+    { nazwa: 'SAP', strony: ['finanse.html'], dowod: 'potwierdzenie właściciela', droga: null, decyzja: 'D-070' },
+  ];
+  const lista = (li, tag = 'ul') => `<h2>Przykładowe systemy</h2><${tag} data-nazwy-systemow>${li}</${tag}>`;
+  // nazwa dopuszczona na tej stronie, jako pozycja listy: bez błędu
+  assert.deepEqual(sprawdz(strona({ main: lista('<li>Pipedrive</li>') }), { dopuszczone: dop }), []);
+  // bez białej listy ta sama strona jest błędem (domyślnie zamknięte)
+  assert.ok(sprawdz(strona({ main: lista('<li>Pipedrive</li>') })).some((x) => /„Pipedrive” na liście data-nazwy-systemow nie jest dopuszczona/.test(x)));
+  // nazwa dopuszczona na innej stronie
+  assert.ok(sprawdz(strona({ main: lista('<li>SAP</li>') }), { dopuszczone: dop }).some((x) => /„SAP” na liście/.test(x)));
+  // dopisek w pozycji, powtórzenie, zły znacznik, pusta lista
+  assert.ok(sprawdz(strona({ main: lista('<li>Pipedrive, oficjalny partner</li>') }), { dopuszczone: dop }).some((x) => /oficjalny partner/.test(x)));
+  assert.ok(sprawdz(strona({ main: lista('<li>Pipedrive</li><li>Pipedrive</li>') }), { dopuszczone: dop }).some((x) => /powtórzona/.test(x)));
+  assert.ok(sprawdz(strona({ main: lista('Pipedrive', 'p') }), { dopuszczone: dop }).some((x) => /tylko na <ul>/.test(x)));
+  assert.ok(sprawdz(strona({ main: lista('') }), { dopuszczone: dop }).some((x) => /samych <li>/.test(x)));
+  // poza listą nazwa dopuszczona nadal jest błędem: akapit, nagłówek (D-018), tytuł
+  for (const main of ['<p>Łączymy Pipedrive z resztą firmy.</p>', '<h2>Integracja z Pipedrive</h2>']) {
+    assert.ok(sprawdz(strona({ main: main + lista('<li>Pipedrive</li>') }), { dopuszczone: dop }).some((x) => /„Pipedrive” w: treść <main>/.test(x)), main);
+  }
+  assert.ok(sprawdz(strona({ title: 'Integracja z Pipedrive', main: lista('<li>Pipedrive</li>') }), { dopuszczone: dop }).some((x) => /„Pipedrive” w: tytuł/.test(x)));
+  // format
+  assert.deepEqual(sprawdzDopuszczone(dop, ['Pipedrive', 'SAP']), []);
+  assert.deepEqual(sprawdzDopuszczone(undefined, []), []);
+  const zle = sprawdzDopuszczone([
+    { nazwa: 'Nieznana', strony: ['a.html'], dowod: 'x', droga: null, decyzja: 'D-070' },
+    { nazwa: 'SAP', strony: ['*'], dowod: '', droga: '', decyzja: '70' },
+    { nazwa: 'SAP', strony: ['index.html'], dowod: 'x', droga: null, decyzja: 'D-070' },
+  ], ['Pipedrive', 'SAP']);
+  for (const re of [/musi być pozycją listy "nazwy"/, /bez "\*"/, /brak pola "dowod"/, /"droga" musi być tekstem albo null/, /postać D-000/, /strona główna ma własny wyjątek/, /nazwa powtórzona/]) assert.ok(zle.some((x) => re.test(x)), `${re}\n${zle.join('\n')}`);
+  assert.deepEqual([...dozwoloneNaStronie(dop, 'finanse.html')], ['SAP']);
+});
+
+test('check-tresc: biała lista w repozytorium zgadza się z listami na stronach źródłowych (D-070)', () => {
+  const dane = JSON.parse(fs.readFileSync(path.join(TOOLS, 'nazwy-systemow.json'), 'utf8'));
+  const { sprawdzDopuszczone } = require('../lib/tresc.cjs');
+  assert.deepEqual(sprawdzDopuszczone(dane.dopuszczone, dane.nazwy), []);
+  const strony = [...new Set(dane.dopuszczone.flatMap((d) => d.strony))];
+  for (const plik of strony) {
+    const src = fs.readFileSync(path.join(TOOLS, '..', 'src', 'pages', plik.replace(/\.html$/, '.astro')), 'utf8');
+    const m = /<ul[^>]*data-nazwy-systemow[^>]*>([\s\S]*?)<\/ul>/.exec(src);
+    assert.ok(m, `${plik}: brak listy data-nazwy-systemow`);
+    const naStronie = [...m[1].matchAll(/<li>([^<]+)<\/li>/g)].map((x) => x[1]);
+    assert.deepEqual(naStronie, dane.dopuszczone.filter((d) => d.strony.includes(plik)).map((d) => d.nazwa), plik);
+    // D-018: nazw nie ma w nagłówkach
+    for (const h of src.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/g)) for (const d of dane.dopuszczone) assert.ok(!h[1].includes(d.nazwa), `${plik}: nazwa ${d.nazwa} w nagłówku`);
+  }
+  // n8n i Make zostają wyłącznie na taśmie strony głównej
+  for (const n of ['n8n', 'Make']) assert.ok(!dane.dopuszczone.some((d) => d.nazwa === n), n);
+});
