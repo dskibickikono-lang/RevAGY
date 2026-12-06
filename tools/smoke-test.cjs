@@ -1388,6 +1388,18 @@ if (require.main === module) (async () => {
         const pobierz = (u) => page.evaluate(async (x) => { const r = await fetch(x, { redirect: 'manual' }); return { status: r.status, html: await r.text() }; }, u);
         const surowe = {};
         for (const plik of STRONY) surowe[plik] = await pobierz(plik === '404.html' ? '/nie-ma/takiej/strony' : naStrone(plik));
+        // #126/#127: plakat sceny podstrony (element LCP na komputerze) bez loading="lazy", z fetchpriority="high",
+        // a na telefonie (do 560 px, plakat ukryty) <source> z obrazem 1×1 w data:, żeby plakat nie był pobierany.
+        const kadryZle = [];
+        let kadrow = 0;
+        for (const [plik, { html }] of Object.entries(surowe)) {
+          for (const m of html.matchAll(/<div class="scena-kadr">([\s\S]*?)<\/div>/g)) {
+            kadrow += 1;
+            const w = m[1];
+            if (/loading="lazy"/.test(w) || !/fetchpriority="high"/.test(w) || !/<source media="\(max-width: 560px\)" srcset="data:image\/gif;base64,[^"]+">/.test(w)) kadryZle.push(plik);
+          }
+        }
+        check(`scena podstron: ${kadrow} plakatów bez lazy, z fetchpriority="high" i bez pobierania na telefonie (#126, #127)`, kadrow >= 4 && kadryZle.length === 0, kadryZle.join(', '));
         const idsGlownej = [...surowe['index.html'].html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
         const adresy = new Set();
         for (const { html } of Object.values(surowe)) {

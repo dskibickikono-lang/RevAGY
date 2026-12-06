@@ -7,7 +7,9 @@
 // Układ (tekst po lewej, plakat po prawej) daje podstrony.css.
 // Treść (h1, wstęp, przyciski, linia autora) pisze strona w slocie.
 // Plakat to kadr startowy filmu z src/config/filmy.mjs (stan „film”); w stanie „kadr” obraz <nazwa>-kadr.jpg.
-// Na telefonie (do 560 px) plakat jest ukryty w podstrony.css; loading="lazy" sprawia, że ukryty obraz nie jest pobierany.
+// Na telefonie (do 560 px) plakat jest ukryty w podstrony.css; <source> z obrazem 1×1 w data: dla tej szerokości sprawia, że ukryty
+// obraz nie jest pobierany. Na szerszym ekranie plakat jest w pierwszym ekranie (element LCP), więc bez loading="lazy",
+// z fetchpriority="high" (#126, #127).
 // Bez propu film (scena tytułowa, etap A3, T-037) układ ma jedną kolumnę: klasa scena-uklad-tekst.
 // Ramka plakatu celowo NIE ma klasy .film: testy i app.js biorą pierwszą .film na stronie jako miejsce na film.
 import { stanFilmu, WYMIARY_KADRU } from '../config/filmy.mjs';
@@ -30,7 +32,10 @@ const obraz = film ? (film.stan === 'film' ? film.poster : film.kadr) : null;
     </div>
     {film && (
       <div class="scena-kadr">
-        <img src={'/' + zasob(obraz)} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} loading="lazy" decoding="async">
+        <picture>
+          <source media="(max-width: 560px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+          <img src={'/' + zasob(obraz)} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} fetchpriority="high" decoding="async">
+        </picture>
       </div>
     )}
   </div>
