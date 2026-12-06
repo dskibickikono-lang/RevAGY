@@ -1013,6 +1013,7 @@ if (require.main === module) (async () => {
         }
       }
 
+      let izolacjaAppJs = false; // #111: sprawdzane raz, na pierwszej podstronie z FAQ
       for (const strona of podstrony) {
         const adres = `/${strona.plik}`;
         const p = strona.plik;
@@ -1053,6 +1054,30 @@ if (require.main === module) (async () => {
                 JSON.stringify({ przed, po, znow }));
             } else {
               skip(`${p}: FAQ — rozwijanie`, `na stronie jest ${liczbaQa} pytań`);
+            }
+
+            // #111: sekcja strony bez kompletu elementów (karuzela bez przycisków, pusty kalkulator) nie wyłącza FAQ
+            if (liczbaQa >= 2 && !izolacjaAppJs) {
+              izolacjaAppJs = true;
+              const { context: ctxI, page: pi, log: logI } = await newPage(browser, viewport, extra, { enforceIsolation });
+              // Elementy wstawiane przed <main> w trakcie parsowania, zanim wykona się app.js (defer).
+              await pi.addInitScript(() => {
+                const mo = new MutationObserver(() => {
+                  const m = document.querySelector('main');
+                  if (!m) return;
+                  mo.disconnect();
+                  m.insertAdjacentHTML('beforebegin', '<div data-carousel><div></div></div><input id="calc-people" type="hidden">');
+                });
+                mo.observe(document, { childList: true, subtree: true });
+              });
+              await pi.goto(`${base}${adres}`, { waitUntil: 'load' });
+              await pi.waitForTimeout(300);
+              await pi.locator('[data-faq] .qa').nth(1).locator('button').click();
+              await pi.waitForTimeout(300);
+              const otwarte = await pi.evaluate(() => document.querySelectorAll('[data-faq] .qa')[1].classList.contains('is-open'));
+              check(`${p}: karuzela bez przycisków i niepełny kalkulator nie wyłączają FAQ ani nie dają błędów JS (#111)`,
+                otwarte && logI.errors.length === 0, JSON.stringify({ otwarte, bledy: logI.errors }));
+              await ctxI.close();
             }
 
             // Pierwsze wejście (wejscie.js): zapis fg_first_touch, bez nadpisania przy kolejnym wejściu w tej samej sesji
