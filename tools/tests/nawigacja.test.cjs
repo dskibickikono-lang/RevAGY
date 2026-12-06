@@ -5,6 +5,7 @@
    3. Zbudowane strony (dist/; lista oczekiwanych wyliczana z tools/podstrony.json, #119): skip link, jeden <nav>, adresy grup i link bezpośredni zgodne z src/config/nawigacja.mjs,
       0 martwych odnośników (także 404 pod zagnieżdżonym adresem), stopka 5 kolumn, okruszki 1:1 z BreadcrumbList.
    Testy na dist są pomijane bez builda. */
+const { pominBezBuildu } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -150,7 +151,7 @@ test('lista oczekiwanych stron z tools/podstrony.json: bez duplikatów, bez stro
   assert.ok(PODSTRONY.length > 0);
 });
 
-test('dist: strony bazowe + tools/podstrony.json (i 404.html pod zagnieżdżonym adresem) — nawigacja SSR bez martwych odnośników', { skip: !zbudowane && 'brak builda' }, () => {
+test('dist: strony bazowe + tools/podstrony.json (i 404.html pod zagnieżdżonym adresem) — nawigacja SSR bez martwych odnośników', { skip: pominBezBuildu(!zbudowane, 'brak builda') }, () => {
   assert.deepEqual(strony.filter((p) => !jestPlikiemBloga(p)), OCZEKIWANE);
   const glowna = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   const idsGlownej = [...glowna.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
@@ -168,7 +169,7 @@ test('dist: strony bazowe + tools/podstrony.json (i 404.html pod zagnieżdżonym
   assert.equal(strony.filter(maOkruszki).length, OCZEKIWANE.length - 2 + stronyBloga.length);
 });
 
-test('dist: nagłówek i stopka z jednego komponentu (identyczne na wszystkich stronach poza stanem aktywnym)', { skip: !zbudowane && 'brak builda' }, () => {
+test('dist: nagłówek i stopka z jednego komponentu (identyczne na wszystkich stronach poza stanem aktywnym)', { skip: pominBezBuildu(!zbudowane, 'brak builda') }, () => {
   const wytnij = (html, tag) => {
     const od = html.indexOf(`<${tag} `);
     return html.slice(od, html.indexOf(`</${tag}>`, od)).replace(/ aria-current="page"/g, '').replace(/ jest-aktywna/g, '');
@@ -180,7 +181,7 @@ test('dist: nagłówek i stopka z jednego komponentu (identyczne na wszystkich s
   }
 });
 
-test('dist: D-067 — „Kanał RSS” w stopce każdej strony, grupa „Wiedza” podświetlona na stronach bloga (T-20261204-011)', { skip: !zbudowane && 'brak builda' }, () => {
+test('dist: D-067 — „Kanał RSS” w stopce każdej strony, grupa „Wiedza” podświetlona na stronach bloga (T-20261204-011)', { skip: pominBezBuildu(!zbudowane, 'brak builda') }, () => {
   assert.ok(fs.existsSync(path.join(DIST, 'wiedza', 'rss.xml')), 'brak dist/wiedza/rss.xml, a stopka do niego prowadzi');
   for (const plik of strony) {
     const html = fs.readFileSync(path.join(DIST, plik), 'utf8');

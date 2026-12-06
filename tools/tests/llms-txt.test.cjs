@@ -2,6 +2,7 @@
 /* Generator llms.txt / llms-full.txt (integrations/llms-txt.mjs, D-013): jednostkowe testy tekstZHtml,
    zbudujLlmsTxt, zbudujLlmsFull i zbierzStrony (I-01..I-09 z audytu kodu T-028) oraz test kontraktowy
    na zbudowanym dist/ (jeśli istnieje). Moduł jest ESM, więc ładujemy go dynamicznym import(). */
+const { pominBezBuildu } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -203,7 +204,7 @@ test('zbierzStrony: brak albo zła data <lastmod> to błąd; poprawna trafia do 
 const DIST = path.join(REPO, 'dist');
 const jestDist = fs.existsSync(path.join(DIST, 'llms-full.txt'));
 
-test('dist/llms-full.txt: 0 pustych nagłówków, 0 nagłówków #{7,}, bez znaków sterujących i makiet', { skip: !jestDist && 'brak dist/ (uruchom build)' }, () => {
+test('dist/llms-full.txt: 0 pustych nagłówków, 0 nagłówków #{7,}, bez znaków sterujących i makiet', { skip: pominBezBuildu(!jestDist, 'brak dist/ (uruchom build)') }, () => {
   const t = fs.readFileSync(path.join(DIST, 'llms-full.txt'), 'utf8');
   assert.equal((t.match(/^#+\s*$/gm) || []).length, 0, 'puste nagłówki');
   assert.equal((t.match(/^#{7,}/gm) || []).length, 0, 'nagłówki głębsze niż 6');
@@ -211,7 +212,7 @@ test('dist/llms-full.txt: 0 pustych nagłówków, 0 nagłówków #{7,}, bez znak
   for (const nie of ['FV/11/0412', 'Zamówienie 58 213', '4 812', '99,9%', 'zwrot po 4 mies.']) assert.ok(!t.includes(nie), `makieta w llms-full.txt: „${nie}”`);
 });
 
-test('dist/llms-full.txt: pakiety rozdzielone na „Wdrożenie” i „Stała opieka”, tabele w formacie GFM', { skip: !jestDist && 'brak dist/ (uruchom build)' }, () => {
+test('dist/llms-full.txt: pakiety rozdzielone na „Wdrożenie” i „Stała opieka”, tabele w formacie GFM', { skip: pominBezBuildu(!jestDist, 'brak dist/ (uruchom build)') }, () => {
   const t = fs.readFileSync(path.join(DIST, 'llms-full.txt'), 'utf8');
   assert.ok((t.match(/^\*\*Wdrożenie:\*\*$/gm) || []).length >= 3);
   assert.ok((t.match(/^\*\*Stała opieka:\*\*$/gm) || []).length >= 3);

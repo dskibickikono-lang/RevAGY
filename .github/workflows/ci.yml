@@ -107,13 +107,6 @@ jobs:
           node tools/zbuduj-baze.cjs FETCH_HEAD --wyjscie="$RUNNER_TEMP/baza-dist"
           echo "REVAGY_BAZA_DIST=$RUNNER_TEMP/baza-dist" >> "$GITHUB_ENV"
 
-      # Testy narzędzi (node --test tools/tests/) po buildzie, żeby testy na dist/ nie były pomijane (T-053, D-064).
-      - name: Testy narzędzi
-        run: npm run test:tools
-
-      - name: Walidacja dist i manifest SHA-256
-        run: npm run check:dist -- --manifest-out="$RUNNER_TEMP/revagy-dist.sha256"
-
       # Cache przeglądarek Playwrighta z kluczem po wersji z lockfile (#103); zależności systemowe (--with-deps)
       # instaluje zawsze, pobranie Chromium tylko przy braku w cache.
       - name: Cache Chromium Playwrighta
@@ -122,8 +115,19 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Chromium dla testu dymnego
+      # Przed testami narzędzi: test sceny og-wpis potrzebuje przeglądarki, a w CI jej brak jest błędem (#100).
+      - name: Chromium dla testów narzędzi i testu dymnego
         run: npx playwright install --with-deps chromium
+
+      # Testy narzędzi po buildzie. REVAGY_WYMAGAJ_DIST=1 (i CI=true): brak dist/, przeglądarki albo astro
+      # to błąd testu, nie ciche pominięcie (#100, tools/tests/pomoc.cjs).
+      - name: Testy narzędzi
+        env:
+          REVAGY_WYMAGAJ_DIST: '1'
+        run: npm run test:tools
+
+      - name: Walidacja dist i manifest SHA-256
+        run: npm run check:dist -- --manifest-out="$RUNNER_TEMP/revagy-dist.sha256"
 
       - name: Test dymny (lokalny TLS, atrapa Matomo)
         run: npm run test:smoke -- --serve=dist --zrzuty="$RUNNER_TEMP/podglad"
