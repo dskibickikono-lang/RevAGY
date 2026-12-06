@@ -21,6 +21,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { wczytajStroneGlowna } = require('./lib/dane.cjs');
+const { opcja } = require('./lib/argv.cjs');
 
 const SZEROKOSCI = [
   { nazwa: '320', viewport: { width: 320, height: 800 }, mobile: true },
@@ -137,7 +138,7 @@ async function porownaj(browser, a, b) {
 }
 
 async function main(argv = process.argv.slice(2), env = process.env, repoRoot = path.join(__dirname, '..')) {
-  const opt = (n) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
+  const opt = (n) => opcja(argv, n);
   const baza = opt('baza');
   const dist = opt('dist');
   const wyniki = opt('wyniki');

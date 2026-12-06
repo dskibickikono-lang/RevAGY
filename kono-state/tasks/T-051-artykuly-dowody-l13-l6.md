@@ -3,9 +3,9 @@ id: T-051
 title: Dane D-062/D-063, dowody sprzedaży (Lead Engine, Agent CRM, Agent Ofert), L13, pomiar i poprawka L6, artykuły (b) i (a)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: wdrozone (e1f7ca9, wydanie 7e2143f)
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-06
 branch: feat/t051-artykuly-dowody-l13-l6
 base: main (7c35299)
 depends_on: T-049, discovery Lead Engine (PR #68), discovery agentów (PR #69)
