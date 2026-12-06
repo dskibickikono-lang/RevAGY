@@ -192,7 +192,12 @@ test('lighthouse: kategoria bez progu nie zatrzymuje, przy parzystej liczbie prz
 });
 
 test('lighthouse: polecenie domyślne i podmienione', () => {
-  assert.deepEqual(lh.polecenieLighthouse('13.6.0', { env: {} }), ['npx', '--yes', 'lighthouse@13.6.0']);
+  const lokalny = () => ({ wersja: '13.6.0', cli: '/nm/lighthouse/cli/index.js' });
+  assert.deepEqual(lh.polecenieLighthouse('13.6.0', { env: {}, zainstalowany: lokalny }), [process.execPath, '/nm/lighthouse/cli/index.js']);
+  assert.throws(() => lh.polecenieLighthouse('13.7.0', { env: {}, zainstalowany: lokalny }), /wersję 13\.6\.0.*wymaga 13\.7\.0/);
+  assert.throws(() => lh.polecenieLighthouse('13.6.0', { env: {}, zainstalowany: () => null }), /npm ci/);
+  // Polecenie podmienione nie zagląda do node_modules.
+  assert.deepEqual(lh.polecenieLighthouse('9.9.9', { env: { LIGHTHOUSE_POLECENIE: 'x' }, zainstalowany: () => null }), ['x']);
   assert.deepEqual(lh.polecenieLighthouse('13.6.0', { env: { LIGHTHOUSE_POLECENIE: 'node  /x/atrapa.cjs' } }), ['node', '/x/atrapa.cjs']);
   assert.deepEqual(lh.polecenieLighthouse('13.6.0', { opcja: '["node","/a b/atrapa.cjs"]', env: { LIGHTHOUSE_POLECENIE: 'inne' } }), ['node', '/a b/atrapa.cjs']);
   assert.throws(() => lh.polecenieLighthouse('13.6.0', { opcja: '[1]', env: {} }), /tablica JSON/);
@@ -483,4 +488,13 @@ test('lighthouse: brak programu openssl — kod 2 z czytelnym komunikatem, bez u
   assert.equal(r.kod, 2, r.out + r.err);
   assert.match(r.err, /brak programu openssl/);
   assert.equal(fs.existsSync(p.log), false);
+});
+
+test('lighthouse: wersja w lockfile = wersja w tools/lighthouse.json (#105)', () => {
+  const root = path.join(TOOLS, '..');
+  const konfig = JSON.parse(fs.readFileSync(path.join(TOOLS, 'lighthouse.json'), 'utf8'));
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+  assert.equal(pkg.devDependencies.lighthouse, konfig.wersja, 'package.json: lighthouse przypięty dokładnie do wersji z konfiguracji');
+  assert.equal(lock.packages['node_modules/lighthouse'].version, konfig.wersja, 'package-lock.json: ta sama wersja');
 });
