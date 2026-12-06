@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { MARKA } from '../config/marka.mjs';
 ---
 <BaseLayout
-  title="Nie ma takiej strony — REVAGY"
+  title="Nie ma takiej strony | REVAGY"
   robots="noindex"
   variant="404"
 >
@@ -14,7 +15,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <p class="lead">Adres jest błędny albo strona została przeniesiona. Wróć na stronę główną albo napisz, czego szukasz.</p>
     <div class="lost-actions">
       <a class="btn btn-light btn-lg" href="/">Strona główna</a>
-      <a class="btn btn-glass btn-lg" href="mailto:kontakt@revagy.pl">kontakt@revagy.pl</a>
+      <a class="btn btn-glass btn-lg" href={`mailto:${MARKA.email}`}>{MARKA.email}</a>
     </div>
   </div>
 </main>

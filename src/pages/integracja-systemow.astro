@@ -11,6 +11,7 @@ import OpisWdrozenia from '../components/OpisWdrozenia.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
 import { wdrozenie, maWartosc } from '../data/dowody.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
+import { OFERTA } from '../data/oferta.mjs';
 
 const aktualizacja = '2026-12-01';
 
@@ -58,7 +59,7 @@ const pytania = [
   },
   {
     pytanie: 'Ile to kosztuje?',
-    odpowiedz: 'Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.',
+    odpowiedz: `Konsultacja jest bezpłatna. Audyt kosztuje ${OFERTA.kwotaAudytu} i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.`,
   },
 ];
 ---
@@ -121,7 +122,7 @@ const pytania = [
       <h2 class="h2">Trzy drogi łączenia systemów</h2>
       <p class="lead">Wybór drogi zależy od tego, co udostępniają oba systemy i na co pozwala ich licencja.</p>
     </header>
-    <div class="doc-table reveal">
+    <div class="doc-table reveal" tabindex="0" role="region" aria-label="Tabela: Trzy drogi łączenia systemów">
       <table>
         <thead>
           <tr><th scope="col">Droga</th><th scope="col">Kiedy</th><th scope="col">Warunek</th><th scope="col">Ograniczenie</th></tr>
@@ -141,7 +142,7 @@ const pytania = [
       <h2 class="h2">Co dokładnie przechodzi między systemami</h2>
       <p class="lead">Przykład: przepływ danych z systemu HR do kadr i płac.</p>
     </header>
-    <div class="doc-table reveal">
+    <div class="doc-table reveal" tabindex="0" role="region" aria-label="Tabela: Co dokładnie przechodzi między systemami">
       <table>
         <thead>
           <tr><th scope="col">Pole w systemie źródłowym</th><th scope="col">Pole w systemie docelowym</th><th scope="col">Kontrola przed zapisem</th></tr>
@@ -210,8 +211,8 @@ const pytania = [
     </header>
     <ol class="ticks kroki reveal">
       <li>Bezpłatna konsultacja jednego procesu, 25 minut.</li>
-      <li>Audyt procesu, 3–5 dni roboczych, 1 990 zł, w całości wliczane we wdrożenie. 14 dni na rezygnację z pełnym zwrotem.</li>
-      <li>Wdrożenie. Pierwsza integracja: 14 dni roboczych od dnia, w którym mamy dostęp do obu systemów.</li>
+      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczane we wdrożenie. 14 dni na rezygnację z pełnym zwrotem.</li>
+      <li>Wdrożenie. Pierwsza integracja: {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do obu systemów.</li>
       <li>Opieka: monitoring i czas reakcji zapisane w umowie.</li>
     </ol>
   </section>
