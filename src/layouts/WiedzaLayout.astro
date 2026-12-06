@@ -14,6 +14,7 @@ import { wczytajBlog } from '../lib/wiedza/blog';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
 import Okruszki from '../components/Okruszki.astro';
+import MetaUdostepnien from '../components/MetaUdostepnien.astro';
 import { sciezkaZAdresu } from '../config/nawigacja.mjs';
 import { zasob } from '../config/zasoby.mjs';
 import { grafStronyWiedzy } from '../lib/wiedza/schema.mjs';
@@ -74,19 +75,7 @@ const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie,
 {lustro && <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">}
 {robots && <meta name="robots" content={robots}>}
 <meta name="theme-color" content="#ffffff">
-<meta property="og:type" content={artykul ? 'article' : 'website'}>
-<meta property="og:site_name" content={MARKA.nazwa}>
-<meta property="og:locale" content="pl_PL">
-<meta property="og:url" content={adres}>
-<meta property="og:title" content={tytul}>
-<meta property="og:description" content={opis}>
-<meta property="og:image" content={obraz}>
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content={tytul}>
-<meta name="twitter:description" content={opis}>
-<meta name="twitter:image" content={obraz}>
+<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} obraz={obraz} typ={artykul ? 'article' : 'website'} obrazTwitter />
 {artykul && opublikowano && <meta property="article:published_time" content={opublikowano}>}
 {artykul && <meta property="article:modified_time" content={aktualizacja}>}
 {artykul && <meta property="article:section" content={artykul.sekcja}>}

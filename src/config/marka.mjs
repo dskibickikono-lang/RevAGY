@@ -2,7 +2,8 @@
 // i nagłówek plików llms.txt / llms-full.txt (integrations/llms-txt.mjs).
 // Graf strony głównej (grafStronyGlownej) składa węzły Organization (z katalogiem ofert), WebSite, WebPage,
 // FAQPage i VideoObject z danych przekazanych przez src/pages/index.astro — tych samych, które strona pokazuje.
-// Dane rejestrowe muszą być zgodne ze stopką w BaseLayout.astro (D-007).
+// Stopka (src/components/Stopka.astro) i kolumna „Kontakt” (src/config/nawigacja.mjs) czytają dane rejestrowe,
+// e-mail, telefon i profil z tego obiektu (D-007, #107).
 // Plik .mjs, a nie .ts, bo czyta go też astro.config.mjs.
 
 export const MARKA = {

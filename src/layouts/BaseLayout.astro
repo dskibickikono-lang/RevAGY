@@ -1,12 +1,14 @@
 ---
 import { TURNSTILE_SITEKEY } from '../config/kontakt';
-import { MARKA, grafOrganizacji, jsonDoSkryptu } from '../config/marka.mjs';
+import { MARKA, jsonDoSkryptu } from '../config/marka.mjs';
+import { wezlyStrony } from '../config/graf-strony.mjs';
 import { sprawdzDate } from '../config/podstrony.mjs';
 import Clarity from '../components/Clarity.astro';
+import MetaUdostepnien from '../components/MetaUdostepnien.astro';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
 import Okruszki from '../components/Okruszki.astro';
-import { okruszkiStrony, sciezkaZAdresu } from '../config/nawigacja.mjs';
+import { sciezkaZAdresu } from '../config/nawigacja.mjs';
 import { zasob } from '../config/zasoby.mjs';
 
 // Nagłówek, stopka i okruszki (T-053, D-064): wspólne komponenty Naglowek, Stopka i Okruszki z jednego źródła
@@ -15,6 +17,8 @@ import { zasob } from '../config/zasoby.mjs';
 // Okruszki tylko na stronach „subpage” (kontakt, polityka), ta sama lista co BreadcrumbList (okruszkiStrony).
 // Skrypty: nav.js (nawigacja) na każdej stronie, app.js tylko na stronie głównej.
 // Dane do udostępnień (og:*, twitter:*) czytają tytuł i opis strony z właściwości, więc nie rozjeżdżają się z <title>.
+// Strony „subpage” biorą je z komponentu MetaUdostepnien (jak podstrony i blog, #109); strona główna ma blok wpisany
+// wprost, z wcięciem, żeby dist/index.html został bez zmian (D-015).
 // Lustro Markdown (T-048): <link rel="alternate" type="text/markdown"> na stronie głównej (index.html.md) i stronach
 // „subpage” (<plik>.md); pliki generuje integrations/llms-txt.mjs. Strony „subpage” (kontakt, polityka; T-048, L12) mają
 // dane do udostępnień i JSON-LD (ContactPage albo WebPage + BreadcrumbList) z właściwości okruszek, aktualizacja, typStrony.
@@ -28,7 +32,7 @@ interface Props {
   robots?: string;
   variant: 'home' | 'subpage' | '404';
   hasForm?: boolean;
-  // Graf danych strukturalnych strony głównej (grafStronyGlownej z src/config/marka.mjs). Bez niego: Organization i WebSite.
+  // Graf danych strukturalnych strony głównej (grafStronyGlownej z src/config/marka.mjs), wymagany na stronie głównej.
   graf?: Record<string, unknown>;
   // Strony „subpage” (wymagane): nazwa w ścieżce nawigacji, data ostatniej zmiany treści RRRR-MM-DD (dateModified
   // i <lastmod> w sitemap.xml) oraz typ węzła strony.
@@ -52,36 +56,19 @@ if (isSubpage) {
     if (typeof w !== 'string' || !w.trim()) throw new Error(`BaseLayout (${title}): strona „subpage” wymaga pola „${pole}”.`);
   }
   sprawdzDate(aktualizacja, 'aktualizacja');
-  const organizacja = { '@id': `${MARKA.url}#organizacja` };
   grafPodstrony = {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': typStrony,
-        '@id': `${canonical}#strona`,
-        url: canonical,
-        name: okruszek,
-        headline: title,
-        description,
-        inLanguage: 'pl-PL',
-        isPartOf: { '@id': `${MARKA.url}#strona` },
-        publisher: organizacja,
-        ...(typStrony === 'ContactPage' ? { about: organizacja } : {}),
-        dateModified: aktualizacja,
-        breadcrumb: { '@id': `${canonical}#okruszki` },
-      },
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${canonical}#okruszki`,
-        itemListElement: okruszkiStrony(okruszek, canonical).map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: o.nazwa, item: o.adres })),
-      },
-    ],
+    '@graph': wezlyStrony({
+      typ: typStrony, adres: canonical, okruszek, tytul: title, opis: description, aktualizacja,
+      przedData: typStrony === 'ContactPage' ? { about: { '@id': `${MARKA.url}#organizacja` } } : {},
+    }),
   };
 }
 // Ścieżka bieżącej strony do stanu aktywnego w nawigacji (aria-current); strona błędu nie ma stałego adresu.
 const biezaca = isHome ? '/' : is404 ? null : sciezkaZAdresu(canonical);
 // Dane strukturalne marki tylko na stronie głównej (tam jest kanoniczny opis organizacji); strony „subpage”: strona i okruszki
-const jsonLd = isHome ? jsonDoSkryptu(graf ?? grafOrganizacji()) : grafPodstrony ? jsonDoSkryptu(grafPodstrony) : null;
+if (isHome && !graf) throw new Error('BaseLayout: strona główna wymaga właściwości „graf” (grafStronyGlownej).');
+const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(grafPodstrony) : null;
 ---
 <!doctype html>
 <html lang="pl">
@@ -111,18 +98,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf ?? grafOrganizacji()) : grafPodstrony
   </>
 )}{/* blok „subpage” w tej samej linii: strona 404 bez dodatkowej pustej linii */}{isSubpage && (
   <>
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="REVAGY">
-    <meta property="og:locale" content="pl_PL">
-    <meta property="og:url" content={canonical}>
-    <meta property="og:title" content={title}>
-    <meta property="og:description" content={description}>
-    <meta property="og:image" content={MARKA.obraz}>
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content={title}>
-    <meta name="twitter:description" content={description}>
+    <MetaUdostepnien adres={canonical} tytul={title} opis={description} />
     <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">
   </>
 )}

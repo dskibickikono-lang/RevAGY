@@ -20,7 +20,8 @@
    --wyniki     katalog na raporty przebiegów (HTML i JSON), wynik.json i wynik.md
                 (domyślnie nowy katalog tymczasowy, ścieżka jest wypisywana)
    --konfig     plik konfiguracji (domyślnie tools/lighthouse.json)
-   --polecenie  polecenie Lighthouse zamiast `npx --yes lighthouse@<wersja>`; to samo daje zmienna
+   --polecenie  polecenie Lighthouse zamiast lokalnego `node_modules/lighthouse` (devDependencies, lockfile);
+                to samo daje zmienna
                 LIGHTHOUSE_POLECENIE. Słowa rozdzielone spacjami albo tablica JSON, np. ["node","atrapa.cjs"].
                 Do polecenia są dopisywane: adres strony i opcje Lighthouse.
 
@@ -323,10 +324,30 @@ function startSerwer(katalog, { tls = null, host = null } = {}) {
 
 /* ---------- uruchamianie Lighthouse ---------- */
 
+/** Lighthouse zainstalowany lokalnie: { wersja, cli } albo null. */
+function lighthouseZainstalowany() {
+  let pkgPath;
+  try { pkgPath = require.resolve('lighthouse/package.json', { paths: [path.join(__dirname, '..')] }); } catch { return null; }
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+  const bin = typeof pkg.bin === 'string' ? pkg.bin : pkg.bin && pkg.bin.lighthouse;
+  if (!bin) return null;
+  return { wersja: pkg.version, cli: path.join(path.dirname(pkgPath), bin) };
+}
+
 /** Polecenie Lighthouse jako tablica słów. */
-function polecenieLighthouse(wersja, { opcja, env }) {
+function polecenieLighthouse(wersja, { opcja, env, zainstalowany = lighthouseZainstalowany }) {
   const surowe = opcja || env.LIGHTHOUSE_POLECENIE;
-  if (!surowe) return ['npx', '--yes', `lighthouse@${wersja}`];
+  if (!surowe) {
+    // Lighthouse z lockfile (#105), bez pobierania w trakcie przebiegu. Wersja musi się zgadzać z konfiguracją,
+    // żeby progi w tools/lighthouse.json zawsze odnosiły się do mierzącej wersji.
+    const lh = zainstalowany();
+    if (!lh) throw new BladUruchomienia('brak pakietu lighthouse w node_modules: uruchom `npm ci` (devDependencies)');
+    if (lh.wersja !== wersja) {
+      throw new BladUruchomienia(`lighthouse w node_modules ma wersję ${lh.wersja}, a tools/lighthouse.json wymaga ${wersja}: `
+        + 'zmień obie wersje razem (package.json i tools/lighthouse.json)');
+    }
+    return [process.execPath, lh.cli];
+  }
   const t = surowe.trim();
   if (t.startsWith('[')) {
     let arr;

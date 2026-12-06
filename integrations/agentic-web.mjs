@@ -25,6 +25,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MARKA } from '../src/config/marka.mjs';
 import { DOWODY, maWartosc } from '../src/data/dowody.mjs';
+import { jestDataKalendarzowa } from '../src/config/daty.mjs';
 import { OFERTA, cenaPakietu, zKropka, BEZ_CENY_PILOTA } from '../src/data/oferta.mjs';
 import { dekoduj, jestWiedza, SCIEZKA_RSS } from './llms-txt.mjs';
 import { STALE_ROI, WERSJA_PROTOKOLU, obliczRoi, definicjeNarzedzi } from '../tools/mcp-revagy/definicje.mjs';
@@ -50,7 +51,6 @@ export const ZASOBY_AGENTOW = [
   { tytul: 'Manifest serwera MCP i zasobów', sciezka: PLIKI.mcp },
 ];
 
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 // ——— Zdania ze stron (dosłownie; strona i kotwica wskazują miejsce) ———
 
@@ -228,7 +228,8 @@ export function najnowszyLastmod(xml) {
   const daty = [...String(xml).matchAll(/<lastmod>\s*([^<\s]+)\s*<\/lastmod>/g)].map((m) => m[1]);
   if (!daty.length) throw new Error('agentic-web: sitemap.xml nie zawiera żadnego <lastmod>');
   const dni = daty.map((d) => {
-    if (!/^\d{4}-\d{2}-\d{2}(T[0-9:.]+(Z|[+-]\d{2}:\d{2})?)?$/.test(d)) {
+    // Dzień musi istnieć w kalendarzu (2026-02-31 to błąd), jedna reguła z src/config/daty.mjs (#114).
+    if (!/^\d{4}-\d{2}-\d{2}(T[0-9:.]+(Z|[+-]\d{2}:\d{2})?)?$/.test(d) || !jestDataKalendarzowa(d.slice(0, 10))) {
       throw new Error(`agentic-web: <lastmod>${d}</lastmod> w sitemap.xml nie ma postaci RRRR-MM-DD`);
     }
     return d.slice(0, 10);
@@ -365,7 +366,7 @@ const adresZrodla = (strona, kotwica, m = MARKA) => {
 };
 
 const sprawdzDate = (zmodyfikowano) => {
-  if (typeof zmodyfikowano !== 'string' || !DATA.test(zmodyfikowano)) {
+  if (!jestDataKalendarzowa(zmodyfikowano)) {
     throw new Error(`agentic-web: data modyfikacji musi mieć postać RRRR-MM-DD (jest: ${JSON.stringify(zmodyfikowano)})`);
   }
   return zmodyfikowano;
