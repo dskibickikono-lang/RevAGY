@@ -40,5 +40,5 @@ Znane ograniczenie: okno „ostatnie loadingdone + 2 klatki” przepuszcza też 
 - `test:smoke https://revagy.pl` (tylko odczyt): 512/512; /kontakt 1280 „przy podmianie kroju 0,0526” zgłoszone jako opis, nie błąd.
 - `test:tools`: 329 pass, 0 fail.
 
-## Wynik
+## Scalenie
 PR #214 scalony przez Reviewera 06.12.2026 (d79d4ca → main 2a3d1b0) po zielonym CI. Próba odwrotna Reviewera: przesunięcie nagłówka o 9 px po 0,9 s pada na 6/6 stron.
