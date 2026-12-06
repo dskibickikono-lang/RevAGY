@@ -3,6 +3,7 @@
 # na lokalnym nginx bez uprawnień roota. Ścieżki /var/log, /var/www i /etc/nginx z wzorca są na czas testu
 # podmienione na katalog tymczasowy; reszta pliku jest testowana bez zmian. Bramki formularza i Matomo nie ma,
 # więc trasy proxy odpowiadają 502: test sprawdza, że żądanie do nich dochodzi albo jest zatrzymane wcześniej.
+# Gdy w PATH jest caddy (opcjonalnie): caddy validate wzorca deploy/caddy/revagy.caddy i kilka żądań przez Caddy do nginx.
 # Użycie: sh tools/test-nginx.sh      Wymaga: nginx, curl. Brak nginx = kod 2.
 set -eu
 
@@ -14,6 +15,7 @@ T="$(mktemp -d "${TMPDIR:-/tmp}/revagy-nginx.XXXXXX")"
 PORT=18092
 cleanup() {
     if [ -s "$T/nginx.pid" ]; then kill "$(cat "$T/nginx.pid")" 2>/dev/null || true; fi
+    if [ -s "$T/caddy.pid" ]; then kill "$(cat "$T/caddy.pid")" 2>/dev/null || true; fi
     rm -rf "$T"
 }
 trap cleanup EXIT
@@ -210,6 +212,40 @@ for U in /matomo.js /matomo.php; do
     [ "$(printf '%s' "$H" | grep -ci '^strict-transport-security')" = "1" ] && ok "statystyki: $U HSTS dokładnie raz" || zle "statystyki: $U HSTS brak albo powtórzony"
 done
 ma "statystyki: noindex" "$(naglowki stats.revagy.pl /)" "^x-robots-tag: noindex"
+
+echo "== Caddy przed nginx (deploy/caddy/revagy.caddy)"
+if command -v caddy >/dev/null 2>&1; then
+    CPORT=18093
+    export XDG_DATA_HOME="$T/caddy-dane" XDG_CONFIG_HOME="$T/caddy-konf"
+    if caddy validate --adapter caddyfile --config "$ROOT/deploy/caddy/revagy.caddy" >"$T/log/caddy-validate.log" 2>&1; then
+        ok "caddy validate wzorca"
+    else
+        zle "caddy validate wzorca"; sed "s|$T|<tmp>|g" "$T/log/caddy-validate.log" | tail -5
+    fi
+    # Wersja testowa: bez TLS i bez API administracyjnego, domeny z wzorca na lokalnym porcie, proxy do testowego nginx.
+    {
+        printf '{\n\tauto_https off\n\tadmin off\n}\n'
+        sed -e "s|127.0.0.1:8092|127.0.0.1:$PORT|" \
+            -e "/^revagy.pl, /s|.*|http://:$CPORT {|" "$ROOT/deploy/caddy/revagy.caddy"
+    } > "$T/conf/Caddyfile"
+    grep -q "^http://:$CPORT {" "$T/conf/Caddyfile" || zle "Caddy: nie znaleziono wiersza domen we wzorcu"
+    caddy run --adapter caddyfile --config "$T/conf/Caddyfile" >"$T/log/caddy.log" 2>&1 &
+    echo $! > "$T/caddy.pid"
+    i=0
+    until curl -s -o /dev/null -m 2 "http://127.0.0.1:$CPORT/" || [ "$i" -ge 50 ]; do sleep 0.2; i=$((i + 1)); done
+    kod_c() { curl -s -o /dev/null -m 10 -H "Host: $1" -w '%{http_code}' "http://127.0.0.1:$CPORT$2" || true; }
+    nagl_c() { curl -s -o /dev/null -m 10 -D - -H "Host: $1" "http://127.0.0.1:$CPORT$2" || true; }
+    oczekuj "Caddy → nginx: strona główna" 200 "$(kod_c revagy.pl /)"
+    H="$(nagl_c revagy.pl /)"
+    nie_ma "Caddy → nginx: bez nagłówka Server (#84)" "$H" "^server:"
+    ma "Caddy → nginx: CSP z nginx przechodzi" "$H" "^content-security-policy: default-src 'self'"
+    [ "$(printf '%s' "$H" | grep -ci '^strict-transport-security')" = "1" ] && ok "Caddy → nginx: HSTS dokładnie raz" || zle "Caddy → nginx: HSTS brak albo powtórzony"
+    nie_ma "Caddy → nginx: 404 bez nagłówka Server" "$(nagl_c revagy.pl /nie-ma.html)" "^server:"
+    oczekuj "Caddy → nginx: statystyki za hasłem" 401 "$(kod_c stats.revagy.pl /)"
+    ma "Caddy → nginx: www → domena główna" "$(nagl_c www.revagy.pl /)" "^location: https://revagy.pl/"
+else
+    echo "POMINIĘTE: brak caddy w PATH (apt-get install caddy); tylko nginx."
+fi
 
 echo "== podgląd PR (podglad.revagy.pl)"
 tresc_p() { curl -s -m 10 -u test:haslo-testowe -H "Host: podglad.revagy.pl" "http://127.0.0.1:$PORT$1" || true; }
