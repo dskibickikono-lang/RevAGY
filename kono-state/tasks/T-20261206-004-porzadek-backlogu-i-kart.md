@@ -3,7 +3,9 @@ id: T-20261206-004
 title: Porządek backlogu issues i statusów kart, następny pakiet prac
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/169
+sha: 8251f18
 created: 2026-12-06
 updated: 2026-12-06
 branch: agent/porzadek-backlogu
@@ -35,4 +37,5 @@ Bez zmian w kodzie i w rejestrze decyzji.
 
 ## Wynik
 
-- PR: (uzupełniany)
+- PR #169, commit 8251f18 (treść), czeka na merge właściciela.
+- Testy: brak zmian w kodzie; CI pomija `kono-state/**`.
