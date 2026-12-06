@@ -44,11 +44,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -113,11 +113,13 @@ jobs:
           PLAN: ${{ steps.plan.outputs.plik }}
         run: |
           set -eu
+          # Render z </dev/null: ffmpeg czyta standardowe wejście i bez tego zjada początek następnego wiersza
+          # planu (np. „produkcja-…” → „rodukcja-…”), gdy w planie jest więcej niż jedna scena.
           while read -r s tryb; do
             if [ "$tryb" = "film" ]; then
-              node tools/render-videos.cjs "$s"
+              node tools/render-videos.cjs "$s" </dev/null
             else
-              node tools/render-kadr.cjs "$s"
+              node tools/render-kadr.cjs "$s" </dev/null
             fi
           done < "$PLAN"
 
@@ -153,7 +155,7 @@ jobs:
           exit "$blad"
 
       # Także przy przekroczonym limicie, żeby dało się obejrzeć wynik.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ !cancelled() && steps.plan.outputs.jest != '' }}
         with:
           name: media-${{ github.event.pull_request.head.sha || github.sha }}
