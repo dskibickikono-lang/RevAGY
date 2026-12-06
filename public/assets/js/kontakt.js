@@ -13,6 +13,7 @@
     status.textContent = text;
     if (mail) {
       const link = document.createElement('a');
+      // Adres jak w src/config/marka.mjs (MARKA.email); skrypt z public/ nie importuje konfiguracji builda.
       link.href = 'mailto:kontakt@revagy.pl';
       link.textContent = 'kontakt@revagy.pl';
       status.append(' ', link);
