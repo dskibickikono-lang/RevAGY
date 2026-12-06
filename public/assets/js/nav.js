@@ -212,7 +212,9 @@
     }
   }
 
-  if (przyciskMenu) przyciskMenu.addEventListener('click', () => (nakladka ? zamknijNakladke('przycisk') : otworzNakladke()));
+  // Przy otwartej nakładce przycisk menu jest w tle (tlo() nadaje inert całemu .header-actions), więc klik zawsze
+  // otwiera; zamyka przycisk „Zamknij” w panelu albo Escape. aria-expanded/aria-label przycisku zostają dla stanu po zamknięciu (#115).
+  if (przyciskMenu) przyciskMenu.addEventListener('click', () => otworzNakladke());
   if (przyciskZamknij) przyciskZamknij.addEventListener('click', () => zamknijNakladke('przycisk'));
 
   menu.addEventListener('click', (e) => {
