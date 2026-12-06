@@ -732,6 +732,30 @@ if (require.main === module) (async () => {
           clarityZgoda.wywolania.some((c) => c[0] === 'consentv2' && c[1] && c[1].analytics_Storage === 'granted' && c[1].ad_Storage === 'denied'),
           JSON.stringify(clarityZgoda.wywolania));
 
+        // #113: po powrocie na kartę sekcja, która cały czas jest w kadrze, znowu nalicza czas
+        // Sekcja kalkulatora wypełnia kadr (próg 0,3), więc jest „w kadrze” przez cały test i IntersectionObserver
+        // nie wysyła dla niej nowych zdarzeń. Kolejność: powrót (start pomiaru) → ukrycie (zamknięcie pomiaru)
+        // → powrót → 1,3 s → ukrycie. Bez poprawki drugi powrót nie startuje pomiaru i ostatnie ukrycie nic nie wysyła.
+        await scrollTo(page, '#kalkulator');
+        await page.waitForTimeout(600);
+        const czasyKalkulatora = async () => (await page.evaluate(() => (window.__wyslane || []).map((c) => c.slice(0, 4).join(' › '))))
+          .filter((c) => c.includes('Czas w kadrze') && c.includes('kalkulator')).length;
+        await page.evaluate(() => {
+          window.__ustawWidocznosc = (ukryta) => {
+            Object.defineProperty(document, 'hidden', { configurable: true, get: () => ukryta });
+            Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (ukryta ? 'hidden' : 'visible') });
+            document.dispatchEvent(new Event('visibilitychange'));
+          };
+          window.__ustawWidocznosc(false);
+        });
+        await page.waitForTimeout(300);
+        await page.evaluate(() => { window.__ustawWidocznosc(true); window.__ustawWidocznosc(false); });
+        const przedPowrotem = await czasyKalkulatora();
+        await page.waitForTimeout(1300);
+        await page.evaluate(() => { window.__ustawWidocznosc(true); window.__ustawWidocznosc(false); delete document.hidden; delete document.visibilityState; });
+        const poPowrocie = await czasyKalkulatora();
+        check('zgoda: po powrocie na kartę czas w kadrze liczy się dalej (#113)', poPowrocie > przedPowrotem, `kalkulator: przed=${przedPowrotem} po=${poPowrocie}`);
+
         // Zapamiętana zgoda po reloadzie
         log.stats.length = 0;
         log.clarity.length = 0;
