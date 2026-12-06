@@ -87,7 +87,7 @@ test('tresc-maszynowe (Markdown): dwukropek przed liczbą (etykieta kalkulatora)
 });
 
 test('tresc-maszynowe (JSON): nazwy, liczby i zaślepki w wartościach; pola techniczne poza kontrolą liczb', () => {
-  const ok = { nip: '7441749535', telefon: '+48 504 037 538', url: 'https://revagy.pl/a-1.html', zmodyfikowano: '2026-11-30', rejestr: ['df-segment-od-5-do-250'], type: ['string', 'null'], tekst: 'Audyt kosztuje 1 990 zł.' };
+  const ok = { nip: '7441749535', telefon: '+48 504 037 538', url: 'https://revagy.pl/a-1.html', zmodyfikowano: '2026-11-30', rejestr: ['df-segment-od-50-do-250'], type: ['string', 'null'], tekst: 'Audyt kosztuje 1 990 zł.' };
   assert.deepEqual(sprawdzJsonTresc({ dane: ok, nazwy: NAZWY, frazy: FRAZY, rejestr: REJESTR }), []);
   const b = sprawdzJsonTresc({ dane: { uslugi: [{ opis: 'Łączymy HubSpot w 48 godzin.' }], uwaga: 'TODO' }, nazwy: NAZWY, frazy: FRAZY, rejestr: REJESTR });
   assert.ok(b.some((x) => /uslugi\[0\]\.opis: nazwa własna systemu „HubSpot”/.test(x)), b.join('\n'));

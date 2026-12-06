@@ -106,8 +106,9 @@ test('plik strony głównej: pole "wyglad" (deklaracja zmiany wyglądu, D-068)',
   assert.equal(wczytajStroneGlowna(repo).wyglad, 'Nowy przycisk w hero.');
   zapisz(repo, 'tools/etapy/strona-glowna.json', { wyglad: 1 });
   assert.throws(() => wczytajStroneGlowna(repo), /"wyglad" musi być tekstem/);
-  // W repozytorium na main deklaracja jest pusta: zrzuty muszą być równe bazie.
-  assert.equal(wczytajStroneGlowna(path.join(__dirname, '..', '..')).wyglad, '');
+  // Plik w repozytorium się wczytuje, a "wyglad" jest tekstem. Treść nie jest sprawdzana: PR zmieniający wygląd
+  // głównej wpisuje tu zdanie (docs/jak-pracujemy.md), a zrzuty względem bazy pilnuje tools/zrzuty-glownej.cjs.
+  assert.equal(typeof wczytajStroneGlowna(path.join(__dirname, '..', '..')).wyglad, 'string');
 });
 
 test('zrzuty-glownej i zbuduj-baze: zły sposób wywołania to kod 2', () => {
