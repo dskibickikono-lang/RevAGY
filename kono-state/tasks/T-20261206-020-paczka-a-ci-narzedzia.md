@@ -3,13 +3,13 @@ id: T-20261206-020
 title: Paczka A — CI, narzędzia, zależności (#87, #105, #100, #103, #102, #95)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-06
 updated: 2026-12-06
 branch: agent/paczka-a-<temat> (osobna gałąź na każdy PR)
 base: main
-pr: "#183, #184, #185, #186, #188, #189"
-sha: (uzupełniane)
+pr: "#183, #184, #185, #186, #188, #189, #195"
+sha: "04310c7, 8db4cde, 09da2ea, d345087, 9323891, 64426e3, 53a0933"
 ---
 
 # T-20261206-020 — Paczka A: CI, narzędzia, zależności
@@ -29,17 +29,28 @@ Zmiany narzędzi, testów i CI idą od razu do PR (`docs/jak-pracujemy.md`). Sca
 ## PR-y
 | # | Issue | Gałąź | PR | Stan |
 |---|---|---|---|---|
-| 1 | #87 (część w repo) + pętla renderu | agent/paczka-a-akcje-sha | #183 | w-przegladzie |
-| 2 | #105 | agent/paczka-a-wersje | #184 | w-przegladzie |
-| 3 | #100 | agent/paczka-a-testy-dist | #185 | w-przegladzie |
-| 4 | #103 | agent/paczka-a-lighthouse-job | #186 | w-przegladzie |
-| 5 | #102 (raport) | agent/paczka-a-lint-raport | #188 | w-przegladzie |
-| 6 | #95 pkt 1 (atestacja) | agent/paczka-a-atestacja | #189 | w-przegladzie |
+| 1 | #87 (część w repo) + pętla renderu | agent/paczka-a-akcje-sha | #183 | zmergowane 04310c7 |
+| 2 | #105 | agent/paczka-a-wersje | #184 | zmergowane 8db4cde |
+| 3 | #100 | agent/paczka-a-testy-dist | #185 | zmergowane 09da2ea |
+| 4 | #103 | agent/paczka-a-lighthouse-job | #186 | zmergowane d345087 |
+| 5 | #102 (raport) | agent/paczka-a-lint-raport | #188 | zmergowane 9323891 |
+| 6 | #95 pkt 1 (atestacja) | agent/paczka-a-atestacja | #189 | zmergowane 64426e3 |
+| 7 | testy do #114 (po PR #191, zlecenie koordynatora) | agent/paczka-a-testy-114 | #195 | zmergowane 53a0933 |
+
+Scalone z konta właściciela (merged_by: dskibickikono-lang), 06.12.2026 15:30–16:49 czasu lokalnego. Autor nie scalał.
+
+## CI (Linux, GitHub Actions)
+- Każdy PR miał zielone „Build, testy i artefakt wydania” i „Lighthouse podstron” na swoim czole (#186
+  i #188 scalone, gdy Lighthouse jeszcze trwał; na obu skończył się potem sukcesem).
+- #185: w CI `test:tools` 322/322, 0 pominiętych (test sceny og-wpis pierwszy raz uruchomiony w CI).
+- Atestacja (#189) jeszcze niepotwierdzona: od 72a2564 (przed #188/#189) main jest czerwony na kroku
+  „Test formularza kontaktowego” (#200, poprawka w wątku poprawek kodu), więc job atestacji jest pominięty.
+  Sprawdzić pierwszy zielony push do main: job „Atestacja paczki wydania” + `gh attestation verify`.
 
 ## Wyniki lokalne (Linux, kontener, Node 22.23.5)
-- `test:tools` 322/322 (z `REVAGY_WYMAGAJ_DIST=1`, 0 pominiętych); `check:dist` 4/4.
+- `test:tools` 322/322 (z `REVAGY_WYMAGAJ_DIST=1`, 0 pominiętych), po #195 327/327; `check:dist` 4/4.
 - `dist/` bez zmian we wszystkich PR-ach (147 plików; #188 porównany bajtowo z i bez `tsconfig.json`).
-- Stan wyjściowy #102: `astro check` 51 błędów, ESLint 40 problemów (raport, nie blokuje).
+- Stan wyjściowy #102: `astro check` 51 błędów, ESLint 40 problemów (41 po wciągnięciu main; raport, nie blokuje).
 
 ## Zależności poza zakresem
 - `README.md:79,92,102` (npx Lighthouse, osobny `lighthouse.yml`) do poprawy po scaleniu #184/#186.
