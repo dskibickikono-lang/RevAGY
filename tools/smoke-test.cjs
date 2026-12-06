@@ -875,6 +875,19 @@ if (require.main === module) (async () => {
         JSON.stringify(kontaktState));
       check('kontakt: brak błędów', log.errors.length === 0 && log.failed.length === 0, [...log.errors, ...log.failed].join(' | '));
 
+      // #120: na /kontakt.html formularz jest w pierwszym ekranie; Turnstile ładuje się dopiero przy interakcji.
+      if (kontaktState.form) {
+        await page.waitForTimeout(1500);
+        const ts = () => page.evaluate(() => Boolean(document.querySelector('script[src^="https://challenges.cloudflare.com/turnstile/"]')));
+        const widacOdWejscia = await page.evaluate(() => { const r = document.querySelector('#kontakt-form').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+        const przed = await ts();
+        await page.focus('#kontakt-form [name="name"]');
+        await page.waitForFunction(() => Boolean(document.querySelector('script[src^="https://challenges.cloudflare.com/turnstile/"]')), null, { timeout: 5000 }).catch(() => {});
+        const po = await ts();
+        check('kontakt: Turnstile nie ładuje się przy samym wejściu (formularz widoczny), tylko po fokusie w formularzu (#120)',
+          widacOdWejscia && !przed && po, JSON.stringify({ widacOdWejscia, przed, po }));
+      }
+
       const lostRes = await page.goto(`${base}/nie/ma/takiej-strony`, { waitUntil: 'load' });
       const custom = await page.evaluate(() => document.body.textContent.includes('BŁĄD 404'));
       if (custom) {
