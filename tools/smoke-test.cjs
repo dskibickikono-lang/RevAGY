@@ -784,6 +784,12 @@ if (require.main === module) (async () => {
         const cookiesBeforeWithdraw = (await context.cookies()).filter((c) => c.name.startsWith('_pk_'));
         check('zgoda: ciasteczka _pk_* obecne przed wycofaniem', cookiesBeforeWithdraw.length >= 2, cookiesBeforeWithdraw.map((c) => c.name).join(','));
 
+        // #112: ciasteczka Clarity (zapisane jak przez tag: domena nadrzędna i sam host) znikają po wycofaniu zgody
+        const hostCiastek = new URL(page.url()).hostname;
+        await context.addCookies([
+          { name: '_clck', value: 'test', domain: `.${hostCiastek}`, path: '/', expires: Math.floor(Date.now() / 1000) + 86400 },
+          { name: '_clsk', value: 'test', domain: hostCiastek, path: '/', expires: Math.floor(Date.now() / 1000) + 3600 },
+        ]);
         // Wycofanie zgody przez Ustawienia prywatności w stopce
         await page.click('footer [data-consent-open]');
         check('po decyzji można otworzyć Ustawienia prywatności ze stopki', await page.locator('.consent').isVisible());
@@ -810,6 +816,9 @@ if (require.main === module) (async () => {
           wywolania: JSON.parse(sessionStorage.getItem('__revagy_clarity_log') || '[]'),
           tagi: document.querySelectorAll('script[src*="clarity.ms"]').length,
         }));
+        const clarityCiastka = (await context.cookies()).filter((c) => c.name === '_clck' || c.name === '_clsk');
+        check('wycofanie zgody: ciasteczka Clarity _clck i _clsk usunięte (#112)', clarityCiastka.length === 0,
+          clarityCiastka.map((c) => `${c.name}@${c.domain}`).join(','));
         check('wycofanie zgody: wywołane clarity("consent", false), po przeładowaniu zero żądań do clarity.ms',
           clarityPoWycofaniu.wywolania.some((c) => c[0] === 'consent' && c[1] === false) && clarityPoWycofaniu.tagi === 0 && log.clarity.length === 0,
           JSON.stringify({ ...clarityPoWycofaniu, zadania: log.clarity }));

@@ -28,8 +28,22 @@
     document.head.appendChild(s);
   }
 
+  // Ciasteczka Clarity kasujemy sami (#112): clarity('consent', false) działa tylko, gdy tag zdążył się załadować,
+  // a strona po wycofaniu zgody przeładowuje się po 150 ms. Clarity zapisuje je dla domeny nadrzędnej
+  // (.revagy.pl), więc usuwamy je bez domeny i dla każdej domeny nadrzędnej adresu.
+  const CIASTECZKA = ['_clck', '_clsk'];
+  function usunCiasteczka() {
+    const czesci = location.hostname.split('.');
+    const domeny = [''];
+    for (let i = 0; i < czesci.length - 1; i++) domeny.push(`; domain=.${czesci.slice(i).join('.')}`);
+    CIASTECZKA.forEach((nazwa) => domeny.forEach((domena) => {
+      document.cookie = `${nazwa}=; Max-Age=0; path=/${domena}`;
+    }));
+  }
+
   function withdraw() {
     if (typeof window.clarity === 'function') window.clarity('consent', false);
+    usunCiasteczka();
   }
 
   // Decyzja w banerze (analytics.js zapisuje ją przed tym słuchaczem, bo baner jest niżej w drzewie).
