@@ -1,5 +1,5 @@
 {
-  "opis": "Nazwy własne systemów, których nie podajemy na stronach (D-033): podstrony, strona główna poza taśmą logotypów (D-050), strona kontaktu, dane strukturalne i pliki maszynowe. Start: pasek integracji strony głównej (src/pages/index.astro, sekcja .marquee), bez pozycji ogólnych; T-047 dopisało słownik systemów popularnych w firmach B2B (ERP, CRM, kadry i płace, automatyzacja) oraz \"odmiany\": polskie formy fleksyjne, których nie łapie dopasowanie całego słowa (np. „Symfonii”, „Subiekta”). Kontrola jest bez względu na wielkość liter i na całe słowa, więc nie dopisujemy słów pospolitych (np. „Płatnik”, „Insert”, „Rewizor”). Nazwy z listy \"wyjatki\" nie są nazwami dostawców: wolno je podawać i nie mogą wrócić na listę \"nazwy\". Polityka prywatności (wykaz podmiotów przetwarzających, art. 13 RODO) nie podlega tej kontroli.",
+  "opis": "Nazwy własne systemów, których nie podajemy na stronach (D-033): podstrony, strona główna poza taśmą logotypów (D-050), strona kontaktu, dane strukturalne i pliki maszynowe. Start: pasek integracji strony głównej (src/pages/index.astro, sekcja .marquee), bez pozycji ogólnych; T-047 dopisało słownik systemów popularnych w firmach B2B (ERP, CRM, kadry i płace, automatyzacja) oraz \"odmiany\": polskie formy fleksyjne, których nie łapie dopasowanie całego słowa (np. „Symfonii”, „Subiekta”). Kontrola jest bez względu na wielkość liter i na całe słowa, więc nie dopisujemy słów pospolitych (np. „Płatnik”, „Insert”, „Rewizor”). Nazwy z listy \"wyjatki\" nie są nazwami dostawców: wolno je podawać i nie mogą wrócić na listę \"nazwy\". Polityka prywatności (wykaz podmiotów przetwarzających, art. 13 RODO) nie podlega tej kontroli. Biała lista \"dopuszczone\" (D-059 Wariant 1, D-070): nazwa wolna od zakazu wyłącznie jako pozycja listy <ul data-nazwy-systemow> na wskazanych podstronach; \"droga\": null = droga połączenia do uzupełnienia przez właściciela.",
   "nazwy": [
     "Pipedrive",
     "HubSpot",
@@ -59,9 +59,21 @@
     "Gemini"
   ],
   "odmiany": {
-    "Signal": ["Signalu", "Signalem", "Signala"],
-    "WhatsApp": ["WhatsAppie", "WhatsAppa", "WhatsAppem"],
-    "Messenger": ["Messengerze", "Messengera", "Messengerem"],
+    "Signal": [
+      "Signalu",
+      "Signalem",
+      "Signala"
+    ],
+    "WhatsApp": [
+      "WhatsAppie",
+      "WhatsAppa",
+      "WhatsAppem"
+    ],
+    "Messenger": [
+      "Messengerze",
+      "Messengera",
+      "Messengerem"
+    ],
     "Symfonia": [
       "Symfonii",
       "Symfonię",
@@ -129,6 +141,180 @@
       "nazwa": "KSeF",
       "uzasadnienie": "Krajowy System e-Faktur to system państwowy, a nie produkt dostawcy. Właściciel dopuścił tę nazwę na podstronach w zleceniu etapu 8 z 22.11.2026. Reguła D-033 dla nazw dostawców obowiązuje bez zmian.",
       "zrodlo": "T-021"
+    }
+  ],
+  "dopuszczone": [
+    {
+      "nazwa": "Pipedrive",
+      "strony": [
+        "integracja-systemow.html",
+        "sprzedaz.html"
+      ],
+      "dowod": "kod w repozytorium wdrożenia (przegląd z 06.12.2026) i potwierdzenie właściciela z 06.12.2026",
+      "droga": "API",
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "HubSpot",
+      "strony": [
+        "integracja-systemow.html",
+        "sprzedaz.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "Salesforce",
+      "strony": [
+        "integracja-systemow.html",
+        "sprzedaz.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "Comarch ERP",
+      "strony": [
+        "integracja-systemow.html",
+        "finanse.html",
+        "produkcja-i-logistyka.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "SAP",
+      "strony": [
+        "integracja-systemow.html",
+        "finanse.html",
+        "produkcja-i-logistyka.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "enova365",
+      "strony": [
+        "integracja-systemow.html",
+        "kadry-i-place.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "Subiekt",
+      "strony": [
+        "integracja-systemow.html",
+        "finanse.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "BaseLinker",
+      "strony": [
+        "integracja-systemow.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "Shopify",
+      "strony": [
+        "integracja-systemow.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "WooCommerce",
+      "strony": [
+        "integracja-systemow.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "Microsoft 365",
+      "strony": [
+        "integracja-systemow.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "Google Workspace",
+      "strony": [
+        "integracja-systemow.html"
+      ],
+      "dowod": "kod w repozytorium wdrożenia (przegląd z 06.12.2026) i potwierdzenie właściciela z 06.12.2026",
+      "droga": "API",
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "Teams",
+      "strony": [
+        "integracja-systemow.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "Slack",
+      "strony": [
+        "integracja-systemow.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "Asana",
+      "strony": [
+        "integracja-systemow.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "Jira",
+      "strony": [
+        "integracja-systemow.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "Notion",
+      "strony": [
+        "integracja-systemow.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
+    },
+    {
+      "nazwa": "PostgreSQL",
+      "strony": [
+        "integracja-systemow.html",
+        "dane-i-bezpieczenstwo.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 06.12.2026",
+      "droga": null,
+      "decyzja": "D-070"
     }
   ]
 }

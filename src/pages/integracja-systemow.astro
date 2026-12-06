@@ -137,6 +137,35 @@ const pytania = [
     <p class="lead uwaga reveal"><strong>Kiedy się nie da.</strong> Program bez eksportu, którego dostawca nie zgadza się na dostęp do danych. Mówimy to na konsultacji, przed audytem.</p>
   </section>
 
+  {/* Nazwy systemów na podstronie: D-070 (D-059 Wariant 1). Lista musi zgadzać się z tools/nazwy-systemow.json → "dopuszczone";
+      nazw nie ma w nagłówkach ani w opisach wdrożeń (D-018). Sekcja nie trafia do plików maszynowych (data-llms-ignore). */}
+  <section class="section section-tight wrap" id="systemy" data-llms-ignore="true">
+    <header class="section-head reveal">
+      <h2 class="h2">Przykładowe systemy, z którymi integrujemy</h2>
+      <p class="lead">Jeśli Twojego systemu nie ma na liście, na konsultacji sprawdzimy, którą drogą da się go połączyć.</p>
+      <ul class="ticks" data-nazwy-systemow>
+        <li>Pipedrive</li>
+        <li>HubSpot</li>
+        <li>Salesforce</li>
+        <li>Comarch ERP</li>
+        <li>SAP</li>
+        <li>enova365</li>
+        <li>Subiekt</li>
+        <li>BaseLinker</li>
+        <li>Shopify</li>
+        <li>WooCommerce</li>
+        <li>Microsoft 365</li>
+        <li>Google Workspace</li>
+        <li>Teams</li>
+        <li>Slack</li>
+        <li>Asana</li>
+        <li>Jira</li>
+        <li>Notion</li>
+        <li>PostgreSQL</li>
+      </ul>
+    </header>
+  </section>
+
   <section class="section wrap" id="pola">
     <header class="section-head reveal">
       <h2 class="h2">Co dokładnie przechodzi między systemami</h2>

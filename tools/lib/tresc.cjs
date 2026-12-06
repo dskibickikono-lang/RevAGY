@@ -97,6 +97,54 @@ function jsonLdStrony(doc) {
 }
 
 /** Kopia drzewa bez elementów spełniających warunek (do pominięcia formularza, makiet i <time> w kontroli treści). */
+/** Atrybut listy nazw systemów dozwolonych na podstronie (D-059 Wariant 1): <ul data-nazwy-systemow>. */
+const ATRYBUT_NAZW = 'data-nazwy-systemow';
+
+/** Biała lista tools/nazwy-systemow.json ("dopuszczone"): [{ nazwa, strony: [plik.html], dowod, droga|null, decyzja }].
+    Zwalnia nazwę z zakazu D-033 wyłącznie w liście <ul data-nazwy-systemow> na wskazanych stronach. */
+function sprawdzDopuszczone(dopuszczone, nazwy = []) {
+  if (dopuszczone === undefined) return [];
+  if (!Array.isArray(dopuszczone)) return ['nazwy-systemow.json: "dopuszczone" musi być tablicą'];
+  const bledy = [];
+  const widziane = new Set();
+  dopuszczone.forEach((d, i) => {
+    const gdzie = `nazwy-systemow.json: dopuszczone [${i}]${d && d.nazwa ? ` (${d.nazwa})` : ''}`;
+    if (!d || typeof d !== 'object' || Array.isArray(d)) { bledy.push(`${gdzie}: wpis musi być obiektem`); return; }
+    if (typeof d.nazwa !== 'string' || !nazwy.includes(d.nazwa)) bledy.push(`${gdzie}: "nazwa" musi być pozycją listy "nazwy" (biała lista nie dodaje nowych nazw)`);
+    if (!Array.isArray(d.strony) || !d.strony.length || !d.strony.every((x) => typeof x === 'string' && /^[a-z0-9][a-z0-9-]*\.html$/.test(x))) bledy.push(`${gdzie}: "strony" musi być niepustą listą plików .html (bez "*")`);
+    else if (d.strony.includes('index.html')) bledy.push(`${gdzie}: strona główna ma własny wyjątek (taśma, D-050), nie białą listę`);
+    if (typeof d.dowod !== 'string' || !d.dowod.trim()) bledy.push(`${gdzie}: brak pola "dowod"`);
+    if (!(d.droga === null || (typeof d.droga === 'string' && d.droga.trim()))) bledy.push(`${gdzie}: "droga" musi być tekstem albo null (nieznana, do uzupełnienia)`);
+    if (typeof d.decyzja !== 'string' || !/^D-\d{3}$/.test(d.decyzja)) bledy.push(`${gdzie}: "decyzja" musi mieć postać D-000`);
+    if (typeof d.nazwa === 'string') { if (widziane.has(d.nazwa)) bledy.push(`${gdzie}: nazwa powtórzona`); widziane.add(d.nazwa); }
+  });
+  return bledy;
+}
+
+/** Nazwy dozwolone na stronie plik według białej listy. */
+function dozwoloneNaStronie(dopuszczone, plik) {
+  return new Set((Array.isArray(dopuszczone) ? dopuszczone : []).filter((d) => d && Array.isArray(d.strony) && d.strony.includes(plik)).map((d) => d.nazwa));
+}
+
+/** Lista <ul data-nazwy-systemow>: każda pozycja to dokładnie jedna nazwa dozwolona na tej stronie, nic więcej. */
+function sprawdzListyNazw(doc, plik, dopuszczone) {
+  const bledy = [];
+  const wolno = dozwoloneNaStronie(dopuszczone, plik);
+  for (const lista of findAll(doc, (e) => has(e, ATRYBUT_NAZW))) {
+    if (lista.name !== 'ul') { bledy.push(`${ATRYBUT_NAZW} wolno postawić tylko na <ul> (jest <${lista.name}>)`); continue; }
+    const pozycje = (lista.children || []).filter((c) => c.type === 'element');
+    if (!pozycje.length || pozycje.some((c) => c.name !== 'li')) bledy.push(`lista ${ATRYBUT_NAZW} musi składać się z samych <li>`);
+    const byly = new Set();
+    for (const li of pozycje.filter((c) => c.name === 'li')) {
+      const t = collapse(textOf(li));
+      if (!wolno.has(t)) bledy.push(`nazwa systemu „${t}” na liście ${ATRYBUT_NAZW} nie jest dopuszczona na tej stronie (tools/nazwy-systemow.json → "dopuszczone", D-059 Wariant 1)`);
+      if (byly.has(t)) bledy.push(`nazwa systemu „${t}” powtórzona na liście ${ATRYBUT_NAZW}`);
+      byly.add(t);
+    }
+  }
+  return bledy;
+}
+
 function przytnij(node, pomin) {
   return {
     ...node,
@@ -259,7 +307,7 @@ function sprawdzLiczby(segmenty, wpisy, plik) {
  *   strona.tryb (albo a.tryb): 'podstrona' (domyślnie), 'glowna', 'kontakt', 'dokument-prawny' — patrz opis pliku
  * @returns {string[]} błędy
  */
-function sprawdzStrone({ plik, html, strona = {}, nazwy = [], frazy = [], rejestr = { twierdzenia: [] }, tryb }) {
+function sprawdzStrone({ plik, html, strona = {}, nazwy = [], frazy = [], rejestr = { twierdzenia: [] }, tryb, dopuszczone = [] }) {
   const bledy = [];
   const t = tryb || strona.tryb || 'podstrona';
   if (!TRYBY.has(t)) return [`nieznany tryb kontroli „${t}” (dozwolone: ${[...TRYBY].join(', ')})`];
@@ -273,7 +321,9 @@ function sprawdzStrone({ plik, html, strona = {}, nazwy = [], frazy = [], rejest
     kontakt: (e) => e.attrs.id === 'kontakt-form' || e.name === 'time',
     'dokument-prawny': () => false,
   }[t];
-  const main = mainy.length ? przytnij(mainy[0], pomin) : null;
+  // Lista nazw systemów (D-059 Wariant 1) ma własną, ścisłą kontrolę; reszta strony podlega D-033 bez zmian.
+  const main = mainy.length ? przytnij(mainy[0], (e) => pomin(e) || has(e, ATRYBUT_NAZW)) : null;
+  if (t !== 'dokument-prawny') bledy.push(...sprawdzListyNazw(doc, plik, dopuszczone));
   const ld = jsonLdStrony(doc);
   bledy.push(...ld.bledy);
   const sprawdzajNazwy = t !== 'dokument-prawny';
@@ -335,4 +385,4 @@ function sprawdzStrone({ plik, html, strona = {}, nazwy = [], frazy = [], rejest
   return bledy;
 }
 
-module.exports = { sprawdzStrone, sprawdzRejestr, sprawdzFilm, sprawdzLiczby, sprawdzNaglowki, poziomNaglowka, sprawdzWyjatki, sprawdzOdmiany, wszystkieNazwy, jsonLdStrony, jestDataKalendarzowa, frazaRe, spacje, TRYBY };
+module.exports = { sprawdzDopuszczone, dozwoloneNaStronie, ATRYBUT_NAZW, sprawdzStrone, sprawdzRejestr, sprawdzFilm, sprawdzLiczby, sprawdzNaglowki, poziomNaglowka, sprawdzWyjatki, sprawdzOdmiany, wszystkieNazwy, jsonLdStrony, jestDataKalendarzowa, frazaRe, spacje, TRYBY };
