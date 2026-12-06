@@ -4,6 +4,7 @@
 // Listy tematów i skali z src/config/kontakt.ts; skrypt sprawdza wybraną wartość z opcjami tego <select>.
 // Wcięcia wierszy odpowiadają miejscu wstawienia (10 spacji), żeby HTML strony głównej się nie zmienił (D-015).
 import { TURNSTILE_SITEKEY, KONTAKT_NOTICE, TEMATY_KONTAKTU, SKALE_KONTAKTU } from '../config/kontakt';
+import { MARKA } from '../config/marka.mjs';
 
 // Każda opcja w osobnym wierszu, jak w HTML przed wydzieleniem komponentu.
 const WCIECIE_OPCJI = '\n' + ' '.repeat(18);
@@ -63,5 +64,5 @@ const WCIECIE_OPCJI = '\n' + ' '.repeat(18);
             <button class="btn btn-accent btn-lg" type="submit" disabled aria-busy="false">Wyślij zapytanie</button>
             <p class="kontakt-notice">{KONTAKT_NOTICE.text}<a href="/polityka-prywatnosci.html">{KONTAKT_NOTICE.url}</a></p>
             <p class="kontakt-status" data-status role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
-            <noscript><p>Do wysłania formularza potrzebna jest obsługa JavaScript. Napisz: <a href="mailto:kontakt@revagy.pl">kontakt@revagy.pl</a>.</p></noscript>
+            <noscript><p>Do wysłania formularza potrzebna jest obsługa JavaScript. Napisz: <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a>.</p></noscript>
           </form>
