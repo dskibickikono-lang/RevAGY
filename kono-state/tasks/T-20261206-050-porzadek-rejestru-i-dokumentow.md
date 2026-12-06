@@ -8,8 +8,8 @@ created: 2026-12-06
 updated: 2026-12-06
 branch: agent/porzadek-rejestru-i-dokumentow
 base: main (28574fb)
-pr: do uzupełnienia
-sha: do uzupełnienia
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/215
+sha: 17c0091
 decisions: [D-012, D-020, D-023, D-026, D-035, D-036, D-047, D-049, D-057, D-060, D-068, D-069, D-070]
 ---
 
