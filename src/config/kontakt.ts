@@ -17,3 +17,18 @@ export const KONTAKT_NOTICE = {
   text: 'Dane z formularza przetwarzamy, żeby odpowiedzieć na Twoje zapytanie (art. 6 ust. 1 lit. b lub f RODO). Administratorem jest Dawid Skibicki, prowadzący działalność pod marką REVAGY. Odbiorcy: Hetzner (serwer), Attio (CRM), Cloudflare Turnstile (ochrona przed spamem), Google (poczta i powiadomienia). Część z nich może przetwarzać dane poza EOG na podstawie standardowych klauzul umownych. Zapytanie przechowujemy przez czas obsługi i do 3 lat po jej zakończeniu. To nie jest zgoda na marketing. Szczegóły: ',
   url: 'https://revagy.pl/polityka-prywatnosci.html',
 };
+
+// Opcje pól „Temat” i „skala” formularza (#106): jedno źródło dla FormularzKontaktowy.astro.
+// public/assets/js/kontakt.js sprawdza wartości z opcji <select> na stronie. Wartości muszą zgadzać się z bramką formularza.
+export const TEMATY_KONTAKTU = [
+  { wartosc: 'audyt', etykieta: 'Konsultacja jednego procesu' },
+  { wartosc: 'wdrozenie', etykieta: 'Wdrożenie' },
+  { wartosc: 'kalkulator-roi', etykieta: 'Kalkulator zwrotu (ROI)' },
+  { wartosc: 'inne', etykieta: 'Inne' },
+];
+export const SKALE_KONTAKTU = [
+  { wartosc: 'do-50', etykieta: 'do 50' },
+  { wartosc: '50-200', etykieta: '50–200' },
+  { wartosc: '200-1000', etykieta: '200–1000' },
+  { wartosc: 'ponad-1000', etykieta: 'ponad 1000' },
+];
