@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { MARKA } from '../config/marka.mjs';
 import { TURNSTILE_SITEKEY, KONTAKT_NOTICE } from '../config/kontakt';
 ---
 <BaseLayout
@@ -86,8 +85,8 @@ import { TURNSTILE_SITEKEY, KONTAKT_NOTICE } from '../config/kontakt';
           </form>
         )}
         <div class="cta-form">
-          <a class="cta-mail" href={`mailto:${MARKA.email}?subject=Bezp%C5%82atna%20konsultacja`} data-track="Kontakt E-mail: adres">{MARKA.email}</a>
-          <a class="btn btn-accent btn-lg" href={`mailto:${MARKA.email}?subject=Bezp%C5%82atna%20konsultacja`} data-track="Kontakt E-mail: Umów konsultację">Umów konsultację</a>
+          <a class="cta-mail" href="mailto:kontakt@revagy.pl?subject=Bezp%C5%82atna%20konsultacja" data-track="Kontakt E-mail: adres">kontakt@revagy.pl</a>
+          <a class="btn btn-accent btn-lg" href="mailto:kontakt@revagy.pl?subject=Bezp%C5%82atna%20konsultacja" data-track="Kontakt E-mail: Umów konsultację">Umów konsultację</a>
         </div>
       </div>
     </div>
