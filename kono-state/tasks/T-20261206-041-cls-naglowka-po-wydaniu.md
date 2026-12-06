@@ -9,7 +9,7 @@ updated: 2026-12-06
 branch: agent/cls-naglowka-po-wydaniu
 base: main
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/214
-sha: 2afe06d (diagnoza)
+sha: c9ddbc9
 ---
 
 # T-20261206-041 — CLS nagłówka po wydaniu 11337c3
@@ -38,4 +38,4 @@ Ryzyko: przesunięcie nagłówka z innej przyczyny w tym samym oknie (przed podm
 - Kontrola (sztuczne przesunięcie logo 100 ms po load): nowy wykrywa 9/9 bez opóźnienia czcionek, 8/9 przy 400 ms (1 w oknie podmiany kroju, zgodnie z ryzykiem).
 - `test:smoke --serve=dist` (baza origin/main 28574fb): 517/518, 0 błędów, 1 pominięty.
 - `test:smoke https://revagy.pl` (tylko odczyt): 512/512; /kontakt 1280 „przy podmianie kroju 0,0526” zgłoszone jako opis, nie błąd.
-- `test:tools`: kod 0.
+- `test:tools`: 329 pass, 0 fail.
