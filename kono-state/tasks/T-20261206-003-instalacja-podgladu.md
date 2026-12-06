@@ -8,8 +8,8 @@ created: 2026-12-06
 updated: 2026-12-06
 branch: agent/instalacja-podgladu
 base: main
-pr:
-sha:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/168
+sha: 5f05b79
 ---
 
 # T-20261206-003 — Instalacja podglądu PR na serwerze (podglad.revagy.pl)
