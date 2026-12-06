@@ -41,7 +41,7 @@ const WCIECIE_OPCJI = '\n' + ' '.repeat(18);
                 <span id="kontakt-topic-error" class="kontakt-error"></span>
               </div>
               <div class="kontakt-field">
-                <label for="kontakt-volume">Ilu pracowników lub kandydatów miesięcznie obsługujecie? (opcjonalnie)</label>
+                <label for="kontakt-volume">Ile osób pracuje w Waszej firmie? (opcjonalnie)</label>
                 <select id="kontakt-volume" name="volume" aria-describedby="kontakt-volume-error" aria-invalid="false">
                   <option value="">Nie podaję</option>
                   {SKALE_KONTAKTU.map((t, i) => <>{i > 0 && WCIECIE_OPCJI}<option value={t.wartosc}>{t.etykieta}</option></>)}
