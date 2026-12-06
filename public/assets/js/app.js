@@ -273,10 +273,15 @@
       window.addEventListener('pointermove', (e) => {
         if (!down) return;
         const dx = e.clientX - startX;
-        if (!moved && Math.abs(dx) > 6) { moved = true; car.classList.add('is-drag'); }
+        if (!moved && Math.abs(dx) > 6) {
+          moved = true;
+          car.classList.add('is-drag');
+          // Puszczenie przycisku poza oknem też kończy przeciąganie (#115).
+          try { car.setPointerCapture(e.pointerId); } catch (err) { /* wskaźnik już nieaktywny */ }
+        }
         if (moved) car.scrollLeft = startLeft - dx;
       });
-      window.addEventListener('pointerup', () => {
+      const koniec = () => {
         if (!down) return;
         down = false;
         if (moved) {
@@ -284,7 +289,11 @@
           const s = stepSize();
           car.scrollTo({ left: Math.round(car.scrollLeft / s) * s, behavior: reduced ? 'auto' : 'smooth' });
         }
-      });
+      };
+      // Przerwany wskaźnik albo utrata fokusu okna kończą przeciąganie tak samo jak puszczenie przycisku (#115).
+      window.addEventListener('pointerup', koniec);
+      window.addEventListener('pointercancel', koniec);
+      window.addEventListener('blur', koniec);
       requestAnimationFrame(syncNav); // odczyt szerokości w klatce, nie w zadaniu startowym (T-045)
     }
   });

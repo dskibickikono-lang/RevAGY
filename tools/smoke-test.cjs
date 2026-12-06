@@ -536,6 +536,19 @@ if (require.main === module) (async () => {
       await page.keyboard.press('ArrowLeft');
       await page.waitForTimeout(700);
       check('karuzela obsługuje klawiaturę (ArrowLeft)', (await page.evaluate(() => document.querySelector('[data-carousel]').scrollLeft)) < afterArrow - 100);
+      // #115: przerwane przeciąganie myszą (pointercancel, np. puszczenie przycisku poza oknem) nie zostawia karuzeli „przyklejonej”
+      {
+        const r = await page.evaluate(() => { const b = document.querySelector('[data-carousel]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+        await page.mouse.move(r.x, r.y);
+        await page.mouse.down();
+        await page.mouse.move(r.x - 80, r.y, { steps: 4 });
+        const wTrakcie = await page.evaluate(() => document.querySelector('[data-carousel]').classList.contains('is-drag'));
+        await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointercancel', { pointerType: 'mouse' })));
+        const poPrzerwaniu = await page.evaluate(() => document.querySelector('[data-carousel]').classList.contains('is-drag'));
+        await page.mouse.up();
+        check('karuzela: przerwane przeciąganie kończy tryb przeciągania (#115)', wTrakcie && !poPrzerwaniu, JSON.stringify({ wTrakcie, poPrzerwaniu }));
+        await page.waitForTimeout(500);
+      }
       check('pasek integracji jest zapętlony', await page.evaluate(() => document.querySelector('[data-marquee]').children.length === 22));
       const marqueeStan = await page.evaluate(() => {
         const rows = [...document.querySelectorAll('[data-marquee]')];
