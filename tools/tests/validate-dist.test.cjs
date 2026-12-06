@@ -3,6 +3,7 @@
    Każdy przypadek kopiuje dist/ do katalogu tymczasowego, psuje jedną rzecz i oczekuje kodu 1 z właściwym komunikatem.
    Testy wymagają dist/ zgodnego z kontraktem (build z kluczem Turnstile, jak w CI). Gdy dist/ nie ma albo sam
    nie przechodzi walidacji, przypadki są pomijane z podaniem powodu, a nie zaliczane. */
+const { pominBezBuildu } = require('./pomoc.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -30,7 +31,7 @@ function kopia() {
 }
 
 function przypadek(nazwa, zepsuj, wzorzec) {
-  test(`walidator odrzuca: ${nazwa}`, { skip: powodPominiecia || false }, () => {
+  test(`walidator odrzuca: ${nazwa}`, { skip: pominBezBuildu(powodPominiecia, powodPominiecia) }, () => {
     const dir = kopia();
     try {
       zepsuj(dir);
@@ -48,7 +49,7 @@ const zamien = (dir, rel, f) => {
   fs.writeFileSync(p, f(fs.readFileSync(p, 'utf8')));
 };
 
-test('walidator przyjmuje niezmieniony dist/', { skip: powodPominiecia || false }, () => {
+test('walidator przyjmuje niezmieniony dist/', { skip: pominBezBuildu(powodPominiecia, powodPominiecia) }, () => {
   const dir = kopia();
   try {
     const { kod, tekst } = waliduj(dir);

@@ -19,6 +19,15 @@ function zapisz(dir, rel, tresc) {
   return p;
 }
 
+/** W CI (CI=true) albo z REVAGY_WYMAGAJ_DIST=1 brak builda, przeglądarki lub zależności nie jest pominięciem:
+    test się uruchamia i pada na brakującym pliku (#100). Lokalnie bez builda nadal pomijamy z powodem. */
+const WYMAGAJ_BUILDU = process.env.CI === 'true' || process.env.REVAGY_WYMAGAJ_DIST === '1';
+
+/** Wartość opcji `skip` testu: false, gdy niczego nie brakuje albo build jest wymagany; inaczej powód pominięcia. */
+function pominBezBuildu(brak, powod) {
+  return Boolean(brak) && !WYMAGAJ_BUILDU && `${powod} (lokalnie; w CI to błąd)`;
+}
+
 /** Uruchamia skrypt node i zwraca { kod, out, err }. */
 function uruchom(args, { env = {}, cwd = REPO } = {}) {
   const r = spawnSync(process.execPath, args, {
@@ -40,4 +49,4 @@ function indexBazowy() {
   return p ? { sciezka: p, html: fs.readFileSync(p, 'utf8') } : null;
 }
 
-module.exports = { TOOLS, REPO, tmp, zapisz, uruchom, indexBazowy };
+module.exports = { WYMAGAJ_BUILDU, pominBezBuildu, TOOLS, REPO, tmp, zapisz, uruchom, indexBazowy };

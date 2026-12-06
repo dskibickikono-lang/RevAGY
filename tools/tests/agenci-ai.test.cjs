@@ -7,6 +7,7 @@
    4. Strona główna ma w <main> dokładnie jeden odnośnik do agenci-ai.html (D-060, wyjątek od D-015). Wspólny nagłówek
       i stopka mają po jednym odnośniku do /agenci-ai.html na każdej stronie, także na głównej (D-064, rozszerzenie D-060).
    Testy na dist są pomijane bez builda. */
+const { pominBezBuildu } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -51,7 +52,7 @@ test('agenci-ai: film F9 w stanie „kadr”, scena i kadr 1600×900', async () 
 });
 
 const STRONA = path.join(DIST, 'agenci-ai.html');
-test('agenci-ai: oświadczenie D-063, ujawnienie, bez wyników integracji i liczb agenta zakupowego', { skip: !fs.existsSync(STRONA) && 'brak builda' }, async () => {
+test('agenci-ai: oświadczenie D-063, ujawnienie, bez wyników integracji i liczb agenta zakupowego', { skip: pominBezBuildu(!fs.existsSync(STRONA), 'brak builda') }, async () => {
   const { BEZPIECZENSTWO } = await imp('src/data/bezpieczenstwo.mjs');
   const html = encje(fs.readFileSync(STRONA, 'utf8'));
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
@@ -69,7 +70,7 @@ test('agenci-ai: oświadczenie D-063, ujawnienie, bez wyników integracji i licz
 });
 
 const GLOWNA = path.join(DIST, 'index.html');
-test('strona główna: w <main> dokładnie jeden odnośnik do agenci-ai.html (D-060), w nagłówku i stopce po jednym (D-064)', { skip: !fs.existsSync(GLOWNA) && 'brak builda' }, () => {
+test('strona główna: w <main> dokładnie jeden odnośnik do agenci-ai.html (D-060), w nagłówku i stopce po jednym (D-064)', { skip: pominBezBuildu(!fs.existsSync(GLOWNA), 'brak builda') }, () => {
   const html = fs.readFileSync(GLOWNA, 'utf8');
   const wycinek = (od, doo) => { const i = html.indexOf(od); assert.ok(i >= 0, `brak ${od}`); return html.slice(i, html.indexOf(doo, i)); };
   // Obie postaci adresu (względna i od katalogu głównego): treść <main> nie może obejść D-060 inną pisownią.

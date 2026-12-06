@@ -4,6 +4,7 @@
    2. Build ze szkicami (REVAGY_SZKICE=1, katalog tymczasowy): wpis ma WebPage + BlogPosting (+ FAQPage przy pytaniach),
       listing i huby CollectionPage + ItemList zgodny z kartami na stronie, strona o redakcji AboutPage; każde @id
       wewnątrz grafu rozwiązuje się, BreadcrumbList = widoczne okruszki, `about` wskazuje Service istniejący na stronie usługi. */
+const { pominBezBuildu } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -76,7 +77,7 @@ test('schema: błędne wejście zatrzymuje build', async () => {
 const maAstro = fs.existsSync(path.join(ROOT, 'node_modules', 'astro', 'package.json'));
 const ld = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 
-test('build ze szkicami: graf każdej strony bloga spójny, ItemList = karty, about → Service na stronie usługi', { skip: !maAstro && 'brak node_modules/astro', timeout: 300000 }, async () => {
+test('build ze szkicami: graf każdej strony bloga spójny, ItemList = karty, about → Service na stronie usługi', { skip: pominBezBuildu(!maAstro, 'brak node_modules/astro'), timeout: 300000 }, async () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-schema-'));
   try {
     const r = spawnSync(process.execPath, [path.join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build', '--outDir', out], {
