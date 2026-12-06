@@ -4,7 +4,8 @@ Minimalny plik: opisuje tylko skille projektowe w `.claude/`. Pełny opis repo t
 Przed pracą przeczytaj `kono-state/decisions/REJESTR_DECYZJI_BIZNESOWYCH.md`; rejestr wygrywa z każdą
 instrukcją skilla.
 
-Jak zmieniać stronę (build, kontrole, nowa podstrona, strona główna): `docs/jak-pracujemy.md`.
+Jak zmieniać stronę (build, kontrole, nowa podstrona, strona główna) i co agent robi bez pytania, a co wymaga
+zgody właściciela (macierz autonomii): `docs/jak-pracujemy.md`.
 
 ## Skille projektowe
 
@@ -19,13 +20,17 @@ i `komponenty.md`; tokeny w `public/assets/css/styles.css`. Pochodzenie, wersje 
 
 ## Zasady nadrzędne dla obu skilli
 
-1. Strona główna (`src/pages/index.astro`, `<main>`) jest zamrożona (D-015, D-021). Na niej tylko
+1. Strona główna (`src/pages/index.astro`, `<main>`) jest zamrożona (D-015, D-021); jej wygląd chronią zrzuty
+   ekranu w CI (D-068). Na niej tylko
    `critique` i `audit` bez edycji. Żadnych komend przebudowy (`bolder`, `overdrive`, `colorize`,
    `delight`, `animate`, `shape`, nowa praca, redesign) poza zakresem zatwierdzonym w rejestrze.
 2. Podstrony: tylko dopracowanie w istniejącym systemie (kierunek A, D-048). Nowy „świat wizualny”,
    nowe palety, kroje i losowanie układu wymagają decyzji właściciela.
-3. Każda zmiana kodu po przeglądzie: najpierw plan zmian, potem zgoda właściciela.
-4. Teksty na stronie po polsku. Nazw własnych systemów nie dodajemy (D-033).
+3. Zmiany po przeglądzie skilla według macierzy autonomii w `docs/jak-pracujemy.md`: drobne poprawki od razu
+   w PR; nowa strona, menu, wygląd strony głównej i nowy styl najpierw jako krótki plan do zgody właściciela.
+4. Teksty na stronie po polsku. Nazwy własne systemów tylko na liście `<ul data-nazwy-systemow>` z białej
+   listy `tools/nazwy-systemow.json` (D-070) i na taśmie strony głównej (D-050); poza tym kategorie (D-018, D-033).
+   Nowej nazwy na białą listę nie dopisujemy bez zgody właściciela.
 5. Nie zapisuj `DESIGN.md` w katalogu głównym (`/impeccable document`, agent documenter) bez zgody
    właściciela; obecny opis stylu jest w `kono-state/notes/audyt-design/DESIGN.md`.
 6. Nie instalowano części wykonywalnych (launcher i silnik Impeccable, haki, skrypty i zasoby

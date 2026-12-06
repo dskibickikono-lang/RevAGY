@@ -72,7 +72,7 @@ Po uruchomieniu na serwerze (osobna zgoda właściciela): nadaj PR-owi etykietę
 | build Astro | zatrzymuje | strona musi się zbudować |
 | podstawy SEO każdej strony (tytuł, opis, jeden H1, adres kanoniczny, `lang`) | zatrzymuje | widoczność w wyszukiwarce |
 | martwe odnośniki, brakujące pliki, JSON-LD | zatrzymuje | strona bez błędów |
-| treść: liczba bez źródła, nazwa własna systemu (D-033), zakazane frazy | zatrzymuje | wiarygodność oferty |
+| treść: liczba bez źródła, nazwa własna systemu spoza białej listy (D-033, D-070), zakazane frazy | zatrzymuje | wiarygodność oferty |
 | strona bez trybu kontroli treści albo podstrona bez wiersza na liście | zatrzymuje | żadna strona nie omija kontroli |
 | zrzuty strony głównej różne bez deklaracji | zatrzymuje | ochrona strony głównej |
 | test przeglądarkowy (menu, formularz, klawiatura, telefon) | zatrzymuje | strona działa u użytkownika |
@@ -84,7 +84,37 @@ Każdy komunikat błędu mówi, który plik poprawić. Jeśli nie mówi, to bł�
 ## Zasady
 
 - Praca na własnej gałęzi, PR do `main`, bez `--force`.
-- Małe poprawki (literówka, zdanie, odnośnik) nie wymagają osobnego planu. Nowa strona, zmiana menu albo strony głównej: najpierw krótki plan i zgoda właściciela.
+- Małe poprawki (literówka, zdanie, odnośnik) nie wymagają osobnego planu. Nowa strona, zmiana menu albo strony głównej: najpierw krótki plan i zgoda właściciela (szczegóły w macierzy niżej).
 - Rejestr decyzji zawiera decyzje biznesowe (D-069). Szczegóły techniczne opisujemy tutaj i w README.
 - Wdrożenie na serwer robi się osobno, wyłącznie za zgodą właściciela (`deploy/`).
 - Bez sekretów w kodzie, logach i opisach PR.
+
+## Macierz autonomii: kto decyduje
+
+Jedno miejsce dla ludzi i agentów (CLAUDE.md i PRODUCT.md tu odsyłają). Rejestr decyzji wygrywa z tą tabelą.
+
+| Rodzaj pracy | Agent robi w PR bez pytania | Krótki plan, potem zgoda właściciela | Tylko właściciel |
+|---|---|---|---|
+| Literówka, zdanie, odnośnik, poprawka błędu, refaktor bez zmiany wyglądu | ✓ | | |
+| Testy, narzędzia `tools/`, CI, dokumentacja w `docs/` (D-069) | ✓ | | |
+| Przegląd, audyt, raport, karta w `kono-state/tasks/` | ✓ | | |
+| Nowa podstrona, zmiana menu albo stopki | | ✓ | |
+| Wygląd strony głównej, `<main>` w `index.astro` (D-015, D-021, D-068) | | ✓ | |
+| Nowy styl, paleta, krój, układ podstron poza kierunkiem A (D-048) | | ✓ | |
+| Nowy wpis na blogu (publikacja = merge, D-065) | ✓ (PR) | | merge |
+| Treść oferty, ceny, kwoty, segment, warunki umowy (`src/data/oferta.mjs`, D-029, D-030, D-044) | | | ✓ |
+| Nazwy spółek, zgody, cytaty, liczby z wdrożeń (`src/data/dowody.mjs`, D-034) | | | ✓ |
+| Nowa nazwa systemu na białej liście (`tools/nazwy-systemow.json`, D-070) | | | ✓ |
+| Nowy wpis albo zmiana statusu w rejestrze decyzji (D-069) | propozycja w PR | | ✓ (merge = zgoda) |
+| Serwer, SSH, wydanie, nginx na hoście (`deploy/`) | przygotowanie w repo | | ✓ pisemna zgoda w wątku wydania |
+| PR-y bota i karty z `channel: boss` | | | ✓ |
+| Sekrety, tokeny, hasła | nigdy w repo ani w opisach | | ✓ wpisuje sam na serwerze |
+
+**Kto scala PR:**
+
+- Domyślnie właściciel.
+- Recenzent (osobny wątek przeglądu) scala tylko PR-y z pakietów, dla których właściciel dał pisemną zgodę
+  na scalanie przez recenzenta, i tylko po niezależnym przeglądzie i zielonym CI na tym samym SHA. Zakres
+  takiej zgody zapisuje karta pakietu w `kono-state/tasks/`. Zgoda nie obejmuje rejestru decyzji, oferty
+  i cen, serwera ani PR-ów bota.
+- Zmianę rejestru decyzji zawsze scala właściciel.

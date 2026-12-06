@@ -42,11 +42,13 @@ dowody z produkcji z ujawnieniem powiązań z Grupą KONO (D-054, D-055).
 ## Capabilities and Constraints
 
 - **Strona główna jest zamrożona.** `<main>` strony głównej, jej wygląd, animacje, wideo, motyw, kolory,
-  krój i odstępy zostają bez zmian (D-005, D-015, D-021); chroni ją migawka `tools/baseline/index.html`.
-  Wyjątki tylko te zapisane w rejestrze (D-046, D-049, D-056, D-057, D-058, D-060, D-064).
+  krój i odstępy zostają bez zmian (D-005, D-015, D-021); chronią je zrzuty ekranu w 4 szerokościach w CI
+  (D-068). Wyjątki tylko te zapisane w rejestrze (D-046, D-049, D-056, D-057, D-058, D-060, D-064, D-067).
 - Podstrony: kierunek A „Scena wszędzie” (D-048), własny plik układu (D-031), miejsce na film (D-022).
-- Żadnych nazw własnych systemów na podstronach, w nagłówkach i opisach wdrożeń, tylko kategorie
-  (D-018, D-033, D-059); wyjątek: taśma logotypów na stronie głównej (D-050).
+- Nazwy własne systemów: w treści stron, nagłówkach i opisach wdrożeń tylko kategorie (D-018, D-033).
+  Wyjątki: taśma logotypów na stronie głównej (D-050) oraz jedna lista „Przykładowe systemy, z którymi
+  integrujemy” na 6 podstronach, wyłącznie z białej listy `tools/nazwy-systemow.json` (D-070). Nazw nie ma
+  w plikach maszynowych (`llms.txt`, `llms-full.txt`, `*.html.md`, JSON dla agentów; D-070 pkt 5).
 - Nie kopiujemy zasobów, tekstów ani logotypów strony wzorcowej (D-003).
 - Treści i interfejs wyłącznie po polsku, język biznesowy.
 
@@ -70,7 +72,8 @@ dowody z produkcji z ujawnieniem powiązań z Grupą KONO (D-054, D-055).
 
 1. Najpierw jasno, co sprzedajemy i komu, potem efekt wizualny.
 2. Każda liczba ma źródło i metodę pomiaru albo jej nie ma.
-3. Zmiany małymi etapami, każda z planem i akceptacją właściciela.
+3. Zmiany małymi etapami. Drobne poprawki od razu w PR; nowa strona, menu, strona główna, oferta i ceny
+   z planem i akceptacją właściciela (macierz autonomii w `docs/jak-pracujemy.md`).
 4. Spójność z istniejącym systemem zamiast nowych tokenów i wariantów.
 
 ## Accessibility & Inclusion

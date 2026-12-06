@@ -118,8 +118,6 @@ const adresKanoniczny = (plik) => `https://revagy.pl/${plik}`;
 
 /* ---------- T-053 (D-064): nawigacja w surowym HTML (SSR), bez wykonywania JS ---------- */
 
-/** Oczekiwana nawigacja według D-064: 3 grupy po 4 adresy + jeden link bezpośredni, 5 kolumn stopki. Wyrocznia testów:
-    celowo zapisana tutaj, a nie wczytana z src/config/nawigacja.mjs (test porównuje oba miejsca). */
 // Oczekiwana nawigacja (D-064, D-067) czytana z jedynego źródła src/config/nawigacja.mjs (plan T-20261205-008, krok 2).
 // Zmiana menu to zmiana jednego pliku; testy sprawdzają, czy zbudowane strony zgadzają się z tym plikiem
 // i czy nawigacja działa (brak duplikatów, 0 martwych linków, klawiatura, wariant bez JS, okruszki = BreadcrumbList).
