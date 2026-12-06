@@ -672,6 +672,11 @@ if (require.main === module) (async () => {
       await page.waitForTimeout(300);
       check('„Kopiuj adres” potwierdza skopiowanie lub pokazuje adres', /Skopiowano|kontakt@revagy\.pl/.test(await page.textContent('[data-copy-msg]')));
       check('stopka zawiera NIP 7441749535', (await page.textContent('.footer-legal')).includes('7441749535'));
+      // #130: pole dotyku linków stopki i „Kopiuj adres” co najmniej 24 px wysokości (WCAG 2.5.8; było 23 px).
+      const cele = await page.evaluate(() => [...document.querySelectorAll('.site-footer nav a'), document.querySelector('.form-msg [data-copy]')]
+        .filter(Boolean).map((el) => ({ t: el.textContent.trim(), h: Math.round(el.getBoundingClientRect().height * 10) / 10 })));
+      const niskie = cele.filter((c) => c.h < 24);
+      check(`cele dotykowe: ${cele.length} linków stopki i „Kopiuj adres” ≥ 24 px wysokości (#130)`, cele.length > 10 && niskie.length === 0, JSON.stringify(niskie.slice(0, 5)));
 
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       check('brak przewijania w poziomie (1440 px)', overflow === 0, String(overflow));
@@ -874,6 +879,19 @@ if (require.main === module) (async () => {
         kontaktRes.status() === 200 && kontaktState.mail && kontaktState.form === kontaktState.kontaktJs && kontaktState.overflow === 0,
         JSON.stringify(kontaktState));
       check('kontakt: brak błędów', log.errors.length === 0 && log.failed.length === 0, [...log.errors, ...log.failed].join(' | '));
+
+      // #120: na /kontakt.html formularz jest w pierwszym ekranie; Turnstile ładuje się dopiero przy interakcji.
+      if (kontaktState.form) {
+        await page.waitForTimeout(1500);
+        const ts = () => page.evaluate(() => Boolean(document.querySelector('script[src^="https://challenges.cloudflare.com/turnstile/"]')));
+        const widacOdWejscia = await page.evaluate(() => { const r = document.querySelector('#kontakt-form').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+        const przed = await ts();
+        await page.focus('#kontakt-form [name="name"]');
+        await page.waitForFunction(() => Boolean(document.querySelector('script[src^="https://challenges.cloudflare.com/turnstile/"]')), null, { timeout: 5000 }).catch(() => {});
+        const po = await ts();
+        check('kontakt: Turnstile nie ładuje się przy samym wejściu (formularz widoczny), tylko po fokusie w formularzu (#120)',
+          widacOdWejscia && !przed && po, JSON.stringify({ widacOdWejscia, przed, po }));
+      }
 
       const lostRes = await page.goto(`${base}/nie/ma/takiej-strony`, { waitUntil: 'load' });
       const custom = await page.evaluate(() => document.body.textContent.includes('BŁĄD 404'));
@@ -1397,6 +1415,17 @@ if (require.main === module) (async () => {
         for (const a of adresy) statusy[a] = (await page.evaluate(async (x) => (await fetch(x, { method: 'HEAD' })).status, a));
         const istnieje = (p) => statusy[p] === 200;
         check('nawigacja SSR: 404 pod zagnieżdżonym adresem odpowiada 404', surowe['404.html'].status === 404, String(surowe['404.html'].status));
+        // #123: przewijana poziomo tabela (.doc-table) jest osiągalna z klawiatury i ma nazwę (axe scrollable-region-focusable).
+        const tabeleBezDostepu = [];
+        let tabel = 0;
+        for (const [plik, { html }] of Object.entries(surowe)) {
+          for (const m of html.matchAll(/<div\b[^>]*\bclass="doc-table[^"]*"[^>]*>/g)) {
+            tabel += 1;
+            const t = m[0];
+            if (!/\stabindex="0"/.test(t) || !/\srole="region"/.test(t) || !/\saria-(label="[^"]+"|labelledby="[^"]+")/.test(t)) tabeleBezDostepu.push(`${plik}: ${t}`);
+          }
+        }
+        check(`tabele: ${tabel} kontenerów .doc-table z tabindex="0", role="region" i nazwą (#123)`, tabel > 0 && tabeleBezDostepu.length === 0, tabeleBezDostepu.join(' | '));
         for (const plik of STRONY) {
           const { html } = surowe[plik];
           const problemy = [
@@ -1408,6 +1437,20 @@ if (require.main === module) (async () => {
         }
         const martwe = Object.entries(statusy).filter(([, st]) => st !== 200);
         check(`nawigacja SSR: wszystkie ${adresy.size} lokalne adresy nagłówków i stopek odpowiadają 200`, martwe.length === 0, JSON.stringify(martwe));
+        // #128: og:image wskazuje istniejący obraz o wymiarach z og:image:width/height; podstrony z filmem mają własny kadr.
+        const ogZle = [];
+        let ogWlasne = 0;
+        for (const plik of STRONY.filter((x) => x !== '404.html')) {
+          const { html } = surowe[plik];
+          const meta = (w) => { const m = new RegExp(`<meta property="${w}" content="([^"]+)"`).exec(html); return m ? m[1] : null; };
+          const obraz = meta('og:image');
+          if (!obraz || !obraz.startsWith('https://revagy.pl/')) { ogZle.push(`${plik}: ${obraz}`); continue; }
+          const sciezka = obraz.slice('https://revagy.pl'.length);
+          if (sciezka !== '/assets/img/og.jpg') ogWlasne += 1;
+          const wym = await page.evaluate((u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok(null); i.src = u; }), sciezka);
+          if (!wym || String(wym[0]) !== meta('og:image:width') || String(wym[1]) !== meta('og:image:height')) ogZle.push(`${plik}: ${sciezka} ${JSON.stringify(wym)} vs ${meta('og:image:width')}×${meta('og:image:height')}`);
+        }
+        check(`udostępnianie: og:image istnieje i ma podane wymiary, ${ogWlasne} podstron z własnym kadrem (#128)`, ogZle.length === 0 && ogWlasne >= 8, ogZle.join(' | '));
         await context.close();
       }
 
