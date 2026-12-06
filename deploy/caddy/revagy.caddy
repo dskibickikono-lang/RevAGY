@@ -1,0 +1,23 @@
+# Caddy przed nginx dla revagy.pl (wariant A, #84): TLS (Let's Encrypt), http → https, proxy do nginx na 127.0.0.1:8092.
+# Wzorzec w repo; NIE jest kopią pliku z serwera. Przed użyciem porównać z /etc/caddy/Caddyfile (deploy/caddy/README.md).
+# Instalacja (osobna zgoda właściciela): /etc/caddy/revagy.caddy + w /etc/caddy/Caddyfile wiersz
+#   import /etc/caddy/revagy.caddy
+# w miejsce dzisiejszych bloków tych domen. Bloki innych domen na hoście zostają bez zmian.
+# Test: sh tools/test-nginx.sh (gdy jest caddy: caddy validate + żądania przez Caddy do nginx).
+
+(revagy_proxy) {
+	# Bez nagłówka Server (#84). Usuwanie w `header` jest odroczone do zapisu odpowiedzi, więc zdejmuje też
+	# nagłówek nginx; `header_down` niżej to zapas. Test sprawdza wynik, nie konfigurację.
+	header -Server
+	reverse_proxy 127.0.0.1:8092 {
+		header_down -Server
+	}
+	# Opcja na później (#121 pkt 2, nie włączać bez pomiaru): kompresja zstd w Caddy zamiast gzip w nginx.
+	# Wymaga też wiersza `header_up -Accept-Encoding` w reverse_proxy, inaczej nginx odda już skompresowane gzip.
+	# encode zstd gzip
+}
+
+# revagy-domeny (znacznik dla testu: wiersz niżej podmienia tools/test-nginx.sh)
+revagy.pl, www.revagy.pl, stats.revagy.pl, podglad.revagy.pl {
+	import revagy_proxy
+}
