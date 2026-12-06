@@ -1410,6 +1410,17 @@ if (require.main === module) (async () => {
         for (const a of adresy) statusy[a] = (await page.evaluate(async (x) => (await fetch(x, { method: 'HEAD' })).status, a));
         const istnieje = (p) => statusy[p] === 200;
         check('nawigacja SSR: 404 pod zagnieżdżonym adresem odpowiada 404', surowe['404.html'].status === 404, String(surowe['404.html'].status));
+        // #123: przewijana poziomo tabela (.doc-table) jest osiągalna z klawiatury i ma nazwę (axe scrollable-region-focusable).
+        const tabeleBezDostepu = [];
+        let tabel = 0;
+        for (const [plik, { html }] of Object.entries(surowe)) {
+          for (const m of html.matchAll(/<div\b[^>]*\bclass="doc-table[^"]*"[^>]*>/g)) {
+            tabel += 1;
+            const t = m[0];
+            if (!/\stabindex="0"/.test(t) || !/\srole="region"/.test(t) || !/\saria-(label="[^"]+"|labelledby="[^"]+")/.test(t)) tabeleBezDostepu.push(`${plik}: ${t}`);
+          }
+        }
+        check(`tabele: ${tabel} kontenerów .doc-table z tabindex="0", role="region" i nazwą (#123)`, tabel > 0 && tabeleBezDostepu.length === 0, tabeleBezDostepu.join(' | '));
         for (const plik of STRONY) {
           const { html } = surowe[plik];
           const problemy = [
