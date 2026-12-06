@@ -8,8 +8,8 @@ created: 2026-12-06
 updated: 2026-12-06
 branch: agent/cls-naglowka-po-wydaniu
 base: main
-pr: (uzupełniane)
-sha: (uzupełniane)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/214
+sha: 2afe06d (diagnoza)
 ---
 
 # T-20261206-041 — CLS nagłówka po wydaniu 11337c3
