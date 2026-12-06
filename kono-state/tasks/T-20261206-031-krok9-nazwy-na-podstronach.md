@@ -8,8 +8,8 @@ created: 2026-12-06
 updated: 2026-12-06
 branch: agent/krok9-nazwy-na-podstronach
 base: main
-pr:
-sha:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/212
+sha: bfb5334
 ---
 
 # T-20261206-031 — Krok 9: nazwy systemów na podstronach
