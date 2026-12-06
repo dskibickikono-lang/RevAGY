@@ -19,6 +19,7 @@ Na podglądzie formularz kontaktowy nie wysyła niczego, a analityka jest wyłą
 | Plik | Miejsce na serwerze |
 |---|---|
 | `deploy/nginx/podglad.revagy.pl.conf` | `/etc/nginx/sites-available/` + dowiązanie w `sites-enabled` |
+| `deploy/nginx/revagy-naglowki.conf` (wspólny z produkcją, już zainstalowany) | `/etc/nginx/snippets/` |
 | `deploy/podglad.py` | `/usr/local/lib/revagy/podglad.py` |
 | `deploy/systemd/revagy-podglad.service`, `.timer` | `/etc/systemd/system/` |
 
@@ -36,7 +37,16 @@ Kroki:
 5. Skrypt, vhost nginx i jednostki systemd z tabeli wyżej; `nginx -t`, potem `systemctl reload nginx`.
 6. Caddy: wpis `podglad.revagy.pl` → `127.0.0.1:8092` (tak jak `revagy.pl`), przeładowanie Caddy; certyfikat wystawi się sam.
 7. `systemctl enable --now revagy-podglad.timer`, jedno ręczne `systemctl start revagy-podglad.service`.
-8. Kontrola: bez hasła 401; `/robots.txt` z `Disallow: /`; nagłówek `X-Robots-Tag: noindex`; `https://revagy.pl/` bez zmian.
+8. Kontrola: bez hasła 401 (także `/api/`); `/robots.txt` z `Disallow: /`; nagłówek `X-Robots-Tag: noindex`; `https://revagy.pl/` bez zmian.
+
+## Aktualizacja po zmianie plików w repo
+Też za pisemną zgodą właściciela w wątku wydania. Skrypt i jednostki podmienia się tak:
+1. kopia zapasowa trzech plików z tabeli wyżej (vhost, `podglad.py`, `revagy-podglad.service`);
+2. nowe pliki na ich miejsce; `nginx -t`, potem `systemctl reload nginx`;
+3. `systemctl daemon-reload`, `systemd-analyze security revagy-podglad.service` (do wglądu), jedno ręczne
+   `systemctl start revagy-podglad.service` i `journalctl -u revagy-podglad.service -n 20` bez błędów;
+4. kontrola z punktu 8 „Uruchomienia” oraz nagłówek `Content-Security-Policy` na `https://podglad.revagy.pl/`.
+Wycofanie: przywrócenie kopii z punktu 1 i te same przeładowania.
 
 ## Wyłączenie
 `systemctl disable --now revagy-podglad.timer`, usunięcie dowiązania vhosta i `systemctl reload nginx`, usunięcie wpisu w Caddy
@@ -44,10 +54,17 @@ i rekordu DNS, unieważnienie tokenu w GitHub. Katalog `/var/www/podglad.revagy.
 
 ## Zabezpieczenia
 - hasło + `X-Robots-Tag: noindex, nofollow` + `robots.txt` z zakazem;
-- pokazywany jest tylko artefakt z zakończonego powodzeniem CI, po sprawdzeniu sumy SHA-256;
-- paczka z plikiem wychodzącym poza katalog albo z dowiązaniem jest odrzucana;
-- token tylko do odczytu, nie trafia do logów; konto skryptu może pisać wyłącznie w katalogu podglądu.
+- pokazywany jest tylko artefakt z zakończonego powodzeniem przebiegu workflow `ci.yml` (zdarzenie PR, ten sam commit,
+  to samo repozytorium), po sprawdzeniu sumy SHA-256;
+- paczka z plikiem wychodzącym poza katalog albo z dowiązaniem jest odrzucana; limity: 300 MB artefaktu i paczki,
+  1 GB plików po rozpakowaniu, 20 000 wpisów (dzisiejsza paczka ma ok. 10 MB);
+- token tylko do odczytu, nie trafia do logów; żądania z tokenem nie idą za przekierowaniami
+  (pobranie z magazynu plików idzie bez tokenu); konto skryptu może pisać wyłącznie w katalogu podglądu,
+  a usługa systemd nie ma uprawnień jądra, urządzeń ani innych rodzin gniazd niż IP i lokalne;
+- nagłówki bezpieczeństwa, w tym CSP, z tego samego pliku co produkcja: błąd CSP widać już na podglądzie;
+- bez hasła odpowiadają tylko `/robots.txt` i puste `analytics.js`/`clarity.js` (stała treść); reszta, także `/api/`, daje 401.
 
 ## Testy
 `npm run test:nginx` (vhost: hasło, noindex, wyłączona analityka, brak `/api/`) i `tools/tests/podglad.test.cjs`
-(skrypt na atrapie API GitHub: wybór PR, sumy, fork, zdjęcie etykiety, błędy).
+(skrypt na atrapie API GitHub: wybór PR, sumy, fork, zdjęcie etykiety, tylko przebiegi `ci.yml`, brak przekierowań
+z tokenem, limity po rozpakowaniu, błędy).

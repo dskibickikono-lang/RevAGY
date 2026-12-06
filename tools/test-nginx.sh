@@ -182,6 +182,17 @@ case "$(tresc_p /)" in *"podglad PR"*) ok "podgląd: treść z katalogu podgląd
 H="$(curl -s -o /dev/null -m 10 -D - -u test:haslo-testowe -H 'Host: podglad.revagy.pl' "http://127.0.0.1:$PORT/" || true)"
 ma "podgląd: noindex z hasłem" "$H" "^x-robots-tag: noindex, nofollow"
 ma "podgląd: bez pamięci podręcznej" "$H" "^cache-control: no-store"
+# Nagłówki produkcji (snippets/revagy-naglowki.conf) także na podglądzie: CSP jak na revagy.pl, bez duplikatów.
+ma "podgląd: CSP jak na produkcji" "$H" "^content-security-policy: default-src 'self'"
+[ "$(printf '%s' "$H" | grep -i '^content-security-policy')" = "$(naglowki revagy.pl / | grep -i '^content-security-policy')" ] && ok "podgląd: CSP identyczny z produkcją" || zle "podgląd: CSP różni się od produkcji"
+for NAGL in strict-transport-security referrer-policy x-content-type-options x-frame-options content-security-policy; do
+    [ "$(printf '%s' "$H" | grep -ci "^$NAGL:")" = "1" ] && ok "podgląd: $NAGL dokładnie raz" || zle "podgląd: $NAGL brak albo powtórzony"
+done
+ma "podgląd: CSP także przy 401" "$(naglowki podglad.revagy.pl /)" "^content-security-policy: default-src 'self'"
+# Bez hasła: /api/ daje 401 (strona błędu za hasłem), skrypty analityki tylko stałą pustą treść.
+oczekuj "podgląd: /api/kontakt bez hasła" 401 "$(kod podglad.revagy.pl POST /api/kontakt)"
+case "$(curl -s -m 10 -H 'Host: podglad.revagy.pl' "http://127.0.0.1:$PORT/assets/js/analytics.js")" in *prawdziwa_analityka*) zle "podgląd: analytics.js bez hasła oddaje plik z PR" ;; *"analityka wylaczona"*) ok "podgląd: analytics.js bez hasła tylko pusty skrypt" ;; *) zle "podgląd: analytics.js bez hasła nieoczekiwana treść" ;; esac
+oczekuj "podgląd: inny skrypt bez hasła" 401 "$(kod podglad.revagy.pl GET /assets/js/inny.js)"
 for S in analytics clarity; do
     case "$(tresc_p /assets/js/$S.js)" in *prawdziwa_analityka*) zle "podgląd: $S.js nie jest wyłączony" ;; *"analityka wylaczona"*) ok "podgląd: $S.js zastąpiony pustym skryptem" ;; *) zle "podgląd: $S.js nieoczekiwana treść" ;; esac
 done

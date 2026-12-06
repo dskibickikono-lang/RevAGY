@@ -29,7 +29,11 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-LIMIT_PACZKI = 300 * 1024 * 1024  # górna granica rozmiaru pobieranego artefaktu
+LIMIT_PACZKI = 300 * 1024 * 1024  # górna granica rozmiaru pobieranego artefaktu i paczki w nim
+LIMIT_ROZPAKOWANIA = 1024 * 1024 * 1024  # górna granica sumy rozmiarów plików po rozpakowaniu (dziś ok. 10 MB paczki)
+LIMIT_WPISOW = 20000  # górna granica liczby plików i katalogów w paczce
+LIMIT_SUM = 64 * 1024  # górna granica rozmiaru SHA256SUMS
+WORKFLOW_CI = "ci.yml"  # artefakt wydania bierzemy tylko z tego workflow
 ZOSTAW_WYDAN = 2  # ile ostatnich katalogów podglądu zostaje na dysku
 
 
@@ -52,8 +56,10 @@ def _zadanie(url, token=None, przekierowania=True):
 
 
 def api(cfg, sciezka):
+    """Żądanie do API GitHub z tokenem. Przekierowania wyłączone: token nie może pójść pod inny adres
+    (np. po zmianie nazwy repozytorium GitHub odpowiada 301; wtedy błąd, a PODGLAD_REPO trzeba poprawić)."""
     try:
-        with _zadanie(cfg["api"] + sciezka, cfg["token"]) as r:
+        with _zadanie(cfg["api"] + sciezka, cfg["token"], przekierowania=False) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         raise Blad(f"GitHub API {sciezka.split('?')[0]}: kod {e.code}") from None
@@ -96,9 +102,19 @@ def wybierz_pr(cfg):
 
 
 def znajdz_artefakt(cfg, sha):
-    """Artefakt revagy-dist-* z zakończonego powodzeniem przebiegu CI (zdarzenie pull_request) dla commita sha."""
+    """Artefakt revagy-dist-* z zakończonego powodzeniem przebiegu workflow CI (.github/workflows/ci.yml,
+    zdarzenie pull_request) dla commita sha z tego samego repozytorium. Inne workflow są pomijane."""
     q = urllib.parse.urlencode({"head_sha": sha, "event": "pull_request", "status": "success", "per_page": 20})
-    for przebieg in api(cfg, f"/repos/{cfg['repo']}/actions/runs?{q}").get("workflow_runs", []):
+    przebiegi = api(cfg, f"/repos/{cfg['repo']}/actions/workflows/{WORKFLOW_CI}/runs?{q}").get("workflow_runs", [])
+    for przebieg in przebiegi:
+        repo_glowy = (przebieg.get("head_repository") or {}).get("full_name", "")
+        if (
+            przebieg.get("path") != f".github/workflows/{WORKFLOW_CI}"
+            or przebieg.get("head_sha") != sha
+            or przebieg.get("conclusion") != "success"
+            or repo_glowy.lower() != cfg["repo"].lower()
+        ):
+            continue
         lista = api(cfg, f"/repos/{cfg['repo']}/actions/runs/{int(przebieg['id'])}/artifacts?per_page=100")
         for a in lista.get("artifacts", []):
             if str(a.get("name", "")).startswith("revagy-dist-") and not a.get("expired"):
@@ -115,6 +131,8 @@ def rozpakuj(dane_zip, cel):
     nazwy = z.namelist()
     if "SHA256SUMS" not in nazwy:
         raise Blad("artefakt bez pliku SHA256SUMS")
+    if z.getinfo("SHA256SUMS").file_size > LIMIT_SUM:
+        raise Blad("SHA256SUMS większy niż limit")
     sumy = {}
     for wiersz in z.read("SHA256SUMS").decode("utf-8").splitlines():
         czesci = wiersz.split()
@@ -123,18 +141,29 @@ def rozpakuj(dane_zip, cel):
     paczki = [n for n in nazwy if n.startswith("revagy-dist-") and n.endswith(".tar.gz") and "/" not in n]
     if len(paczki) != 1:
         raise Blad("artefakt powinien zawierać dokładnie jedną paczkę revagy-dist-*.tar.gz")
+    if z.getinfo(paczki[0]).file_size > LIMIT_PACZKI:
+        raise Blad("paczka w artefakcie większa niż limit")
     paczka = z.read(paczki[0])
     if sumy.get(paczki[0]) != hashlib.sha256(paczka).hexdigest():
         raise Blad("suma SHA-256 paczki nie zgadza się z SHA256SUMS")
     korzen = os.path.realpath(cel)
     with tarfile.open(fileobj=io.BytesIO(paczka), mode="r:gz") as t:
-        for m in t.getmembers():
+        # Spis paczki czytany po jednym wpisie, żeby limit liczby wpisów zadziałał przed zbudowaniem pełnej listy.
+        wpisy, suma = [], 0
+        for m in t:
+            wpisy.append(m)
+            suma += max(m.size, 0)
+            if len(wpisy) > LIMIT_WPISOW:
+                raise Blad("paczka ma więcej wpisów niż limit")
+            if suma > LIMIT_ROZPAKOWANIA:
+                raise Blad("paczka po rozpakowaniu większa niż limit")
+        for m in wpisy:
             if not (m.isfile() or m.isdir()):
                 raise Blad(f"paczka zawiera niedozwolony wpis: {m.name}")
             docelowy = os.path.realpath(os.path.join(korzen, m.name))
             if docelowy != korzen and not docelowy.startswith(korzen + os.sep):
                 raise Blad(f"paczka wychodzi poza katalog: {m.name}")
-        for m in t.getmembers():
+        for m in wpisy:
             m.mode = 0o755 if m.isdir() else 0o644
             m.uid = m.gid = 0
             m.uname = m.gname = ""
