@@ -16,6 +16,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { opcja } = require('./lib/argv.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const NAZWA = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -71,7 +72,7 @@ function planuj({ zmienione, zmienioneOdPoprzedniego = null, filmy, filmyPodstro
 const czytajListe = (p) => fs.readFileSync(p, 'utf8').split('\n').map((x) => x.trim()).filter(Boolean);
 
 async function main(argv = process.argv.slice(2), root = ROOT) {
-  const opt = (n) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
+  const opt = (n) => opcja(argv, n);
   const scena = opt('scena');
   if (scena !== null) {
     const tryb = opt('tryb');

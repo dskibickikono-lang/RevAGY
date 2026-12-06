@@ -24,13 +24,12 @@
    są przechwytywane i zastępowane atrapą, więc test nie zapisuje niczego w prawdziwych statystykach. */
 'use strict';
 
-const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const https = require('node:https');
-const os = require('node:os');
 const path = require('node:path');
 const { wczytajBaze } = require('./lib/baza.cjs');
+const { MIME, utworzCertyfikat } = require('./lib/serwer-tls.cjs');
 const { wczytajPodstrony, wczytajGeometrie } = require('./lib/dane.cjs');
 const {
   zmierzWysokosciWPrzegladarce, porownajWysokosci, zbierzStyleWPrzegladarce, roznicaStylow,
@@ -46,23 +45,6 @@ const zrzutyDir = zrzutyArg ? path.resolve(zrzutyArg.slice('--zrzuty='.length)) 
 let mapTo = (args.find((a) => a.startsWith('--map=')) || '').slice(6);
 let baseArg = args.find((a) => !a.startsWith('--'));
 
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json',
-  '.xml': 'application/xml; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2',
-  '.mp4': 'video/mp4',
-  '.webm': 'video/webm',
-};
 
 // Ten sam plik CSP, który właściciel instaluje w nginx; bez drugiej kopii polityki.
 const SECURITY_HEADERS = Object.fromEntries(
@@ -77,15 +59,7 @@ const BAZA_PATH = '/__baza.html';
 
 function startLocalHarness(dirPath, { bazaHtml = null } = {}) {
   const rootDir = fs.realpathSync(path.resolve(dirPath));
-  const certDir = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-smoke-tls-'));
-  const keyPath = path.join(certDir, 'key.pem');
-  const certPath = path.join(certDir, 'cert.pem');
-  execFileSync('openssl', [
-    'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
-    '-keyout', keyPath, '-out', certPath, '-days', '1',
-    '-subj', '/CN=revagy.pl',
-    '-addext', 'subjectAltName=DNS:revagy.pl,DNS:www.revagy.pl',
-  ], { stdio: 'ignore' });
+  const tls = utworzCertyfikat(['revagy.pl', 'www.revagy.pl'], { przedrostek: 'revagy-smoke-tls-' });
 
   const handler = (req, res) => {
     const reqUrl = new URL(req.url, 'https://revagy.pl');
@@ -169,10 +143,7 @@ function startLocalHarness(dirPath, { bazaHtml = null } = {}) {
     fs.createReadStream(filePath).pipe(res);
   };
 
-  const tlsServer = https.createServer({
-    key: fs.readFileSync(keyPath),
-    cert: fs.readFileSync(certPath),
-  }, handler);
+  const tlsServer = https.createServer({ key: tls.key, cert: tls.cert }, handler);
   const httpServer = http.createServer(handler);
 
   return new Promise((resolve) => {
@@ -187,7 +158,6 @@ function startLocalHarness(dirPath, { bazaHtml = null } = {}) {
           close: () => {
             tlsServer.close();
             httpServer.close();
-            fs.rmSync(certDir, { recursive: true, force: true });
           },
         });
       });

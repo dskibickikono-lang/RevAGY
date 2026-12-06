@@ -32,13 +32,16 @@
                  2 = błąd uruchomienia (zła konfiguracja, brak pliku, brak raportu Lighthouse itd.). */
 'use strict';
 
-const { spawn, execFileSync } = require('node:child_process');
+const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const https = require('node:https');
 const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const serwerTls = require('./lib/serwer-tls.cjs');
+
+const { MIME } = serwerTls;
 
 const KATEGORIE = ['performance', 'accessibility', 'seo'];
 const NAZWY_KATEGORII = { performance: 'Wydajność', accessibility: 'Dostępność', seo: 'SEO' };
@@ -50,29 +53,6 @@ const WZOR_HOSTA = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0
 const MAX_PRZEBIEGOW = 9;
 const LIMIT_PRZEBIEGU_MS = 5 * 60 * 1000;
 
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json',
-  '.xml': 'application/xml; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.avif': 'image/avif',
-  '.gif': 'image/gif',
-  '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2',
-  '.woff': 'font/woff',
-  '.mp4': 'video/mp4',
-  '.webm': 'video/webm',
-  '.pdf': 'application/pdf',
-};
 const GZIP = new Set(['.html', '.css', '.js', '.mjs', '.json', '.xml', '.txt', '.svg', '.webmanifest']);
 
 class BladUruchomienia extends Error {}
@@ -254,23 +234,13 @@ function cacheControl(ext) {
  * @returns {{key:Buffer, cert:Buffer}}
  */
 function utworzCertyfikat(host, { env = process.env } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-lighthouse-tls-'));
-  const keyPath = path.join(dir, 'key.pem');
-  const certPath = path.join(dir, 'cert.pem');
   try {
-    execFileSync('openssl', [
-      'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
-      '-keyout', keyPath, '-out', certPath, '-days', '1',
-      '-subj', `/CN=${host}`,
-      '-addext', `subjectAltName=DNS:${host}`,
-    ], { stdio: ['ignore', 'ignore', 'pipe'], env });
-    return { key: fs.readFileSync(keyPath), cert: fs.readFileSync(certPath) };
+    return serwerTls.utworzCertyfikat([host], { env, przedrostek: 'revagy-lighthouse-tls-' });
   } catch (e) {
     if (e.code === 'ENOENT') throw new BladUruchomienia('brak programu openssl: nie da się utworzyć certyfikatu dla lokalnego TLS');
     const stderr = e.stderr ? String(e.stderr).trim() : '';
-    throw new BladUruchomienia(`openssl nie utworzył certyfikatu dla ${host}: ${e.message}${stderr ? `\n${stderr}` : ''}`);
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    throw new BladUruchomienia(`openssl nie utworzył certyfikatu dla ${host}: ${e.message}${stderr ? `
+${stderr}` : ''}`);
   }
 }
 
