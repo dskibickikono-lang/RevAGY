@@ -11,11 +11,12 @@ import { MARKA, grafStronyGlownej } from '../config/marka.mjs';
 import { FILMY_GLOWNEJ, videoObject } from '../config/filmy.mjs';
 import { USLUGI, KATALOG_OFERT } from '../data/uslugi.mjs';
 import { sprawdzDate } from '../config/podstrony.mjs';
+import { OFERTA } from '../data/oferta.mjs';
 
 // Data ostatniej zmiany treści strony głównej (WebPage.dateModified i <lastmod> w sitemap.xml). Bez new Date().
 const aktualizacja = sprawdzDate('2026-12-01', 'aktualizacja');
 const tytul = 'Automatyzacja procesów i agenci AI dla firm B2B | REVAGY';
-const opis = 'Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja.';
+const opis = `Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w ${OFERTA.dniPierwszejAutomatyzacji} od dostępu do systemów. Bezpłatna konsultacja.`;
 
 // Jedno źródło pytań: sekcja #faq (<Pytania>) i FAQPage w danych strukturalnych.
 // Odnośnik pod odpowiedzią nie trafia do FAQPage (tylko tekst odpowiedzi).
@@ -46,7 +47,7 @@ const pytania = [
   },
   {
     pytanie: 'Ile kosztuje audyt?',
-    odpowiedz: 'Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Dostajecie po niej jednostronicową kartę procesu. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie.',
+    odpowiedz: `Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Dostajecie po niej jednostronicową kartę procesu. Audyt kosztuje ${OFERTA.kwotaAudytu} i jest w całości wliczany we wdrożenie.`,
     // Blog /wiedza/ (T-20261204-011, D-058, D-067): poradnik o audycie, który wypadł z menu „Wiedza”.
     odnosnik: { href: '/wiedza/ile-kosztuje-audyt-automatyzacji.html', tekst: 'Zobacz, co dostajesz w audycie' },
   },
@@ -284,7 +285,7 @@ const graf = grafStronyGlownej({
             <span class="step-no">Krok 3</span>
             <h3 class="h3">Wdrożenie i integracje</h3>
             <p>Budujemy w dwutygodniowych sprintach. Po każdym sprincie coś działa na produkcji, a zespół dostaje krótkie szkolenie.</p>
-            <p class="step-meta">Pierwsza automatyzacja: 14 dni roboczych od dostępu do systemów</p>
+            <p class="step-meta">Pierwsza automatyzacja: {OFERTA.dniPierwszejAutomatyzacji} od dostępu do systemów</p>
           </li>
           <li class="story-step" data-step="3">
             <span class="step-no">Krok 4</span>
@@ -599,10 +600,10 @@ const graf = grafStronyGlownej({
           </form>
         )}
         <div class="cta-form">
-          <a class="cta-mail" href="mailto:kontakt@revagy.pl?subject=Bezp%C5%82atna%20konsultacja" data-track="E-mail: adres">kontakt@revagy.pl</a>
-          <a class="btn btn-accent btn-lg" href="mailto:kontakt@revagy.pl?subject=Bezp%C5%82atna%20konsultacja" data-track="E-mail: Umów konsultację">Umów konsultację</a>
+          <a class="cta-mail" href={`mailto:${MARKA.email}?subject=Bezp%C5%82atna%20konsultacja`} data-track="E-mail: adres">{MARKA.email}</a>
+          <a class="btn btn-accent btn-lg" href={`mailto:${MARKA.email}?subject=Bezp%C5%82atna%20konsultacja`} data-track="E-mail: Umów konsultację">Umów konsultację</a>
         </div>
-        <p class="form-msg"><button type="button" class="link-btn" data-copy="kontakt@revagy.pl" data-track="Kopiuj adres">Kopiuj adres</button><span data-copy-msg role="status"></span></p>
+        <p class="form-msg"><button type="button" class="link-btn" data-copy={MARKA.email} data-track="Kopiuj adres">Kopiuj adres</button><span data-copy-msg role="status"></span></p>
       </div>
     </div>
   </section>

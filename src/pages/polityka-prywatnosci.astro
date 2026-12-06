@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { MARKA } from '../config/marka.mjs';
 ---
 <BaseLayout
   title="Polityka prywatności — REVAGY"
@@ -16,7 +17,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   <h2>Kto odpowiada za dane</h2>
   <p>Administratorem danych jest <strong>Dawid Skibicki</strong>, przedsiębiorca działający pod marką <strong>REVAGY</strong>, ul. Gabriela Narutowicza 7/7, 14-200 Iława, NIP 7441749535, REGON 389229155.</p>
-  <p>Kontakt w sprawach danych: <a href="mailto:kontakt@revagy.pl">kontakt@revagy.pl</a>.</p>
+  <p>Kontakt w sprawach danych: <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a>.</p>
 
   <h2>Jakie dane zbieramy i po co</h2>
   <div class="doc-table">
@@ -107,7 +108,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <li>Cofnięcie zgody, bez wpływu na wcześniejsze przetwarzanie.</li>
     <li>Skarga do Prezesa Urzędu Ochrony Danych Osobowych.</li>
   </ul>
-  <p>Żeby skorzystać z tych praw, napisz na <a href="mailto:kontakt@revagy.pl">kontakt@revagy.pl</a>.</p>
+  <p>Żeby skorzystać z tych praw, napisz na <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a>.</p>
 
   <p style="margin-top:44px">Wersja z 22 listopada 2026.</p>
 </main>

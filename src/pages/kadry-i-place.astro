@@ -12,6 +12,7 @@ import OpisWdrozenia from '../components/OpisWdrozenia.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
+import { OFERTA } from '../data/oferta.mjs';
 
 const aktualizacja = '2026-12-01';
 
@@ -39,7 +40,7 @@ const pytania = [
   },
   {
     pytanie: 'Ile to kosztuje?',
-    odpowiedz: 'Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i jest w całości wliczany we wdrożenie. Cena wdrożenia jest stała: podajemy ją po audycie, przed podpisaniem umowy, i nie rośnie w trakcie prac.',
+    odpowiedz: `Konsultacja jest bezpłatna. Audyt kosztuje ${OFERTA.kwotaAudytu} i jest w całości wliczany we wdrożenie. Cena wdrożenia jest stała: podajemy ją po audycie, przed podpisaniem umowy, i nie rośnie w trakcie prac.`,
     odnosnik: { href: '/wiedza/koszt-recznego-przepisywania-danych.html', tekst: 'Ile kosztuje ręczne przepisywanie danych' },
   },
   {
@@ -162,7 +163,7 @@ const pytania = [
           <tr><th scope="row">Zakres</th><td>Jeden przepływ na start: godziny i premie z arkuszy albo dane umów z systemu HR do programu kadrowo-płacowego.</td></tr>
           <tr><th scope="row">Stan wyjściowy</th><td>Mierzymy go przed startem: ile pozycji wpisujecie w okresie płacowym, ile to zajmuje i ile jest korekt. Po wdrożeniu mierzymy to samo, tak samo.</td></tr>
           <tr><th scope="row">Cena</th><td>Stała. Podajemy ją po audycie, przed podpisaniem umowy, i nie rośnie w trakcie prac.</td></tr>
-          <tr><th scope="row">Termin</th><td>Pierwsza integracja: 14 dni roboczych od dnia, w którym mamy dostęp do obu systemów.</td></tr>
+          <tr><th scope="row">Termin</th><td>Pierwsza integracja: {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do obu systemów.</td></tr>
           <tr><th scope="row">Dane</th><td>Umowę powierzenia podpisujemy przed startem prac. Integracja dostaje minimalny zakres dostępu.</td></tr>
           <tr><th scope="row">Opieka</th><td>Monitoring przepływu po wdrożeniu. Zakres monitoringu i czas reakcji zapisujemy w umowie.</td></tr>
         </tbody>
@@ -177,7 +178,7 @@ const pytania = [
     </header>
     <ol class="ticks kroki reveal">
       <li>Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajecie jednostronicową kartę procesu, która zostaje u Was.</li>
-      <li>Audyt procesu, 3–5 dni roboczych, 1 990 zł, w całości wliczane we wdrożenie. 14 dni na rezygnację z pełnym zwrotem.</li>
+      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczane we wdrożenie. 14 dni na rezygnację z pełnym zwrotem.</li>
       <li>Wdrożenie w stałej cenie, podanej po audycie.</li>
       <li>Opieka: monitoring i czas reakcji zapisane w umowie.</li>
     </ol>

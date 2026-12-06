@@ -17,8 +17,8 @@ const jestScale = maWartosc(OFERTA.cenaScaleOd);
 const jestCena = jestStart || jestScale;
 
 const opis = jestCena
-  ? 'Pakiety Start i Scale z ceną „od”, audyt wliczony we wdrożenie, pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Bezpłatna konsultacja.'
-  : 'Pakiety Start i Scale, audyt wliczony we wdrożenie, pierwsza automatyzacja w 14 dni roboczych od dostępu do systemów. Umów bezpłatną konsultację.';
+  ? `Pakiety Start i Scale z ceną „od”, audyt wliczony we wdrożenie, pierwsza automatyzacja w ${OFERTA.dniPierwszejAutomatyzacji} od dostępu do systemów. Bezpłatna konsultacja.`
+  : `Pakiety Start i Scale, audyt wliczony we wdrożenie, pierwsza automatyzacja w ${OFERTA.dniPierwszejAutomatyzacji} od dostępu do systemów. Umów bezpłatną konsultację.`;
 
 const cenyPakietow = jestStart && jestScale
   ? `Pakiet Start kosztuje ${cenaPakietu(OFERTA.cenaStartOd)}, Scale ${cenaPakietu(OFERTA.cenaScaleOd)}. Dokładną cenę podajemy po audycie.`
@@ -36,7 +36,7 @@ const pytania = [
   },
   {
     pytanie: 'Ile to kosztuje?',
-    odpowiedz: `Konsultacja jest bezpłatna. Audyt kosztuje 1 990 zł i w całości wliczamy go we wdrożenie. ${cenyPakietow}`,
+    odpowiedz: `Konsultacja jest bezpłatna. Audyt kosztuje ${OFERTA.kwotaAudytu} i w całości wliczamy go we wdrożenie. ${cenyPakietow}`,
     odnosnik: { href: '/wiedza/ile-kosztuje-audyt-automatyzacji.html', tekst: 'Ile kosztuje audyt automatyzacji i co w nim jest' },
   },
   {
@@ -55,7 +55,7 @@ const pytania = [
   },
   {
     pytanie: 'Ile trwa pierwsze wdrożenie?',
-    odpowiedz: 'Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do Twoich systemów.',
+    odpowiedz: `Pierwsza integracja albo automatyzacja działa w ${OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do Twoich systemów.`,
   },
   {
     pytanie: 'Co z danymi osobowymi?',
