@@ -50,6 +50,7 @@ printf '# ukryty\n' > "$T/www/.git/README.md"
 # Pliki dla agentów AI i narzędzi (T-048)
 for f in api-static/facts.json .well-known/agent.json .well-known/mcp.json openapi.json; do printf '{}\n' > "$T/www/$f"; done
 printf '# REVAGY\n' > "$T/www/index.html.md"
+printf 'Contact: mailto:kontakt@revagy.pl\n' > "$T/www/.well-known/security.txt"
 printf 'raport\n' > "$T/logi/index.html"
 # Gdy test działa jako root, procesy robocze nginx czytają pliki jako inny użytkownik.
 chmod -R a+rX "$T"
@@ -161,6 +162,10 @@ ma "lustro Markdown jako text/markdown UTF-8" "$H" "^content-type: text/markdown
 ma "lustro Markdown: CSP" "$H" "^content-security-policy: default-src 'self'"
 ma "lustro Markdown: nosniff" "$H" "^x-content-type-options: nosniff"
 ma "lustro Markdown: Cache-Control no-cache" "$H" "^cache-control: no-cache"
+oczekuj "security.txt (#92)" 200 "$(kod revagy.pl GET /.well-known/security.txt)"
+H="$(naglowki revagy.pl /.well-known/security.txt)"
+ma "security.txt jako text/plain UTF-8" "$H" "^content-type: text/plain; charset=utf-8"
+ma "security.txt: nosniff" "$H" "^x-content-type-options: nosniff"
 oczekuj "plik ukryty /.git/README.md nadal zablokowany" 403 "$(kod revagy.pl GET /.git/README.md)"
 nie_ma "strona główna bez CORS" "$(naglowki revagy.pl /)" "^access-control-allow-origin"
 oczekuj "statystyki: panel bez hasła" 401 "$(kod stats.revagy.pl GET /)"
