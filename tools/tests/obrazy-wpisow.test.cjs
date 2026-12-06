@@ -3,6 +3,7 @@
    1. src/lib/wiedza/obrazy.mjs: szkic → og.jpg, opublikowany wpis bez pliku → błąd builda, z plikiem → pełny adres.
    2. Scena tools/scenes/og-wpis.html (Chromium, pomijane bez przeglądarki): dane trafiają jako tekst, kontrola wierszy
       tytułu (≤ 3) i tezy (≤ 2) działa. Chromium spoza Playwright: CHROMIUM_PATH. */
+const { pominBezBuildu, WYMAGAJ_BUILDU } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -30,11 +31,13 @@ test('obrazWpisu: szkic → og.jpg, brak pliku → błąd z poleceniem, plik →
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch { /* brak Playwright */ }
 
-test('scena og-wpis.html: tekst z danych, kontrola wierszy tytułu i tezy', { skip: !chromium && 'brak playwright', timeout: 60000 }, async (t) => {
+test('scena og-wpis.html: tekst z danych, kontrola wierszy tytułu i tezy', { skip: pominBezBuildu(!chromium, 'brak playwright'), timeout: 60000 }, async (t) => {
   let browser;
   try {
     browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   } catch (e) {
+    // W CI przeglądarka jest instalowana przed testami narzędzi: brak = błąd, nie ciche pominięcie (#100).
+    if (WYMAGAJ_BUILDU) throw e;
     t.skip(`brak przeglądarki (${e.message.split('\n')[0]})`);
     return;
   }

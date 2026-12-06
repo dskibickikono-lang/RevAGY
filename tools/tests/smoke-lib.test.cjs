@@ -1,4 +1,5 @@
 'use strict';
+const { pominBezBuildu } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -117,7 +118,7 @@ test('zrzuty-glownej i zbuduj-baze: zły sposób wywołania to kod 2', () => {
   assert.equal(uruchom([path.join(TOOLS, 'zbuduj-baze.cjs'), 'origin/main']).kod, 2);
 });
 
-test('plik strony głównej w repozytorium: sekcje to klucze pomiaru testu dymnego', { skip: !indexBazowy() && 'brak zbudowanego index.html' }, () => {
+test('plik strony głównej w repozytorium: sekcje to klucze pomiaru testu dymnego', { skip: pominBezBuildu(!indexBazowy(), 'brak zbudowanego index.html') }, () => {
   const repo = path.join(__dirname, '..', '..');
   const sekcje = wczytajGeometrie(repo);
   const { parse, find } = require('../lib/html.cjs');
