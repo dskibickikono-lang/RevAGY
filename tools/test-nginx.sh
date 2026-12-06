@@ -106,7 +106,7 @@ echo "== żądania kontrolne"
 oczekuj "strona główna" 200 "$(kod revagy.pl GET /)"
 H="$(naglowki revagy.pl /)"
 ma "strona główna: CSP" "$H" "^content-security-policy: default-src 'self'"
-ma "strona główna: HSTS" "$H" "^strict-transport-security: max-age=31536000"
+ma "strona główna: HSTS" "$H" "^strict-transport-security: max-age=63072000; includeSubDomains"
 ma "strona główna: Cache-Control no-cache" "$H" "^cache-control: no-cache"
 nie_ma "strona główna: bez wersji nginx w nagłówku Server" "$H" "^server: nginx/"
 [ "$(printf '%s' "$H" | grep -ci '^strict-transport-security')" = "1" ] && ok "strona główna: HSTS dokładnie raz" || zle "strona główna: HSTS powtórzony"
@@ -202,7 +202,7 @@ oczekuj "statystyki: tracker matomo.php bez hasła dochodzi do Matomo" 502 "$(ko
 oczekuj "statystyki: raport z logów bez hasła" 401 "$(kod stats.revagy.pl GET /logi/)"
 # #91: bloki z własnym add_header nie dziedziczą nagłówków z server, więc mają je powtórzone
 H="$(naglowki stats.revagy.pl /logi/)"
-ma "statystyki: /logi/ z HSTS" "$H" "^strict-transport-security: max-age=31536000"
+ma "statystyki: /logi/ z HSTS" "$H" "^strict-transport-security: max-age=63072000; includeSubDomains"
 ma "statystyki: /logi/ z nosniff" "$H" "^x-content-type-options: nosniff"
 ma "statystyki: /logi/ z noindex" "$H" "^x-robots-tag: noindex"
 for U in /matomo.js /matomo.php; do

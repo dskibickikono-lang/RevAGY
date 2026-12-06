@@ -30,9 +30,12 @@ PR-y #171, #174, #176 łączą się ze sobą i z #170 bez konfliktów (git merge
 
 ## Otwarte
 - Przed pierwszym wydaniem nową wersją `wydanie.sh`: `stat -c '%U:%G %a' /var/www/revagy.pl` (oczekiwane root:root 755).
-- #91: HSTS `includeSubDomains` czeka na potwierdzenie właściciela, że każda subdomena ma HTTPS; raporty CSP czekają na wybór odbiorcy.
+- #91: HSTS `max-age=63072000; includeSubDomains` w PR #218 (właściciel potwierdził HTTPS na subdomenach, karta decyzji 06.12.2026 22:44 UTC+1); wgranie 2 plików nginx zbiorczo w wątku „Release main to production”. Raporty CSP czekają na wybór odbiorcy.
 - #95: atestacja w `ci.yml` (paczka A), krok runbooka z porównaniem sumy skryptu.
-- #84: wzorzec Caddy trzeba porównać z `/etc/caddy/Caddyfile` (lista w `deploy/caddy/README.md`).
+- #84: wzorzec Caddy NIE jest zainstalowany (wydanie 11337c3 go nie objęło); przed instalacją porównać z `/etc/caddy/Caddyfile` (lista w `deploy/caddy/README.md`).
+
+## Stan produkcji
+Wydanie 11337c3 (06.12.2026 18:09 UTC+1, karta T-20261206-040, PR #213): kod strony z security.txt, nowy `revagy.pl.conf` (#174) z reloadem nginx, 3 pliki podglądu. Bez Caddy (#176) i bez HSTS (#218).
 
 ## Wydanie konfiguracji (osobna pisemna zgoda właściciela)
 1. Kopie: `/etc/nginx/sites-available/revagy.pl.conf`, `/etc/caddy/Caddyfile`.
