@@ -763,7 +763,12 @@ if (require.main === module) (async () => {
           JSON.stringify(clarityZgoda.wywolania));
 
         // #113: po powrocie na kartę sekcja, która cały czas jest w kadrze, znowu nalicza czas
-        const przedPowrotem = paq.filter((c) => c.includes('Czas w kadrze')).length;
+        // Sekcja kalkulatora wypełnia kadr (próg 0,3), więc na pewno jest „w kadrze” przez cały test.
+        await scrollTo(page, '#kalkulator');
+        await page.waitForTimeout(600);
+        const czasyWKadrze = async () => (await page.evaluate(() => (window.__wyslane || []).map((c) => c.slice(0, 4).join(' › '))))
+          .filter((c) => c.includes('Czas w kadrze'));
+        const przedPowrotem = (await czasyWKadrze()).length;
         await page.evaluate(() => {
           const ustaw = (ukryta) => {
             Object.defineProperty(document, 'hidden', { configurable: true, get: () => ukryta });
@@ -776,9 +781,9 @@ if (require.main === module) (async () => {
         });
         await page.waitForTimeout(1300);
         await page.evaluate(() => { window.__ustawWidocznosc(true); window.__ustawWidocznosc(false); delete document.hidden; delete document.visibilityState; });
-        const poPowrocie = (await page.evaluate(() => (window.__wyslane || []).map((c) => c.slice(0, 4).join(' › '))))
-          .filter((c) => c.includes('Czas w kadrze')).length;
-        check('zgoda: po powrocie na kartę czas w kadrze liczy się dalej (#113)', poPowrocie > przedPowrotem, `przed=${przedPowrotem} po=${poPowrocie}`);
+        const poPowrocie = await czasyWKadrze();
+        check('zgoda: po powrocie na kartę czas w kadrze liczy się dalej (#113)',
+          poPowrocie.slice(przedPowrotem).some((c) => c.includes('kalkulator')), `przed=${przedPowrotem} po=${poPowrocie.length} ${poPowrocie.slice(przedPowrotem).join(' | ')}`);
 
         // Zapamiętana zgoda po reloadzie
         log.stats.length = 0;
