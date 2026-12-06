@@ -440,9 +440,9 @@ const graf = grafStronyGlownej({
     </header>
     <div class="film-outer">
       <div class="film" data-scale>
-        <video data-autoplay data-main-video muted loop playsinline preload="none" poster={zasob('assets/video/agent-demo.jpg')} aria-label={filmDemo.etykieta}>
-          <source src={zasob('assets/video/agent-demo.webm')} type="video/webm">
-          <source src={zasob('assets/video/agent-demo.mp4')} type="video/mp4">
+        <video data-autoplay data-main-video muted loop playsinline preload="none" poster={zasob(filmDemo.poster)} aria-label={filmDemo.etykieta}>
+          <source src={zasob(filmDemo.webm)} type="video/webm">
+          <source src={zasob(filmDemo.mp4)} type="video/mp4">
         </video>
         <button class="film-toggle" type="button" data-video-toggle aria-label="Wstrzymaj film" aria-pressed="false">
           <svg class="ic-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>
