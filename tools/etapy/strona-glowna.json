@@ -1,10 +1,5 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Formularz w sekcji #kontakt: etykieta pola o skali zmieniona na „Ile osób pracuje w Waszej firmie? (opcjonalnie)” (#124, wariant B wybrany przez właściciela 06.12.2026); opcje i wartości bez zmian.",
-  "sekcje": [
-    {
-      "selektor": "#kontakt",
-      "opis": "krótsza etykieta pola o skali (#124) zajmuje mniej wierszy, sekcja kontaktu niższa przy 320 i 1280 px"
-    }
-  ]
+  "wyglad": "",
+  "sekcje": []
 }
