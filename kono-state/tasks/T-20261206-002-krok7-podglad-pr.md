@@ -3,7 +3,7 @@ id: T-20261206-002
 title: Krok 7: podgląd PR pod podglad.revagy.pl (część w repo)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (6e0f810)
 created: 2026-12-06
 updated: 2026-12-06
 branch: agent/krok7-podglad-pr
