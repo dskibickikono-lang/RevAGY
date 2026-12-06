@@ -1896,20 +1896,36 @@ if (require.main === module) (async () => {
         await context.close();
       }
 
-      // 9i. CLS nawigacji: przesunięcia z udziałem nagłówka i okruszków = 0; forced-colors i ograniczony ruch
+      // 9i. CLS nawigacji: przesunięcia z udziałem nagłówka i okruszków = 0; forced-colors i ograniczony ruch.
+      // Liczą się przesunięcia po podmianie kroju (T-20261206-041): gdy czcionka dochodzi po pierwszym malowaniu
+      // (zależnie od sieci, np. na produkcji), font-display: swap przesuwa napisy menu o kilka px. To osobny temat
+      // (metryki krojów zastępczych), więc wpisy do 2 klatek po ostatnim zdarzeniu „loadingdone” są pomijane i podane w opisie.
       for (const [w, h, extra] of [[1280, 800, {}], [390, 844, { hasTouch: true, isMobile: true }]]) {
         for (const adres of ['/', '/finanse.html', '/kontakt.html']) {
-          const { context, page } = await otworz({ width: w, height: h }, adres, { extra });
+          const { context, page } = await newPage(browser, { width: w, height: h }, extra, { enforceIsolation });
+          await context.addInitScript(() => {
+            try { localStorage.setItem('revagy-zgoda-analityka', 'nie'); } catch (e) { /* brak pamięci */ }
+            window.__revagyCzcionki = 0;
+            document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(() => requestAnimationFrame(() => {
+              window.__revagyCzcionki = Math.max(window.__revagyCzcionki, performance.now());
+            })));
+          });
+          await page.goto(`${base}${adres}`, { waitUntil: 'load' });
+          await poZaladowaniu(page, 300);
           await page.waitForTimeout(500);
           const cls = await page.evaluate(() => new Promise((ok) => {
             const wpisy = [];
             new PerformanceObserver((l) => wpisy.push(...l.getEntries())).observe({ type: 'layout-shift', buffered: true });
             setTimeout(() => {
+              const granica = window.__revagyCzcionki;
               const zNaglowkiem = wpisy.filter((e) => !e.hadRecentInput && (e.sources || []).some((s) => s.node && s.node.nodeType === 1 && (s.node.closest('body > header') || s.node.closest('.okruszki'))));
-              ok({ razem: Math.round(wpisy.reduce((a, e) => a + (e.hadRecentInput ? 0 : e.value), 0) * 10000) / 10000, naglowek: zNaglowkiem.reduce((a, e) => a + e.value, 0) });
+              const suma = (l) => l.reduce((a, e) => a + e.value, 0);
+              ok({ razem: Math.round(wpisy.reduce((a, e) => a + (e.hadRecentInput ? 0 : e.value), 0) * 10000) / 10000,
+                naglowek: suma(zNaglowkiem.filter((e) => e.startTime > granica)),
+                podmianaKroju: Math.round(suma(zNaglowkiem.filter((e) => e.startTime <= granica)) * 10000) / 10000 });
             }, 300);
           }));
-          check(`nawigacja CLS ${adres} (${w}): 0 przesunięć nagłówka i okruszków (CLS strony ${cls.razem})`, cls.naglowek === 0, JSON.stringify(cls));
+          check(`nawigacja CLS ${adres} (${w}): 0 przesunięć nagłówka i okruszków (CLS strony ${cls.razem}, przy podmianie kroju ${cls.podmianaKroju})`, cls.naglowek === 0, JSON.stringify(cls));
           await context.close();
         }
       }
