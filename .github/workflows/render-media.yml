@@ -113,11 +113,13 @@ jobs:
           PLAN: ${{ steps.plan.outputs.plik }}
         run: |
           set -eu
+          # Render z </dev/null: ffmpeg czyta standardowe wejście i bez tego zjada początek następnego wiersza
+          # planu (np. „produkcja-…” → „rodukcja-…”), gdy w planie jest więcej niż jedna scena.
           while read -r s tryb; do
             if [ "$tryb" = "film" ]; then
-              node tools/render-videos.cjs "$s"
+              node tools/render-videos.cjs "$s" </dev/null
             else
-              node tools/render-kadr.cjs "$s"
+              node tools/render-kadr.cjs "$s" </dev/null
             fi
           done < "$PLAN"
 
