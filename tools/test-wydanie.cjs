@@ -465,6 +465,97 @@ esac
     assert.equal(fs.realpathSync(path.join(base, 'current')), fs.realpathSync(path.join(base, 'releases', SHA_OTHER)));
   });
 
+  await test('symlink blokady', (tmp) => {
+    const { base, oldDir } = setupBase(tmp);
+    const src = path.join(tmp, 'src'); makeSampleDist(src, 'new');
+    const man = buildManifest(src, path.join(tmp, 'm.sha256'));
+    fs.writeFileSync(path.join(tmp, 'cel'), '');
+    fs.symlinkSync(path.join(tmp, 'cel'), path.join(base, '.deploy.lock'));
+    const r = runScript(base, [src, SHA_NEW, SHA_OLD, man.file, man.sha256]);
+    assert.notEqual(r.status, 0); assert.match(r.stderr, /symlinkiem/);
+    assert.equal(fs.realpathSync(path.join(base, 'current')), fs.realpathSync(oldDir));
+  });
+  await test('root: baza innego właściciela', (tmp) => {
+    if (process.getuid() !== 0) return;
+    const { base } = setupBase(tmp);
+    fs.chownSync(base, 65534, 65534);
+    const r = runScript(base, ['--rollback', SHA_OLD, SHA_OLD]);
+    assert.notEqual(r.status, 0); assert.match(r.stderr, /musi należeć do root/);
+  });
+  await test('limit czasu blokady', async (tmp) => {
+    const { base, oldDir } = setupBase(tmp);
+    const src = path.join(tmp, 'src'); makeSampleDist(src, 'new');
+    const man = buildManifest(src, path.join(tmp, 'm.sha256'));
+    const lock = path.join(base, '.deploy.lock');
+    const holder = spawn('flock', [lock, 'sleep', '10'], { stdio: 'ignore' });
+    try {
+      await new Promise((res) => setTimeout(res, 400));
+      const t0 = Date.now();
+      const r = await runScriptAsync(base, [src, SHA_NEW, SHA_OLD, man.file, man.sha256], { REVAGY_LOCK_TIMEOUT: '1' });
+      assert.notEqual(r.status, 0); assert.match(r.stderr, /zajęta dłużej niż 1 s/);
+      assert.ok(Date.now() - t0 < 8000);
+      assert.equal(fs.realpathSync(path.join(base, 'current')), fs.realpathSync(oldDir));
+      assert.match(runScript(base, [src, SHA_NEW, SHA_OLD, man.file, man.sha256], { REVAGY_LOCK_TIMEOUT: 'x' }).stderr, /liczbą/);
+    } finally { holder.kill('SIGKILL'); }
+  });
+  await test('SIGTERM: 130 i sprzątanie', async (tmp) => {
+    const { base, oldDir } = setupBase(tmp);
+    const src = path.join(tmp, 'src'); makeSampleDist(src, 'new');
+    const man = buildManifest(src, path.join(tmp, 'm.sha256'));
+    const fakeBin = path.join(tmp, 'bin'); fs.mkdirSync(fakeBin);
+    const zn = path.join(tmp, 'cp-start');
+    fs.writeFileSync(path.join(fakeBin, 'cp'), `#!/bin/sh\n: > '${zn}'\nsleep 5\nexec /bin/cp "$@"\n`, { mode: 0o755 });
+    const child = spawn('sh', [SCRIPT, src, SHA_NEW, SHA_OLD, man.file, man.sha256], { env: { ...process.env, REVAGY_BASE: base, PATH: `${fakeBin}:${process.env.PATH}` }, stdio: 'ignore' });
+    const done = new Promise((res) => child.on('close', (status, signal) => res({ status, signal })));
+    for (let i = 0; i < 100 && !fs.existsSync(zn); i++) await new Promise((res) => setTimeout(res, 50));
+    child.kill('SIGTERM');
+    const r = await done;
+    assert.equal(r.status, 130, JSON.stringify(r));
+    assert.equal(fs.readdirSync(path.join(base, '.staging')).length, 0);
+    assert.equal(fs.realpathSync(path.join(base, 'current')), fs.realpathSync(oldDir));
+  });
+  await test('manifest 63/65/abs', (tmp) => {
+    const { base } = setupBase(tmp);
+    const src = path.join(tmp, 'src'); makeSampleDist(src, 'new');
+    const man = buildManifest(src, path.join(tmp, 'm.sha256'));
+    for (const [n, f] of [['63', (l) => l.slice(1)], ['65', (l) => `a${l}`], ['abs', (l) => l.replace('  ', '  /')]]) {
+      const lines = man.text.split('\n'); lines[0] = f(lines[0]); const txt = lines.join('\n');
+      const p = path.join(tmp, `z${n}`); fs.writeFileSync(p, txt); fs.chmodSync(p, 0o644);
+      const r = runScript(base, [src, SHA_NEW, SHA_OLD, p, sha256Buf(Buffer.from(txt))]);
+      assert.notEqual(r.status, 0, n); assert.match(r.stderr, /Nieprawidłowy format/, n);
+    }
+  });
+  await test('prune', (tmp) => {
+    const { base, oldDir } = setupBase(tmp);
+    let prev = SHA_OLD;
+    for (const [i, sha] of [SHA_NEW, SHA_ALT, SHA_OTHER].entries()) {
+      const src = path.join(tmp, `s${i}`); makeSampleDist(src, `p${i}`);
+      const m = buildManifest(src, path.join(tmp, `m${i}`));
+      assert.equal(runScript(base, [src, sha, prev, m.file, m.sha256]).status, 0); prev = sha;
+    }
+    const t = Date.now() / 1000;
+    [SHA_OLD, SHA_NEW, SHA_ALT, SHA_OTHER].forEach((s, i) => fs.utimesSync(path.join(base, 'releases', s), t - 400 + i * 100, t - 400 + i * 100));
+    fs.mkdirSync(path.join(base, 'releases', 'nie-sha'));
+    assert.match(runScript(base, ['--prune', '0', SHA_OTHER]).stderr, /co najmniej 1/);
+    assert.notEqual(runScript(base, ['--prune', '1', SHA_NEW, '--wykonaj']).status, 0);
+    assert.notEqual(runScript(base, ['--prune', '1', SHA_OTHER, '--tak']).status, 0);
+    const p = runScript(base, ['--prune', '1', SHA_OTHER]);
+    assert.equal(p.status, 0, p.stderr);
+    assert.ok(p.stdout.includes(SHA_NEW) && p.stdout.includes(SHA_OLD) && !p.stdout.includes(`: ${SHA_ALT}`));
+    assert.equal(fs.existsSync(oldDir), true);
+    const r = runScript(base, ['--prune', '1', SHA_OTHER, '--wykonaj']);
+    assert.equal(r.status, 0, r.stderr);
+    for (const s of [SHA_OLD, SHA_NEW]) assert.equal(fs.existsSync(path.join(base, 'releases', s)), false);
+    assert.equal(fs.existsSync(path.join(base, 'manifests', `${SHA_NEW}.sha256`)), false);
+    assert.equal(fs.existsSync(path.join(base, 'releases', SHA_ALT)), true);
+    assert.equal(fs.existsSync(path.join(base, 'releases', 'nie-sha')), true);
+    assert.equal(runScript(base, ['--rollback', SHA_ALT, SHA_OTHER]).status, 0);
+  });
+  await test('SHA skryptu w logu', (tmp) => {
+    const { base } = setupBase(tmp);
+    const r = runScript(base, ['--nieznana']);
+    assert.ok(r.stdout.includes(`Skrypt wydania: SHA-256 ${sha256Buf(fs.readFileSync(SCRIPT))}`), r.stdout);
+  });
   const failed = results.filter((r) => !r.ok);
   console.log(`\nTesty deploy/wydanie.sh: ${results.length - failed.length} z ${results.length} przeszło, ${failed.length} błędów.`);
   process.exit(failed.length ? 1 : 0);
