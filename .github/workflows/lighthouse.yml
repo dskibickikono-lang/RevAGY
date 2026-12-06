@@ -32,7 +32,7 @@ jobs:
     # „wiedza”) dokładają ~12 s na przebieg, przy fali 1 (8 wpisów, listing, redakcja, huby) ok. 7 min więcej.
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
@@ -62,7 +62,7 @@ jobs:
             echo "pomiar=" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: steps.zakres.outputs.pomiar == '1'
         with:
           node-version-file: .nvmrc
@@ -100,7 +100,7 @@ jobs:
       - name: Raporty Lighthouse
         # Także po niespełnionym progu albo błędzie, ale nie po anulowaniu i nie przy pominiętym pomiarze.
         if: ${{ !cancelled() && steps.zakres.outputs.pomiar == '1' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: lighthouse-${{ github.sha }}
           path: ${{ runner.temp }}/lighthouse/
