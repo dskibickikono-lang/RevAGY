@@ -13,7 +13,7 @@
     "test:form": "node tools/test-formularz.cjs",
     "test:deploy": "node tools/test-wydanie.cjs",
     "check:dist": "node tools/check-all.cjs dist",
-    "test:tools": "node --test tools/tests/",
+    "test:tools": "node --test \"tools/tests/*.test.cjs\"",
     "test:lighthouse": "node tools/lighthouse.cjs dist",
     "render:obrazy-wiedzy": "node tools/render-images.cjs --wiedza",
     "test:nginx": "sh tools/test-nginx.sh",
