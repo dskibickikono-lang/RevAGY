@@ -142,3 +142,40 @@ jobs:
           path: dist/
           if-no-files-found: ignore
           retention-days: 7
+
+  # #95 pkt 1: atestacja pochodzenia paczki wydania (SLSA build provenance, Sigstore). Osobny job tylko po
+  # push do main: uprawnienia id-token/attestations ma wyłącznie ten krótki job bez npm i bez kodu z repo,
+  # nie job, który uruchamia zależności npm. Repo jest publiczne, więc atestacja trafia do publicznego
+  # rejestru Sigstore (bez sekretów). Weryfikacja przed wydaniem:
+  #   gh attestation verify revagy-dist-<SHA>.tar.gz -R dskibickikono-lang/RevAGY \
+  #     --signer-workflow dskibickikono-lang/RevAGY/.github/workflows/ci.yml --source-ref refs/heads/main
+  atestacja:
+    name: Atestacja paczki wydania
+    needs: build-test-package
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Paczka wydania z joba build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: revagy-dist-${{ github.sha }}
+          path: ${{ runner.temp }}/release
+
+      - name: Sumy SHA256SUMS
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/release"
+          sha256sum -c SHA256SUMS
+
+      - name: Atestacja pochodzenia
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/release/revagy-dist-${{ github.sha }}.tar.gz
+            ${{ runner.temp }}/release/revagy-dist-${{ github.sha }}.manifest.sha256
