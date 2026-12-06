@@ -2,9 +2,10 @@ name: CI
 
 # Build, testy i gotowy artefakt wydania. VPS nie buduje i nie potrzebuje Node:
 # dostaje paczkę z tego joba i weryfikuje ją sumą SHA-256 (deploy/PROMPT-AGENT-VPS.md).
+# PR bez filtra ścieżek: każdy PR dostaje statusy (#103). Zmiana tylko w kono-state/ albo README.md
+# przechodzi przez lekki job „Zakres zmian”, a build, testy i Lighthouse są wtedy pominięte (status „skipped”).
 on:
   pull_request:
-    paths-ignore: ['kono-state/**', 'README.md']
   push:
     branches: [main]
     paths-ignore: ['kono-state/**', 'README.md']
@@ -24,8 +25,45 @@ env:
   ASTRO_TELEMETRY_DISABLED: '1'
 
 jobs:
+  zakres:
+    name: Zakres zmian
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      pelne: ${{ steps.zakres.outputs.pelne }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Zakres zmian
+        id: zakres
+        env:
+          ZDARZENIE: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -eu
+          if [ "$ZDARZENIE" != "pull_request" ]; then
+            echo "Zdarzenie $ZDARZENIE: pełny przebieg."
+            echo "pelne=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Płytki klon: pobieramy sam commit bazowy i porównujemy drzewa (historia nie jest potrzebna).
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git diff --name-only "$BASE_SHA" HEAD > "$RUNNER_TEMP/zmienione.txt"
+          echo "Zmienione pliki:"
+          cat "$RUNNER_TEMP/zmienione.txt"
+          if grep -v -E '^(kono-state/|README\.md$)' "$RUNNER_TEMP/zmienione.txt" > /dev/null; then
+            echo "pelne=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "Zmiana tylko w kartach albo README: build, testy i Lighthouse pominięte."
+            echo "### Zmiana tylko w kono-state/ albo README.md: build, testy i Lighthouse pominięte" >> "$GITHUB_STEP_SUMMARY"
+            echo "pelne=" >> "$GITHUB_OUTPUT"
+          fi
+
   build-test-package:
     name: Build, testy i artefakt wydania
+    needs: zakres
+    if: needs.zakres.outputs.pelne == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -68,6 +106,14 @@ jobs:
           umask 022
           node tools/zbuduj-baze.cjs FETCH_HEAD --wyjscie="$RUNNER_TEMP/baza-dist"
           echo "REVAGY_BAZA_DIST=$RUNNER_TEMP/baza-dist" >> "$GITHUB_ENV"
+
+      # Cache przeglądarek Playwrighta z kluczem po wersji z lockfile (#103); zależności systemowe (--with-deps)
+      # instaluje zawsze, pobranie Chromium tylko przy braku w cache.
+      - name: Cache Chromium Playwrighta
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       # Przed testami narzędzi: test sceny og-wpis potrzebuje przeglądarki, a w CI jej brak jest błędem (#100).
       - name: Chromium dla testów narzędzi i testu dymnego
@@ -150,6 +196,82 @@ jobs:
           path: dist/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Lighthouse podstron (dawniej osobny workflow lighthouse.yml, #103): mierzy dokładnie paczkę wydania
+  # revagy-dist-<sha> z joba wyżej, bez drugiego builda. Progi w tools/lighthouse.json (tools/lighthouse.cjs).
+  # Podaje dist lokalnie pod nazwą hosta produkcji (TLS z certyfikatem samopodpisanym, gzip): telefon,
+  # symulowane łącze, mediana z kilku przebiegów. To nie jest pomiar produkcji. Próg niespełniony kończy job
+  # błędem i zatrzymuje zmianę. Osobny job: wahanie wyniku nie blokuje artefaktu wydania.
+  # Raporty HTML i JSON przebiegów oraz wynik.md trafiają do artefaktu lighthouse-<sha>.
+  # Nazwa statusu do ochrony gałęzi main bez zmian: „Lighthouse podstron”. Tylko PR i uruchomienie ręczne
+  # (jak wcześniej), nie push do main.
+  lighthouse:
+    name: Lighthouse podstron
+    needs: [zakres, build-test-package]
+    if: github.event_name != 'push' && needs.zakres.outputs.pelne == '1'
+    runs-on: ubuntu-latest
+    # 30 min: 11 stron × 3 przebiegi to ~7 min pomiaru (05.12.2026); strony bloga z dist/ (pole „wiedza”)
+    # dokładają ~12 s na przebieg.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Paczka wydania z joba build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: revagy-dist-${{ github.sha }}
+          path: ${{ runner.temp }}/release
+
+      - name: Rozpakowanie paczki (sumy SHA256SUMS)
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/release"
+          sha256sum -c SHA256SUMS
+          cd "$GITHUB_WORKSPACE"
+          rm -rf dist
+          mkdir dist
+          tar -xzf "$RUNNER_TEMP/release/revagy-dist-$GITHUB_SHA.tar.gz" -C dist
+          echo "Pliki w dist/: $(find dist -type f | wc -l)"
+
+      - name: Cache Chromium Playwrighta
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Chromium dla Lighthouse
+        run: npx playwright install --with-deps chromium
+
+      - name: Pomiar Lighthouse
+        run: |
+          set -eu
+          CHROME_PATH="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
+          if [ ! -x "$CHROME_PATH" ]; then
+            echo "Brak Chromium Playwrighta pod ścieżką: $CHROME_PATH" >&2
+            exit 2
+          fi
+          export CHROME_PATH
+          echo "Chromium: $CHROME_PATH"
+          npm run test:lighthouse -- --wyniki="$RUNNER_TEMP/lighthouse"
+
+      - name: Raporty Lighthouse
+        # Także po niespełnionym progu albo błędzie, ale nie po anulowaniu.
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lighthouse-${{ github.sha }}
+          path: ${{ runner.temp }}/lighthouse/
+          if-no-files-found: ignore
+          retention-days: 14
 
   # #95 pkt 1: atestacja pochodzenia paczki wydania (SLSA build provenance, Sigstore). Osobny job tylko po
   # push do main: uprawnienia id-token/attestations ma wyłącznie ten krótki job bez npm i bez kodu z repo,
