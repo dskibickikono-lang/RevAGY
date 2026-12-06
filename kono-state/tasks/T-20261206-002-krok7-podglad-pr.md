@@ -8,8 +8,8 @@ created: 2026-12-06
 updated: 2026-12-06
 branch: agent/krok7-podglad-pr
 base: main
-pr:
-sha:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/167
+sha: f03ffba
 ---
 
 # T-20261206-002 — Krok 7: podgląd PR pod podglad.revagy.pl (część w repo)
