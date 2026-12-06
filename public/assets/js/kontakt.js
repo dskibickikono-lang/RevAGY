@@ -18,7 +18,7 @@
       status.append(' ', link);
     }
   }
-  if (!window.fetch || !window.crypto || !window.AbortController || typeof Object.fromEntries !== 'function') {
+  if (!window.fetch || !window.crypto || !window.AbortController || typeof window.TextEncoder !== 'function' || typeof Object.fromEntries !== 'function') {
     say('Ta przeglądarka nie może wysłać formularza. Napisz:', true);
     return;
   }
@@ -29,7 +29,8 @@
   const hasField = (name) => Object.prototype.hasOwnProperty.call(fields, name);
   const genericError = 'Nie udało się wysłać. Spróbuj ponownie albo napisz:';
   const preloadError = 'Ochrona przed spamem nie załadowała się, więc formularz może nie zadziałać. Możesz też napisać:';
-  const challengeError = document.getElementById('kontakt-challenge-error');
+  // Brak miejsca na komunikat ochrony w HTML nie może przerwać wysyłki: wtedy komunikat trafia do elementu poza stroną (#115).
+  const challengeError = document.getElementById('kontakt-challenge-error') || document.createElement('p');
   const started = Date.now();
   let key = null;
   let previousContent = null;

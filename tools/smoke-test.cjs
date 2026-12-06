@@ -732,6 +732,30 @@ if (require.main === module) (async () => {
           clarityZgoda.wywolania.some((c) => c[0] === 'consentv2' && c[1] && c[1].analytics_Storage === 'granted' && c[1].ad_Storage === 'denied'),
           JSON.stringify(clarityZgoda.wywolania));
 
+        // #113: po powrocie na kartę sekcja, która cały czas jest w kadrze, znowu nalicza czas
+        // Sekcja kalkulatora wypełnia kadr (próg 0,3), więc jest „w kadrze” przez cały test i IntersectionObserver
+        // nie wysyła dla niej nowych zdarzeń. Kolejność: powrót (start pomiaru) → ukrycie (zamknięcie pomiaru)
+        // → powrót → 1,3 s → ukrycie. Bez poprawki drugi powrót nie startuje pomiaru i ostatnie ukrycie nic nie wysyła.
+        await scrollTo(page, '#kalkulator');
+        await page.waitForTimeout(600);
+        const czasyKalkulatora = async () => (await page.evaluate(() => (window.__wyslane || []).map((c) => c.slice(0, 4).join(' › '))))
+          .filter((c) => c.includes('Czas w kadrze') && c.includes('kalkulator')).length;
+        await page.evaluate(() => {
+          window.__ustawWidocznosc = (ukryta) => {
+            Object.defineProperty(document, 'hidden', { configurable: true, get: () => ukryta });
+            Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (ukryta ? 'hidden' : 'visible') });
+            document.dispatchEvent(new Event('visibilitychange'));
+          };
+          window.__ustawWidocznosc(false);
+        });
+        await page.waitForTimeout(300);
+        await page.evaluate(() => { window.__ustawWidocznosc(true); window.__ustawWidocznosc(false); });
+        const przedPowrotem = await czasyKalkulatora();
+        await page.waitForTimeout(1300);
+        await page.evaluate(() => { window.__ustawWidocznosc(true); window.__ustawWidocznosc(false); delete document.hidden; delete document.visibilityState; });
+        const poPowrocie = await czasyKalkulatora();
+        check('zgoda: po powrocie na kartę czas w kadrze liczy się dalej (#113)', poPowrocie > przedPowrotem, `kalkulator: przed=${przedPowrotem} po=${poPowrocie}`);
+
         // Zapamiętana zgoda po reloadzie
         log.stats.length = 0;
         log.clarity.length = 0;
@@ -754,6 +778,12 @@ if (require.main === module) (async () => {
         const cookiesBeforeWithdraw = (await context.cookies()).filter((c) => c.name.startsWith('_pk_'));
         check('zgoda: ciasteczka _pk_* obecne przed wycofaniem', cookiesBeforeWithdraw.length >= 2, cookiesBeforeWithdraw.map((c) => c.name).join(','));
 
+        // #112: ciasteczka Clarity (zapisane jak przez tag: domena nadrzędna i sam host) znikają po wycofaniu zgody
+        const hostCiastek = new URL(page.url()).hostname;
+        await context.addCookies([
+          { name: '_clck', value: 'test', domain: `.${hostCiastek}`, path: '/', expires: Math.floor(Date.now() / 1000) + 86400 },
+          { name: '_clsk', value: 'test', domain: hostCiastek, path: '/', expires: Math.floor(Date.now() / 1000) + 3600 },
+        ]);
         // Wycofanie zgody przez Ustawienia prywatności w stopce
         await page.click('footer [data-consent-open]');
         check('po decyzji można otworzyć Ustawienia prywatności ze stopki', await page.locator('.consent').isVisible());
@@ -780,6 +810,9 @@ if (require.main === module) (async () => {
           wywolania: JSON.parse(sessionStorage.getItem('__revagy_clarity_log') || '[]'),
           tagi: document.querySelectorAll('script[src*="clarity.ms"]').length,
         }));
+        const clarityCiastka = (await context.cookies()).filter((c) => c.name === '_clck' || c.name === '_clsk');
+        check('wycofanie zgody: ciasteczka Clarity _clck i _clsk usunięte (#112)', clarityCiastka.length === 0,
+          clarityCiastka.map((c) => `${c.name}@${c.domain}`).join(','));
         check('wycofanie zgody: wywołane clarity("consent", false), po przeładowaniu zero żądań do clarity.ms',
           clarityPoWycofaniu.wywolania.some((c) => c[0] === 'consent' && c[1] === false) && clarityPoWycofaniu.tagi === 0 && log.clarity.length === 0,
           JSON.stringify({ ...clarityPoWycofaniu, zadania: log.clarity }));
@@ -983,6 +1016,7 @@ if (require.main === module) (async () => {
         }
       }
 
+      let izolacjaAppJs = false; // #111: sprawdzane raz, na pierwszej podstronie z FAQ
       for (const strona of podstrony) {
         const adres = `/${strona.plik}`;
         const p = strona.plik;
@@ -1023,6 +1057,30 @@ if (require.main === module) (async () => {
                 JSON.stringify({ przed, po, znow }));
             } else {
               skip(`${p}: FAQ — rozwijanie`, `na stronie jest ${liczbaQa} pytań`);
+            }
+
+            // #111: sekcja strony bez kompletu elementów (karuzela bez przycisków, pusty kalkulator) nie wyłącza FAQ
+            if (liczbaQa >= 2 && !izolacjaAppJs) {
+              izolacjaAppJs = true;
+              const { context: ctxI, page: pi, log: logI } = await newPage(browser, viewport, extra, { enforceIsolation });
+              // Elementy wstawiane przed <main> w trakcie parsowania, zanim wykona się app.js (defer).
+              await pi.addInitScript(() => {
+                const mo = new MutationObserver(() => {
+                  const m = document.querySelector('main');
+                  if (!m) return;
+                  mo.disconnect();
+                  m.insertAdjacentHTML('beforebegin', '<div data-carousel><div></div></div><input id="calc-people" type="hidden">');
+                });
+                mo.observe(document, { childList: true, subtree: true });
+              });
+              await pi.goto(`${base}${adres}`, { waitUntil: 'load' });
+              await pi.waitForTimeout(300);
+              await pi.locator('[data-faq] .qa').nth(1).locator('button').click();
+              await pi.waitForTimeout(300);
+              const otwarte = await pi.evaluate(() => document.querySelectorAll('[data-faq] .qa')[1].classList.contains('is-open'));
+              check(`${p}: karuzela bez przycisków i niepełny kalkulator nie wyłączają FAQ ani nie dają błędów JS (#111)`,
+                otwarte && logI.errors.length === 0, JSON.stringify({ otwarte, bledy: logI.errors }));
+              await ctxI.close();
             }
 
             // Pierwsze wejście (wejscie.js): zapis fg_first_touch, bez nadpisania przy kolejnym wejściu w tej samej sesji
