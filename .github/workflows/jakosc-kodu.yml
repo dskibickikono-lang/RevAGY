@@ -1,0 +1,65 @@
+name: Jakość kodu (raport)
+
+# #102: kontrola typów (`astro check`, tsconfig.json) i ESLint (eslint.config.mjs). Na start TYLKO RAPORT:
+# kroki mają continue-on-error, więc status jest zielony także przy błędach, a liczby trafiają
+# do podsumowania joba. Przejście na blokadę = usunięcie continue-on-error po wyzerowaniu błędów.
+# Osobny workflow: nie wydłuża joba artefaktu wydania i daje się wyłączyć jednym revertem.
+on:
+  pull_request:
+    paths-ignore: ['kono-state/**', 'README.md']
+  workflow_dispatch:
+
+concurrency:
+  group: jakosc-kodu-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  raport:
+    name: Typy i lint (raport)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: astro check (raport)
+        id: typy
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npm run typecheck 2>&1 | tee "$RUNNER_TEMP/typy.txt"
+
+      - name: ESLint (raport)
+        id: lint
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npx eslint . 2>&1 | tee "$RUNNER_TEMP/lint.txt"
+
+      - name: Podsumowanie
+        if: always()
+        env:
+          TYPY: ${{ steps.typy.outcome }}
+          LINT: ${{ steps.lint.outcome }}
+        run: |
+          {
+            echo "### Jakość kodu (raport, nie blokuje)"
+            echo "| Kontrola | Wynik | Podsumowanie |"
+            echo "|---|---|---|"
+            echo "| astro check | $TYPY | $(grep -E '^- [0-9]+ (errors|warnings)' "$RUNNER_TEMP/typy.txt" | sed 's/\x1b\[[0-9;]*m//g' | tr '\n' ' ') |"
+            echo "| ESLint | $LINT | $(grep -E 'problems' "$RUNNER_TEMP/lint.txt" | sed 's/\x1b\[[0-9;]*m//g' | tr -d '✖' | tr '\n' ' ') |"
+          } >> "$GITHUB_STEP_SUMMARY"
