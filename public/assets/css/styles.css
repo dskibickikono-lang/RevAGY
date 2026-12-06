@@ -758,6 +758,8 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .site-footer nav { display: grid; gap: 10px; align-content: start; font-size: .9375rem; }
 .site-footer h4 { font-family: var(--font-display); font-weight: 680; font-size: 1rem; margin: 0 0 6px; }
 .site-footer nav a { color: var(--ink-2); transition: color .2s; justify-self: start; }
+/* #130: pole dotyku linków stopki i „Kopiuj adres” ≥ 31 px wysokości bez przesunięcia układu (padding zjada ujemny margines) */
+.site-footer nav a, .form-msg [data-copy] { padding-block: 4px; margin-block: -4px; }
 .site-footer nav a:hover { color: var(--ink); }
 .footer-legal { margin-top: clamp(36px, 5vw, 64px); padding-top: 24px; border-top: 1px solid var(--line); display: grid; gap: 10px; font-size: .8125rem; color: var(--ink-2); max-width: 92ch; }
 @media (max-width: 1100px) { .footer-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .footer-brand { grid-column: 1 / -1; } }

@@ -672,6 +672,11 @@ if (require.main === module) (async () => {
       await page.waitForTimeout(300);
       check('„Kopiuj adres” potwierdza skopiowanie lub pokazuje adres', /Skopiowano|kontakt@revagy\.pl/.test(await page.textContent('[data-copy-msg]')));
       check('stopka zawiera NIP 7441749535', (await page.textContent('.footer-legal')).includes('7441749535'));
+      // #130: pole dotyku linków stopki i „Kopiuj adres” co najmniej 24 px wysokości (WCAG 2.5.8; było 23 px).
+      const cele = await page.evaluate(() => [...document.querySelectorAll('.site-footer nav a'), document.querySelector('.form-msg [data-copy]')]
+        .filter(Boolean).map((el) => ({ t: el.textContent.trim(), h: Math.round(el.getBoundingClientRect().height * 10) / 10 })));
+      const niskie = cele.filter((c) => c.h < 24);
+      check(`cele dotykowe: ${cele.length} linków stopki i „Kopiuj adres” ≥ 24 px wysokości (#130)`, cele.length > 10 && niskie.length === 0, JSON.stringify(niskie.slice(0, 5)));
 
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       check('brak przewijania w poziomie (1440 px)', overflow === 0, String(overflow));
