@@ -1408,6 +1408,20 @@ if (require.main === module) (async () => {
         }
         const martwe = Object.entries(statusy).filter(([, st]) => st !== 200);
         check(`nawigacja SSR: wszystkie ${adresy.size} lokalne adresy nagłówków i stopek odpowiadają 200`, martwe.length === 0, JSON.stringify(martwe));
+        // #128: og:image wskazuje istniejący obraz o wymiarach z og:image:width/height; podstrony z filmem mają własny kadr.
+        const ogZle = [];
+        let ogWlasne = 0;
+        for (const plik of STRONY.filter((x) => x !== '404.html')) {
+          const { html } = surowe[plik];
+          const meta = (w) => { const m = new RegExp(`<meta property="${w}" content="([^"]+)"`).exec(html); return m ? m[1] : null; };
+          const obraz = meta('og:image');
+          if (!obraz || !obraz.startsWith('https://revagy.pl/')) { ogZle.push(`${plik}: ${obraz}`); continue; }
+          const sciezka = obraz.slice('https://revagy.pl'.length);
+          if (sciezka !== '/assets/img/og.jpg') ogWlasne += 1;
+          const wym = await page.evaluate((u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok(null); i.src = u; }), sciezka);
+          if (!wym || String(wym[0]) !== meta('og:image:width') || String(wym[1]) !== meta('og:image:height')) ogZle.push(`${plik}: ${sciezka} ${JSON.stringify(wym)} vs ${meta('og:image:width')}×${meta('og:image:height')}`);
+        }
+        check(`udostępnianie: og:image istnieje i ma podane wymiary, ${ogWlasne} podstron z własnym kadrem (#128)`, ogZle.length === 0 && ogWlasne >= 8, ogZle.join(' | '));
         await context.close();
       }
 
