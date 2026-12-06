@@ -181,7 +181,7 @@ try:
     p.rozpakuj(open(sys.argv[2], 'rb').read(), sys.argv[3]); print('OK')
 except p.Blad as e:
     print('BLAD', e)`;
-      return { wynik: execFileSync('python3', ['-I', '-c', kod, path.dirname(SKRYPT), zip, cel], { encoding: 'utf8' }).trim(), pliki: fs.readdirSync(cel) };
+      return { wynik: execFileSync('python3', ['-I', '-B', '-c', kod, path.dirname(SKRYPT), zip, cel], { encoding: 'utf8' }).trim(), pliki: fs.readdirSync(cel) };
     };
     assert.equal(sprawdz('').wynik, 'OK');
     let r = sprawdz('p.LIMIT_ROZPAKOWANIA = 4000');
