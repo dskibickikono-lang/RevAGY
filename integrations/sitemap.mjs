@@ -42,7 +42,8 @@ export function wpisStrony(plik, html, m = MARKA) {
   if (!adres) throw new Error(`sitemap: ${plik} nie ma noindex ani adresu kanonicznego`);
   if (new URL(adres).origin !== new URL(m.url).origin) throw new Error(`sitemap: adres kanoniczny ${adres} strony ${plik} spoza ${m.url}`);
   const daty = new Set();
-  for (const blok of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+  // Blok JSON-LD rozpoznawany po atrybucie type, także z innymi atrybutami (id, nonce) w dowolnej kolejności (#114).
+  for (const blok of html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     let dane;
     try { dane = JSON.parse(blok[1]); } catch (e) { throw new Error(`sitemap: ${plik}: niepoprawny JSON-LD (${e.message})`); }
     const graf = Array.isArray(dane['@graph']) ? dane['@graph'] : [dane];

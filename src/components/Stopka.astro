@@ -2,7 +2,9 @@
 // Wspólna stopka 17 stron (T-053, D-064): 5 kolumn z src/config/nawigacja.mjs (te same etykiety i adresy co w menu).
 // aria-level="2": nagłówki kolumn są dla czytników ekranu na poziomie 2, więc po ostatnim h2 w <main> nie ma przeskoku
 // poziomu (T-021). Znacznik h4 zostaje dla stylu .site-footer h4 ze styles.css. Profil LinkedIn z rel="me" (D-011).
+// Dane rejestrowe i adres e-mail z MARKA (src/config/marka.mjs), jedno źródło z JSON-LD i llms.txt (#107, D-007).
 import { STOPKA, KANAL_RSS } from '../config/nawigacja.mjs';
+import { MARKA } from '../config/marka.mjs';
 
 interface Props {
   biezaca?: string | null;
@@ -28,8 +30,8 @@ const { biezaca = null } = Astro.props;
       ))}
     </div>
     <div class="footer-legal">
-      <p>© 2026 REVAGY · Dawid Skibicki · ul. Gabriela Narutowicza 7/7, 14-200 Iława · NIP 7441749535 · REGON 389229155</p>
-      <p><a href="/polityka-prywatnosci.html">Polityka prywatności</a> · <a href={KANAL_RSS.href}>{KANAL_RSS.etykieta}</a> · <button type="button" class="link-btn" data-consent-open>Ustawienia prywatności</button> · <a href="mailto:kontakt@revagy.pl">kontakt@revagy.pl</a></p>
+      <p>© 2026 {MARKA.nazwa} · {MARKA.wlasciciel} · {MARKA.adres.ulica}, {MARKA.adres.kod} {MARKA.adres.miasto} · NIP {MARKA.nip} · REGON {MARKA.regon}</p>
+      <p><a href="/polityka-prywatnosci.html">Polityka prywatności</a> · <a href={KANAL_RSS.href}>{KANAL_RSS.etykieta}</a> · <button type="button" class="link-btn" data-consent-open>Ustawienia prywatności</button> · <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a></p>
       <p>Widoki ekranów i nazwy firm w przykładach są poglądowe. Nazwy systemów należą do ich właścicieli i wskazują przykładowe kierunki integracji.</p>
     </div>
   </div>

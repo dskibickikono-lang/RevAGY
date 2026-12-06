@@ -12,7 +12,7 @@
 // Obraz wpisu: na razie wspólny og.jpg (MARKA.obraz); własny obraz 1200×630 dokłada karta 008.
 
 import { MARKA } from '../../config/marka.mjs';
-import { okruszkiStrony } from '../../config/nawigacja.mjs';
+import { wezlyStrony } from '../../config/graf-strony.mjs';
 
 const TYPY = new Set(['WebPage', 'CollectionPage', 'AboutPage']);
 const SCIEZKA = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*[a-z0-9]+(?:-[a-z0-9]+)*\.html$/;
@@ -43,31 +43,15 @@ export function grafStronyWiedzy({ adres, typ, okruszek, posrednie = [], tytul, 
   if (artykul && !DATA.test(opublikowano || '')) throw new Error('wiedza/schema: wpis wymaga daty publikacji RRRR-MM-DD.');
   const organizacja = { '@id': `${MARKA.url}#organizacja` };
 
-  const strona = {
-    '@type': typ,
-    '@id': `${adres}#strona`,
-    url: adres,
-    name: okruszek,
-    headline: tytul,
-    description: opis,
-    inLanguage: 'pl-PL',
-    isPartOf: { '@id': `${MARKA.url}#strona` },
-    publisher: organizacja,
-    ...(opublikowano ? { datePublished: opublikowano } : {}),
-    dateModified: aktualizacja,
-    breadcrumb: { '@id': `${adres}#okruszki` },
-    ...(typ === 'AboutPage' ? { about: organizacja } : {}),
-    ...(artykul ? { mainEntity: { '@id': `${adres}#artykul` } } : {}),
-    ...(lista ? { mainEntity: { '@id': `${adres}#lista` } } : {}),
-  };
-  const graf = [
-    strona,
-    {
-      '@type': 'BreadcrumbList',
-      '@id': `${adres}#okruszki`,
-      itemListElement: okruszkiStrony(okruszek, adres, posrednie).map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: o.nazwa, item: o.adres })),
+  const graf = wezlyStrony({
+    typ, adres, okruszek, tytul, opis, aktualizacja, posrednie,
+    przedData: opublikowano ? { datePublished: opublikowano } : {},
+    poOkruszkach: {
+      ...(typ === 'AboutPage' ? { about: organizacja } : {}),
+      ...(artykul ? { mainEntity: { '@id': `${adres}#artykul` } } : {}),
+      ...(lista ? { mainEntity: { '@id': `${adres}#lista` } } : {}),
     },
-  ];
+  });
 
   if (artykul) {
     for (const pole of ['naglowek', 'sekcja']) {
