@@ -228,15 +228,17 @@
     return loading;
   }
   // Turnstile (~1,7 MB z challenges.cloudflare.com) ładuje się przy pierwszej interakcji z formularzem.
-  // Wejście formularza w widok też je uruchamia, ale tylko po przewinięciu: formularz widoczny od wejścia
-  // na stronę (/kontakt.html) czeka na interakcję (#120). Szybkie wysłanie pokrywa waitForToken przy submit.
+  // Wejście formularza w widok też je uruchamia (także przez kotwicę /#kontakt); tylko formularz w pierwszym ekranie
+  // dokumentu (/kontakt.html) czeka na interakcję (#120). Szybkie wysłanie pokrywa waitForToken przy submit.
   form.addEventListener('focusin', loadChallenge);
   form.addEventListener('pointerdown', loadChallenge);
   if ('IntersectionObserver' in window) {
     let pierwszyOdczyt = true;
     const observer = new IntersectionObserver((entries) => {
       const widac = entries.some((entry) => entry.isIntersecting);
-      const odWejscia = pierwszyOdczyt;
+      // „Od wejścia” tylko wtedy, gdy formularz leży w pierwszym ekranie dokumentu (/kontakt.html). Wejście przez kotwicę
+      // (/#kontakt) przewija do formularza głęboko na stronie, więc Turnstile ładuje się od razu jak dotąd.
+      const odWejscia = pierwszyOdczyt && form.getBoundingClientRect().top + window.scrollY < window.innerHeight;
       pierwszyOdczyt = false;
       if (!widac || odWejscia) return;
       observer.disconnect();
