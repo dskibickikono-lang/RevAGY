@@ -7,6 +7,7 @@
    3. resources/list i resources/read.
    4. Błędy JSON-RPC: -32700, -32600, -32601, -32602; powiadomienia bez odpowiedzi.
    5. Brak katalogu dist: błąd narzędzia z instrukcją, bez awarii procesu. */
+const { pominBezBuildu } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -363,7 +364,7 @@ test('mcp: serwer nie korzysta z sieci ani procesów potomnych', () => {
 });
 
 // ——— T-048: serwer na prawdziwym katalogu wynikowym (po buildzie), ta sama treść co strona ———
-test('mcp-revagy: na zbudowanym dist/ czyta lustro strony głównej i liczy jak kalkulator strony (97 000 zł)', { skip: !fs.existsSync(path.join(__dirname, '../../dist/index.html.md')) && 'brak dist/ (uruchom build)' }, async () => {
+test('mcp-revagy: na zbudowanym dist/ czyta lustro strony głównej i liczy jak kalkulator strony (97 000 zł)', { skip: pominBezBuildu(!fs.existsSync(path.join(__dirname, '../../dist/index.html.md')), 'brak dist/ (uruchom build)') }, async () => {
   const { spawn } = require('node:child_process');
   const root = path.join(__dirname, '../..');
   const p = spawn(process.execPath, [path.join(root, 'tools/mcp-revagy/server.mjs'), `--dist=${path.join(root, 'dist')}`]);

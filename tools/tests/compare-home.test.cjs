@@ -1,4 +1,5 @@
 'use strict';
+const { pominBezBuildu } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -53,7 +54,7 @@ test('compare-home: zmiana tekstu względem bazy — w raporcie, kod 0 (D-068)',
 
 const prawdziwy = indexBazowy();
 
-test('compare-home: prawdziwa strona główna z jedną zmienioną frazą — raport w tabeli, kod 0 (D-068)', { skip: !prawdziwy && 'brak zbudowanego index.html' }, () => {
+test('compare-home: prawdziwa strona główna z jedną zmienioną frazą — raport w tabeli, kod 0 (D-068)', { skip: pominBezBuildu(!prawdziwy, 'brak zbudowanego index.html') }, () => {
   const m = /<h2 class="h2">([^<]+)<\/h2>/.exec(prawdziwy.html);
   assert.ok(m, 'w index.html jest nagłówek h2');
   const nowa = prawdziwy.html.replace(m[0], `<h2 class="h2">${m[1]} i więcej</h2>`);

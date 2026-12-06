@@ -6,6 +6,7 @@
       progu), okruszki 2–4-poziomowe 1:1 z BreadcrumbList, adresy od /, jeden blok JSON-LD.
    3. Produkcyjny dist/ (jeśli zbudowany): żadnej strony /wiedza* i żadnego szkicu, dopóki wszystkie wpisy są szkicami.
    Kontrole szczegółowe treści i wyglądu (strażnicy) dokłada karta 009. */
+const { pominBezBuildu } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -153,7 +154,7 @@ function stanTresci() {
   });
 }
 
-test('build ze szkicami: strony bloga z noindex wg stanu kolekcji, okruszki 1:1 z BreadcrumbList, adresy od /', { skip: !maAstro && 'brak node_modules/astro', timeout: 300000 }, async () => {
+test('build ze szkicami: strony bloga z noindex wg stanu kolekcji, okruszki 1:1 z BreadcrumbList, adresy od /', { skip: pominBezBuildu(!maAstro, 'brak node_modules/astro'), timeout: 300000 }, async () => {
   const { out, status, log } = zbudujPodglad();
   try {
     assert.equal(status, 0, log.slice(-3000));
@@ -205,7 +206,7 @@ test('build ze szkicami: strony bloga z noindex wg stanu kolekcji, okruszki 1:1 
   }
 });
 
-test('produkcyjny dist/: bez stron bloga, dopóki wszystkie wpisy są szkicami', { skip: !fs.existsSync(path.join(DIST, 'index.html')) && 'brak builda' }, async () => {
+test('produkcyjny dist/: bez stron bloga, dopóki wszystkie wpisy są szkicami', { skip: pominBezBuildu(!fs.existsSync(path.join(DIST, 'index.html')), 'brak builda') }, async () => {
   const { stanBloga } = await imp('src/lib/wiedza/kolekcja.mjs');
   const matter = (txt) => /\nszkic:\s*true\s*\n/.test(txt.slice(0, txt.indexOf('\n---', 4) + 1));
   const katalog = path.join(ROOT, 'src', 'content', 'wiedza');
