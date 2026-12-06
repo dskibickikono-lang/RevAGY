@@ -3,7 +3,7 @@ id: T-20261205-015
 title: Zrzuty strony głównej bez fałszywych alarmów (poprawka kroku 4)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (91c4f98)
 created: 2026-12-05
 updated: 2026-12-05
 branch: agent/normalna-4b-zrzuty-stabilne
