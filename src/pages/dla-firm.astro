@@ -1,5 +1,5 @@
 ---
-// Etap 3 (T-011): „Dla firm 5–250 osób”, pakiety Start i Scale z ceną „od” (D-016, D-029).
+// Etap 3 (T-011): „Dla firm 50–250 osób” (segment od D-071), pakiety Start i Scale z ceną „od” (D-016, D-029).
 // Ceny i warunki, które poda właściciel, są w src/data/oferta.mjs (null: kafel pokazuje „Wycena po audycie”, a zdanie z warunkiem znika).
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
@@ -66,7 +66,7 @@ const pytania = [
 ---
 <PodstronaLayout
   plik="dla-firm.html"
-  tytul="Automatyzacja dla firm 5–250 osób: pakiety | REVAGY"
+  tytul="Automatyzacja dla firm 50–250 osób: pakiety | REVAGY"
   opis={opis}
   okruszek="Dla firm"
   aktualizacja={aktualizacja}
@@ -81,7 +81,7 @@ const pytania = [
       Przyciski jak w hero strony głównej: jasny i szklany. */}
   <section class="hero-outer" id="wstep">
     <ScenaPodstrony film="dla-firm">
-      <h1 class="display-2 load-in">Automatyzacja dla firmy od 5 do 250 osób. Zaczynasz od jednego procesu.</h1>
+      <h1 class="display-2 load-in">Automatyzacja dla firmy od 50 do 250 osób. Zaczynasz od jednego procesu.</h1>
       <p class="lead load-in" style="--d:80ms">Łączymy systemy, na których już pracujesz, i oddajemy automatom powtarzalną pracę w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pierwszy krok to bezpłatna, 25-minutowa konsultacja jednego procesu.</p>
       <p class="load-in" style="--d:160ms">REVAGY to firma, która automatyzuje procesy i wdraża AI w firmach B2B, łącząc systemy, na których te firmy już pracują.</p>
       <div class="hero-cta load-in" style="--d:240ms">
