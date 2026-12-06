@@ -13,6 +13,7 @@ import OpisWdrozenia from '../components/OpisWdrozenia.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
 import { DOWODY, wdrozenie, maWartosc } from '../data/dowody.mjs';
+import { OFERTA } from '../data/oferta.mjs';
 
 const aktualizacja = '2026-11-21';
 
@@ -198,8 +199,8 @@ const pytania = [
     </header>
     <ol class="ticks kroki reveal">
       <li>Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajesz jednostronicową kartę procesu, która zostaje u Ciebie.</li>
-      <li>Audyt procesu: 3–5 dni roboczych, 1 990 zł, w całości wliczone we wdrożenie, 14 dni na rezygnację z pełnym zwrotem.</li>
-      <li>Wdrożenie: pierwsza integracja albo automatyzacja w 14 dni roboczych od dnia, w którym mamy dostęp do Twoich systemów.</li>
+      <li>Audyt procesu: 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczone we wdrożenie, 14 dni na rezygnację z pełnym zwrotem.</li>
+      <li>Wdrożenie: pierwsza integracja albo automatyzacja w {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do Twoich systemów.</li>
       <li>Opieka: monitoring i czas reakcji zapisane w umowie.</li>
     </ol>
     <p class="lead uwaga reveal">Pakiety dla firm od 5 do 250 osób znajdziesz na stronie <a class="link-btn" href="/dla-firm.html">dla firm</a>.</p>

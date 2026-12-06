@@ -21,6 +21,7 @@ import Ujawnienie from '../components/Ujawnienie.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import { BEZPIECZENSTWO } from '../data/bezpieczenstwo.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
+import { OFERTA } from '../data/oferta.mjs';
 
 const aktualizacja = '2026-12-01';
 
@@ -48,7 +49,7 @@ const pytania = [
   },
   {
     pytanie: 'Ile kosztuje wdrożenie agenta AI?',
-    odpowiedz: 'Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Audyt trwa 3–5 dni roboczych i kosztuje 1 990 zł netto: w cenie jest wizyta robocza w Waszej siedzibie, opis procesu i estymacja oszczędności. Audyt jest w całości wliczany we wdrożenie, a cena wdrożenia podana po audycie jest stała. Macie 14 dni na rezygnację z pełnym zwrotem.',
+    odpowiedz: `Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Audyt trwa 3–5 dni roboczych i kosztuje ${OFERTA.kwotaAudytu} netto: w cenie jest wizyta robocza w Waszej siedzibie, opis procesu i estymacja oszczędności. Audyt jest w całości wliczany we wdrożenie, a cena wdrożenia podana po audycie jest stała. Macie 14 dni na rezygnację z pełnym zwrotem.`,
     odnosnik: { href: '/wiedza/ile-kosztuje-audyt-automatyzacji.html', tekst: 'Ile kosztuje audyt automatyzacji' },
   },
   {
@@ -57,7 +58,7 @@ const pytania = [
   },
   {
     pytanie: 'Od czego zacząć wdrożenie agenta AI?',
-    odpowiedz: 'Od jednego procesu, który jest częsty, powtarzalny i dobrze opisany, na przykład zakładania wpisów w CRM na podstawie wiadomości handlowców. Na bezpłatnej konsultacji sprawdzamy, czy wystarczy integracja oparta na regułach, czy potrzebny jest agent. Pierwsza automatyzacja: 14 dni roboczych od dnia, w którym mamy dostęp do systemów.',
+    odpowiedz: `Od jednego procesu, który jest częsty, powtarzalny i dobrze opisany, na przykład zakładania wpisów w CRM na podstawie wiadomości handlowców. Na bezpłatnej konsultacji sprawdzamy, czy wystarczy integracja oparta na regułach, czy potrzebny jest agent. Pierwsza automatyzacja: ${OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do systemów.`,
     odnosnik: { href: '/wiedza/jak-wybrac-pierwszy-proces.html', tekst: 'Jak wybrać pierwszy proces do automatyzacji' },
   },
 ];
@@ -242,8 +243,8 @@ const pytania = [
     </header>
     <ol class="ticks kroki reveal">
       <li>Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajecie jednostronicową kartę procesu, która zostaje u Was.</li>
-      <li>Audyt procesu, 3–5 dni roboczych, 1 990 zł netto, z wizytą roboczą w Waszej siedzibie, opisem procesu i estymacją oszczędności. W całości wliczany we wdrożenie, 14 dni na rezygnację z pełnym zwrotem.</li>
-      <li>Wdrożenie. Pierwsza automatyzacja: 14 dni roboczych od dnia, w którym mamy dostęp do systemów.</li>
+      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu} netto, z wizytą roboczą w Waszej siedzibie, opisem procesu i estymacją oszczędności. W całości wliczany we wdrożenie, 14 dni na rezygnację z pełnym zwrotem.</li>
+      <li>Wdrożenie. Pierwsza automatyzacja: {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do systemów.</li>
       <li>Opieka: monitoring i czas reakcji zapisane w umowie.</li>
     </ol>
     <p class="lead uwaga reveal">Co dokładnie powstaje w audycie: <a class="link-btn" href="/wiedza/ile-kosztuje-audyt-automatyzacji.html">Ile kosztuje audyt automatyzacji</a>. Pakiety, w tym Scale z agentem AI: <a class="link-btn" href="/dla-firm.html">Dla firm</a>.</p>

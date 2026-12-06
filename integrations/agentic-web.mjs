@@ -53,6 +53,8 @@ export const ZASOBY_AGENTOW = [
 
 
 // ——— Zdania ze stron (dosłownie; strona i kotwica wskazują miejsce) ———
+// Kwota audytu i liczba dni z src/data/oferta.mjs (#107): po zmianie wartości kontrola cytatów przy buildzie
+// wskaże każdą stronę, na której zdanie nadal ma starą wartość.
 
 // Warunki oferty. „rejestr”: wiersze tools/rejestr-twierdzen.json, które pokrywają liczby w zdaniu.
 export const WARUNKI_OFERTY = [
@@ -66,14 +68,14 @@ export const WARUNKI_OFERTY = [
   {
     id: 'audyt',
     nazwa: 'Płatny audyt procesu',
-    tekst: 'Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł, jest w całości wliczany we wdrożenie i daje 14 dni na rezygnację z pełnym zwrotem.',
+    tekst: `Audyt procesu trwa 3–5 dni roboczych, kosztuje ${OFERTA.kwotaAudytu}, jest w całości wliczany we wdrożenie i daje 14 dni na rezygnację z pełnym zwrotem.`,
     strona: 'wiedza/jak-wybrac-pierwszy-proces.html', kotwica: 'co-dzieje-się-po-karcie',
     rejestr: ['audyt-czas', 'audyt-cena', 'audyt-zwrot'], decyzje: ['D-019', 'D-028'],
   },
   {
     id: 'pierwsza-automatyzacja',
     nazwa: 'Pierwsza automatyzacja',
-    tekst: 'Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do systemów.',
+    tekst: `Pierwsza integracja albo automatyzacja działa w ${OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do systemów.`,
     strona: 'wiedza/jak-wybrac-pierwszy-proces.html', kotwica: 'co-dzieje-się-po-karcie',
     rejestr: ['wdrozenie-czas'], decyzje: ['D-025'],
   },
@@ -198,8 +200,8 @@ export const SCIEZKA_WSPOLPRACY = {
   naglowek: 'Cztery kroki od rozmowy do działającej automatyzacji',
   kroki: [
     { nazwa: 'Konsultacja', tekst: 'Bezpłatna konsultacja jednego procesu trwa 25 minut, a po niej dostajesz jednostronicową kartę procesu, która zostaje u Ciebie.' },
-    { nazwa: 'Audyt', tekst: 'Audyt procesu: 3–5 dni roboczych, 1 990 zł w całości wliczone w cenę wdrożenia i 14 dni na rezygnację z pełnym zwrotem.' },
-    { nazwa: 'Wdrożenie', tekst: 'Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do Twoich systemów.' },
+    { nazwa: 'Audyt', tekst: `Audyt procesu: 3–5 dni roboczych, ${OFERTA.kwotaAudytu} w całości wliczone w cenę wdrożenia i 14 dni na rezygnację z pełnym zwrotem.` },
+    { nazwa: 'Wdrożenie', tekst: `Pierwsza integracja albo automatyzacja działa w ${OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do Twoich systemów.` },
     { nazwa: 'Opieka', tekst: 'Monitorujemy przepływy po wdrożeniu, a zakres monitoringu i czas reakcji zapisujemy w umowie.' },
   ],
 };
