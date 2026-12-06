@@ -40,6 +40,7 @@ const BEZ_PROFILU = ['404.html', 'wiedza.html'];
 const { wczytajPodstrony } = require('./lib/dane.cjs');
 const { sprawdzWiedze } = require('./lib/wiedza-kontrole.cjs');
 const { bezPoradnikow } = require('./validate-dist.cjs');
+const { opcja } = require('./lib/argv.cjs');
 
 // Wartości oferty (src/data/oferta.mjs, ESM bez zależności) do kontroli ramki „W skrócie” (#107).
 function wczytajOferte(root) {
@@ -55,7 +56,7 @@ function czytajJson(p, opis) {
 
 function main(argv = process.argv.slice(2)) {
   const tools = __dirname;
-  const opt = (name, def) => { const a = argv.find((x) => x.startsWith(`--${name}=`)); return a ? path.resolve(a.slice(name.length + 3)) : def; };
+  const opt = (name, def) => { const a = opcja(argv, name); return a !== null ? path.resolve(a) : def; };
   const dist = opt('dist', null);
   if (!dist) {
     console.error('Użycie: node tools/check-tresc.cjs --dist=<katalog>');
