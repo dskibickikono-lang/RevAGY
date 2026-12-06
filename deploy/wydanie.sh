@@ -8,6 +8,11 @@
 #      sh deploy/wydanie.sh --init-manifest <sha-istniejacego-release> <manifest-referencyjny> <sha256-manifestu>
 #   3. Atomowy rollback do zweryfikowanego wydania:
 #      sh deploy/wydanie.sh --rollback <sha-docelowy> <oczekiwany-biezacy-sha> [<manifest-referencyjny> <sha256-manifestu>]
+#   4. Usuwanie starych wydań (#90, D-07); bez --wykonaj tylko lista, co zostałoby usunięte:
+#      sh deploy/wydanie.sh --prune <ile-poprzednich-zostawic> <oczekiwany-biezacy-sha> [--wykonaj]
+#      Nigdy nie usuwa wydania wskazywanego przez current ani N najnowszych poprzednich (N >= 1).
+#
+# Blokada: flock z limitem REVAGY_LOCK_TIMEOUT sekund (domyślnie 60), potem błąd zamiast czekania bez końca.
 set -eu
 umask 022
 
@@ -36,7 +41,9 @@ cleanup() {
         rm -rf -- "$CLEANUP_STAGE" 2>/dev/null || true
     fi
 }
-trap cleanup EXIT INT TERM HUP
+# Sprzątanie przy każdym wyjściu; sygnał kończy skrypt kodem 130, a sprzątanie robi pułapka EXIT (#90, D-09).
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
 
 die() {
     printf 'BŁĄD: %s\n' "$1" >&2
@@ -109,9 +116,11 @@ verify_manifest_file() {
     # Walidacja składni każdego wiersza i deterministycznej kolejności LC_ALL=C
     _tmp_check="$(mktemp "${TMPDIR:-/tmp}/revagy-mancheck.XXXXXX")"
     CLEANUP_TMP_FILE1="$_tmp_check"
+    # Bez interwałów {64} w wyrażeniu regularnym: starszy mawk ich nie obsługuje (#90, D-11).
     awk '
         BEGIN { ok = 1 }
-        !/^[0-9a-f]{64}  [^\/].*$/ { ok = 0; exit 1 }
+        substr($0, 1, 64) !~ /^[0-9a-f]+$/ || length(substr($0, 1, 64)) != 64 { ok = 0; exit 1 }
+        substr($0, 65, 2) != "  " || length($0) < 67 || substr($0, 67, 1) == "/" { ok = 0; exit 1 }
         /(^|\/)\.\.(\/|$)/ { ok = 0; exit 1 }
         { print substr($0, 67) }
         END { if (!ok || NR == 0) exit 1 }
@@ -148,8 +157,22 @@ resolve_base() {
 }
 
 acquire_lock() {
-    exec 9>"$BASE/.deploy.lock"
-    flock -x 9
+    _lock="$BASE/.deploy.lock"
+    _timeout="${REVAGY_LOCK_TIMEOUT:-60}"
+    case "$_timeout" in
+        ""|*[!0-9]*) die "REVAGY_LOCK_TIMEOUT musi być liczbą sekund: $_timeout" ;;
+    esac
+    # Plik blokady nie może być symlinkiem ani plikiem specjalnym (#90, D-08)
+    [ ! -L "$_lock" ] || die "Plik blokady nie może być symlinkiem: $_lock"
+    if [ -e "$_lock" ] && [ ! -f "$_lock" ]; then
+        die "Plik blokady nie jest zwykłym plikiem: $_lock"
+    fi
+    # Jako root katalog bazowy musi należeć do roota, żeby nikt inny nie podmienił blokady ani wydań (#90, D-08)
+    if [ "$(id -u)" -eq 0 ] && [ "$(stat -c %u -- "$BASE")" != "0" ]; then
+        die "Katalog bazowy musi należeć do root: $BASE"
+    fi
+    exec 9>"$_lock"
+    flock -x -w "$_timeout" 9 || die "Blokada $_lock zajęta dłużej niż $_timeout s (trwa inne wydanie lub rollback?)"
 }
 
 verify_expected_current() {
@@ -264,6 +287,59 @@ do_rollback() {
 
     atomic_switch_current "$_target_dir"
     printf 'Rollback zakończony. Aktualne wydanie: %s\n' "$(readlink "$BASE/current")"
+}
+
+do_prune() {
+    if [ "$#" -ne 2 ] && [ "$#" -ne 3 ]; then
+        die "Użycie: $0 --prune <ile-poprzednich-zostawic> <oczekiwany-biezacy-sha> [--wykonaj]"
+    fi
+    _keep="$1"
+    _expected_curr="$2"
+    _apply=0
+    if [ "$#" -eq 3 ]; then
+        [ "$3" = "--wykonaj" ] || die "Nieznana opcja: $3"
+        _apply=1
+    fi
+    case "$_keep" in
+        ""|*[!0-9]*) die "Liczba wydań do zostawienia musi być liczbą: $_keep" ;;
+    esac
+    [ "$_keep" -ge 1 ] || die "Trzeba zostawić co najmniej 1 poprzednie wydanie (rollback)"
+    validate_sha40 "$_expected_curr"
+    resolve_base
+    acquire_lock
+
+    verify_expected_current "$_expected_curr"
+    _curr_dir="$BASE/releases/$_expected_curr"
+
+    # Kandydaci: katalogi o nazwie SHA-1 w releases/ (bez symlinków), od najnowszego, z pominięciem current
+    _list="$(mktemp "${TMPDIR:-/tmp}/revagy-prune.XXXXXX")"
+    CLEANUP_TMP_FILE1="$_list"
+    find "$BASE/releases" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %f\n' | LC_ALL=C sort -rn > "$_list"
+    _n=0
+    _removed=0
+    while read -r _mtime _name; do
+        case "$_name" in
+            *[!0-9a-f]*|"") continue ;;
+        esac
+        [ "${#_name}" -eq 40 ] || continue
+        [ "$_name" != "$_expected_curr" ] || continue
+        _n=$((_n + 1))
+        [ "$_n" -gt "$_keep" ] || continue
+        _dir="$BASE/releases/$_name"
+        [ "$(readlink -f -- "$_dir")" != "$_curr_dir" ] || continue
+        if [ "$_apply" -eq 1 ]; then
+            rm -rf -- "$_dir"
+            rm -f -- "$BASE/manifests/$_name.sha256"
+            printf 'Usunięto wydanie: %s\n' "$_name"
+        else
+            printf 'Do usunięcia (próba, dodaj --wykonaj): %s\n' "$_name"
+        fi
+        _removed=$((_removed + 1))
+    done < "$_list"
+    rm -f -- "$_list"
+    CLEANUP_TMP_FILE1=""
+    printf 'Zostaje: current (%s) i %s poprzednich; %s: %s\n' "$_expected_curr" "$_keep" \
+        "$([ "$_apply" -eq 1 ] && echo usunięto || echo 'do usunięcia')" "$_removed"
 }
 
 do_publish() {
@@ -394,6 +470,9 @@ do_publish() {
     printf 'Aktualne wydanie: %s\n' "$(readlink "$BASE/current")"
 }
 
+# Pochodzenie skryptu (#95): suma w logu pozwala porównać uruchomioną kopię z zatwierdzonym commitem.
+printf 'Skrypt wydania: SHA-256 %s\n' "$(sha256sum -- "$0" | awk '{print $1}')"
+
 [ "$#" -ge 1 ] || die "Brak argumentów. Użycie: $0 <dist> <sha> <expected_curr_sha> <manifest> <manifest_sha256> | --init-manifest ... | --rollback ..."
 
 case "$1" in
@@ -404,6 +483,10 @@ case "$1" in
     --rollback)
         shift
         do_rollback "$@"
+        ;;
+    --prune)
+        shift
+        do_prune "$@"
         ;;
     --*)
         die "Nieznana opcja: $1"
