@@ -3,10 +3,10 @@ id: T-056
 title: Pełny przegląd repozytorium (3 tory) i backlog w GitHub Issues
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: zmergowane (6754a13)
 pr: 80
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-06
 branch: agent/review-backlog-card
 base: main (e7000f1)
 depends_on: T-055

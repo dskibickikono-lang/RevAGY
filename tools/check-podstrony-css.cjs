@@ -10,6 +10,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { sprawdzPodstronyCss } = require('./lib/css.cjs');
+const { opcja } = require('./lib/argv.cjs');
 
 function sprawdzPlik(cssPath, stylesPath, rel) {
   if (!fs.existsSync(cssPath)) {
@@ -28,7 +29,7 @@ function sprawdzPlik(cssPath, stylesPath, rel) {
 
 function main(argv = process.argv.slice(2)) {
   const root = path.join(__dirname, '..');
-  const opt = (name, def) => { const a = argv.find((x) => x.startsWith(`--${name}=`)); return a ? path.resolve(a.slice(name.length + 3)) : def; };
+  const opt = (name, def) => { const a = opcja(argv, name); return a !== null ? path.resolve(a) : def; };
   const cssPaths = opt('css', null) ? [opt('css', null)]
     : [path.join(root, 'public/assets/css/podstrony.css'), path.join(root, 'public/assets/css/wiedza.css')];
   const stylesPath = opt('tokeny', path.join(root, 'public/assets/css/styles.css'));

@@ -3,6 +3,7 @@
 # na lokalnym nginx bez uprawnień roota. Ścieżki /var/log, /var/www i /etc/nginx z wzorca są na czas testu
 # podmienione na katalog tymczasowy; reszta pliku jest testowana bez zmian. Bramki formularza i Matomo nie ma,
 # więc trasy proxy odpowiadają 502: test sprawdza, że żądanie do nich dochodzi albo jest zatrzymane wcześniej.
+# Gdy w PATH jest caddy (opcjonalnie): caddy validate wzorca deploy/caddy/revagy.caddy i kilka żądań przez Caddy do nginx.
 # Użycie: sh tools/test-nginx.sh      Wymaga: nginx, curl. Brak nginx = kod 2.
 set -eu
 
@@ -14,12 +15,13 @@ T="$(mktemp -d "${TMPDIR:-/tmp}/revagy-nginx.XXXXXX")"
 PORT=18092
 cleanup() {
     if [ -s "$T/nginx.pid" ]; then kill "$(cat "$T/nginx.pid")" 2>/dev/null || true; fi
+    if [ -s "$T/caddy.pid" ]; then kill "$(cat "$T/caddy.pid")" 2>/dev/null || true; fi
     rm -rf "$T"
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
-mkdir -p "$T/conf/snippets" "$T/log" "$T/www/assets/css" "$T/www/.git" "$T/www/api-static" "$T/www/.well-known" "$T/logi" "$T/tmp"
+mkdir -p "$T/conf/snippets" "$T/log" "$T/www/assets/css" "$T/www/assets/js" "$T/www/wiedza" "$T/www/.git" "$T/www/api-static" "$T/www/.well-known" "$T/logi" "$T/tmp"
 cp "$ROOT/deploy/nginx/revagy-naglowki.conf" "$T/conf/snippets/revagy-naglowki.conf"
 sed -e "s|/var/log/nginx/revagy|$T/log|g" \
     -e "s|/var/www/revagy.pl/current|$T/www|g" \
@@ -45,11 +47,15 @@ printf 'window.prawdziwa_analityka=1;\n' > "$T/podglad/assets/js/clarity.js"
 printf '<!doctype html><title>t</title>ok\n' > "$T/www/index.html"
 printf '<!doctype html><title>404</title>nie ma\n' > "$T/www/404.html"
 printf 'body{}\n' > "$T/www/assets/css/styles.css"
+printf 'void 0;\n' > "$T/www/assets/js/nav.js"
+printf '<!doctype html><title>p</title>podstrona\n' > "$T/www/agenci-ai.html"
+printf '<!doctype html><title>w</title>wpis\n' > "$T/www/wiedza/ai-a-rodo.html"
 printf '[core]\n' > "$T/www/.git/config"
 printf '# ukryty\n' > "$T/www/.git/README.md"
 # Pliki dla agentów AI i narzędzi (T-048)
 for f in api-static/facts.json .well-known/agent.json .well-known/mcp.json openapi.json; do printf '{}\n' > "$T/www/$f"; done
 printf '# REVAGY\n' > "$T/www/index.html.md"
+printf 'Contact: mailto:kontakt@revagy.pl\n' > "$T/www/.well-known/security.txt"
 printf 'raport\n' > "$T/logi/index.html"
 # Gdy test działa jako root, procesy robocze nginx czytają pliki jako inny użytkownik.
 chmod -R a+rX "$T"
@@ -108,7 +114,29 @@ oczekuj "nieistniejący adres" 404 "$(kod revagy.pl GET /nie-ma.html)"
 ma "404: nagłówki bezpieczeństwa" "$(naglowki revagy.pl /nie-ma.html)" "^x-content-type-options: nosniff"
 oczekuj "bezpośrednio /404.html" 404 "$(kod revagy.pl GET /404.html)"
 oczekuj "plik ukryty /.git/config" 403 "$(kod revagy.pl GET /.git/config)"
-ma "style: pamięć podręczna 1 dzień" "$(naglowki revagy.pl /assets/css/styles.css)" "^cache-control: public, max-age=86400"
+ma "style bez ?v=: pamięć podręczna 1 dzień" "$(naglowki revagy.pl /assets/css/styles.css)" "^cache-control: public, max-age=86400\\s*$"
+# #121: adres z ?v=<skrót treści> zmienia się przy każdej zmianie pliku, więc rok i immutable
+for U in /assets/css/styles.css /assets/js/nav.js; do
+    H="$(naglowki revagy.pl "$U?v=1a2b3c4d")"
+    ma "zasób $U?v=: rok, immutable" "$H" "^cache-control: public, max-age=31536000, immutable"
+    [ "$(printf '%s' "$H" | grep -ci '^cache-control')" = "1" ] && ok "zasób $U?v=: Cache-Control dokładnie raz" || zle "zasób $U?v=: Cache-Control powtórzony"
+    ma "zasób $U?v=: CSP" "$H" "^content-security-policy: default-src 'self'"
+done
+ma "skrypt bez ?v=: pamięć podręczna 1 dzień" "$(naglowki revagy.pl /assets/js/nav.js)" "^cache-control: public, max-age=86400\\s*$"
+ma "pusty ?v=: pamięć podręczna 1 dzień" "$(naglowki revagy.pl '/assets/css/styles.css?v=')" "^cache-control: public, max-age=86400\\s*$"
+# #122: podstrona wpisana bez .html → 301 na adres z .html; brak strony → 404 jak dotąd
+oczekuj "bez .html: /agenci-ai" 301 "$(kod revagy.pl GET /agenci-ai)"
+H="$(naglowki revagy.pl '/agenci-ai?utm_source=wizytowka')"
+ma "bez .html: /agenci-ai → /agenci-ai.html z parametrami" "$H" "^location: /agenci-ai.html?utm_source=wizytowka"
+[ "$(printf '%s' "$H" | grep -ci '^strict-transport-security')" = "1" ] && ok "bez .html: HSTS dokładnie raz" || zle "bez .html: HSTS brak albo powtórzony"
+ma "bez .html: nosniff" "$H" "^x-content-type-options: nosniff"
+ma "bez .html: wpis /wiedza/ai-a-rodo → .html" "$(naglowki revagy.pl /wiedza/ai-a-rodo)" "^location: /wiedza/ai-a-rodo.html"
+oczekuj "bez .html: nieistniejąca strona" 404 "$(kod revagy.pl GET /nie-ma)"
+H="$(naglowki revagy.pl /nie-ma)"
+ma "bez .html: 404 ze strony błędu i z nagłówkami" "$H" "^x-content-type-options: nosniff"
+nie_ma "bez .html: 404 bez przekierowania" "$H" "^location:"
+oczekuj "z .html bez zmian" 200 "$(kod revagy.pl GET /agenci-ai.html)"
+oczekuj "plik ukryty /.git/config bez .html nie przekierowuje" 403 "$(kod revagy.pl GET /.git/config)"
 H="$(naglowki revagy.pl /oferta.html)"
 ma "stary adres /oferta.html → /dla-firm.html" "$H" "^location: /dla-firm.html"
 ma "przekierowanie: HSTS" "$H" "^strict-transport-security"
@@ -161,6 +189,10 @@ ma "lustro Markdown jako text/markdown UTF-8" "$H" "^content-type: text/markdown
 ma "lustro Markdown: CSP" "$H" "^content-security-policy: default-src 'self'"
 ma "lustro Markdown: nosniff" "$H" "^x-content-type-options: nosniff"
 ma "lustro Markdown: Cache-Control no-cache" "$H" "^cache-control: no-cache"
+oczekuj "security.txt (#92)" 200 "$(kod revagy.pl GET /.well-known/security.txt)"
+H="$(naglowki revagy.pl /.well-known/security.txt)"
+ma "security.txt jako text/plain UTF-8" "$H" "^content-type: text/plain; charset=utf-8"
+ma "security.txt: nosniff" "$H" "^x-content-type-options: nosniff"
 oczekuj "plik ukryty /.git/README.md nadal zablokowany" 403 "$(kod revagy.pl GET /.git/README.md)"
 nie_ma "strona główna bez CORS" "$(naglowki revagy.pl /)" "^access-control-allow-origin"
 oczekuj "statystyki: panel bez hasła" 401 "$(kod stats.revagy.pl GET /)"
@@ -168,7 +200,52 @@ oczekuj "statystyki: index.php bez hasła" 401 "$(kod stats.revagy.pl GET '/inde
 oczekuj "statystyki: tracker matomo.js bez hasła dochodzi do Matomo" 502 "$(kod stats.revagy.pl GET /matomo.js)"
 oczekuj "statystyki: tracker matomo.php bez hasła dochodzi do Matomo" 502 "$(kod stats.revagy.pl POST /matomo.php)"
 oczekuj "statystyki: raport z logów bez hasła" 401 "$(kod stats.revagy.pl GET /logi/)"
+# #91: bloki z własnym add_header nie dziedziczą nagłówków z server, więc mają je powtórzone
+H="$(naglowki stats.revagy.pl /logi/)"
+ma "statystyki: /logi/ z HSTS" "$H" "^strict-transport-security: max-age=31536000"
+ma "statystyki: /logi/ z nosniff" "$H" "^x-content-type-options: nosniff"
+ma "statystyki: /logi/ z noindex" "$H" "^x-robots-tag: noindex"
+for U in /matomo.js /matomo.php; do
+    H="$(naglowki stats.revagy.pl "$U")"
+    ma "statystyki: $U z nosniff" "$H" "^x-content-type-options: nosniff"
+    ma "statystyki: $U z noindex" "$H" "^x-robots-tag: noindex"
+    [ "$(printf '%s' "$H" | grep -ci '^strict-transport-security')" = "1" ] && ok "statystyki: $U HSTS dokładnie raz" || zle "statystyki: $U HSTS brak albo powtórzony"
+done
 ma "statystyki: noindex" "$(naglowki stats.revagy.pl /)" "^x-robots-tag: noindex"
+
+echo "== Caddy przed nginx (deploy/caddy/revagy.caddy)"
+if command -v caddy >/dev/null 2>&1; then
+    CPORT=18093
+    export XDG_DATA_HOME="$T/caddy-dane" XDG_CONFIG_HOME="$T/caddy-konf"
+    if caddy validate --adapter caddyfile --config "$ROOT/deploy/caddy/revagy.caddy" >"$T/log/caddy-validate.log" 2>&1; then
+        ok "caddy validate wzorca"
+    else
+        zle "caddy validate wzorca"; sed "s|$T|<tmp>|g" "$T/log/caddy-validate.log" | tail -5
+    fi
+    # Wersja testowa: bez TLS i bez API administracyjnego, domeny z wzorca na lokalnym porcie, proxy do testowego nginx.
+    {
+        printf '{\n\tauto_https off\n\tadmin off\n}\n'
+        sed -e "s|127.0.0.1:8092|127.0.0.1:$PORT|" \
+            -e "/^revagy.pl, /s|.*|http://:$CPORT {|" "$ROOT/deploy/caddy/revagy.caddy"
+    } > "$T/conf/Caddyfile"
+    grep -q "^http://:$CPORT {" "$T/conf/Caddyfile" || zle "Caddy: nie znaleziono wiersza domen we wzorcu"
+    caddy run --adapter caddyfile --config "$T/conf/Caddyfile" >"$T/log/caddy.log" 2>&1 &
+    echo $! > "$T/caddy.pid"
+    i=0
+    until curl -s -o /dev/null -m 2 "http://127.0.0.1:$CPORT/" || [ "$i" -ge 50 ]; do sleep 0.2; i=$((i + 1)); done
+    kod_c() { curl -s -o /dev/null -m 10 -H "Host: $1" -w '%{http_code}' "http://127.0.0.1:$CPORT$2" || true; }
+    nagl_c() { curl -s -o /dev/null -m 10 -D - -H "Host: $1" "http://127.0.0.1:$CPORT$2" || true; }
+    oczekuj "Caddy → nginx: strona główna" 200 "$(kod_c revagy.pl /)"
+    H="$(nagl_c revagy.pl /)"
+    nie_ma "Caddy → nginx: bez nagłówka Server (#84)" "$H" "^server:"
+    ma "Caddy → nginx: CSP z nginx przechodzi" "$H" "^content-security-policy: default-src 'self'"
+    [ "$(printf '%s' "$H" | grep -ci '^strict-transport-security')" = "1" ] && ok "Caddy → nginx: HSTS dokładnie raz" || zle "Caddy → nginx: HSTS brak albo powtórzony"
+    nie_ma "Caddy → nginx: 404 bez nagłówka Server" "$(nagl_c revagy.pl /nie-ma.html)" "^server:"
+    oczekuj "Caddy → nginx: statystyki za hasłem" 401 "$(kod_c stats.revagy.pl /)"
+    ma "Caddy → nginx: www → domena główna" "$(nagl_c www.revagy.pl /)" "^location: https://revagy.pl/"
+else
+    echo "POMINIĘTE: brak caddy w PATH (apt-get install caddy); tylko nginx."
+fi
 
 echo "== podgląd PR (podglad.revagy.pl)"
 tresc_p() { curl -s -m 10 -u test:haslo-testowe -H "Host: podglad.revagy.pl" "http://127.0.0.1:$PORT$1" || true; }
@@ -182,6 +259,17 @@ case "$(tresc_p /)" in *"podglad PR"*) ok "podgląd: treść z katalogu podgląd
 H="$(curl -s -o /dev/null -m 10 -D - -u test:haslo-testowe -H 'Host: podglad.revagy.pl' "http://127.0.0.1:$PORT/" || true)"
 ma "podgląd: noindex z hasłem" "$H" "^x-robots-tag: noindex, nofollow"
 ma "podgląd: bez pamięci podręcznej" "$H" "^cache-control: no-store"
+# Nagłówki produkcji (snippets/revagy-naglowki.conf) także na podglądzie: CSP jak na revagy.pl, bez duplikatów.
+ma "podgląd: CSP jak na produkcji" "$H" "^content-security-policy: default-src 'self'"
+[ "$(printf '%s' "$H" | grep -i '^content-security-policy')" = "$(naglowki revagy.pl / | grep -i '^content-security-policy')" ] && ok "podgląd: CSP identyczny z produkcją" || zle "podgląd: CSP różni się od produkcji"
+for NAGL in strict-transport-security referrer-policy x-content-type-options x-frame-options content-security-policy; do
+    [ "$(printf '%s' "$H" | grep -ci "^$NAGL:")" = "1" ] && ok "podgląd: $NAGL dokładnie raz" || zle "podgląd: $NAGL brak albo powtórzony"
+done
+ma "podgląd: CSP także przy 401" "$(naglowki podglad.revagy.pl /)" "^content-security-policy: default-src 'self'"
+# Bez hasła: /api/ daje 401 (strona błędu za hasłem), skrypty analityki tylko stałą pustą treść.
+oczekuj "podgląd: /api/kontakt bez hasła" 401 "$(kod podglad.revagy.pl POST /api/kontakt)"
+case "$(curl -s -m 10 -H 'Host: podglad.revagy.pl' "http://127.0.0.1:$PORT/assets/js/analytics.js")" in *prawdziwa_analityka*) zle "podgląd: analytics.js bez hasła oddaje plik z PR" ;; *"analityka wylaczona"*) ok "podgląd: analytics.js bez hasła tylko pusty skrypt" ;; *) zle "podgląd: analytics.js bez hasła nieoczekiwana treść" ;; esac
+oczekuj "podgląd: inny skrypt bez hasła" 401 "$(kod podglad.revagy.pl GET /assets/js/inny.js)"
 for S in analytics clarity; do
     case "$(tresc_p /assets/js/$S.js)" in *prawdziwa_analityka*) zle "podgląd: $S.js nie jest wyłączony" ;; *"analityka wylaczona"*) ok "podgląd: $S.js zastąpiony pustym skryptem" ;; *) zle "podgląd: $S.js nieoczekiwana treść" ;; esac
 done

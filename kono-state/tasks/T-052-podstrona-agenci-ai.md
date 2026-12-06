@@ -3,9 +3,9 @@ id: T-052
 title: Podstrona /agenci-ai.html (REVAGY Agent AI), szkielet filmu F9 i jeden odnośnik ze strony głównej
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: wdrozone (4996f02, wydanie 7e2143f)
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-06
 branch: feat/t052-podstrona-agenci-ai
 base: feat/t051-artykuly-dowody-l13-l6 (PR kaskadowy na T-051)
 depends_on: T-049, T-051

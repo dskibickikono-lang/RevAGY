@@ -5,7 +5,9 @@
 - Przy kilku sesjach naraz dwie karty mogą dostać ten sam numer. Wtedy zmienia numer karta scalona później,
   a w jej treści zostaje zdanie, pod jakim numerem występuje w starszych PR i commitach.
 
-## Stan na 01.12.2026
+## Stan na 01.12.2026 (wiersze T-051–T-053 poprawione 06.12.2026)
+
+Karty od T-054 mają status tylko w nagłówku karty (pole `status:`); tabela kończy się na T-053.
 
 Statusy: `w-toku` = PR otwarty, niescalony; `zmergowane` = PR scalony do main; `wdrozone` = karta ma dowód wydania na produkcję. W nawiasie SHA merge’a.
 
@@ -61,6 +63,6 @@ Statusy: `w-toku` = PR otwarty, niescalony; `zmergowane` = PR scalony do main; `
 | T-048 | Static Agentic Web: lustra Markdown, JSON i OpenAPI dla agentów, serwer MCP, dynamiczna mapa witryny, Article i ContactPage | wdrozone | #64 (e2218f0) | Wydanie e2218f0 (T-050) |
 | T-049 | Badanie nazw systemów (D-033) i projekt klastra „Agent AI do firmy” | zmergowane | #65 (29feefa) | Decyzje 1–13 podjęte 01.12.2026 (D-059–D-062) + notatka o lukach dla agenta; karta zamknięta |
 | T-050 | Wydanie e2218f0 na revagy.pl (PR #63, PR #64), vhost nginx i kopia Matomo (T-029) | wdrozone |  | Wydanie 01.12.2026, 95/95 plików zgodnych z manifestem, Matomo 401 + kopia 111 wizyt |
-| T-051 | Dane D-062/D-063, dowody sprzedaży (Lead Engine, Agent CRM, Agent Ofert), L13, L6 i artykuły (b) i (a) | w-toku |  | PR do main; L6: kroje zastępcze z dopasowanymi metrykami po pomiarze (polityka 0,183 → 0,002 w teście 900 ms) |
-| T-052 | Podstrona /agenci-ai.html (REVAGY Agent AI), szkielet filmu F9 i jeden odnośnik ze strony głównej | w-toku |  | PR kaskadowy na T-051; D-060, D-063 |
-| T-053 | Jednolita nawigacja, stopka i okruszki na 17 stronach (D-064) | w-toku |  | PR do main; plan z korektami po review: kono-state/notes/2026-12-03-plan-nawigacja-revolut-q4-2026.md |
+| T-051 | Dane D-062/D-063, dowody sprzedaży (Lead Engine, Agent CRM, Agent Ofert), L13, L6 i artykuły (b) i (a) | wdrozone | #70 (e1f7ca9) | Wydanie 7e2143f (T-055); L6: kroje zastępcze z dopasowanymi metrykami po pomiarze (polityka 0,183 → 0,002 w teście 900 ms) |
+| T-052 | Podstrona /agenci-ai.html (REVAGY Agent AI), szkielet filmu F9 i jeden odnośnik ze strony głównej | wdrozone | #71 (4996f02) | Wydanie 7e2143f (T-055); D-060, D-063 |
+| T-053 | Jednolita nawigacja, stopka i okruszki na 17 stronach (D-064) | wdrozone | #73 (7517fcb) | Wydanie 7e2143f (T-055); plan z korektami po review: kono-state/notes/2026-12-03-plan-nawigacja-revolut-q4-2026.md |

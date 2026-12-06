@@ -3,9 +3,9 @@ id: T-053
 title: Jednolita nawigacja, stopka i okruszki na 17 stronach (hybryda Revolut Q4 2026)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: wdrozone (7517fcb, wydanie 7e2143f)
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-06
 branch: feat/t053-nawigacja-revolut-q4-2026
 base: main (b2fadeb)
 depends_on: T-047, T-048, T-052
