@@ -30,6 +30,18 @@ sed -e "s|/var/log/nginx/revagy|$T/log|g" \
 # Trasy proxy celują w porty, na których w teście nic nie słucha (502).
 sed -i -e "s|127.0.0.1:8095|127.0.0.1:18095|g" -e "s|127.0.0.1:8090|127.0.0.1:18090|g" "$T/conf/revagy.pl.conf"
 printf 'test:$apr1$abcdefgh$0000000000000000000000\n' > "$T/conf/htpasswd"
+# Podgląd PR (deploy/nginx/podglad.revagy.pl.conf, krok 7): osobny vhost na tym samym porcie.
+mkdir -p "$T/podglad/assets/js"
+sed -e "s|/var/log/nginx/revagy|$T/log|g" \
+    -e "s|/var/www/podglad.revagy.pl/current|$T/podglad|g" \
+    -e "s|/etc/nginx/revagy-podglad.htpasswd|$T/conf/htpasswd-podglad|g" \
+    -e "s|127.0.0.1:8092|127.0.0.1:$PORT|g" \
+    "$ROOT/deploy/nginx/podglad.revagy.pl.conf" > "$T/conf/podglad.revagy.pl.conf"
+printf 'test:%s\n' "$(openssl passwd -apr1 haslo-testowe)" > "$T/conf/htpasswd-podglad"
+printf '<!doctype html><title>p</title>podglad PR\n' > "$T/podglad/index.html"
+printf '<!doctype html><title>404</title>nie ma\n' > "$T/podglad/404.html"
+printf 'window.prawdziwa_analityka=1;\n' > "$T/podglad/assets/js/analytics.js"
+printf 'window.prawdziwa_analityka=1;\n' > "$T/podglad/assets/js/clarity.js"
 printf '<!doctype html><title>t</title>ok\n' > "$T/www/index.html"
 printf '<!doctype html><title>404</title>nie ma\n' > "$T/www/404.html"
 printf 'body{}\n' > "$T/www/assets/css/styles.css"
@@ -57,6 +69,7 @@ http {
     uwsgi_temp_path $T/tmp/uwsgi;
     scgi_temp_path $T/tmp/scgi;
     include $T/conf/revagy.pl.conf;
+    include $T/conf/podglad.revagy.pl.conf;
 }
 CONF
 
@@ -156,6 +169,28 @@ oczekuj "statystyki: tracker matomo.js bez hasła dochodzi do Matomo" 502 "$(kod
 oczekuj "statystyki: tracker matomo.php bez hasła dochodzi do Matomo" 502 "$(kod stats.revagy.pl POST /matomo.php)"
 oczekuj "statystyki: raport z logów bez hasła" 401 "$(kod stats.revagy.pl GET /logi/)"
 ma "statystyki: noindex" "$(naglowki stats.revagy.pl /)" "^x-robots-tag: noindex"
+
+echo "== podgląd PR (podglad.revagy.pl)"
+tresc_p() { curl -s -m 10 -u test:haslo-testowe -H "Host: podglad.revagy.pl" "http://127.0.0.1:$PORT$1" || true; }
+kod_p() { curl -s -o /dev/null -m 10 -u test:haslo-testowe -X "$1" -H "Host: podglad.revagy.pl" -w '%{http_code}' "http://127.0.0.1:$PORT$2" || true; }
+oczekuj "podgląd: bez hasła" 401 "$(kod podglad.revagy.pl GET /)"
+ma "podgląd: noindex także przy 401" "$(naglowki podglad.revagy.pl /)" "^x-robots-tag: noindex, nofollow"
+oczekuj "podgląd: robots.txt bez hasła" 200 "$(kod podglad.revagy.pl GET /robots.txt)"
+case "$(curl -s -m 10 -H 'Host: podglad.revagy.pl' "http://127.0.0.1:$PORT/robots.txt")" in *"Disallow: /"*) ok "podgląd: robots.txt zakazuje wszystkiego" ;; *) zle "podgląd: robots.txt bez Disallow: /" ;; esac
+oczekuj "podgląd: strona z hasłem" 200 "$(kod_p GET /)"
+case "$(tresc_p /)" in *"podglad PR"*) ok "podgląd: treść z katalogu podglądu, nie z produkcji" ;; *) zle "podgląd: zła treść strony" ;; esac
+H="$(curl -s -o /dev/null -m 10 -D - -u test:haslo-testowe -H 'Host: podglad.revagy.pl' "http://127.0.0.1:$PORT/" || true)"
+ma "podgląd: noindex z hasłem" "$H" "^x-robots-tag: noindex, nofollow"
+ma "podgląd: bez pamięci podręcznej" "$H" "^cache-control: no-store"
+for S in analytics clarity; do
+    case "$(tresc_p /assets/js/$S.js)" in *prawdziwa_analityka*) zle "podgląd: $S.js nie jest wyłączony" ;; *"analityka wylaczona"*) ok "podgląd: $S.js zastąpiony pustym skryptem" ;; *) zle "podgląd: $S.js nieoczekiwana treść" ;; esac
+done
+oczekuj "podgląd: formularz POST /api/kontakt nie istnieje" 404 "$(kod_p POST /api/kontakt)"
+oczekuj "podgląd: nieistniejący adres" 404 "$(kod_p GET /nie-ma.html)"
+oczekuj "podgląd: plik ukryty" 403 "$(kod_p GET /.git/config)"
+oczekuj "podgląd: stary adres produkcji nie przekierowuje" 404 "$(kod_p GET /oferta.html)"
+oczekuj "produkcja: bez hasła i bez zmian" 200 "$(kod revagy.pl GET /)"
+nie_ma "produkcja: bez nagłówka noindex" "$(naglowki revagy.pl /)" "^x-robots-tag"
 
 echo
 if [ "$BLEDY" -gt 0 ]; then echo "Test nginx: $BLEDY z $N sprawdzeń nie przeszło."; exit 1; fi
