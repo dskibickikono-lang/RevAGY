@@ -11,6 +11,11 @@
 #   4. Usuwanie starych wydań (#90, D-07); bez --wykonaj tylko lista, co zostałoby usunięte:
 #      sh deploy/wydanie.sh --prune <ile-poprzednich-zostawic> <oczekiwany-biezacy-sha> [--wykonaj]
 #      Nigdy nie usuwa wydania wskazywanego przez current ani N najnowszych poprzednich (N >= 1).
+#      „Najnowsze” = wg czasu modyfikacji katalogu releases/<sha> (find %T@), czyli zwykle kolejności publikacji;
+#      nie wg historii git. Zawsze najpierw przejrzeć listę z próby, potem dopiero --wykonaj.
+#
+# Jako root katalog bazowy musi należeć do root (inaczej skrypt kończy się błędem przed blokadą).
+# Przed pierwszym wydaniem tą wersją sprawdzić na hoście: stat -c '%U:%G %a' /var/www/revagy.pl  (oczekiwane root:root 755)
 #
 # Blokada: flock z limitem REVAGY_LOCK_TIMEOUT sekund (domyślnie 60), potem błąd zamiast czekania bez końca.
 set -eu
