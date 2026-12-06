@@ -6,6 +6,7 @@
    4. Liczby agenta zakupowego (klient spoza Grupy KONO) nie występują w plikach publicznych do zgody klienta (D-034, D-063).
    5. Oświadczenie o modelach AI (D-063) i deklaracja braku RPA (D-062) w brzmieniu zatwierdzonym przez właściciela.
    6. Strona /sprzedaz.html pokazuje opis Lead Engine i zdanie ujawnienia z wszystkimi czterema wdrożeniami. */
+const { pominBezBuildu } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -97,7 +98,7 @@ test('oświadczenie o modelach AI (D-063) i brak RPA (D-062)', async () => {
 });
 
 const SPRZEDAZ = path.join(ROOT, 'dist', 'sprzedaz.html');
-test('sprzedaz.html: opis Lead Engine, ujawnienie i brak zdania o pilotażu', { skip: !fs.existsSync(SPRZEDAZ) && 'brak builda' }, () => {
+test('sprzedaz.html: opis Lead Engine, ujawnienie i brak zdania o pilotażu', { skip: pominBezBuildu(!fs.existsSync(SPRZEDAZ), 'brak builda') }, () => {
   const html = fs.readFileSync(SPRZEDAZ, 'utf8');
   assert.match(html, /id="wdrozenie-lead-engine"/);
   assert.match(html, /Lead Engine: nocny potok leadów z ogłoszeń i rejestrów publicznych/);

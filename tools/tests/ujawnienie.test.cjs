@@ -2,6 +2,7 @@
 /* Zdanie ujawnienia (D-055, T-038, przegląd PR #50): tylko na stronach, które pokazują etykietę „Grupa KONO”.
    1. Pomocnik pokazUjawnienie z src/data/dowody.mjs na danych testowych.
    2. Zbudowane strony (dist): liczba elementów .dowod-ujawnienie. Bez builda test jest pomijany. */
+const { pominBezBuildu } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -56,7 +57,7 @@ const OCZEKIWANE = {
 };
 const zbudowane = Object.keys(OCZEKIWANE).every((f) => fs.existsSync(path.join(DIST, f)));
 
-test('ujawnienie: liczba zdań ujawnienia na zbudowanych stronach', { skip: !zbudowane && 'brak zbudowanych stron w dist' }, () => {
+test('ujawnienie: liczba zdań ujawnienia na zbudowanych stronach', { skip: pominBezBuildu(!zbudowane, 'brak zbudowanych stron w dist') }, () => {
   for (const [plik, ile] of Object.entries(OCZEKIWANE)) {
     const html = fs.readFileSync(path.join(DIST, plik), 'utf8');
     const jest = (html.match(/class="autor dowod-ujawnienie"/g) || []).length;

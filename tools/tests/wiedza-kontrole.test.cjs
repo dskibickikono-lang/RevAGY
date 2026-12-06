@@ -2,6 +2,7 @@
 /* Strażnicy bloga /wiedza/ (T-20261204-009): tools/lib/wiedza-kontrole.cjs, rozszerzenia check-tresc.cjs
    i check-podstrony-css.cjs. Testy jednostkowe działają bez builda. Test produkcyjnego dist/ (#100): bez dist/
    pomija się tylko lokalnie; w CI (CI=true) albo z REVAGY_WYMAGAJ_DIST=1 brak builda jest błędem, nie cichym pominięciem. */
+const { pominBezBuildu } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -150,10 +151,9 @@ test('check-podstrony-css: domyślnie sprawdza podstrony.css i wiedza.css; warto
 });
 
 // ---------- produkcyjny dist/ (#100: bez cichego pominięcia w CI) ----------
-const wymagajDist = process.env.CI === 'true' || process.env.REVAGY_WYMAGAJ_DIST === '1';
 const maDist = fs.existsSync(path.join(DIST, 'index.html'));
 
-test('produkcyjny dist/: blog przechodzi strażników, bez stron szkiców', { skip: !maDist && !wymagajDist && 'brak builda (lokalnie; w CI to błąd)' }, () => {
+test('produkcyjny dist/: blog przechodzi strażników, bez stron szkiców', { skip: pominBezBuildu(!maDist, 'brak builda') }, () => {
   assert.ok(maDist, 'brak dist/index.html: w CI (CI=true) albo z REVAGY_WYMAGAJ_DIST=1 testy bloga wymagają builda (#100)');
   const listaNazw = JSON.parse(fs.readFileSync(path.join(TOOLS, 'nazwy-systemow.json'), 'utf8'));
   const { wszystkieNazwy } = require('../lib/tresc.cjs');
