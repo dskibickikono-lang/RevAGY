@@ -833,7 +833,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
   .scan { display: none; }
 }
 
-/* Formularz kontaktowy — etykiety oddzielone od wartości także dla analityki kliknięć (forms-gateway lead.v1). */
+/* Formularz kontaktowy — etykiety oddzielone od wartości także dla analityki kliknięć (forms-gateway lead.v2). */
 .kontakt-form { width: 100%; max-width: 760px; display: grid; gap: 20px; text-align: left; }
 .kontakt-grid { display: grid; gap: 20px; }
 .kontakt-field { display: grid; gap: 8px; min-width: 0; align-content: start; }

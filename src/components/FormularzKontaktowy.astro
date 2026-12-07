@@ -1,5 +1,5 @@
 ---
-// Formularz kontaktowy lead.v1 (#106): jedna kopia dla strony głównej (#kontakt) i strony kontaktu.
+// Formularz kontaktowy lead.v2 (#106, #124: pole company_size): jedna kopia dla strony głównej (#kontakt) i strony kontaktu.
 // Identyfikatory pól (kontakt-<pole>, kontakt-<pole>-error, kontakt-challenge) czyta public/assets/js/kontakt.js.
 // Listy tematów i skali z src/config/kontakt.ts; skrypt sprawdza wybraną wartość z opcjami tego <select>.
 // Wcięcia wierszy odpowiadają miejscu wstawienia (10 spacji), żeby HTML strony głównej się nie zmienił (D-015).
@@ -41,12 +41,12 @@ const WCIECIE_OPCJI = '\n' + ' '.repeat(18);
                 <span id="kontakt-topic-error" class="kontakt-error"></span>
               </div>
               <div class="kontakt-field">
-                <label for="kontakt-volume">Ile osób pracuje w Waszej firmie? (opcjonalnie)</label>
-                <select id="kontakt-volume" name="volume" aria-describedby="kontakt-volume-error" aria-invalid="false">
+                <label for="kontakt-company_size">Ile osób pracuje w Twojej firmie? (opcjonalnie)</label>
+                <select id="kontakt-company_size" name="company_size" aria-describedby="kontakt-company_size-error" aria-invalid="false">
                   <option value="">Nie podaję</option>
                   {SKALE_KONTAKTU.map((t, i) => <>{i > 0 && WCIECIE_OPCJI}<option value={t.wartosc}>{t.etykieta}</option></>)}
                 </select>
-                <span id="kontakt-volume-error" class="kontakt-error"></span>
+                <span id="kontakt-company_size-error" class="kontakt-error"></span>
               </div>
             </div>
             <div class="kontakt-field">

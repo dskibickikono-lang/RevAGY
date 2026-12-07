@@ -18,7 +18,7 @@ export const KONTAKT_NOTICE = {
   url: 'https://revagy.pl/polityka-prywatnosci.html',
 };
 
-// Opcje pól „Temat” i „skala” formularza (#106): jedno źródło dla FormularzKontaktowy.astro.
+// Opcje pól „Temat” i „Wielkość firmy” formularza (#106): jedno źródło dla FormularzKontaktowy.astro.
 // public/assets/js/kontakt.js sprawdza wartości z opcji <select> na stronie. Wartości muszą zgadzać się z bramką formularza.
 export const TEMATY_KONTAKTU = [
   { wartosc: 'audyt', etykieta: 'Konsultacja jednego procesu' },
@@ -26,9 +26,11 @@ export const TEMATY_KONTAKTU = [
   { wartosc: 'kalkulator-roi', etykieta: 'Kalkulator zwrotu (ROI)' },
   { wartosc: 'inne', etykieta: 'Inne' },
 ];
+// Wielkość firmy (#124, wariant A+, decyzja właściciela 07.12.2026): pole `company_size` kontraktu lead.v2.
+// Wartości = biała lista bramki (forms-gateway `company_sizes`) i opcje atrybutu Attio „Wielkość firmy”.
 export const SKALE_KONTAKTU = [
-  { wartosc: 'do-50', etykieta: 'do 50' },
-  { wartosc: '50-200', etykieta: '50–200' },
-  { wartosc: '200-1000', etykieta: '200–1000' },
-  { wartosc: 'ponad-1000', etykieta: 'ponad 1000' },
+  { wartosc: '1-49', etykieta: '1–49 osób' },
+  { wartosc: '50-250', etykieta: '50–250 osób' },
+  { wartosc: '251-1000', etykieta: '251–1000 osób' },
+  { wartosc: '1001-plus', etykieta: 'Powyżej 1000 osób' },
 ];

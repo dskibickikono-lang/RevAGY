@@ -1,4 +1,4 @@
-/* REVAGY — formularz lead.v1. Dane pól nie trafiają do analityki ani logów. */
+/* REVAGY — formularz lead.v2 (lead.v1 + company_size, #124). Dane pól nie trafiają do analityki ani logów. */
 (() => {
   'use strict';
   const form = document.getElementById('kontakt-form');
@@ -25,7 +25,7 @@
   }
   button.disabled = false;
 
-  const names = ['name', 'email', 'company', 'phone', 'topic', 'volume', 'message'];
+  const names = ['name', 'email', 'company', 'phone', 'topic', 'company_size', 'message'];
   const fields = Object.fromEntries(names.map((name) => [name, form.elements.namedItem(name)]));
   const hasField = (name) => Object.prototype.hasOwnProperty.call(fields, name);
   // Niepuste wartości opcji listy <select> (pusta opcja to „nie wybrano”).
@@ -253,7 +253,7 @@
     company: 'Podaj nazwę firmy: do 160 znaków, w jednym wierszu.',
     phone: 'Podaj od 6 do 32 znaków: cyfry, spacje, +, nawiasy lub myślnik.',
     topic: 'Wybierz temat zapytania.',
-    volume: 'Wybierz jedną z podanych wielkości lub „Nie podaję”.',
+    company_size: 'Wybierz jedną z podanych wielkości lub „Nie podaję”.',
     message: 'Wiadomość może mieć najwyżej 4000 znaków.',
   };
   function markError(name) {
@@ -286,7 +286,7 @@
     if (phone && !/^[+0-9 ()-]{6,32}$/.test(phone)) invalid.add('phone');
     // Dozwolone wartości to opcje list na stronie (jedno źródło: src/config/kontakt.ts, #106).
     if (!opcjePola('topic').includes(body.topic)) invalid.add('topic');
-    if (body.volume && !opcjePola('volume').includes(body.volume)) invalid.add('volume');
+    if (body.company_size && !opcjePola('company_size').includes(body.company_size)) invalid.add('company_size');
     if (body.message.length > 4000) invalid.add('message');
     invalid.forEach(markError);
     return invalid.size === 0;
@@ -296,7 +296,7 @@
     event.preventDefault();
     if (sending) return;
     clearErrors();
-    const body = Object.assign({ schema_version: 'lead.v1' }, firstTouch);
+    const body = Object.assign({ schema_version: 'lead.v2' }, firstTouch);
     names.forEach((name) => { body[name] = fields[name].value; });
     // Weryfikacja CR/LF następuje przed trim, aby nie ukrywać niepoprawnej treści.
     if (!validate(body)) {
@@ -310,7 +310,8 @@
     body.phone = body.phone.trim();
     // Opcjonalne pola z enumem lub wzorcem pomijamy, gdy są puste.
     if (!body.phone) delete body.phone;
-    if (!body.volume) delete body.volume;
+    // „Nie podaję” = brak klucza: bramka niczego nie zapisuje i nie nadpisuje w CRM (#124).
+    if (!body.company_size) delete body.company_size;
     body.website = form.elements.namedItem('website').value;
     body.notice_version = form.dataset.noticeVersion;
     const content = JSON.stringify(body);
