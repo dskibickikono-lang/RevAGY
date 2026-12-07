@@ -1,9 +1,9 @@
 ---
-id: T-20261206-004
+id: T-20261206-006
 title: Utwardzenie podglądu PR (uwagi z przeglądu PR #167)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (668039b)
 created: 2026-12-06
 updated: 2026-12-06
 branch: agent/podglad-utwardzenie
@@ -12,7 +12,9 @@ pr: https://github.com/dskibickikono-lang/RevAGY/pull/170
 sha: f637464
 ---
 
-# T-20261206-004 — Utwardzenie podglądu PR (uwagi z przeglądu PR #167)
+# T-20261206-006 — Utwardzenie podglądu PR (uwagi z przeglądu PR #167)
+
+Numer zmieniony: w starszych PR i commitach (PR #170) ta karta występuje jako T-20261206-004.
 
 ## Cel
 Nieblokujące uwagi z niezależnego przeglądu PR #167 (podgląd PR pod `podglad.revagy.pl`). Zlecenie właściciela

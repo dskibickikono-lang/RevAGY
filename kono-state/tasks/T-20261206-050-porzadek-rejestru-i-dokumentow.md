@@ -3,7 +3,7 @@ id: T-20261206-050
 title: Porządek rejestru decyzji, CLAUDE.md, PRODUCT.md i macierz autonomii
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (12199c4)
 created: 2026-12-06
 updated: 2026-12-06
 branch: agent/porzadek-rejestru-i-dokumentow

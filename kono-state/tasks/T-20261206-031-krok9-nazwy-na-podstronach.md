@@ -3,7 +3,7 @@ id: T-20261206-031
 title: Krok 9: nazwy systemów na podstronach (biała lista, kontrola, listy)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (dd2a9cd)
 created: 2026-12-06
 updated: 2026-12-06
 branch: agent/krok9-nazwy-na-podstronach
