@@ -1,0 +1,137 @@
+---
+// Treść strony „Zespół REVAGY” (/wiedza/zespol-revagy.html, trasa src/pages/wiedza/[strona].astro): cel linku autora we wpisach bloga (D-072, propozycja). Autor = marka, nie osoba (D-062, D-065),
+// bez nazwisk i zdjęć. Firma jest jednoosobową działalnością (D-014), więc strona nie sugeruje wieloosobowego zespołu.
+// Liczby i nazwy klientów tylko z istniejących źródeł: src/data/dowody.mjs (nazwy spółek, etykiety, zdanie ujawnienia D-055),
+// src/data/zespol.mjs (pola do uzupełnienia przez właściciela, null = widoczna ramka), src/config/marka.mjs (kontakt).
+// Każda liczba ma wiersz w tools/rejestr-twierdzen.json. Bez nazw systemów (D-018, D-033, D-070), bez cen.
+import ScenaPodstrony from '../ScenaPodstrony.astro';
+import Ujawnienie from '../Ujawnienie.astro';
+import { wdrozenie } from '../../data/dowody.mjs';
+import { ZESPOL, maLiczbe } from '../../data/zespol.mjs';
+import { MARKA } from '../../config/marka.mjs';
+import { ADRES_LISTINGU, ADRES_REDAKCJI } from '../../lib/wiedza/kolekcja.mjs';
+
+// Klienci wymienieni z nazwy: tylko trzy nazwy z dowody.mjs (zgoda właściciela na nazwy), bez szczegółów umów i bez logotypów.
+const klienci = [
+  { id: 'agencja-pracy-umowy', co: 'Obieg umów w agencji pracy', href: '/wdrozenia.html#umowy' },
+  { id: 'stan-zalogi', co: 'Raport zarządu z kilku źródeł', href: '/wdrozenia.html#raport' },
+  { id: 'sprzedaz-oferty', co: 'Agent AI do ofert i CRM w sprzedaży', href: '/sprzedaz.html' },
+].map((k) => ({ ...k, w: wdrozenie(k.id) }));
+const idKlientow = klienci.map((k) => k.id);
+
+const zrzuty = ZESPOL.zrzuty.filter((z) => z && z.plik && z.alt && z.szerokosc && z.wysokosc);
+---
+
+
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Zespół REVAGY</h1>
+      <p class="lead load-in" style="--d:80ms">„Zespół REVAGY” to podpis marki pod każdym wpisem na blogu. Nie lista osób: REVAGY jest jednoosobową działalnością, a część pracy przy tekstach wykonują narzędzia AI. Poniżej piszemy, co robimy, na czym opieramy teksty i kto za nie odpowiada.</p>
+      <div class="hero-cta load-in" style="--d:160ms">
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-glass btn-lg" href={ADRES_LISTINGU}>Zobacz wpisy na blogu</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section wrap" id="czym-sie-zajmujemy">
+    <header class="section-head left reveal">
+      <h2 class="h2">Czym zajmuje się REVAGY</h2>
+      <p class="lead">Automatyzujemy procesy i wdrażamy agentów AI w firmach B2B. Łączymy systemy, na których firma już pracuje, i oddajemy automatom powtarzalną pracę. Wyjątki zatwierdza człowiek po stronie firmy.</p>
+      <p>Działamy od {MARKA.rokZalozenia} roku. Dane rejestrowe firmy są w stopce każdej strony.</p>
+    </header>
+  </section>
+
+  <section class="section wrap" id="doswiadczenie">
+    <header class="section-head left reveal">
+      <h2 class="h2">Doświadczenie marki</h2>
+      <p class="lead">Teksty na blogu opieramy na wdrożeniach. Liczby podajemy tylko takie, które mamy opisane razem ze sposobem pomiaru.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Opisane wdrożenia</h3>
+        <p>Na stronie <a class="link-btn" href="/wdrozenia.html">Wdrożenia</a> opisujemy cztery wdrożenia: sytuację, połączone systemy i wynik z linią „Jak mierzone”.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Wszystkie wdrożenia</h3>
+        {maLiczbe(ZESPOL.lacznaLiczbaWdrozen)
+          ? <p>{ZESPOL.lacznaLiczbaWdrozen}</p>
+          : <p><strong>Do uzupełnienia przez właściciela:</strong> łączna liczba wdrożeń REVAGY. Dopóki jej nie podamy, nie podajemy żadnej.</p>}
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Branże</h3>
+        {maLiczbe(ZESPOL.liczbaBranz)
+          ? <p>{ZESPOL.liczbaBranz}</p>
+          : <p><strong>Do uzupełnienia przez właściciela:</strong> liczba branż.</p>}
+        <p>Rodzaje firm, które opisujemy dziś: {ZESPOL.branze.join(', ').toLowerCase()}.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="klienci">
+    <header class="section-head left reveal">
+      <h2 class="h2">Firmy, z którymi pracowaliśmy</h2>
+      <p class="lead">Z nazwy wymieniamy tylko firmy, które się na to zgodziły. Szczegółów umów nie podajemy.</p>
+    </header>
+    <ul class="ticks reveal">
+      {klienci.map((k) => (
+        <li><strong>{k.w.nazwaSpolki}</strong>{k.w.etykietaPowiazania && ` (${k.w.etykietaPowiazania})`}: {k.co}. <a class="link-btn" href={k.href}>Opis wdrożenia</a></li>
+      ))}
+    </ul>
+    <Ujawnienie wdrozenia={idKlientow} />
+  </section>
+
+  <section class="section wrap" id="zrzuty">
+    <header class="section-head left reveal">
+      <h2 class="h2">Zrzuty ekranu z wdrożeń</h2>
+    </header>
+    {zrzuty.length > 0 ? (
+      <ul class="wpisy-siatka">
+        {zrzuty.map((z) => (
+          <li>
+            <figure>
+              <img src={z.plik} alt={z.alt} width={z.szerokosc} height={z.wysokosc} loading="lazy" decoding="async">
+              {z.opis && <figcaption class="autor">{z.opis}</figcaption>}
+            </figure>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <article class="card card-mist reveal">
+        <p class="etykieta">Do uzupełnienia</p>
+        <p><strong>Zrzuty ekranu z działających wdrożeń: do uzupełnienia (wymaga zgody klienta, D-034).</strong> Pokażemy je dopiero po pisemnej zgodzie firmy i po sprawdzeniu, że nie widać na nich danych osobowych. Nie pokazujemy makiet w ich zastępstwie.</p>
+      </article>
+    )}
+  </section>
+
+  <section class="section wrap" id="jak-powstaja-teksty">
+    <header class="section-head left reveal">
+      <h2 class="h2">Jak powstają teksty</h2>
+      <p class="lead">Autorem jest REVAGY jako marka. Nie przypisujemy tekstów osobom z imienia i nazwiska.</p>
+    </header>
+    <ul class="ticks reveal">
+      <li><strong>Narzędzia AI.</strong> Przy przygotowaniu tekstów korzystamy z narzędzi AI: pomagają zebrać materiał, ułożyć szkic i sprawdzić spójność. Nie zastępują źródeł ani decyzji o publikacji.</li>
+      <li><strong>Źródła i liczby.</strong> Każda liczba ma źródło: wynik wdrożenia opisany ze sposobem pomiaru, warunki naszej oferty albo dokument zewnętrzny z datą stanu. Czego nie mierzyliśmy, tego nie podajemy.</li>
+      <li><strong>Przegląd przed publikacją.</strong> Każdy wpis przechodzi przegląd, a zmianę zatwierdza właściciel firmy; do tego czasu tekst nie jest opublikowany.</li>
+      <li><strong>Daty.</strong> Pod każdym wpisem widać datę publikacji i datę ostatniej aktualizacji. Poprawiony tekst dostaje nową datę.</li>
+      <li><strong>Szczegółowe zasady</strong> (liczby, przepisy, nazwy systemów) opisuje strona <a class="link-btn" href={ADRES_REDAKCJI}>Jak powstają nasze materiały</a>.</li>
+    </ul>
+  </section>
+
+  <section class="section wrap" id="blad">
+    <header class="section-head left reveal">
+      <h2 class="h2">Jak zgłosić błąd</h2>
+      <p class="lead">Widzisz błąd albo nieaktualną informację we wpisie? Napisz na <a class="link-btn" href={`mailto:${MARKA.email}`}>{MARKA.email}</a> albo przez <a class="link-btn" href="/kontakt.html">stronę kontaktu</a>. Podaj adres wpisu i fragment. Poprawiony tekst dostaje nową datę aktualizacji.</p>
+    </header>
+  </section>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Masz proces, który powtarza się co tydzień?</h2>
+        <p class="lead">Opowiedz o nim na bezpłatnej konsultacji jednego procesu.</p>
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
+      </div>
+    </div>
+  </section>

@@ -74,6 +74,8 @@ test('schema: błędne wejście zatrzymuje build', async () => {
 });
 
 // ---------- Build ze szkicami ----------
+// Strony AboutPage w /wiedza/: zasady redakcji i strona zespołu (D-072).
+const STRONY_O_MARCE = ['wiedza/jak-powstaja-materialy.html', 'wiedza/zespol-revagy.html'];
 const maAstro = fs.existsSync(path.join(ROOT, 'node_modules', 'astro', 'package.json'));
 const ld = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 
@@ -98,9 +100,9 @@ test('build ze szkicami: graf każdej strony bloga spójny, ItemList = karty, ab
       const odwolania = JSON.stringify(g).match(/"@id":"[^"]+"/g).map((x) => x.slice(7, -1)).filter((id) => id.startsWith(`${adres}#`));
       for (const id of odwolania) assert.ok(ids.has(id), `${plik}: odwołanie do brakującego węzła ${id}`);
       const karty = [...html.matchAll(/<article class="card card-mist wpis-karta">[\s\S]*?<h3 class="h4"><a href="([^"]+)">([^<]+)<\/a>/g)];
-      const jestWpisem = plik !== 'wiedza.html' && !huby.has(plik) && plik !== 'wiedza/jak-powstaja-materialy.html';
+      const jestWpisem = plik !== 'wiedza.html' && !huby.has(plik) && !STRONY_O_MARCE.includes(plik);
       if (!jestWpisem) assert.match(html, /<meta property="og:type" content="website">/, `${plik}: og:type website poza wpisem`);
-      if (plik === 'wiedza/jak-powstaja-materialy.html') {
+      if (STRONY_O_MARCE.includes(plik)) {
         assert.ok(wezel(g, 'AboutPage'), `${plik}: AboutPage`);
       } else if (plik === 'wiedza.html' || huby.has(plik)) {
         const lista = wezel(g, 'ItemList');

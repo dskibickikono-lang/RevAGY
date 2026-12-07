@@ -20,7 +20,7 @@ import { MARKA } from '../src/config/marka.mjs';
 import { jestDataKalendarzowa } from '../src/config/daty.mjs';
 import { atrybuty, jestWiedza } from './llms-txt.mjs';
 import { SLUGI_KLASTROW } from '../src/lib/wiedza/klastry.mjs';
-import { REDAKCJA } from '../src/lib/wiedza/kolekcja.mjs';
+import { REDAKCJA, ZESPOL } from '../src/lib/wiedza/kolekcja.mjs';
 
 // BlogPosting: wpis bloga (karta 006) ma tę samą dateModified co jego WebPage, więc mapa nadal widzi jedną datę.
 const TYPY_STRONY = new Set(['WebPage', 'ContactPage', 'Article', 'BlogPosting', 'AboutPage', 'CollectionPage']);
@@ -57,8 +57,8 @@ export function wpisStrony(plik, html, m = MARKA) {
   return { adres, lastmod };
 }
 
-// Blog /wiedza/: listing, huby (kolejność klastrów), strona o redakcji, wpisy (alfabetycznie).
-export const KOLEJNOSC_BLOGA = Object.freeze(['wiedza.html', ...SLUGI_KLASTROW.map((k) => `wiedza/${k}.html`), `wiedza/${REDAKCJA}.html`]);
+// Blog /wiedza/: listing, huby (kolejność klastrów), strona o redakcji, strona zespołu, wpisy (alfabetycznie).
+export const KOLEJNOSC_BLOGA = Object.freeze(['wiedza.html', ...SLUGI_KLASTROW.map((k) => `wiedza/${k}.html`), `wiedza/${REDAKCJA}.html`, `wiedza/${ZESPOL}.html`]);
 
 /** Kolejność: strona główna, potem pliki z listy `kolejnosc`, potem reszta alfabetycznie, na końcu blog (KOLEJNOSC_BLOGA). */
 export function uporzadkuj(wpisy, kolejnosc = [], blog = KOLEJNOSC_BLOGA) {

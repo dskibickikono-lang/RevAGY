@@ -2,7 +2,8 @@
 // Strony w /wiedza/ (T-20261204-005, plan 003, 3.2–3.3; makiety makieta-hub-finanse.html i makieta-wpis.html):
 // - hub klastra /wiedza/<klaster>.html (CollectionPage; noindex poniżej 3 opublikowanych wpisów, E0-4),
 // - wpis /wiedza/<slug>.html z kolekcji „wiedza” (WebPage + BlogPosting, karta 006),
-// - strona o redakcji /wiedza/jak-powstaja-materialy.html (AboutPage, E0-3).
+// - strona o redakcji /wiedza/jak-powstaja-materialy.html (AboutPage, E0-3),
+// - strona zespołu /wiedza/zespol-revagy.html (AboutPage → organizacja REVAGY; cel linku autora, D-072).
 // Jedna trasa, bo wszystkie trzy rodzaje dzielą katalog i przestrzeń slugów (unikalność sprawdza kolekcja.mjs).
 // Strony powstają tylko przy co najmniej jednym widocznym wpisie (jak listing); hub tylko dla klastra z wpisami.
 // Wygląd nowych bloków (ramka „W skrócie”, spis, karta, kafle) daje wiedza.css z karty 010.
@@ -13,9 +14,11 @@ import Pytania from '../../components/Pytania.astro';
 import KartaWpisu from '../../lib/wiedza/KartaWpisu.astro';
 import RamkaWSkrocie from '../../components/wiedza/RamkaWSkrocie.astro';
 import TrescWpisu from '../../components/wiedza/TrescWpisu.astro';
+import StronaZespolu from '../../components/wiedza/StronaZespolu.astro';
+import PodpisAutora from '../../components/wiedza/PodpisAutora.astro';
 import { wczytajBlog } from '../../lib/wiedza/blog';
 import {
-  ADRES_LISTINGU, ADRES_REDAKCJI, REDAKCJA, PROG_SPISU_SLOW, adresHuba, adresWpisu, czasCzytania, liczbaSlow, tytulStrony,
+  ADRES_LISTINGU, ADRES_REDAKCJI, ADRES_ZESPOLU, REDAKCJA, ZESPOL, PROG_SPISU_SLOW, adresHuba, adresWpisu, czasCzytania, liczbaSlow, tytulStrony,
 } from '../../lib/wiedza/kolekcja.mjs';
 import { klasterPoSlugu, naglowekHuba, opisHuba, tytulHuba } from '../../lib/wiedza/klastry.mjs';
 import { GRUPY } from '../../config/nawigacja.mjs';
@@ -33,6 +36,7 @@ export async function getStaticPaths() {
       props: { rodzaj: 'wpis', wpis: w, powiazane: w.data.powiazane.map((p) => poSlugu.get(p)).filter(Boolean), blog },
     })),
     { params: { strona: REDAKCJA }, props: { rodzaj: 'redakcja', blog } },
+    { params: { strona: ZESPOL }, props: { rodzaj: 'zespol', blog } },
   ];
 }
 
@@ -40,7 +44,9 @@ const { rodzaj, klaster, wpis, powiazane = [], blog } = Astro.props;
 const etykietaUslugi = (href) => GRUPY.flatMap((g) => g.linki).find((l) => l.href === href)?.etykieta ?? href;
 const KONSULTACJA = '/kontakt.html';
 // Strona o redakcji: data ostatniej zmiany jej treści (stała w pliku, jak `aktualizacja` podstron).
-const AKTUALIZACJA_REDAKCJI = '2026-12-05';
+const AKTUALIZACJA_REDAKCJI = '2026-12-07';
+// Strona „Zespół REVAGY”: data ostatniej zmiany jej treści i pól z src/data/zespol.mjs (uzupełnienie przez właściciela = nowa data).
+const AKTUALIZACJA_ZESPOLU = '2026-12-07';
 
 let tresc = null;
 if (rodzaj === 'wpis') {
@@ -141,7 +147,7 @@ if (rodzaj === 'wpis') {
   opublikowano={wpis.data.datePublished}
   pytania={wpis.data.pytania ?? []}
   obraz={obrazWpisu(wpis)}
-  artykul={{ naglowek: wpis.data.tytul, sekcja: tresc.k.nazwa, usluga: wpis.data.usluga, slowa: liczbaSlow(wpis.body), redakcja: ADRES_REDAKCJI }}
+  artykul={{ naglowek: wpis.data.tytul, sekcja: tresc.k.nazwa, usluga: wpis.data.usluga, slowa: liczbaSlow(wpis.body), redakcja: ADRES_REDAKCJI, zespol: ADRES_ZESPOLU }}
   robots={wpis.data.szkic ? 'noindex' : undefined}
 >
 <main id="start">
@@ -151,7 +157,7 @@ if (rodzaj === 'wpis') {
         <a class="etykieta load-in" href={adresHuba(tresc.k.slug)}>{tresc.k.nazwa}</a>
         <h1 class="display-2 load-in">{wpis.data.tytul}</h1>
         <p class="lead load-in" style="--d:80ms">{wpis.data.lead}</p>
-        <p class="meta-wpisu load-in" style="--d:160ms"><a href={ADRES_REDAKCJI}>Zespół REVAGY</a><span>Opublikowano <time datetime={wpis.data.datePublished}>{dataSlownie(wpis.data.datePublished)}</time></span><span>Aktualizacja <time datetime={wpis.data.dateModified}>{dataSlownie(wpis.data.dateModified)}</time></span><span>{tresc.minuty} min czytania</span></p>
+        <p class="meta-wpisu load-in" style="--d:160ms"><PodpisAutora /><span>Opublikowano <time datetime={wpis.data.datePublished}>{dataSlownie(wpis.data.datePublished)}</time></span><span>Aktualizacja <time datetime={wpis.data.dateModified}>{dataSlownie(wpis.data.dateModified)}</time></span><span>{tresc.minuty} min czytania</span></p>
       </ScenaPodstrony>
     </section>
 
@@ -239,7 +245,7 @@ if (rodzaj === 'wpis') {
   <div class="section-tight wrap">
     <div class="tresc">
       <h2 id="autor">Kto pisze</h2>
-      <p>Autorem tekstów jest REVAGY jako firma, nie pojedyncza osoba. Każdy tekst przechodzi przegląd przed publikacją, a przy wpisie podajemy datę publikacji i datę ostatniej aktualizacji.</p>
+      <p>Autorem tekstów jest REVAGY jako firma, nie pojedyncza osoba. Każdy tekst przechodzi przegląd przed publikacją, a przy wpisie podajemy datę publikacji i datę ostatniej aktualizacji. Kim jest „Zespół REVAGY”, jakie mamy doświadczenie i jak używamy narzędzi AI, opisuje strona <a href={ADRES_ZESPOLU}>Zespół REVAGY</a>.</p>
 
       <h2 id="liczby">Skąd biorą się liczby</h2>
       <p>Każda liczba w tekście ma źródło: cennik i warunki z naszej oferty, wynik wdrożenia opisany razem ze sposobem pomiaru albo dokument zewnętrzny. Jeśli czegoś nie mierzyliśmy, piszemy to wprost i nie podajemy szacunku jako wyniku.</p>
@@ -265,6 +271,24 @@ if (rodzaj === 'wpis') {
       </div>
     </div>
   </section>
+</main>
+</WiedzaLayout>
+)}
+
+{rodzaj === 'zespol' && (
+<WiedzaLayout
+  plik={`wiedza/${ZESPOL}.html`}
+  tytul="Zespół REVAGY: autor bloga Wiedza | REVAGY"
+  opis="Czym zajmuje się REVAGY, jakie wdrożenia opisujemy, jak powstają teksty na blogu (z udziałem narzędzi AI) i jak zgłosić błąd."
+  okruszek="Zespół REVAGY"
+  posrednie={[{ nazwa: 'Wiedza', href: ADRES_LISTINGU }]}
+  typ="AboutPage"
+  opisujeMarke
+  aktualizacja={AKTUALIZACJA_ZESPOLU}
+  robots={blog.indeksowany ? undefined : 'noindex'}
+>
+<main id="start">
+  <StronaZespolu />
 </main>
 </WiedzaLayout>
 )}

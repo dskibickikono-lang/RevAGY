@@ -14,7 +14,8 @@ import { KLASTRY, SLUGI_KLASTROW, klasterPoSlugu } from './klastry.mjs';
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Adresy w /wiedza/ zajęte przez inne strony bloga (huby, strona o redakcji, RSS z karty 007, paginacja).
 export const REDAKCJA = 'jak-powstaja-materialy';
-export const ZAREZERWOWANE = Object.freeze([...SLUGI_KLASTROW, REDAKCJA, 'rss', 'index']);
+export const ZESPOL = 'zespol-revagy';
+export const ZAREZERWOWANE = Object.freeze([...SLUGI_KLASTROW, REDAKCJA, ZESPOL, 'rss', 'index']);
 // Hub indeksowany od 3 opublikowanych wpisów klastra (E0-4); wcześniej noindex i poza mapą witryny.
 export const PROG_HUBA = 3;
 // Spis treści we wpisie dopiero przy dłuższym tekście (plan 003, 3.3).
@@ -36,6 +37,8 @@ export const adresHuba = (slug) => `/wiedza/${slug}.html`;
 export const plikWpisu = (slug) => `wiedza/${slug}.html`;
 export const ADRES_LISTINGU = '/wiedza.html';
 export const ADRES_REDAKCJI = `/wiedza/${REDAKCJA}.html`;
+// Strona „Zespół REVAGY” (cel linku autora, D-072): w /wiedza/ obok strony o redakcji (AboutPage, tak samo kontrolowana).
+export const ADRES_ZESPOLU = `/wiedza/${ZESPOL}.html`;
 export const pelnyAdres = (sciezka) => new URL(sciezka, MARKA.url).href;
 
 // Najnowsze na górze: data publikacji, potem data zmiany, potem tytuł (stała kolejność między buildami).
