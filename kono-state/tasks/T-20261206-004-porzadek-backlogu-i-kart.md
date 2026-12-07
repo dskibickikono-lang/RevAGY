@@ -3,7 +3,7 @@ id: T-20261206-004
 title: Porządek backlogu issues i statusów kart, następny pakiet prac
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (4e2f65f)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/169
 sha: 8251f18
 created: 2026-12-06
