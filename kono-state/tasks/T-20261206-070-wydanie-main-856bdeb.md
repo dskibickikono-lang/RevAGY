@@ -3,9 +3,9 @@ id: T-20261206-070
 title: Wydanie main 856bdeb na revagy.pl z HSTS includeSubDomains (2 pliki nginx)
 channel: pm-local
 requested_by: owner
-status: plan-do-akceptacji
+status: wdrozone
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-07
 branch: agent/wydanie-main-856bdeb
 base: main (856bdeb)
 depends_on: T-20261206-040 (wydanie 11337c3), T-20261206-060 (D-071), PR #214, #217, #218, #221, #222
@@ -14,8 +14,8 @@ sha: 856bdeb
 
 # T-20261206-070 — plan wydania `main` 856bdeb na produkcję
 
-**Stan: plan do akceptacji. Bez SSH i bez zmian na hoście.** Wykonanie wymaga pisemnej zgody właściciela w wątku
-wydania (sekcja 8). Procedura jak w T-20261206-040; różnice: dwa pliki nginx zamiast jednego, bez podglądu.
+**Stan: wdrożone 07.12.2026, 09:44:07 CET.** Zgoda właściciela w wątku wydania 07.12.2026 09:42 CET (zdanie z sekcji 8).
+Przebieg i wyniki: sekcja 9. Procedura jak w T-20261206-040; różnice: dwa pliki nginx zamiast jednego, bez podglądu.
 
 ## 1. Co wydajemy
 
@@ -121,3 +121,40 @@ nie jest w pełni odwracalny.
 z nginx -t i reloadem.”
 
 Bez SSH do tego czasu. Wydanie merge #223 zamiast `856bdeb` tylko na warunkach z sekcji 1, z podaniem SHA w raporcie.
+
+## 9. Wykonanie (07.12.2026, czasy UTC)
+
+Przed zgodą tylko odczyt z zewnątrz (08:41): HSTS `max-age=31536000` na `revagy.pl`, `www`, `stats`, `podglad`.
+PR #223 scalony jako `92c36fd`: CI zielone, suma manifestu identyczna (`b370095c…`). Wydano `856bdeb`, bo ten SHA
+jest w zdaniu zgody; treść strony identyczna.
+
+**Faza 0 (08:43):** `/var/www/revagy.pl`, `releases/`, `manifests/` `root:root 755`; `current` → `releases/11337c3…`,
+manifest obecny; `revagy.pl.conf` `4ffa5f6a…`, `revagy-naglowki.conf` `7ff93e7d…`, Caddyfile `945e3365…`,
+`podglad.revagy.pl.conf` `420fe51a…` (bez zmian); `nginx -t`, `caddy validate` OK; `caddy`, `nginx`, `docker` `active`;
+wolne 12 GB. Baseline nagłówków `/` i domen skibilabs.pl, skoben.pl, www.skoben.pl zapisany na hoście.
+
+**Faza 1:** `SHA256SUMS` i `gh attestation verify` na Windows OK; `scp`; `chmod go-w` katalogu operatora; na hoście sumy
+paczki, manifestu, `revagy.pl.conf` `c943e4e2…`, `revagy-naglowki.conf` `77702753…`, `wydanie.sh` `b64675a9…` OK;
+`dist` 147 plików = manifest. Diff manifestów identyczny z sekcją 2 (14 zmienionych, 0 dodanych/usuniętych).
+
+**Faza 2–3 (08:44:06):** backupy `revagy.pl.conf.bak-20261207T084406Z`, `snippets/revagy-naglowki.conf.bak-20261207T084406Z`,
+`~/revagy-backup/release-11337c3…-20261207T084406Z.tar.gz`; oba pliki zainstalowane (root:root 644, sumy OK),
+`nginx -t` OK; `wydanie.sh` + `nginx -t` + reload jednym łańcuchem, **08:44:07**. `current` →
+`releases/856bdebf2b0a706fd2a375bec58e77b68f17a333`; `diff -qr dist current`: 0 różnic.
+
+**Kontrole (observed_at 2026-12-07T09:44:27+01:00):**
+- HSTS `max-age=63072000; includeSubDomains`, dokładnie 1 nagłówek, bez `preload`: `revagy.pl/` 200, `/kontakt.html`,
+  `styles.css?v=84ed8751`, `/agenci-ai` 301, `/nie-istnieje` 404, `www.revagy.pl/` 301, `stats.revagy.pl/` 401,
+  `stats.revagy.pl/logi/` 401, `stats.revagy.pl/matomo.js` 200, `podglad.revagy.pl/` 401.
+  `http://revagy.pl/` 301 (Caddy) bez HSTS — tak jak przed wydaniem; HSTS po HTTP i tak jest ignorowany.
+- Sitemap 28/28 `200` bez przekierowania; 301 jednym skokiem (`/agenci-ai`, `/kontakt`, poradnik, `/porownanie.html`,
+  `/wiedza`, `/oferta.html`); `/nie-istnieje` 404, `/.git/config` 403, `security.txt` 200.
+- Pozostałe nagłówki `/` identyczne jak przed wydaniem.
+- Treść: „50–250” na `dla-firm`, `finanse`, `sprzedaz`; `wdrozenia`: „od 50 do 250 osób”; etykieta „Ile osób pracuje
+  w Waszej firmie?” na `/` i `/kontakt.html`. Formularza nie wysyłano.
+- skibilabs.pl 200, skoben.pl 200, www.skoben.pl 301: kody, skróty treści i nagłówki bez zmian względem odczytu sprzed
+  wydania. `caddy`, `nginx`, `docker` `active`.
+- „Kontrola produkcji” z testem dymnym: [run 47783213555](https://github.com/dskibickikono-lang/RevAGY/actions/runs/47783213555)
+  `success` — nagłówki 33/33 (zgodne z nowym `revagy-naglowki.conf`), test dymny 512/512.
+
+Wycofanie: sekcja 7 z `<UTC>` = `20261207T084406Z` (z zastrzeżeniem o HSTS w przeglądarkach).
