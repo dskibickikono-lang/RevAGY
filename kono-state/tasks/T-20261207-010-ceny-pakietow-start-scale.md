@@ -8,8 +8,8 @@ created: 2026-12-07
 updated: 2026-12-07
 branch: agent/ceny-pakietow
 base: main (c436f43)
-pr: —
-sha: —
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/228
+sha: 19930c5 (zmiany kodu)
 decisions: [D-029, D-072]
 ---
 
