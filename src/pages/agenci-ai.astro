@@ -13,6 +13,7 @@
 // Warunki współpracy: D-019, D-025, D-028, D-041, D-061 (1 990 zł netto, wizyta w cenie, discovery i estymacja).
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import BlokKonwersji from '../components/BlokKonwersji.astro';
 import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
@@ -243,9 +244,9 @@ const pytania = [
     </header>
     <ol class="ticks kroki reveal">
       <li>Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajecie jednostronicową kartę procesu, która zostaje u Was.</li>
-      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu} netto, z wizytą roboczą w Waszej siedzibie, opisem procesu i estymacją oszczędności. W całości wliczany we wdrożenie, 14 dni na rezygnację z pełnym zwrotem.</li>
-      <li>Wdrożenie. Pierwsza automatyzacja: {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do systemów.</li>
-      <li>Opieka: monitoring i czas reakcji zapisane w umowie.</li>
+      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu} netto, z wizytą roboczą w Waszej siedzibie, opisem procesu i estymacją oszczędności. W całości wliczany we wdrożenie, 14 dni na rezygnację z pełnym zwrotem. Rezultat: raport z zakresem i ceną wdrożenia.</li>
+      <li>Wdrożenie. Pierwsza automatyzacja: {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do systemów. Rezultat: działający przepływ między systemami.</li>
+      <li>Opieka: monitoring i czas reakcji zapisane w umowie. Rezultat: stały monitoring i raport z jego działania.</li>
     </ol>
     <p class="lead uwaga reveal">Co dokładnie powstaje w audycie: <a class="link-btn" href="/wiedza/ile-kosztuje-audyt-automatyzacji.html">Ile kosztuje audyt automatyzacji</a>. Pakiety, w tym Scale z agentem AI: <a class="link-btn" href="/dla-firm.html">Dla firm</a>.</p>
   </section>
@@ -260,16 +261,7 @@ const pytania = [
 
   <PoradnikiTematu usluga="/agenci-ai.html" />
 
-  <section class="section" id="wezwanie">
-    <div class="cta">
-      <div class="cta-glow" aria-hidden="true"></div>
-      <div class="cta-inner">
-        <h2 class="display-2">Zacznijmy od jednego procesu</h2>
-        <p class="lead">Bezpłatna konsultacja jednego procesu, 25 minut. Sprawdzimy, czy wystarczy integracja, czy potrzebny jest agent, a kartę procesu dostajecie na własność.</p>
-        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
-      </div>
-    </div>
-  </section>
+  <BlokKonwersji opis="Nie musicie od razu wybierać pakietu. Podczas bezpłatnej konsultacji omówimy Wasz proces i sprawdzimy, czy wystarczy integracja, czy potrzebny jest agent." />
 
 </main>
 </PodstronaLayout>

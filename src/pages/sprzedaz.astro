@@ -13,6 +13,7 @@
 // Czasy agentów to czasy techniczne z logów: bez porównania z pracą ręczną (D-063).
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import BlokKonwersji from '../components/BlokKonwersji.astro';
 import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
@@ -185,9 +186,9 @@ const pytania = [
     </header>
     <ol class="ticks kroki reveal">
       <li>Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajecie jednostronicową kartę procesu, która zostaje u Was.</li>
-      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczane we wdrożenie. 14 dni na rezygnację z pełnym zwrotem.</li>
-      <li>Wdrożenie. Pierwsza automatyzacja: {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do systemów.</li>
-      <li>Opieka: monitoring i czas reakcji zapisane w umowie.</li>
+      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczane we wdrożenie. 14 dni na rezygnację z pełnym zwrotem. Rezultat: raport z zakresem i ceną wdrożenia.</li>
+      <li>Wdrożenie. Pierwsza automatyzacja: {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do systemów. Rezultat: działający przepływ między systemami.</li>
+      <li>Opieka: monitoring i czas reakcji zapisane w umowie. Rezultat: stały monitoring i raport z jego działania.</li>
     </ol>
   </section>
 
@@ -299,16 +300,7 @@ const pytania = [
 
   <PoradnikiTematu usluga="/sprzedaz.html" />
 
-  <section class="section" id="wezwanie">
-    <div class="cta">
-      <div class="cta-glow" aria-hidden="true"></div>
-      <div class="cta-inner">
-        <h2 class="display-2">Zacznijmy od jednego procesu w sprzedaży</h2>
-        <p class="lead">Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajecie jednostronicową kartę procesu, która zostaje u Was.</p>
-        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
-      </div>
-    </div>
-  </section>
+  <BlokKonwersji naglowek="Zacznijmy od jednego procesu w sprzedaży" opis="Nie musicie od razu wybierać pakietu. Podczas bezpłatnej konsultacji omówimy Wasz proces i ustalimy możliwy kierunek automatyzacji." />
 
 </main>
 </PodstronaLayout>

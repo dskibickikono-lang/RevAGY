@@ -3,6 +3,7 @@
 // Ceny i warunki, które poda właściciel, są w src/data/oferta.mjs (null: kafel pokazuje „Wycena po audycie”, a zdanie z warunkiem znika).
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import BlokKonwersji from '../components/BlokKonwersji.astro';
 import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
@@ -119,32 +120,24 @@ const pytania = [
     <p class="lead uwaga reveal">Jak to wygląda w działających wdrożeniach, opisujemy na stronie <a class="link-btn" href="/wdrozenia.html">wdrożeń</a>.</p>
   </section>
 
-  <section class="section wrap" id="jak-zaczac">
+  <section class="section" id="jak-zaczac">
+    <div class="wrap">
     <header class="section-head reveal">
       <h2 class="h2">Cztery kroki od rozmowy do działającej automatyzacji</h2>
       <p class="lead">Każdy krok kończy się czymś, co możesz zobaczyć i sprawdzić, zanim zdecydujesz o następnym.</p>
     </header>
     <ol class="ticks kroki reveal">
       <li><strong>Konsultacja.</strong> Bezpłatna konsultacja jednego procesu trwa 25 minut, a po niej dostajesz jednostronicową kartę procesu, która zostaje u Ciebie.</li>
-      <li><strong>Audyt.</strong> Audyt procesu: 3–5 dni roboczych, 1 990 zł w całości wliczone w cenę wdrożenia i 14 dni na rezygnację z pełnym zwrotem.</li>
-      <li><strong>Wdrożenie.</strong> Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do Twoich systemów.</li>
-      <li><strong>Opieka.</strong> Monitorujemy przepływy po wdrożeniu, a zakres monitoringu i czas reakcji zapisujemy w umowie.</li>
+      <li><strong>Audyt.</strong> Audyt procesu: 3–5 dni roboczych, 1 990 zł w całości wliczone w cenę wdrożenia i 14 dni na rezygnację z pełnym zwrotem. Rezultat: raport z zakresem i ceną wdrożenia.</li>
+      <li><strong>Wdrożenie.</strong> Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do Twoich systemów. Rezultat: działający przepływ między systemami.</li>
+      <li><strong>Opieka.</strong> Monitorujemy przepływy po wdrożeniu, a zakres monitoringu i czas reakcji zapisujemy w umowie. Rezultat: stały monitoring i raport z jego działania.</li>
     </ol>
+    </div>
+    <div id="film">
+      <MiejsceNaFilm nazwa="dla-firm" />
+    </div>
   </section>
 
-  <section class="section" id="film">
-    <header class="section-head wrap reveal">
-      <h2 class="h2">Co dostajesz na każdym kroku</h2>
-      <p class="lead">Po konsultacji masz kartę procesu. Audyt kończy się zakresem i ceną wdrożenia. Wdrożenie to działający przepływ między Twoimi systemami, a opieka to stały monitoring i raport z jego działania.</p>
-      <ul class="ticks">
-        <li>Konsultacja → karta procesu</li>
-        <li>Audyt → raport z zakresem wdrożenia</li>
-        <li>Wdrożenie → działający przepływ</li>
-        <li>Opieka → monitoring i raport</li>
-      </ul>
-    </header>
-    <MiejsceNaFilm nazwa="dla-firm" />
-  </section>
 
   <section class="section wrap" id="pakiety">
     <header class="section-head reveal">
@@ -201,16 +194,7 @@ const pytania = [
 
   <PoradnikiTematu usluga="/dla-firm.html" />
 
-  <section class="section" id="wezwanie">
-    <div class="cta">
-      <div class="cta-glow" aria-hidden="true"></div>
-      <div class="cta-inner">
-        <h2 class="display-2">Który proces kosztuje Cię najwięcej godzin?</h2>
-        <p class="lead">Opowiedz o nim w 25 minut. Karta procesu zostaje u Ciebie, nawet jeśli na tym skończymy.</p>
-        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
-      </div>
-    </div>
-  </section>
+  <BlokKonwersji naglowek="Który proces kosztuje Cię najwięcej godzin?" />
 
 </main>
 </PodstronaLayout>

@@ -200,9 +200,9 @@ export const SCIEZKA_WSPOLPRACY = {
   naglowek: 'Cztery kroki od rozmowy do działającej automatyzacji',
   kroki: [
     { nazwa: 'Konsultacja', tekst: 'Bezpłatna konsultacja jednego procesu trwa 25 minut, a po niej dostajesz jednostronicową kartę procesu, która zostaje u Ciebie.' },
-    { nazwa: 'Audyt', tekst: `Audyt procesu: 3–5 dni roboczych, ${OFERTA.kwotaAudytu} w całości wliczone w cenę wdrożenia i 14 dni na rezygnację z pełnym zwrotem.` },
-    { nazwa: 'Wdrożenie', tekst: `Pierwsza integracja albo automatyzacja działa w ${OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do Twoich systemów.` },
-    { nazwa: 'Opieka', tekst: 'Monitorujemy przepływy po wdrożeniu, a zakres monitoringu i czas reakcji zapisujemy w umowie.' },
+    { nazwa: 'Audyt', tekst: `Audyt procesu: 3–5 dni roboczych, ${OFERTA.kwotaAudytu} w całości wliczone w cenę wdrożenia i 14 dni na rezygnację z pełnym zwrotem. Rezultat: raport z zakresem i ceną wdrożenia.` },
+    { nazwa: 'Wdrożenie', tekst: `Pierwsza integracja albo automatyzacja działa w ${OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do Twoich systemów. Rezultat: działający przepływ między systemami.` },
+    { nazwa: 'Opieka', tekst: 'Monitorujemy przepływy po wdrożeniu, a zakres monitoringu i czas reakcji zapisujemy w umowie. Rezultat: stały monitoring i raport z jego działania.' },
   ],
 };
 
