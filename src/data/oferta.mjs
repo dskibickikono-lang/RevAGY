@@ -1,4 +1,4 @@
-// Wartości oferty, które podaje wyłącznie właściciel (D-029, D-030). Brak kwoty: „Wycena po audycie”, „Cena pilota po rozmowie”.
+// Wartości oferty, które podaje wyłącznie właściciel (D-029, D-030, D-072). Brak kwoty: „Wycena po audycie”, „Cena pilota po rozmowie”.
 // Repozytorium jest publiczne: kwoty i warunki trafiają tu dopiero po decyzji właściciela.
 // Zasada: pole bez wartości to null. Strona pokazuje wtedy wariant bez tego elementu:
 //   - brak ceny pakietu: w kaflu „Wycena po audycie”; jest cena: „od <kwota>”,
@@ -32,10 +32,15 @@ export const OFERTA = {
 
   // Cena „od” pakietu Start (D-029): sama kwota z walutą, ze spacją tysięcy i dopiskiem netto albo brutto,
   // w postaci 'X XXX zł netto'. Strona dopisze przed nią „od”. Pokazuje się w kaflu Start i w pytaniu „Ile to kosztuje?”.
-  cenaStartOd: null,
+  cenaStartOd: '14 900 zł netto',
 
   // Cena „od” pakietu Scale (D-029), ta sama postać co cenaStartOd: 'X XXX zł netto'. Te same dwa miejsca.
-  cenaScaleOd: null,
+  cenaScaleOd: '59 900 zł netto',
+
+  // Cena „od” stałej opieki miesięcznej pakietu Start i Scale (D-072), postać 'X XXX zł netto'.
+  // Strona pisze pod listą „Stała opieka”: „Opieka od <kwota>/mies.”. Bez wartości linia nie pokazuje się.
+  cenaOpiekiStartOd: '1 490 zł netto',
+  cenaOpiekiScaleOd: '4 990 zł netto',
 
   // Warunki zakończenia wdrożenia w trakcie i wypowiedzenia opieki. Ciąg dalszy zdania po dwukropku
   // „Warunki zakończenia wdrożenia i opieki: …”, małą literą, bez kropki na końcu, np.
