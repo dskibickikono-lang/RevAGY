@@ -32,11 +32,13 @@ const pelny = (sciezka) => {
  * @param {string} s.tytul <title>; s.opis meta description; s.aktualizacja RRRR-MM-DD
  * @param {string} [s.opublikowano] RRRR-MM-DD (wpis)
  * @param {{pytanie: string, odpowiedz: string}[]} [s.pytania]
- * @param {{naglowek: string, sekcja: string, usluga: string, slowa: number, redakcja: string, obraz?: string}} [s.artykul]
- *        wpis: H1, nazwa klastra, ścieżka strony usługi, liczba słów, ścieżka strony o redakcji, pełny adres obrazu
+ * @param {{naglowek: string, sekcja: string, usluga: string, slowa: number, redakcja: string, obraz?: string, zespol?: string}} [s.artykul]
+ *        wpis: H1, nazwa klastra, ścieżka strony usługi, liczba słów, ścieżka strony o redakcji, pełny adres obrazu,
+ *        ścieżka strony „Zespół REVAGY” (opcjonalna: wtedy author = Organization z name i url, to samo @id)
  * @param {{nazwa: string, href: string}[]} [s.lista] listing i hub: wpisy w kolejności na stronie
+ * @param {boolean} [s.opisujeMarke] AboutPage o marce (strona zespołu): mainEntity → organizacja REVAGY
  */
-export function grafStronyWiedzy({ adres, typ, okruszek, posrednie = [], tytul, opis, aktualizacja, opublikowano, pytania = [], artykul, lista }) {
+export function grafStronyWiedzy({ adres, typ, okruszek, posrednie = [], tytul, opis, aktualizacja, opublikowano, pytania = [], artykul, lista, opisujeMarke = false }) {
   if (!TYPY.has(typ)) throw new Error(`wiedza/schema: nieznany typ strony „${typ}”.`);
   if (artykul && typ !== 'WebPage') throw new Error('wiedza/schema: BlogPosting tylko na stronie wpisu (WebPage).');
   if (lista && typ !== 'CollectionPage') throw new Error('wiedza/schema: ItemList tylko na listingu i w hubie (CollectionPage).');
@@ -48,6 +50,7 @@ export function grafStronyWiedzy({ adres, typ, okruszek, posrednie = [], tytul, 
     przedData: opublikowano ? { datePublished: opublikowano } : {},
     poOkruszkach: {
       ...(typ === 'AboutPage' ? { about: organizacja } : {}),
+      ...(typ === 'AboutPage' && opisujeMarke ? { mainEntity: organizacja } : {}),
       ...(artykul ? { mainEntity: { '@id': `${adres}#artykul` } } : {}),
       ...(lista ? { mainEntity: { '@id': `${adres}#lista` } } : {}),
     },
@@ -59,6 +62,11 @@ export function grafStronyWiedzy({ adres, typ, okruszek, posrednie = [], tytul, 
     }
     if (!Number.isInteger(artykul.slowa) || artykul.slowa < 1) throw new Error('wiedza/schema: „slowa” musi być dodatnią liczbą całkowitą.');
     const usluga = pelny(artykul.usluga);
+    // Autor = organizacja REVAGY (D-062). Ze stroną zespołu: Organization z tym samym @id, name i url strony o autorze
+    // (dokumentacja Google o autorach: url wskazuje stronę o autorze). Wydawca zostaje samym odwołaniem.
+    const autor = artykul.zespol
+      ? { '@type': 'Organization', '@id': organizacja['@id'], name: MARKA.nazwa, url: pelny(artykul.zespol) }
+      : organizacja;
     graf.push({
       '@type': 'BlogPosting',
       '@id': `${adres}#artykul`,
@@ -70,7 +78,7 @@ export function grafStronyWiedzy({ adres, typ, okruszek, posrednie = [], tytul, 
       mainEntityOfPage: { '@id': `${adres}#strona` },
       datePublished: opublikowano,
       dateModified: aktualizacja,
-      author: organizacja,
+      author: autor,
       publisher: organizacja,
       publishingPrinciples: pelny(artykul.redakcja),
       image: artykul.obraz || MARKA.obraz,

@@ -167,14 +167,15 @@ test('build ze szkicami: strony bloga z noindex wg stanu kolekcji, okruszki 1:1 
     const opublikowane = tresc.filter((t) => !t.szkic);
     const noindex = new Set([
       ...tresc.filter((t) => t.szkic).map((t) => t.plik),
-      ...(opublikowane.length ? [] : ['wiedza.html', 'wiedza/jak-powstaja-materialy.html']),
+      ...(opublikowane.length ? [] : ['wiedza.html', 'wiedza/jak-powstaja-materialy.html', 'wiedza/zespol-revagy.html']),
       ...KLASTRY.filter((k) => opublikowane.filter((t) => t.klaster === k.slug).length < PROG_HUBA).map((k) => `wiedza/${k.slug}.html`),
     ]);
     for (const w of wpisy) assert.ok(pliki.includes(w), `brak strony ${w}`);
     assert.ok(pliki.includes('wiedza/jak-powstaja-materialy.html'), 'brak strony o redakcji');
+    assert.ok(pliki.includes('wiedza/zespol-revagy.html'), 'brak strony zespołu');
     const huby = pliki.filter((p) => KLASTRY.some((k) => p === `wiedza/${k.slug}.html`));
     assert.ok(huby.length >= 1, 'brak hubu');
-    const poziomy = { 'wiedza.html': 2, 'wiedza/jak-powstaja-materialy.html': 3 };
+    const poziomy = { 'wiedza.html': 2, 'wiedza/jak-powstaja-materialy.html': 3, 'wiedza/zespol-revagy.html': 3 };
     for (const h of huby) poziomy[h] = 3;
     for (const w of wpisy) poziomy[w] = 4;
     for (const plik of pliki) {

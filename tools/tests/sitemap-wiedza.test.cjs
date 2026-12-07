@@ -62,5 +62,5 @@ test('uporzadkuj: bez stron bloga kolejność jak dotąd; KOLEJNOSC_BLOGA z klas
   const { SLUGI_KLASTROW } = await imp('src/lib/wiedza/klastry.mjs');
   const wpisy = ['z.html', 'kontakt.html', 'index.html', 'a.html'].map((plik) => ({ plik }));
   assert.deepEqual(uporzadkuj(wpisy, ['z.html']).map((w) => w.plik), ['index.html', 'z.html', 'a.html', 'kontakt.html']);
-  assert.deepEqual(KOLEJNOSC_BLOGA, ['wiedza.html', ...SLUGI_KLASTROW.map((k) => `wiedza/${k}.html`), 'wiedza/jak-powstaja-materialy.html']);
+  assert.deepEqual(KOLEJNOSC_BLOGA, ['wiedza.html', ...SLUGI_KLASTROW.map((k) => `wiedza/${k}.html`), 'wiedza/jak-powstaja-materialy.html', 'wiedza/zespol-revagy.html']);
 });

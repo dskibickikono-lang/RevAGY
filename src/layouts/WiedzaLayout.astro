@@ -40,15 +40,17 @@ interface Props {
   opublikowano?: string;
   pytania?: Pytanie[];
   // Wpis: dane BlogPosting (schema.mjs). Listing i hub: wpisy na stronie (ItemList).
-  artykul?: { naglowek: string; sekcja: string; usluga: string; slowa: number; redakcja: string; obraz?: string };
+  artykul?: { naglowek: string; sekcja: string; usluga: string; slowa: number; redakcja: string; obraz?: string; zespol?: string };
   lista?: { nazwa: string; href: string }[];
   // Pełny adres obrazu udostępnienia (wpis: src/lib/wiedza/obrazy.mjs). Bez wartości: wspólny og.jpg.
   obraz?: string;
   // 'noindex' dla szkiców, hubów poniżej progu i podglądu bez opublikowanych wpisów.
   robots?: string;
+  // Strona zespołu: AboutPage z mainEntity → organizacja REVAGY (schema.mjs).
+  opisujeMarke?: boolean;
 }
 
-const { plik, tytul, opis, okruszek, posrednie = [], typ, aktualizacja, opublikowano, pytania = [], artykul, lista, obraz = MARKA.obraz, robots } = Astro.props;
+const { plik, tytul, opis, okruszek, posrednie = [], typ, aktualizacja, opublikowano, pytania = [], artykul, lista, obraz = MARKA.obraz, robots, opisujeMarke = false } = Astro.props;
 for (const [pole, wartosc] of Object.entries({ tytul, opis, okruszek })) {
   if (typeof wartosc !== 'string' || !wartosc.trim()) throw new Error(`WiedzaLayout (${plik}): puste pole „${pole}”.`);
 }
@@ -61,7 +63,7 @@ const adres = adresStrony(plik);
 const { indeksowany: jestKanalRss } = await wczytajBlog();
 const lustro = robots ? null : `/${plik}.md`;
 const biezaca = sciezkaZAdresu(adres);
-const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie, tytul, opis, aktualizacja, opublikowano, pytania, artykul: artykul && { ...artykul, obraz }, lista }));
+const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie, tytul, opis, aktualizacja, opublikowano, pytania, artykul: artykul && { ...artykul, obraz }, lista, opisujeMarke }));
 ---
 <!doctype html>
 <html lang="pl">
