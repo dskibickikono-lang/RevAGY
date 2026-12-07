@@ -1,0 +1,30 @@
+---
+// Kompaktowy blok konwersyjny na końcu podstrony (#129, decyzja właściciela z 07.12.2026, karta T-20261206-010).
+// Zastępuje dawny pas #wezwanie: ta sama sekcja, kotwica i styl .cta, bez powtarzania opisu procesu
+// (pełny proces z rezultatami jest w bloku #kroki / #jak-zaczac). Nagłówek i opis dopasowuje strona;
+// elementy wartości i CTA są wspólne. „25 minut” ma wiersz w tools/rejestr-twierdzen.json (konsultacja-czas, D-023).
+interface Props {
+  naglowek?: string;
+  opis?: string;
+}
+
+const {
+  naglowek = 'Zacznij od jednego procesu.',
+  opis = 'Nie musisz od razu wybierać pakietu. Podczas bezpłatnej konsultacji omówimy Twój proces i ustalimy możliwy kierunek automatyzacji.',
+} = Astro.props;
+
+const WARTOSCI = ['25 minut konsultacji.', 'Karta procesu po rozmowie.', 'Bez opłat.'];
+---
+<section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">{naglowek}</h2>
+        <p class="lead">{opis}</p>
+        <ul class="cta-wartosci" aria-label="Co dostajesz">
+          {WARTOSCI.map((w) => <li class="chip chip-glass">{w}</li>)}
+        </ul>
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
+      </div>
+    </div>
+  </section>
