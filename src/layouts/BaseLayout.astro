@@ -4,6 +4,7 @@ import { MARKA, jsonDoSkryptu } from '../config/marka.mjs';
 import { wezlyStrony } from '../config/graf-strony.mjs';
 import { sprawdzDate } from '../config/podstrony.mjs';
 import Clarity from '../components/Clarity.astro';
+import { META_PIXEL_ATTR } from '../config/meta';
 import MetaUdostepnien from '../components/MetaUdostepnien.astro';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
@@ -135,7 +136,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
 <script is:inline src={`${base}${zasob('assets/js/nav.js')}`} defer></script>
 {isHome && <script is:inline src={zasob('assets/js/app.js')} defer></script>}
 {!isHome && <script is:inline src={`${base}${zasob('assets/js/wejscie.js')}`} defer></script>}
-<script is:inline src={`${base}${zasob('assets/js/analytics.js')}`} defer></script>
+<script is:inline src={`${base}${zasob('assets/js/analytics.js')}`} data-meta-piksel={META_PIXEL_ATTR} defer></script>
 <Clarity base={base} />
 </body>
 </html>

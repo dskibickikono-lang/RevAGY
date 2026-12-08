@@ -11,6 +11,7 @@ import { MARKA, jsonDoSkryptu } from '../config/marka.mjs';
 import { adresStrony, sprawdzDate } from '../config/podstrony.mjs';
 import { stanFilmu, videoObject, WYMIARY_KADRU } from '../config/filmy.mjs';
 import Clarity from '../components/Clarity.astro';
+import { META_PIXEL_ATTR } from '../config/meta';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
 import Okruszki from '../components/Okruszki.astro';
@@ -168,7 +169,7 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
 <script is:inline src={'/' + zasob('assets/js/nav.js')} defer></script>
 <script is:inline src={'/' + zasob('assets/js/app.js')} defer></script>
 <script is:inline src={'/' + zasob('assets/js/wejscie.js')} defer></script>
-<script is:inline src={'/' + zasob('assets/js/analytics.js')} defer></script>
+<script is:inline src={'/' + zasob('assets/js/analytics.js')} data-meta-piksel={META_PIXEL_ATTR} defer></script>
 <Clarity base="/" />
 </body>
 </html>

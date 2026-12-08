@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { MARKA } from '../config/marka.mjs';
+import { META_PIXEL_ID } from '../config/meta';
 ---
 <BaseLayout
   title="Polityka prywatności | REVAGY"
@@ -13,7 +14,7 @@ import { MARKA } from '../config/marka.mjs';
 >
 <main id="start" class="wrap doc-page">
   <h1>Polityka prywatności</h1>
-  <p class="lead">Krótko: strona nie ma reklam. Statystyki odwiedzin prowadzimy na własnym serwerze (Matomo) i w narzędziu Microsoft Clarity, w obu przypadkach tylko za Twoją zgodą.</p>
+  <p class="lead">Krótko: statystyki odwiedzin prowadzimy na własnym serwerze (Matomo) i w narzędziu Microsoft Clarity, a skuteczność naszych reklam mierzymy pikselem Meta. W przeglądarce każde z tych narzędzi działa tylko za Twoją osobną zgodą. Po przyjęciu zapytania z formularza przekazujemy Meta informację o nim w zakresie opisanym niżej.</p>
 
   <h2>Kto odpowiada za dane</h2>
   <p>Administratorem danych jest <strong>Dawid Skibicki</strong>, przedsiębiorca działający pod marką <strong>REVAGY</strong>, ul. Gabriela Narutowicza 7/7, 14-200 Iława, NIP 7441749535, REGON 389229155.</p>
@@ -62,12 +63,24 @@ import { MARKA } from '../config/marka.mjs';
           <td>Sprawdzanie, jak odwiedzający korzystają ze strony, i poprawianie jej czytelności: Twoja zgoda (art. 6 ust. 1 lit. a RODO)</td>
           <td>Nagrania do 30 dni, zestawienia i mapy kliknięć do 13 miesięcy (według ustawień Microsoft Clarity)</td>
         </tr>
+        <tr>
+          <td><strong>Zgadzasz się na pomiar reklam</strong> (piksel Meta, tylko po zgodzie marketingowej)</td>
+          <td>Odsłony stron i wysłanie formularza (zdarzenia PageView i Lead), adres otwartej strony, adres IP, przeglądarka i urządzenie, identyfikatory z ciasteczek <code>_fbp</code> i <code>_fbc</code>, techniczny identyfikator zdarzenia (<code>event_id</code>, bez treści pól). Odsłony nasz serwer wysyła do Meta także przez Conversions API, z tym samym identyfikatorem, żeby Meta nie liczyła ich podwójnie</td>
+          <td>Pomiar skuteczności naszych reklam w serwisach Meta: Twoja zgoda (art. 6 ust. 1 lit. a RODO)</td>
+          <td>U nas zdarzenia nie są zapisywane. Ciasteczka do 90 dni. Okres przechowywania po stronie Meta określa Meta</td>
+        </tr>
+        <tr>
+          <td><strong>Wysyłasz formularz kontaktowy</strong> (przekazanie do Meta)</td>
+          <td>Zdarzenie Lead wysyłane z naszego serwera po przyjęciu zapytania (Conversions API): skrót SHA-256 adresu e-mail i telefonu (bez jawnych wartości), adres IP, przeglądarka, adres strony, czas, <code>event_id</code>; identyfikatory <code>_fbp</code> i <code>_fbc</code> tylko przy zgodzie marketingowej. Bez treści wiadomości, nazwy firmy i tematu</td>
+          <td>Pomiar, które reklamy prowadzą do zapytań: nasz uzasadniony interes (art. 6 ust. 1 lit. f RODO). Możesz wnieść sprzeciw, pisząc na adres podany wyżej</td>
+          <td>U nas jak dane formularza. Okres przechowywania po stronie Meta określa Meta</td>
+        </tr>
       </tbody>
     </table>
   </div>
 
   <h2>Ciasteczka i pamięć przeglądarki</h2>
-  <p>Bez zgody strona nie zapisuje żadnych ciasteczek i nie łączy się z Microsoft Clarity. Po zgodzie Matomo i Microsoft Clarity zapisują własne ciasteczka w domenie revagy.pl:</p>
+  <p>Bez zgody strona nie zapisuje żadnych ciasteczek i nie łączy się z Microsoft Clarity ani z Meta. Po zgodzie na statystyki Matomo i Microsoft Clarity, a po zgodzie marketingowej piksel Meta zapisują własne ciasteczka w domenie revagy.pl:</p>
   <div class="doc-table" tabindex="0" role="region" aria-label="Tabela: Ciasteczka i pamięć przeglądarki">
     <table>
       <thead>
@@ -79,10 +92,12 @@ import { MARKA } from '../config/marka.mjs';
         <tr><td><code>_pk_ref.*</code></td><td>Pamięta, skąd nastąpiło wejście</td><td>6 miesięcy</td></tr>
         <tr><td><code>_clck</code></td><td>Microsoft Clarity: rozpoznaje powracającą przeglądarkę</td><td>1 rok</td></tr>
         <tr><td><code>_clsk</code></td><td>Microsoft Clarity: łączy odsłony w jedną wizytę</td><td>1 dzień</td></tr>
+        <tr><td><code>_fbp</code></td><td>Piksel Meta: rozpoznaje przeglądarkę w pomiarze reklam</td><td>90 dni</td></tr>
+        <tr><td><code>_fbc</code></td><td>Piksel Meta: zapamiętuje kliknięcie reklamy Meta (parametr <code>fbclid</code>)</td><td>90 dni</td></tr>
       </tbody>
     </table>
   </div>
-  <p>Twoją decyzję o zgodzie zapisujemy w pamięci przeglądarki pod kluczem <code>revagy-zgoda-analityka</code>, żeby nie pytać przy każdej wizycie.</p>
+  <p>Twoje decyzje zapisujemy w pamięci przeglądarki pod kluczami <code>revagy-zgoda-analityka</code> (statystyki) i <code>revagy-zgoda-marketing</code> (pomiar reklam Meta), żeby nie pytać przy każdej wizycie.</p>
 
   <p>Źródło pierwszego wejścia zapisujemy pod kluczem <code>fg_first_touch</code> w <code>sessionStorage</code>, bez ciasteczek. Zapis jest usuwany po zamknięciu karty. Cloudflare Turnstile, który chroni formularz przed spamem, ładuje się, gdy formularz pojawi się na ekranie lub zaczniesz go wypełniać.</p>
 
@@ -90,6 +105,7 @@ import { MARKA } from '../config/marka.mjs';
 
   <h2>Jak zmienić zdanie</h2>
   <p>Zgodę możesz cofnąć w każdej chwili: <button type="button" class="link-btn" data-consent-open>otwórz ustawienia prywatności</button> i wybierz „Odrzucam”. Usuniemy wtedy ciasteczka statystyk (Matomo i Microsoft Clarity) z Twojej przeglądarki i przestaniemy zapisywać wizyty; przy kolejnych wejściach Microsoft Clarity nie będzie się ładować.</p>
+  <p>Zgoda marketingowa jest osobna. Zmienisz ją w drugim kroku tych samych ustawień{META_PIXEL_ID && <> albo od razu: <button type="button" class="link-btn" data-zgoda-marketing-open>zmień zgodę na pomiar reklam Meta</button></>}. Po „Odrzucam” usuwamy ciasteczka <code>_fbp</code> i <code>_fbc</code>, a piksel Meta przestaje się ładować.</p>
 
   <h2>Komu przekazujemy dane</h2>
   <ul>
@@ -98,9 +114,10 @@ import { MARKA } from '../config/marka.mjs';
     <li>Cloudflare — Turnstile, ochrona formularza przed spamem.</li>
     <li>Google — Workspace: poczta i powiadomienia.</li>
     <li>Microsoft — Microsoft Clarity, statystyki i nagrania wizyt, tylko po zgodzie. Dostawca: Microsoft Ireland Operations Limited (Irlandia) oraz Microsoft Corporation (USA).</li>
+    <li>Meta — piksel Meta (po zgodzie marketingowej) i Conversions API (zdarzenia PageView i Lead opisane wyżej). Dostawca: Meta Platforms Ireland Limited (Irlandia) oraz Meta Platforms, Inc. (USA).</li>
   </ul>
-  <p>Część odbiorców może przetwarzać dane poza Europejskim Obszarem Gospodarczym (EOG) na podstawie standardowych klauzul umownych. Microsoft Corporation może przetwarzać dane z Microsoft Clarity w USA na podstawie standardowych klauzul umownych oraz certyfikacji w programie EU-U.S. Data Privacy Framework.</p>
-  <p>Statystyk nie udostępniamy firmom reklamowym. Poza Microsoft Clarity, uruchamianym tylko za Twoją zgodą, nie przekazujemy ich zewnętrznym narzędziom analitycznym. Nie podejmujemy na ich podstawie zautomatyzowanych decyzji wobec odwiedzających.</p>
+  <p>Część odbiorców może przetwarzać dane poza Europejskim Obszarem Gospodarczym (EOG) na podstawie standardowych klauzul umownych. Microsoft Corporation może przetwarzać dane z Microsoft Clarity w USA na podstawie standardowych klauzul umownych oraz certyfikacji w programie EU-U.S. Data Privacy Framework. Meta Platforms, Inc. może przetwarzać dane z piksela i Conversions API w USA na tej samej podstawie (standardowe klauzule umowne i EU-U.S. Data Privacy Framework).</p>
+  <p>Statystyk z Matomo i Microsoft Clarity nie przekazujemy firmom reklamowym. Meta dostaje wyłącznie dane opisane wyżej przy pikselu i formularzu. Nie podejmujemy na ich podstawie zautomatyzowanych decyzji wobec odwiedzających.</p>
 
   <h2>Twoje prawa</h2>
   <ul>
