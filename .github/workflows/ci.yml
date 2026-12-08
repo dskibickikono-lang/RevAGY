@@ -84,6 +84,8 @@ jobs:
         env:
           # Publiczny klucz witryny Turnstile (zmienna repo, nie sekret); pusty = formularz ukryty.
           PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY }}
+          # Publiczne ID piksela Meta (zmienna repo, nie sekret; docs/meta-capi.md); puste = bez piksela i zgody marketingowej.
+          PUBLIC_META_PIXEL_ID: ${{ vars.PUBLIC_META_PIXEL_ID }}
         run: |
           umask 022
           npm run build
@@ -94,6 +96,7 @@ jobs:
       - name: Build bazy porównań (gałąź docelowa albo poprzedni main)
         env:
           PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY }}
+          PUBLIC_META_PIXEL_ID: ${{ vars.PUBLIC_META_PIXEL_ID }}
           ZDARZENIE: ${{ github.event_name }}
           GALAZ_BAZY: ${{ github.base_ref }}
           PRZED: ${{ github.event.before }}
