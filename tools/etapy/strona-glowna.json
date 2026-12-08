@@ -1,5 +1,10 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "",
-  "sekcje": []
+  "wyglad": "Formularz w sekcji #kontakt: pole wielkości firmy (#124, wariant A+, decyzja właściciela 07.12.2026, D-073) ma etykietę „Ile osób pracuje w Twojej firmie? (opcjonalnie)” i opcje 1–49 osób, 50–250 osób, 251–1000 osób, Powyżej 1000 osób.",
+  "sekcje": [
+    {
+      "selektor": "#kontakt",
+      "opis": "nowa etykieta i dłuższe nazwy opcji pola wielkości firmy (#124) zmieniają łamanie wierszy, sekcja kontaktu niższa przy 844×390"
+    }
+  ]
 }

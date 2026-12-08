@@ -176,7 +176,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     await page.waitForTimeout(250);
     assert.equal(state.turnstile, 0);
     assert.equal(await page.locator('#kontakt-form').count(), 1);
-    for (const name of ['name', 'email', 'company', 'phone', 'topic', 'volume', 'message']) {
+    for (const name of ['name', 'email', 'company', 'phone', 'topic', 'company_size', 'message']) {
       const field = page.locator(`#kontakt-${name}`);
       assert.ok(await page.locator(`label[for="kontakt-${name}"]`).textContent());
       assert.equal(await field.getAttribute('aria-invalid'), 'false');
@@ -212,7 +212,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
       await page.locator('#kontakt-company').fill('  Firma Testowa  ');
       await page.locator('#kontakt-phone').fill('+48 123 456 789');
       await page.locator('#kontakt-topic').selectOption('audyt');
-      await page.locator('#kontakt-volume').selectOption('50-200');
+      await page.locator('#kontakt-company_size').selectOption('50-250');
       await page.locator('#kontakt-message').fill('Przykładowa treść\nDrugi wiersz');
     }
     await submit.click();
@@ -251,8 +251,10 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(first.headers.origin, harness.tlsBase);
     assert.match(first.headers['idempotency-key'], /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     assert.equal(first.headers['content-type'], 'application/json');
-    assert.deepEqual(Object.keys(first.body).sort(), ['schema_version', 'name', 'email', 'company', 'phone', 'topic', 'volume', 'message', 'website', 'notice_version', 'cf-turnstile-response', 't_ms', 'utm_source', 'utm_campaign', 'utm_content', 'referrer', 'landing_path'].sort());
-    assert.equal(first.body.schema_version, 'lead.v1');
+    assert.deepEqual(Object.keys(first.body).sort(), ['schema_version', 'name', 'email', 'company', 'phone', 'topic', 'company_size', 'message', 'website', 'notice_version', 'cf-turnstile-response', 't_ms', 'utm_source', 'utm_campaign', 'utm_content', 'referrer', 'landing_path'].sort());
+    assert.equal(first.body.schema_version, 'lead.v2');
+    assert.equal(first.body.company_size, '50-250');
+    assert.ok(!Object.hasOwn(first.body, 'volume'));
     assert.equal(first.body.notice_version, 'revagy-2026-11-v1');
     assert.equal(first.body.company, 'Firma Testowa');
     assert.equal(first.body.website, '');
@@ -403,6 +405,45 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(subpageTouch.requests[0].body.utm_campaign, 'hr');
     assert.equal(subpageTouch.requests[0].body.landing_path, '/');
     assert.equal(subpageTouch.requests[0].body.company, 'Firma Testowa');
+    // #124 (lead.v2): każdy przedział wielkości firmy i „Nie podaję” (brak klucza), opcje zgodne z bramką,
+    // odrzucenie pola przez bramkę (400 validation, fields: ['company_size']) zaznacza pole i nie gubi danych.
+    {
+      const t = await setup();
+      t.state.code = 202;
+      t.state.data = { ok: true, lead_id: leadId };
+      await t.page.goto(harness.tlsBase + '/kontakt.html');
+      assert.equal(await t.page.locator('label[for="kontakt-company_size"]').textContent(), 'Ile osób pracuje w Twojej firmie? (opcjonalnie)');
+      assert.deepEqual(await t.page.locator('#kontakt-company_size option').evaluateAll((o) => o.map((x) => [x.value, x.textContent])),
+        [['', 'Nie podaję'], ['1-49', '1–49 osób'], ['50-250', '50–250 osób'], ['251-1000', '251–1000 osób'], ['1001-plus', 'Powyżej 1000 osób']]);
+      assert.equal(await t.page.locator('#kontakt-volume').count(), 0);
+      for (const [i, wartosc] of ['1-49', '50-250', '251-1000', '1001-plus', ''].entries()) {
+        await t.page.locator('#kontakt-name').fill('Osoba Testowa');
+        await t.page.locator('#kontakt-email').fill(`test${i}@example.com`);
+        await t.page.locator('#kontakt-company').fill('Firma Testowa');
+        await t.page.locator('#kontakt-topic').selectOption('audyt');
+        await t.page.locator('#kontakt-company_size').selectOption(wartosc);
+        await t.page.locator('#kontakt-form [type=submit]').click();
+        await t.page.waitForFunction((n) => window.__accepted.length === n, i + 1);
+        const body = t.requests[i].body;
+        assert.equal(body.schema_version, 'lead.v2', wartosc);
+        assert.ok(!Object.hasOwn(body, 'volume'), wartosc);
+        if (wartosc) assert.equal(body.company_size, wartosc);
+        else assert.ok(!Object.hasOwn(body, 'company_size'), 'Nie podaję = brak klucza');
+      }
+      // Wartość spoza listy bramki: bramka odpowiada 400 z polem company_size, strona zaznacza pole.
+      await t.page.locator('#kontakt-name').fill('Osoba Testowa');
+      await t.page.locator('#kontakt-email').fill('test9@example.com');
+      await t.page.locator('#kontakt-company').fill('Firma Testowa');
+      await t.page.locator('#kontakt-topic').selectOption('audyt');
+      await t.page.locator('#kontakt-company_size').selectOption('50-250');
+      t.state.code = 400;
+      t.state.data = { ok: false, error: 'validation', fields: ['company_size'] };
+      await t.page.locator('#kontakt-form [type=submit]').click();
+      await t.page.waitForFunction(() => document.querySelector('#kontakt-company_size').getAttribute('aria-invalid') === 'true');
+      assert.equal(await t.page.locator('#kontakt-company_size-error').textContent(), 'Wybierz jedną z podanych wielkości lub „Nie podaję”.');
+      assert.equal(await t.page.locator('#kontakt-name').inputValue(), 'Osoba Testowa');
+      ok('#124: lead.v2 — 4 przedziały wielkości firmy i „Nie podaję” (bez klucza), bez volume, odrzucenie company_size przez bramkę');
+    }
     // S-04 (T-047): wejście z kampanii przez stronę błędu 404 albo politykę prywatności, potem formularz na stronie głównej.
     // wejscie.js zapisuje źródło na pierwszej stronie, więc lead dochodzi do CRM z UTM i ścieżką pierwszego wejścia.
     for (const [wejscie, landing, zrodlo] of [
@@ -437,7 +478,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     await privateTab.page.waitForSelector('#kontakt-form [data-status] a');
     assert.equal(privateTab.requests.length, 1);
     assert.ok(!Object.hasOwn(privateTab.requests[0].body, 'phone'));
-    assert.ok(!Object.hasOwn(privateTab.requests[0].body, 'volume'));
+    assert.ok(!Object.hasOwn(privateTab.requests[0].body, 'company_size'));
     assert.equal(privateTab.requests[0].body.message, '');
     ok('brak JavaScript/fetch, błąd ładowania Turnstile + ponowienie z asynchronicznym callbackiem, UTM z podstrony i zablokowana pamięć przeglądarki');
 

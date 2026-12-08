@@ -1,7 +1,7 @@
 {
   "baselineCommit": "9f8c86f65abe1a44f2eb6bdb0ed0e1ad72f1648f",
   "contactForm": {
-    "htmlSha256": "3e7fabe55e4bed41f16786b245b06f32acffb312820cbbeea7378fb631895d48",
+    "htmlSha256": "31c59a8f21c79224fff6d840adce60c3d18dec6769fd26cccd3880ae08f8e7d8",
     "script": "assets/js/kontakt.js"
   },
   "structuredData": {
