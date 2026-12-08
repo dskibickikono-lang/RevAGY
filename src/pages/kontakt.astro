@@ -5,8 +5,8 @@ import { MARKA } from '../config/marka.mjs';
 import FormularzKontaktowy from '../components/FormularzKontaktowy.astro';
 ---
 <BaseLayout
-  title="Kontakt | REVAGY"
-  description="Napisz do REVAGY ze służbowej skrzynki. Wrócimy z terminem bezpłatnej konsultacji jednego procesu."
+  title="Kontakt i bezpłatna konsultacja | REVAGY"
+  description="Omów z nami proces, który chcesz usprawnić lub zautomatyzować. Bezpłatna, 25-minutowa konsultacja zakończona kartą procesu. Skontaktuj się z REVAGY."
   canonical="https://revagy.pl/kontakt.html"
   variant="subpage"
   okruszek="Kontakt"
@@ -20,7 +20,7 @@ import FormularzKontaktowy from '../components/FormularzKontaktowy.astro';
       <div class="cta-glow" aria-hidden="true"></div>
       <div class="cta-inner">
         <h1 class="display-2">Sprawdź, co w Twojej firmie może robić się samo</h1>
-        <p class="lead">Napisz do nas ze służbowej skrzynki. Wrócimy z terminem bezpłatnej konsultacji.</p>
+        <p class="lead">Napisz do nas ze służbowej skrzynki. Wrócimy z terminem bezpłatnej konsultacji. Bezpłatna konsultacja jednego procesu trwa 25 minut. Po rozmowie otrzymasz kartę procesu.</p>
         {TURNSTILE_SITEKEY && (
           <FormularzKontaktowy />
         )}

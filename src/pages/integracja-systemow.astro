@@ -3,6 +3,7 @@
 // z anonimowym opisem wdrożenia (D-034).
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import BlokKonwersji from '../components/BlokKonwersji.astro';
 import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
@@ -227,22 +228,15 @@ const pytania = [
     <Ujawnienie wdrozenia={['agencja-pracy-umowy', 'stan-zalogi', 'pilotaz-produkcja']} />
   </section>
 
-  <section class="section wrap" id="karta">
-    <header class="section-head reveal">
-      <h2 class="h2">Co dostajesz po konsultacji</h2>
-      <p class="lead">Jedna strona: opis procesu, miejsce, w którym dane są przepisywane, metryka bazowa (ile razy w tygodniu, ile minut, ile poprawek), możliwa droga łączenia i zakres pierwszego kroku. Karta zostaje u Ciebie, także gdy nie zdecydujesz się na dalszą pracę.</p>
-    </header>
-  </section>
-
   <section class="section wrap" id="kroki">
     <header class="section-head reveal">
       <h2 class="h2">Od rozmowy do działającej integracji</h2>
     </header>
     <ol class="ticks kroki reveal">
-      <li>Bezpłatna konsultacja jednego procesu, 25 minut.</li>
-      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczane we wdrożenie. 14 dni na rezygnację z pełnym zwrotem.</li>
-      <li>Wdrożenie. Pierwsza integracja: {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do obu systemów.</li>
-      <li>Opieka: monitoring i czas reakcji zapisane w umowie.</li>
+      <li id="karta">Bezpłatna konsultacja jednego procesu, 25 minut. Rezultat: karta procesu. Jedna strona: opis procesu, miejsce, w którym dane są przepisywane, metryka bazowa (ile razy w tygodniu, ile minut, ile poprawek), możliwa droga łączenia i zakres pierwszego kroku. Karta zostaje u Ciebie, także gdy nie zdecydujesz się na dalszą pracę.</li>
+      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczane we wdrożenie. 14 dni na rezygnację z pełnym zwrotem. Rezultat: raport z zakresem i ceną wdrożenia.</li>
+      <li>Wdrożenie. Pierwsza integracja: {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do obu systemów. Rezultat: działający przepływ między systemami.</li>
+      <li>Opieka: monitoring i czas reakcji zapisane w umowie. Rezultat: stały monitoring i raport z jego działania.</li>
     </ol>
   </section>
 
@@ -256,16 +250,7 @@ const pytania = [
 
   <PoradnikiTematu usluga="/integracja-systemow.html" />
 
-  <section class="section" id="wezwanie">
-    <div class="cta">
-      <div class="cta-glow" aria-hidden="true"></div>
-      <div class="cta-inner">
-        <h2 class="display-2">Sprawdźmy, jak połączyć Twoje systemy</h2>
-        <p class="lead">Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajesz jednostronicową kartę procesu, która zostaje u Ciebie.</p>
-        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
-      </div>
-    </div>
-  </section>
+  <BlokKonwersji naglowek="Sprawdźmy, jak połączyć Twoje systemy" opis="Nie musisz od razu wybierać pakietu. Podczas bezpłatnej konsultacji omówimy Twój proces i ustalimy możliwą drogę połączenia systemów." />
 
 </main>
 </PodstronaLayout>
