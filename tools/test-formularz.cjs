@@ -724,10 +724,13 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     const fbqJson = JSON.stringify(await mk.page.evaluate(() => window.__fbq));
     for (const value of ['Osoba Testowa', 'test@example.com', 'Firma Testowa']) assert.ok(!fbqJson.includes(value));
     ok('Lead: event_id i fbp w POST /api/kontakt, piksel Lead po lead:accepted z tym samym event_id, bez danych pól w pikselu');
-    // Cofnięcie zgody z „Ustawień prywatności”: statystyki, potem baner marketingowy; „Odrzucam” kasuje _fbp/_fbc i przeładowuje.
+    // Cofnięcie zgody z „Ustawień prywatności”: przycisk „Zmień zgodę na pomiar reklam Meta” w banerze statystyk otwiera
+    // baner marketingowy bez zmiany decyzji o statystykach; „Odrzucam” kasuje _fbp/_fbc i przeładowuje.
     await mk.page.evaluate(() => { document.cookie = '_fbc=fb.1.1700000000000.abc; path=/'; });
     await mk.page.locator('footer [data-consent-open]').click();
-    await mk.page.locator('.consent [data-consent="nie"]').click();
+    await mk.page.locator('.consent [data-zgoda-marketing-open]').click();
+    assert.equal(await mk.page.locator('.consent [data-consent]').count(), 0);
+    assert.equal(await mk.page.evaluate(() => localStorage.getItem('revagy-zgoda-analityka')), 'nie'); // statystyki bez zmian
     const metaBefore = mk.state.meta.length;
     await Promise.all([mk.page.waitForEvent('load'), mk.page.locator('.consent [data-zgoda-marketing="nie"]').click()]);
     assert.equal(await mk.page.evaluate(() => localStorage.getItem('revagy-zgoda-marketing')), 'nie');

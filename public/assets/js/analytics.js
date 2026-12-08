@@ -343,8 +343,16 @@
       <div class="consent-actions">
         <button type="button" class="btn btn-quiet" data-consent="nie">Odrzucam</button>
         <button type="button" class="btn btn-accent" data-consent="tak">Zgadzam się</button>
-      </div>`;
+      </div>${meta.enabled && byUser ? `
+      <p><button type="button" class="link-btn" data-zgoda-marketing-open>Zmień zgodę na pomiar reklam Meta</button></p>` : ''}`;
     banner.addEventListener('click', (e) => {
+      // „Ustawienia prywatności”: przejście do zgody marketingowej bez zmiany decyzji o statystykach.
+      if (e.target.closest('[data-zgoda-marketing-open]')) {
+        const op = opener;
+        closeBanner();
+        openBanner(op ? { currentTarget: op } : null, 'marketing');
+        return;
+      }
       const btnM = e.target.closest('[data-zgoda-marketing]');
       if (btnM) {
         const beforeM = meta.readChoice();
@@ -366,9 +374,9 @@
         clearBlog();
         if (before === 'tak' && started) { paq.push(['deleteCookies']); setTimeout(() => location.reload(), 150); return; }
       }
-      // Po decyzji o statystykach: baner marketingowy, jeśli piksel jest włączony i brak decyzji
-      // albo baner otwarto z „Ustawień prywatności” (tam można zmienić także zgodę marketingową).
-      if (meta.enabled && (zUstawien || !meta.readChoice())) openBanner(zUstawien ? { currentTarget: zUstawien } : null, 'marketing');
+      // Po decyzji o statystykach: baner marketingowy, jeśli piksel jest włączony, a decyzji marketingowej jeszcze nie ma.
+      // Zmianę wcześniejszej decyzji daje przycisk „Zmień zgodę na pomiar reklam Meta” w „Ustawieniach prywatności”.
+      if (meta.enabled && !meta.readChoice()) openBanner(zUstawien ? { currentTarget: zUstawien } : null, 'marketing');
     });
     banner.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && opener) { e.stopPropagation(); closeBanner(); }

@@ -21,8 +21,10 @@ bez banera marketingowego, bez piksela i bez POST PageView.
 1. **Dwie osobne zgody.** Statystyki (Matomo + Microsoft Clarity, klucz `revagy-zgoda-analityka`) działają jak dotąd,
    bez zmiany znaczenia. Zgoda marketingowa ma własny klucz `revagy-zgoda-marketing` i własny baner
    („Pomiar reklam Meta”), który pokazuje się **po** decyzji o statystykach (nigdy dwa banery naraz).
-   „Ustawienia prywatności” w stopce otwierają oba kroki po kolei; polityka prywatności ma też przycisk
-   `data-zgoda-marketing-open` do samej zgody marketingowej.
+   „Ustawienia prywatności” w stopce otwierają baner statystyk z przyciskiem „Zmień zgodę na pomiar reklam Meta”
+   (`data-zgoda-marketing-open`), który przełącza na baner marketingowy bez zmiany decyzji o statystykach; ten sam
+   przycisk jest w polityce prywatności. Test dymny (`tools/smoke-test.cjs`) zakłada „nie” dla zgody marketingowej,
+   więc jego scenariusze statystyk działają tak samo z ID piksela i bez niego.
 2. **Piksel tylko po „tak”.** `public/assets/js/analytics.js` czyta ID z atrybutu `data-meta-piksel` własnego znacznika
    `<script>` i dopiero po zgodzie marketingowej (i tylko na `revagy.pl`/`www.revagy.pl`) ładuje
    `https://connect.facebook.net/en_US/fbevents.js`. Kolejka `fbq` bez skryptu inline (CSP). `autoConfig` wyłączone:

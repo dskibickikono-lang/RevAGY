@@ -240,6 +240,11 @@ async function newPage(browser, viewport, extra = {}, { enforceIsolation = false
     ...direct,
     ...extra,
   });
+  // Zgoda marketingowa (piksel Meta, T-20261208-001): domyślnie „nie”, żeby baner marketingowy i piksel nie wchodziły
+  // w scenariusze statystyk (także na produkcji z PUBLIC_META_PIXEL_ID). Piksel testuje tools/test-formularz.cjs.
+  await context.addInitScript(() => {
+    try { if (!localStorage.getItem('revagy-zgoda-marketing')) localStorage.setItem('revagy-zgoda-marketing', 'nie'); } catch (e) { /* brak pamięci */ }
+  });
   const page = await context.newPage();
   const log = { errors: [], failed: [], stats: [], clarity: [], blockedExternal: [] };
 
