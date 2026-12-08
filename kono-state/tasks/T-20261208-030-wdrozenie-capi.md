@@ -3,7 +3,7 @@ id: T-20261208-030
 title: Wdrożenie Meta Pixel + Conversions API na produkcję (bramka f02c324, nginx i strona z main ddc0fe2)
 channel: pm-local
 requested_by: owner
-status: plan-czeka-na-zgode
+status: wdrozone
 created: 2026-12-08
 updated: 2026-12-08
 branch: agent/wdrozenie-capi
@@ -14,7 +14,7 @@ sha: ddc0fe2
 
 # T-20261208-030 — wdrożenie Meta Pixel + CAPI na `skibiai`
 
-**Stan: plan, czeka na zgodę właściciela (sekcja 9).** Do zgody: zero operacji na serwerze (także odczytu przez SSH)
+**Stan: wdrożone 09.12.2026 00:55:53 CET (sekcje 10–11); env Meta w bramce czeka na właściciela.** Do zgody: zero operacji na serwerze (także odczytu przez SSH)
 i zero zmian w GitHub Variables. Procedura szczegółowa: `docs/meta-capi.md` (sekcja „Kolejność wdrożenia”),
 `deploy/PROMPT-AGENT-VPS.md`, forms-gateway `docs/ops/RUNBOOK.md` §2.
 
@@ -179,4 +179,25 @@ modyfikacji: `polityka-prywatnosci.html.md`, `llms-full.txt` (tekst polityki), `
 (data `2026-12-05` → `2026-12-08`). Korekta sekcji 6.3: lustra `.md`, `llms-full.txt` i `api-static` zmieniają się
 przez nową politykę i datę; `styles.css`, `podstrony.css` i wideo bez zmian.
 
-Strona dalej `61f24f9` — przełączenie czeka na zgodę 2.
+## 11. Wydanie strony (zgoda 2: 09.12.2026 00:55 CET; czasy UTC 08.12)
+
+**Paczka na hoście (23:55):** `SHA256SUMS` OK, manifest `52b3f23c…` OK, `wydanie.sh` `b64675a9…` OK; `dist` = manifest
+(147 plików), `chmod go-w`; diff manifestów z `61f24f9` na hoście: 45 zmienionych (jak w sekcji 10). Backup
+`~/revagy-backup/release-61f24f9…-20261208T235537Z.tar.gz` (10,6 MB).
+
+**Przełączenie 23:55:53:** `current` → `releases/ddc0fe243e184ccdf9bfa761dbc4831a574e698c`; `diff -qr dist current`: 0 różnic.
+Nginx bez zmian i bez reloadu.
+
+**Kontrole (GET, bez wysyłki formularza):**
+- `/`, `/kontakt.html`, polityka: `data-meta-piksel="2699529653836588"`; `/` i `/kontakt.html` z `revagy-2026-12-v1`
+  (bramka ma ją aktywną → brak 409); polityka z „Meta Platforms”. `analytics.js?v=94d3628a` i `kontakt.js?v=3d68a821` 200,
+  `kontakt.js` z `event_id`. 1× HSTS, sitemap 28/28 200, bramka health 200, skibilabs.pl i skoben.pl 200.
+- Playwright (Windows, `/`, `/kontakt.html`, polityka): bez decyzji, „nie/nie”, „statystyki tak, marketing nie”
+  i „statystyki tak, marketing bez decyzji”: **0 żądań** do `facebook.net`/`facebook.com`, 0 POST `/api/capi/pageview`,
+  0 POST `/api/kontakt`. Matomo i Clarity tylko po zgodzie na statystyki (8 i 11 żądań), bez niej 0. Baner marketingowy
+  pokazuje się dopiero po decyzji o statystykach.
+- „Kontrola produkcji” po wydaniu: [run 48191508433](https://github.com/dskibickikono-lang/RevAGY/actions/runs/48191508433) `success`.
+
+Do zrobienia przez właściciela: `META_PIXEL_ID` i `META_CAPI_ACCESS_TOKEN` w `/etc/forms-gateway/env` + restart
+(stan 09.12 00:54 CET: env niezmieniany od 28.11, więc PageView z serwera = 503, Lead `capi` = `skipped`);
+wyłączenie Automatic Advanced Matching; test deduplikacji w Events Managerze. Wycofanie: sekcja 8.
