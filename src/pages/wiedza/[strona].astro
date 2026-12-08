@@ -145,7 +145,7 @@ if (rodzaj === 'wpis') {
   robots={wpis.data.szkic ? 'noindex' : undefined}
 >
 <main id="start">
-  <article>
+  <article data-wiedza-id={wpis.data.szkic ? undefined : wpis.id}>
     <section class="hero-outer" id="wstep">
       <ScenaPodstrony>
         <a class="etykieta load-in" href={adresHuba(tresc.k.slug)}>{tresc.k.nazwa}</a>
@@ -156,7 +156,7 @@ if (rodzaj === 'wpis') {
     </section>
 
     <div class="section-tight wrap">
-      <div class="tresc">
+      <div class="tresc" data-wiedza-cta="cta-srodek">
         <p class="dotyczy">Dotyczy usługi: <a href={wpis.data.usluga}>{etykietaUslugi(wpis.data.usluga)}</a></p>
 
         {wpis.data.wSkrocie && <RamkaWSkrocie pozycje={wpis.data.wSkrocie} />}
@@ -172,7 +172,7 @@ if (rodzaj === 'wpis') {
 
         <TrescWpisu><tresc.Content /></TrescWpisu>
 
-        <div class="cta-wpisu">
+        <div class="cta-wpisu" data-wiedza-cta="cta-koniec">
           <p>Masz proces, który powtarza się co tydzień?</p>
           <a class="btn btn-light" href={KONSULTACJA}>Umów bezpłatną konsultację</a>
         </div>
@@ -209,7 +209,7 @@ if (rodzaj === 'wpis') {
       <div class="cta-inner">
         <h2 class="display-2">Sprawdźmy jeden proces w Twojej firmie</h2>
         <p class="lead">Przynieś jeden proces. Po 25 minutach masz kartę procesu, która zostaje u Ciebie.</p>
-        <a class="btn btn-light btn-lg" href={KONSULTACJA}>Umów bezpłatną konsultację</a>
+        <a class="btn btn-light btn-lg" href={KONSULTACJA} data-wiedza-cta="cta-koniec">Umów bezpłatną konsultację</a>
       </div>
     </div>
   </section>

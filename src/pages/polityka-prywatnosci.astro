@@ -8,7 +8,7 @@ import { MARKA } from '../config/marka.mjs';
   canonical="https://revagy.pl/polityka-prywatnosci.html"
   variant="subpage"
   okruszek="Polityka prywatności"
-  aktualizacja="2026-11-22"
+  aktualizacja="2026-12-08"
   typStrony="WebPage"
 >
 <main id="start" class="wrap doc-page">
@@ -86,6 +86,8 @@ import { MARKA } from '../config/marka.mjs';
 
   <p>Źródło pierwszego wejścia zapisujemy pod kluczem <code>fg_first_touch</code> w <code>sessionStorage</code>, bez ciasteczek. Zapis jest usuwany po zamknięciu karty. Cloudflare Turnstile, który chroni formularz przed spamem, ładuje się, gdy formularz pojawi się na ekranie lub zaczniesz go wypełniać.</p>
 
+  <p>Po zgodzie na statystyki zapisujemy w <code>sessionStorage</code> identyfikator ostatnio odwiedzonego artykułu pod kluczem <code>revagy-wiedza-ostatni-wpis</code>. Służy wyłącznie do pomiaru w Matomo, czy po lekturze artykułu wysłano formularz. Do tego zdarzenia przekazujemy identyfikator artykułu, bez treści pól formularza. Zapis dotyczy bieżącej karty przeglądarki; usuwamy go po cofnięciu zgody, a zamknięcie karty kończy jego przechowywanie. Nie dołączamy go do zapytania przekazywanego do systemu obsługi kontaktów.</p>
+
   <h2>Jak zmienić zdanie</h2>
   <p>Zgodę możesz cofnąć w każdej chwili: <button type="button" class="link-btn" data-consent-open>otwórz ustawienia prywatności</button> i wybierz „Odrzucam”. Usuniemy wtedy ciasteczka statystyk (Matomo i Microsoft Clarity) z Twojej przeglądarki i przestaniemy zapisywać wizyty; przy kolejnych wejściach Microsoft Clarity nie będzie się ładować.</p>
 
@@ -110,6 +112,6 @@ import { MARKA } from '../config/marka.mjs';
   </ul>
   <p>Żeby skorzystać z tych praw, napisz na <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a>.</p>
 
-  <p style="margin-top:44px">Wersja z 22 listopada 2026.</p>
+  <p style="margin-top:44px">Wersja z <time datetime="2026-12-08">8 grudnia 2026</time>.</p>
 </main>
 </BaseLayout>

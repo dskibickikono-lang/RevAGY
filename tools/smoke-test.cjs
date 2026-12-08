@@ -31,6 +31,7 @@ const path = require('node:path');
 const { wczytajBaze } = require('./lib/baza.cjs');
 const { MIME, utworzCertyfikat } = require('./lib/serwer-tls.cjs');
 const { wczytajPodstrony, wczytajGeometrie } = require('./lib/dane.cjs');
+const { sprawdzPomiarWiedzy } = require('./lib/smoke-wiedza.cjs');
 const {
   zmierzWysokosciWPrzegladarce, porownajWysokosci, zbierzStyleWPrzegladarce, roznicaStylow,
   sprawdzMenuHref, proporcje16x9, ocenRamkeFilmu, nazwaZrzutu, adresKanoniczny,
@@ -842,6 +843,8 @@ if (require.main === module) (async () => {
       check('zgoda: brak błędów JS i naruszeń CSP', log.errors.length === 0, log.errors.join(' | '));
       await context.close();
     }
+
+    await sprawdzPomiarWiedzy({ browser, newPage, base, enforceIsolation, isLocalHarness, production, check, skip });
 
     /* ---------- 3. Host poza revagy.pl / www.revagy.pl (gdy uruchomiono --serve) ---------- */
     if (harness) {
