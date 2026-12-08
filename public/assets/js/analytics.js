@@ -35,10 +35,64 @@
     paq.push(call);
   };
 
+  // T-20261204-015: wyłącznie statystyka po zgodzie, bez pól formularza i identyfikatora leada.
+  // Pamięć ostatniego wpisu dotyczy tej karty przeglądarki; nie trafia do forms-gateway ani CRM.
+  const blogKey = 'revagy-wiedza-ostatni-wpis';
+  const blogId = (value) => typeof value === 'string' && value.length <= 180 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? value : null;
+  let blogEnabled = false;
+  let lastBlog = null;
+  const clearBlog = () => {
+    lastBlog = null;
+    try { sessionStorage.removeItem(blogKey); } catch (_) { /* pamięć niedostępna */ }
+  };
+  const trackBlog = (action, id) => {
+    if (blogEnabled && blogId(id)) track('wiedza', action, id);
+  };
+
+  function instrumentBlog() {
+    blogEnabled = true;
+    try { lastBlog = blogId(sessionStorage.getItem(blogKey)); } catch (_) { /* pamięć niedostępna */ }
+    const article = document.querySelector('main article[data-wiedza-id]');
+    const id = blogId(article && article.dataset.wiedzaId);
+    if (!id) return; // listing, hub i redakcja nie są wpisami
+    lastBlog = id;
+    try { sessionStorage.setItem(blogKey, id); } catch (_) { /* pomiar bieżącego wpisu działa bez pamięci */ }
+    trackBlog('wyswietlenie', id);
+
+    let scrolled = false;
+    const onBlogScroll = () => {
+      if (!blogEnabled || scrolled || document.hidden) return;
+      const rect = article.getBoundingClientRect();
+      if (rect.height > 0 && window.innerHeight - rect.top >= rect.height * 0.75) {
+        scrolled = true;
+        trackBlog('przewiniecie-75', id);
+        window.removeEventListener('scroll', onBlogScroll);
+        window.removeEventListener('resize', onBlogScroll);
+      }
+    };
+    window.addEventListener('scroll', onBlogScroll, { passive: true });
+    window.addEventListener('resize', onBlogScroll);
+    onBlogScroll(); // zgoda udzielona już po przewinięciu wpisu
+
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href]');
+      if (!blogEnabled || !link) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin) return;
+      const home = url.pathname === '/' || url.pathname === '/index.html';
+      if (home && url.hash === '#kalkulator') trackBlog('kalkulator', id);
+      const position = link.closest('[data-wiedza-cta]');
+      if (!position || !(url.pathname === '/kontakt.html' || (home && url.hash === '#kontakt'))) return;
+      const action = position.dataset.wiedzaCta;
+      if (action === 'cta-srodek' || action === 'cta-koniec') trackBlog(action, id);
+    }, true);
+  }
+
   document.addEventListener('lead:accepted', (event) => {
     const leadId = event.detail && event.detail.lead_id;
     if (typeof leadId === 'string' && /^ld_[0-9a-f]{32}$/.test(leadId)) {
       track('Formularz', 'Przyjęty', `revagy / ${leadId}`);
+      trackBlog('formularz-po-wpisie', lastBlog);
     }
   });
 
@@ -60,6 +114,7 @@
     s.src = `${CFG.matomoUrl}matomo.js`;
     document.head.appendChild(s);
     instrument();
+    instrumentBlog();
   }
 
   /* ---------- zdarzenia ---------- */
@@ -196,7 +251,11 @@
       saveChoice(btn.dataset.consent);
       closeBanner();
       if (btn.dataset.consent === 'tak') start();
-      else if (before === 'tak' && started) { paq.push(['deleteCookies']); setTimeout(() => location.reload(), 150); }
+      else {
+        blogEnabled = false;
+        clearBlog();
+        if (before === 'tak' && started) { paq.push(['deleteCookies']); setTimeout(() => location.reload(), 150); }
+      }
     });
     banner.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && opener) { e.stopPropagation(); closeBanner(); }
@@ -247,6 +306,7 @@
   }
 
   const choice = readChoice();
+  if (choice !== 'tak') clearBlog();
   if (choice === 'tak') start();
   else if (choice !== 'nie') openBannerLater();
 })();
