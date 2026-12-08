@@ -84,9 +84,9 @@ bez banera marketingowego, bez piksela i bez POST PageView.
    (400/503 z bramki, nie 404). Rollback: poprzednie pliki, `nginx -t`, reload.
    Uwaga: `kontrola-produkcji.yml` porównuje nagłówki produkcji ze wzorcem z `main`, więc między merge a tym krokiem
    pokaże różnicę CSP.
-5. **GitHub Variables:** `PUBLIC_META_PIXEL_ID=2699529653836588` i przekazanie jej do buildów w
-   `.github/workflows/ci.yml` (obok `PUBLIC_TURNSTILE_SITEKEY`, dwa miejsca). Zmiana workflow jest poza zakresem tego PR.
-   Bez zmiennej build wychodzi bez piksela (bezpieczny stan).
+5. **GitHub Variables:** `PUBLIC_META_PIXEL_ID=2699529653836588` (Settings → Secrets and variables → Actions →
+   Variables). `.github/workflows/ci.yml` przekazuje ją do buildu wydania i buildu bazy porównań, obok
+   `PUBLIC_TURNSTILE_SITEKEY`. Bez zmiennej build wychodzi bez piksela (bezpieczny stan).
 6. Wydanie strony, potem test: zgoda marketingowa → Events Manager pokazuje PageView z przeglądarki i z serwera
    z tym samym `event_id` (deduplikacja), wysłanie formularza testowego → Lead.
 
