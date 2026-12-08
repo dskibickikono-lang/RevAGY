@@ -141,3 +141,42 @@ Zgoda 2 (po buildzie, z sumą manifestu z raportu):
 Opcjonalnie, osobno: „Zgoda na jedno zgłoszenie testowe formularza po wydaniu.”
 
 Nie obejmuje: czytania i edycji `/etc/forms-gateway/env`, tokenu, Events Managera, `--apply` w Attio, zmian Caddy, Dockera, Matomo.
+
+## 10. Wykonanie etapu 1 (zgoda 09.12.2026 00:04 CET; czasy UTC 08.12)
+
+**Faza 0 (23:05):** `current` → `releases/61f24f9…`; katalogi `root:root 755`; sumy `revagy.pl.conf` `c943e4e2…`,
+`revagy-naglowki.conf` `77702753…`, Caddyfile `945e3365…`; `nginx -t`, `caddy validate` OK; caddy, nginx, docker,
+forms-gateway `active`; wolne 23 GB. Bramka HEAD `c968a1b`, czysta, health 200, timer egress włączony.
+Baseline: 1× HSTS, `/kontakt.html` 200, `POST /api/capi/pageview` 404, skibilabs.pl i skoben.pl 200.
+
+**Bramka (23:05–23:06):** backup `forms-gateway-20261208T230525Z.sqlite3.age` (integrity ok, 15 leadów, schema 3).
+`git fetch` z GitHub na hoście nie działa (brak poświadczeń, jak w T-20261208-010), więc commity jako `git bundle`
+(`c968a1b..origin/main`) z Windows; checkout `f02c324` bez `--force`, pip bez zmian, restart: `migrated version 4`,
+`active`, health 200. `forms-gateway-egress.service` `success`. `notice_versions` (odczyt `mode=ro`, tylko ta tabela):
+`revagy-2026-11-v1` i `revagy-2026-12-v1` aktywne, draft1 wycofany. Kroki w kolejce: tylko `alert`/`autoreply`/`crm`.
+
+**nginx (23:07):** backup `~/revagy-backup/nginx-20261208T230716Z/` (sumy starych plików zgodne), sumy nowych zgodne
+z sekcją 1, `nginx -t` OK, reload. CSP: `script-src` + `connect.facebook.net`, `connect-src` + `connect.facebook.net
+www.facebook.com`, `img-src` + `www.facebook.com`; poza CSP nagłówki bez zmian, 1× HSTS. `POST /api/capi/pageview`:
+bez Origin 403 `origin_not_allowed`, z Origin i `{}` 400 `validation` (obie odpowiedzi z bramki, nic do Meta);
+`GET` 403, `/api/` 404, `/kontakt.html` 200, stats/skibilabs/skoben bez zmian, Caddyfile bez zmian.
+„Kontrola produkcji”: [run 48183586196](https://github.com/dskibickikono-lang/RevAGY/actions/runs/48183586196) `success`.
+
+**Zmienna i build (23:07):** `PUBLIC_META_PIXEL_ID=2699529653836588` ustawiona; CI `workflow_dispatch` na `main`
+[run 48183596294](https://github.com/dskibickikono-lang/RevAGY/actions/runs/48183596294): build, testy i artefakt `success`.
+Atestacja `skipped` (job działa tylko dla `push`), więc `gh attestation verify` dla tej paczki zwraca 404; `SHA256SUMS` OK.
+
+| Paczka | Wartość |
+|---|---|
+| Manifest (147 plików) | `52b3f23ca1465ba52bafe981cf82151d41d65050594e15d5737dd0f14fbe9666` |
+| `.tar.gz` | `50b74bcbff56f955569e7e19c8d39a8b4f8c8be2ee91a539d1cc8302a1c0e17e` |
+| HTML z `data-meta-piksel="2699529653836588"` | 34/34 |
+
+Diff manifestów `61f24f9` → nowy: 45 zmienionych, 0 dodanych i usuniętych. 34 HTML (atrybut piksela, nowe `?v=`
+skryptów, polityka), `assets/js/analytics.js`, `assets/js/kontakt.js` oraz pochodne zmiany polityki prywatności i daty
+modyfikacji: `polityka-prywatnosci.html.md`, `llms-full.txt` (tekst polityki), `sitemap.xml` (lastmod polityki),
+`.well-known/agent.json`, `.well-known/mcp.json`, `api-static/{facts,offerings,case-studies}.json`, `openapi.json`
+(data `2026-12-05` → `2026-12-08`). Korekta sekcji 6.3: lustra `.md`, `llms-full.txt` i `api-static` zmieniają się
+przez nową politykę i datę; `styles.css`, `podstrony.css` i wideo bez zmian.
+
+Strona dalej `61f24f9` — przełączenie czeka na zgodę 2.
