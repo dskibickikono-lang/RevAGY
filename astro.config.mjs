@@ -16,6 +16,9 @@ export default defineConfig({
   env: {
     schema: {
       PUBLIC_TURNSTILE_SITEKEY: envField.string({ context: 'client', access: 'public', optional: true, max: 64 }),
+      // Publiczne ID piksela Meta (docs/meta-capi.md). Brak albo pusta wartość = bez piksela i zgody marketingowej;
+      // format sprawdza src/config/meta.ts. Token Conversions API nigdy nie trafia do builda strony.
+      PUBLIC_META_PIXEL_ID: envField.string({ context: 'client', access: 'public', optional: true, max: 32 }),
     },
   },
   // Kolejność ma znaczenie (T-048): sitemap() tworzy dist/sitemap.xml ze zbudowanych stron, llmsTxt() czyta go

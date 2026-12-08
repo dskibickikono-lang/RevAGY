@@ -36,6 +36,9 @@
   const challengeError = document.getElementById('kontakt-challenge-error') || document.createElement('p');
   const started = Date.now();
   let key = null;
+  // Pola Conversions API (T-20261208-001) związane z kluczem idempotencji: ten sam event_id i te same fbp/fbc przy
+  // każdym ponowieniu tego samego zapytania (zmiana dałaby 409 idempotency_conflict w bramce).
+  let capi = null;
   let previousContent = null;
   let sending = false;
   let widgetId;
@@ -87,6 +90,28 @@
     bytes[8] = (bytes[8] & 63) | 128;
     const h = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
     return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  }
+  // event_id (kanoniczny UUID) zawsze: bramka wysyła Lead do Meta Conversions API po przyjęciu zapytania (informacja
+  // pod formularzem). fbp i fbc (ciasteczka piksela) tylko przy zgodzie marketingowej (analytics.js, docs/meta-capi.md).
+  function capiFields() {
+    const out = { event_id: uuid4().toLowerCase() };
+    if (location.protocol === 'https:' && (location.hostname === 'revagy.pl' || location.hostname === 'www.revagy.pl')) {
+      out.event_source_url = `https://${location.hostname}${location.pathname}`.slice(0, 2048);
+    }
+    let zgoda = null;
+    try { zgoda = localStorage.getItem('revagy-zgoda-marketing'); } catch (_) { /* pamięć niedostępna: bez fbp/fbc */ }
+    if (zgoda === 'tak') {
+      const cookie = (name) => {
+        const hit = document.cookie.split('; ').find((c) => c.indexOf(`${name}=`) === 0);
+        if (!hit) return '';
+        try { return singleLine(decodeURIComponent(hit.slice(name.length + 1)), 1e4); } catch (_) { return ''; }
+      };
+      const fbp = cookie('_fbp');
+      const fbc = cookie('_fbc');
+      if (fbp && fbp.length <= 256) out.fbp = fbp;
+      if (fbc && fbc.length <= 512) out.fbc = fbc;
+    }
+    return out;
   }
   function challengeUnavailable() {
     challengeError.textContent = 'Nie udało się uruchomić ochrony przed spamem.';
@@ -347,9 +372,10 @@
       // forms-gateway (forms_gateway/validation.py) wyklucza cf-turnstile-response, t_ms i website z payload_sha256 i odtwarza 202 przed ponownym sprawdzeniem Turnstile.
       body['cf-turnstile-response'] = token;
       body.t_ms = Math.max(0, Date.now() - started);
+      if (!key) { key = uuid4(); capi = capiFields(); }
+      Object.assign(body, capi);
       const json = JSON.stringify(body);
-      if (new TextEncoder().encode(json).length > 16384) { say('Wiadomość jest za długa.'); return; }
-      key = key || uuid4();
+      if (new TextEncoder().encode(json).length > 16384) { key = null; say('Wiadomość jest za długa.'); return; }
       say('Wysyłanie…');
       const controller = new AbortController();
       timeout = setTimeout(() => controller.abort(), 20000);
@@ -367,7 +393,7 @@
         resetChallenge();
         say('Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail.');
         status.focus();
-        document.dispatchEvent(new CustomEvent('lead:accepted', { detail: { lead_id: data.lead_id } }));
+        document.dispatchEvent(new CustomEvent('lead:accepted', { detail: { lead_id: data.lead_id, event_id: capi.event_id } }));
       } else {
         resetChallenge();
         if (code === 400 && data && data.error === 'validation') {

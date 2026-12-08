@@ -117,6 +117,98 @@
     instrumentBlog();
   }
 
+  /* ---------- piksel Meta i Conversions API (T-20261208-001, docs/meta-capi.md) ----------
+     Osobna zgoda marketingowa (klucz revagy-zgoda-marketing), niezależna od zgody na statystyki.
+     Bez ID piksela w atrybucie data-meta-piksel nic z tej części nie działa. Bez zgody „tak” zero żądań do domen Meta
+     i zero POST /api/capi/pageview. Token Conversions API jest wyłącznie po stronie forms-gateway. */
+  const meta = (() => {
+    const KEY = 'revagy-zgoda-marketing';
+    const skrypt = document.currentScript;
+    const pixelId = skrypt && /^[0-9]{10,20}$/.test(skrypt.dataset.metaPiksel || '') ? skrypt.dataset.metaPiksel : '';
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    const read = () => { try { return localStorage.getItem(KEY); } catch (err) { return null; } };
+    const save = (value) => { try { localStorage.setItem(KEY, value); } catch (err) { /* tryb prywatny */ } };
+    function uuid4() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      if (!window.crypto || !crypto.getRandomValues) return '';
+      const b = crypto.getRandomValues(new Uint8Array(16));
+      b[6] = (b[6] & 15) | 64;
+      b[8] = (b[8] & 63) | 128;
+      const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+      return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+    }
+    const cookie = (name) => {
+      const hit = document.cookie.split('; ').find((c) => c.indexOf(`${name}=`) === 0);
+      if (!hit) return '';
+      try { return decodeURIComponent(hit.slice(name.length + 1)); } catch (err) { return ''; }
+    };
+    // Adres strony bez parametrów i portu; tylko domena marki (kontrakt forms-gateway: event_source_url).
+    const sourceUrl = () => (location.protocol === 'https:' && CFG.hosts.includes(location.hostname)
+      ? `https://${location.hostname}${location.pathname}`.slice(0, 2048) : '');
+    let running = false;
+    function start() {
+      if (running || !pixelId || !onProduction || read() !== 'tak') return;
+      running = true;
+      // Kolejka jak w oficjalnym fragmencie Meta, bez skryptu inline (CSP): wywołania czekają do załadowania fbevents.js.
+      if (!window.fbq) {
+        const fbq = function () { if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments); else fbq.queue.push(arguments); };
+        fbq.push = fbq; fbq.loaded = true; fbq.version = '2.0'; fbq.queue = [];
+        window.fbq = fbq;
+        if (!window._fbq) window._fbq = fbq;
+      }
+      // Bez automatycznej konfiguracji: piksel nie zbiera sam kliknięć ani treści strony (pola formularza zostają u nas).
+      window.fbq('set', 'autoConfig', false, pixelId);
+      window.fbq('init', pixelId);
+      const eventId = uuid4();
+      window.fbq('track', 'PageView', {}, { eventID: eventId });
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      // PageView z serwera (deduplikacja po event_id): po załadowaniu piksela, żeby zabrać ciasteczko _fbp.
+      // Best-effort: błąd sieci, 404 (brak trasy w nginx), 429 i 503 niczego na stronie nie psują.
+      let wyslane = false;
+      const wyslij = () => {
+        if (wyslane || !UUID.test(eventId) || !sourceUrl() || !window.fetch) return;
+        wyslane = true;
+        const body = { event_id: eventId, event_source_url: sourceUrl() };
+        const fbp = cookie('_fbp'); const fbc = cookie('_fbc');
+        if (fbp && fbp.length <= 256 && !/[\r\n]/.test(fbp)) body.fbp = fbp;
+        if (fbc && fbc.length <= 512 && !/[\r\n]/.test(fbc)) body.fbc = fbc;
+        try {
+          fetch('/api/capi/pageview', {
+            method: 'POST', credentials: 'same-origin', cache: 'no-store', keepalive: true,
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+          }).catch(() => { /* best-effort */ });
+        } catch (err) { /* best-effort */ }
+      };
+      s.addEventListener('load', () => setTimeout(wyslij, 0));
+      s.addEventListener('error', wyslij);
+      setTimeout(wyslij, 4000);
+      document.head.appendChild(s);
+    }
+    // Ciasteczka piksela: bez domeny i dla każdej domeny nadrzędnej (jak w clarity.js).
+    function usunCiasteczka() {
+      const czesci = location.hostname.split('.');
+      const domeny = [''];
+      for (let i = 0; i < czesci.length - 1; i++) domeny.push(`; domain=.${czesci.slice(i).join('.')}`);
+      ['_fbp', '_fbc'].forEach((nazwa) => domeny.forEach((domena) => {
+        document.cookie = `${nazwa}=; Max-Age=0; path=/${domena}`;
+      }));
+    }
+    function withdraw(byla) {
+      if (typeof window.fbq === 'function') window.fbq('consent', 'revoke');
+      usunCiasteczka();
+      // Załadowany piksel zostaje w pamięci strony do przeładowania: przeładowanie zatrzymuje go od razu.
+      if (byla && running) setTimeout(() => location.reload(), 150);
+    }
+    // Lead w pikselu tylko po zgodzie i po przyjęciu formularza, z tym samym event_id co w POST /api/kontakt.
+    document.addEventListener('lead:accepted', (event) => {
+      const id = event.detail && event.detail.event_id;
+      if (running && typeof id === 'string' && UUID.test(id)) window.fbq('track', 'Lead', {}, { eventID: id });
+    });
+    return { enabled: Boolean(pixelId), readChoice: read, saveChoice: save, start, withdraw };
+  })();
+
   /* ---------- zdarzenia ---------- */
   function sectionName(el) {
     const s = el.closest('main > section, header, footer, .consent');
@@ -227,35 +319,64 @@
     if (opener && opener.isConnected) opener.focus();
     opener = null;
   }
-  function openBanner(event) {
+  function openBanner(event, rodzaj) {
     // Otwarcie przez użytkownika: fokus do banera, a Escape zamyka go bez zmiany decyzji.
     // Przy pierwszej wizycie baner nie zabiera fokusu z czytanej strony.
+    // rodzaj 'marketing' (T-20261208-001): osobny baner zgody marketingowej, pokazywany po decyzji o statystykach.
     const byUser = Boolean(event && event.currentTarget);
+    const marketingowy = rodzaj === 'marketing';
     if (banner) { if (byUser) banner.focus(); return; }
     banner = document.createElement('section');
     banner.className = 'consent';
     banner.setAttribute('role', 'dialog');
     banner.setAttribute('aria-labelledby', 'consent-title');
     banner.tabIndex = -1;
-    banner.innerHTML = `
+    banner.innerHTML = marketingowy ? `
+      <h2 id="consent-title">Pomiar reklam Meta</h2>
+      <p>Za Twoją zgodą uruchamiamy piksel Meta (Facebook, Instagram). Meta dostaje wtedy informację o odsłonach stron i wysłanym formularzu, adres IP, dane przeglądarki i identyfikatory z ciasteczek _fbp i _fbc, żeby mierzyć skuteczność naszych reklam. Meta może przetwarzać te dane w USA. Szczegóły: <a href="${policyUrl}">polityka prywatności</a>.</p>
+      <div class="consent-actions">
+        <button type="button" class="btn btn-quiet" data-zgoda-marketing="nie">Odrzucam</button>
+        <button type="button" class="btn btn-accent" data-zgoda-marketing="tak">Zgadzam się</button>
+      </div>` : `
       <h2 id="consent-title">Statystyki odwiedzin</h2>
       <p>Za Twoją zgodą zapisujemy, które sekcje oglądasz, w co klikasz i jak długo, razem z adresem IP i danymi przeglądarki. Statystyki prowadzimy na własnym serwerze (Matomo) i w narzędziu Microsoft Clarity. Szczegóły: <a href="${policyUrl}">polityka prywatności</a>.</p>
       <div class="consent-actions">
         <button type="button" class="btn btn-quiet" data-consent="nie">Odrzucam</button>
         <button type="button" class="btn btn-accent" data-consent="tak">Zgadzam się</button>
-      </div>`;
+      </div>${meta.enabled && byUser ? `
+      <p><button type="button" class="link-btn" data-zgoda-marketing-open>Zmień zgodę na pomiar reklam Meta</button></p>` : ''}`;
     banner.addEventListener('click', (e) => {
+      // „Ustawienia prywatności”: przejście do zgody marketingowej bez zmiany decyzji o statystykach.
+      if (e.target.closest('[data-zgoda-marketing-open]')) {
+        const op = opener;
+        closeBanner();
+        openBanner(op ? { currentTarget: op } : null, 'marketing');
+        return;
+      }
+      const btnM = e.target.closest('[data-zgoda-marketing]');
+      if (btnM) {
+        const beforeM = meta.readChoice();
+        meta.saveChoice(btnM.dataset.zgodaMarketing);
+        closeBanner();
+        if (btnM.dataset.zgodaMarketing === 'tak') meta.start();
+        else meta.withdraw(beforeM === 'tak');
+        return;
+      }
       const btn = e.target.closest('[data-consent]');
       if (!btn) return;
       const before = readChoice();
+      const zUstawien = opener; // przycisk „Ustawienia prywatności” albo null (pierwsza wizyta)
       saveChoice(btn.dataset.consent);
       closeBanner();
       if (btn.dataset.consent === 'tak') start();
       else {
         blogEnabled = false;
         clearBlog();
-        if (before === 'tak' && started) { paq.push(['deleteCookies']); setTimeout(() => location.reload(), 150); }
+        if (before === 'tak' && started) { paq.push(['deleteCookies']); setTimeout(() => location.reload(), 150); return; }
       }
+      // Po decyzji o statystykach: baner marketingowy, jeśli piksel jest włączony, a decyzji marketingowej jeszcze nie ma.
+      // Zmianę wcześniejszej decyzji daje przycisk „Zmień zgodę na pomiar reklam Meta” w „Ustawieniach prywatności”.
+      if (meta.enabled && !meta.readChoice()) openBanner(zUstawien ? { currentTarget: zUstawien } : null, 'marketing');
     });
     banner.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && opener) { e.stopPropagation(); closeBanner(); }
@@ -291,22 +412,32 @@
   // Pierwsza wizyta (T-039, D-056): baner pokazuje się dopiero po wczytaniu krojów, żeby nie zmieniał wysokości
   // na ekranie. Na telefonie i tablecie (do 900 px) dopiero po przewinięciu o 200 px: wcześniej zasłaniałby przyciski
   // pierwszego ekranu. Statystyki i tak nie startują przed zgodą. „Ustawienia prywatności” otwierają baner od razu.
-  function openBannerLater() {
+  // rodzaj 'marketing': ta sama zasada dla banera zgody marketingowej (gdy decyzja o statystykach już zapadła).
+  function openBannerLater(rodzaj) {
+    const marketingowy = rodzaj === 'marketing';
+    const decyzja = () => (marketingowy ? meta.readChoice() : readChoice());
     const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     fonts.then(() => {
-      if (banner || readChoice()) return;
-      if (!window.matchMedia('(max-width: 900px)').matches || window.scrollY >= 200) { openBanner(); return; }
+      if (banner || decyzja()) return;
+      if (!window.matchMedia('(max-width: 900px)').matches || window.scrollY >= 200) { openBanner(null, rodzaj); return; }
       const onScroll = () => {
         if (window.scrollY < 200) return;
         window.removeEventListener('scroll', onScroll);
-        if (!banner && !readChoice()) openBanner();
+        if (!banner && !decyzja()) openBanner(null, rodzaj);
       };
       window.addEventListener('scroll', onScroll, { passive: true });
     });
   }
 
+  // Polityka prywatności: przycisk zmiany samej zgody marketingowej.
+  $$('[data-zgoda-marketing-open]').forEach((btn) => btn.addEventListener('click', (e) => {
+    if (meta.enabled) openBanner(e, 'marketing');
+  }));
+
   const choice = readChoice();
   if (choice !== 'tak') clearBlog();
   if (choice === 'tak') start();
   else if (choice !== 'nie') openBannerLater();
+  if (meta.readChoice() === 'tak') meta.start();
+  else if (meta.enabled && choice && !meta.readChoice()) openBannerLater('marketing');
 })();

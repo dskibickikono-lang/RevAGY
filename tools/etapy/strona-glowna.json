@@ -1,5 +1,5 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "",
-  "sekcje": []
+  "wyglad": "Dłuższa informacja o danych pod formularzem kontaktowym (#kontakt): wśród odbiorców dopisana Meta, wydanie revagy-2026-12-v1 (T-20261208-001, Meta Conversions API); reszta strony bez zmian.",
+  "sekcje": [{ "selektor": "#kontakt", "opis": "Dłuższa informacja o danych pod formularzem (Meta w odbiorcach)." }]
 }

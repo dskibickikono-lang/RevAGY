@@ -156,6 +156,30 @@ oczekuj "nieznana nazwa hosta: połączenie zamknięte" 000 "$(kod obcy.example 
 oczekuj "GET /api/kontakt" 403 "$(kod revagy.pl GET /api/kontakt)"
 oczekuj "POST /api/kontakt bez bramki" 502 "$(kod revagy.pl POST /api/kontakt)"
 oczekuj "nieznana trasa /api/" 404 "$(kod revagy.pl GET /api/inne)"
+# Meta Conversions API, PageView (T-20261208-002): tylko POST, do bramki (502 = żądanie doszło do proxy).
+oczekuj "POST /api/capi/pageview bez bramki" 502 "$(kod revagy.pl POST /api/capi/pageview)"
+for M in GET PUT DELETE; do oczekuj "$M /api/capi/pageview odrzucony" 403 "$(kod revagy.pl "$M" /api/capi/pageview)"; done
+oczekuj "inna trasa /api/capi/ dalej 404" 404 "$(kod revagy.pl POST /api/capi/lead)"
+oczekuj "/api/capi/pageview/ ze znakiem / dalej 404" 404 "$(kod revagy.pl POST /api/capi/pageview/)"
+H="$(curl -s -o /dev/null -m 10 -D - -X POST -H 'Host: revagy.pl' "http://127.0.0.1:$PORT/api/capi/pageview" || true)"
+ma "/api/capi/pageview: CSP" "$H" "^content-security-policy: default-src 'self'"
+ma "/api/capi/pageview: no-store" "$H" "^cache-control: no-store"
+BIG="$(head -c 6000 /dev/zero | tr '\0' 'x')"
+oczekuj "/api/capi/pageview: ciało ponad 4 KB" 413 "$(curl -s -o /dev/null -m 10 -X POST -H 'Host: revagy.pl' -H 'Content-Type: application/json' --data "$BIG" -w '%{http_code}' "http://127.0.0.1:$PORT/api/capi/pageview" || true)"
+# CSP: dokładnie uzgodnione hosty Meta (docs/meta-capi.md), bez symboli wieloznacznych facebook i bez unsafe-eval.
+CSP="$(naglowki revagy.pl / | grep -i '^content-security-policy:' || true)"
+dyrektywa() { printf '%s' "$CSP" | tr ';' '\n' | grep -i "^ *$1 " || true; }
+ma "CSP script-src: connect.facebook.net" "$(dyrektywa script-src)" "https://connect.facebook.net"
+ma "CSP connect-src: www.facebook.com" "$(dyrektywa connect-src)" "https://www.facebook.com"
+ma "CSP connect-src: connect.facebook.net" "$(dyrektywa connect-src)" "https://connect.facebook.net"
+ma "CSP img-src: www.facebook.com" "$(dyrektywa img-src)" "https://www.facebook.com"
+nie_ma "CSP: bez *.facebook.com" "$CSP" "\\*\\.facebook"
+nie_ma "CSP: bez facebook.net poza connect" "$(printf '%s' "$CSP" | sed 's|https://connect.facebook.net||g')" "facebook.net"
+nie_ma "CSP script-src: bez unsafe-inline i unsafe-eval" "$(dyrektywa script-src)" "unsafe-"
+nie_ma "CSP: Meta tylko w script-src, connect-src i img-src" "$(dyrektywa frame-src)$(dyrektywa default-src)" "facebook"
+# Odsłony mają własną strefę limitu: seria PageView nie blokuje wysyłki formularza.
+i=0; while [ "$i" -lt 30 ]; do kod revagy.pl POST /api/capi/pageview >/dev/null; i=$((i + 1)); done
+oczekuj "po serii PageView formularz nadal dochodzi do bramki" 502 "$(kod revagy.pl POST /api/kontakt)"
 oczekuj "status zapytania bez bramki" 502 "$(kod revagy.pl GET /api/kontakt/status/ld_00000000000000000000000000000000)"
 oczekuj "status z błędnym identyfikatorem" 404 "$(kod revagy.pl GET /api/kontakt/status/abc)"
 # Limit 10 żądań na minutę z zapasem 5: przy 20 szybkich żądaniach część musi dostać 429.
@@ -274,6 +298,7 @@ for S in analytics clarity; do
     case "$(tresc_p /assets/js/$S.js)" in *prawdziwa_analityka*) zle "podgląd: $S.js nie jest wyłączony" ;; *"analityka wylaczona"*) ok "podgląd: $S.js zastąpiony pustym skryptem" ;; *) zle "podgląd: $S.js nieoczekiwana treść" ;; esac
 done
 oczekuj "podgląd: formularz POST /api/kontakt nie istnieje" 404 "$(kod_p POST /api/kontakt)"
+oczekuj "podgląd: POST /api/capi/pageview nie istnieje (podgląd niczego nie wysyła do Meta)" 404 "$(kod_p POST /api/capi/pageview)"
 oczekuj "podgląd: nieistniejący adres" 404 "$(kod_p GET /nie-ma.html)"
 oczekuj "podgląd: plik ukryty" 403 "$(kod_p GET /.git/config)"
 oczekuj "podgląd: stary adres produkcji nie przekierowuje" 404 "$(kod_p GET /oferta.html)"
