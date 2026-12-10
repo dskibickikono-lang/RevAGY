@@ -11,6 +11,8 @@
 // (#126, #127). Na telefonie (do 560 px) jest ukryty w podstrony.css; ten sam plik i tak pobiera plakat filmu niżej na stronie.
 // Bez propu film (scena tytułowa, etap A3, T-037) układ ma jedną kolumnę: klasa scena-uklad-tekst.
 // Ramka plakatu celowo NIE ma klasy .film: testy i app.js biorą pierwszą .film na stronie jako miejsce na film.
+import fs from 'node:fs';
+import path from 'node:path';
 import { stanFilmu, WYMIARY_KADRU } from '../config/filmy.mjs';
 import { zasob } from '../config/zasoby.mjs';
 
@@ -22,6 +24,11 @@ interface Props {
 const { film: nazwa } = Astro.props;
 const film = nazwa ? stanFilmu(nazwa) : null;
 const obraz = film ? (film.stan === 'film' ? film.poster : film.kadr) : null;
+// Lżejsze wersje obrazu (AVIF, WebP; paczka C, #127): <nazwa>.avif i <nazwa>.webp obok JPG, jeśli istnieją w public/.
+// Przeglądarka bierze pierwszy obsługiwany format, JPG zostaje zapasem i źródłem wymiarów.
+const warianty = (rel) => [['avif', 'image/avif'], ['webp', 'image/webp']]
+  .map(([roz, typ]) => ({ rel: rel.replace(/\.jpg$/, `.${roz}`), typ }))
+  .filter((w) => w.rel !== rel && fs.existsSync(path.join(process.cwd(), 'public', w.rel)));
 ---
 <div class="cta scena">
   <div class="hero-shade" aria-hidden="true"></div>
@@ -31,7 +38,10 @@ const obraz = film ? (film.stan === 'film' ? film.poster : film.kadr) : null;
     </div>
     {film && (
       <div class="scena-kadr">
-        <img src={'/' + zasob(obraz)} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} fetchpriority="high" decoding="async">
+        <picture>
+          {warianty(obraz).map((w) => <source srcset={'/' + zasob(w.rel)} type={w.typ}>)}
+          <img src={'/' + zasob(obraz)} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} fetchpriority="high" decoding="async">
+        </picture>
       </div>
     )}
   </div>

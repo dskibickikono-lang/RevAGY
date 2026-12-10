@@ -8,6 +8,8 @@
 // Wariant „scena dowodu” (kierunek A, etap A2, D-048, D-054, T-036): z propem `liczby` opis dostaje ciemną scenę
 // (.cta.scena, poświata .hero-shade jak na pierwszym ekranie) z etykietą i dużymi liczbami. W scenie są tytuł,
 // podpis, liczby, treść ze slotu i cytat; „Jak mierzone” i szczegóły techniczne zostają pod sceną, na jasnym tle.
+// „Jak mierzone” jest zwinięte w <details> jak szczegóły techniczne (paczka C, T-20261210-020): tekst zostaje w HTML,
+// opis na telefonie jest krótszy.
 // Bez propu `liczby` opis wygląda jak dotąd. Każda liczba wymaga wiersza w tools/rejestr-twierdzen.json.
 import { wdrozenie, maWartosc } from '../data/dowody.mjs';
 
@@ -51,7 +53,7 @@ const szczegoly = Array.isArray(w.szczegolyTechniczne) && w.szczegolyTechniczne.
       )}
     </div>
   </div>
-  {maWartosc(w.jakMierzone) && <p class="autor">Jak mierzone: {w.jakMierzone}</p>}
+  {maWartosc(w.jakMierzone) && <details class="jak-mierzone"><summary>Jak mierzone</summary><p class="autor">{w.jakMierzone}</p></details>}
   {szczegoly && (
     <details>
       <summary>Szczegóły techniczne</summary>
@@ -71,7 +73,7 @@ const szczegoly = Array.isArray(w.szczegolyTechniczne) && w.szczegolyTechniczne.
   <h3 class="h3">{tytul}</h3>
   {podpis && <p class="autor">{podpis}</p>}
   <slot />
-  {maWartosc(w.jakMierzone) && <p class="autor">Jak mierzone: {w.jakMierzone}</p>}
+  {maWartosc(w.jakMierzone) && <details class="jak-mierzone"><summary>Jak mierzone</summary><p class="autor">{w.jakMierzone}</p></details>}
   {cytat && (
     <blockquote>
       <p>„{cytat.tresc}”</p>
