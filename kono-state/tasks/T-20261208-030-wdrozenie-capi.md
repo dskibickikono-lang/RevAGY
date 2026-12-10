@@ -201,3 +201,12 @@ Nginx bez zmian i bez reloadu.
 Do zrobienia przez właściciela: `META_PIXEL_ID` i `META_CAPI_ACCESS_TOKEN` w `/etc/forms-gateway/env` + restart
 (stan 09.12 00:54 CET: env niezmieniany od 28.11, więc PageView z serwera = 503, Lead `capi` = `skipped`);
 wyłączenie Automatic Advanced Matching; test deduplikacji w Events Managerze. Wycofanie: sekcja 8.
+
+**10.12.2026:** właściciel wpisał `META_PIXEL_ID` i token (pierwszy token: Meta `capi_auth`; drugi z 17:11 CET OK).
+Restart bramki 17:12 CET, health 200. Wizyta testowa ze zgodą marketingową: `POST /api/capi/pageview` 200 `{"ok": true}`,
+piksel wysyła `www.facebook.com/tr/`. CSP blokuje dodatkowe połączenia piksela do `*.on.aws` / `*.cloud.run`
+(openbridge Meta) i obrazek `connect.facebook.net/log/error` — bez wpływu na PageView; CSP celowo bez zmian.
+Automatic Advanced Matching i zdarzenia automatyczne w Events Managerze: już `Wył.` (sprawdzone, bez zmian).
+Zgłoszenie testowe (zgoda właściciela 10.12, Chrome właściciela, zgoda marketingowa „tak”, firma „TEST CAPI – usunąć”):
+17:21 CET „zapytanie dotarło”, kroki `crm`, `alert`, `autoreply`, `capi` = `done` (1 próba). Do usunięcia: deal testowy w Attio.
+Przeglądarka w aplikacji nie przechodzi Turnstile (traktowana jak automat); zwykły Chrome przechodzi bez kliknięcia.
