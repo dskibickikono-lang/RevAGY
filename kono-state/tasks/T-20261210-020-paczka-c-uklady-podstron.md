@@ -8,7 +8,7 @@ created: 2026-12-10
 updated: 2026-12-10
 branch: claude/project-thread-gbwbvn
 base: main (84e641f)
-pr: (uzupełnione po otwarciu)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/243
 decisions: [D-015, D-048, D-068, D-073]
 issues: [#109, #116, #126, #127, #128]
 ---
