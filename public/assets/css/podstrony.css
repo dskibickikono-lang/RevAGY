@@ -22,6 +22,8 @@
 .dowod { max-width: 880px; margin-inline: auto; }
 .dowod summary { cursor: pointer; font-family: var(--font-display); font-weight: 650; }
 .dowod blockquote { margin: 0; padding-left: 14px; border-left: 2px solid var(--accent); }
+/* „Jak mierzone” zwinięte jak szczegóły techniczne (paczka C, C3) */
+.jak-mierzone .autor { margin-top: 8px; }
 .dowod-ujawnienie { max-width: 880px; margin-inline: auto; margin-top: 16px; }
 
 /* wezwanie na końcu podstrony: te same odstępy co #kontakt na stronie głównej (styles.css) */
@@ -64,7 +66,9 @@
 .dowod-scena .scena-tekst > p, .dowod-scena blockquote { max-width: 70ch; }
 @media (max-width: 900px) { .scena-liczby { grid-template-columns: 1fr; } }
 /* zdanie ujawnienia pod sceną dowodu: ta sama szerokość co scena, wyrównane do lewej krawędzi (T-038) */
-.dowod-scena + .dowod-ujawnienie { max-width: none; }
+.dowod-scena + /* „Jak mierzone” zwinięte jak szczegóły techniczne (paczka C, C3) */
+.jak-mierzone .autor { margin-top: 8px; }
+.dowod-ujawnienie { max-width: none; }
 
 /* etap A3 (D-048, T-037): scena tytułowa bez plakatu — jedna kolumna; tytuł ograniczony do 880 px, liczby na całą szerokość.
    Cztery liczby na „Wdrożeniach”: 4 kolumny, 2 do 1100 px, 1 na telefonie. */
@@ -78,3 +82,15 @@
 .cta-wartosci { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; list-style: none; }
 /* dla-firm (#129): film pod listą kroków w tej samej sekcji #jak-zaczac, odstęp jak pod nagłówkiem sekcji */
 #jak-zaczac > #film { margin-top: clamp(36px, 5vw, 64px); }
+
+/* blok „Poradniki do tego tematu” z 1–2 kartami (paczka C, C1): karty mają szerokość kolumny siatki .trio
+   (trzy kolumny, odstęp 20px ze styles.css) i stoją pośrodku pod wyśrodkowanym nagłówkiem; na wąskim ekranie bez zmian */
+@media (min-width: 901px) {
+  #poradniki .trio:has(> :only-child) { grid-template-columns: calc((100% - 40px) / 3); justify-content: center; }
+  #poradniki .trio:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, calc((100% - 40px) / 3)); justify-content: center; }
+}
+
+/* pierwsza sekcja treści pod sceną (paczka C, C2, #126): bez animacji wejścia, bo jej nagłówek lub akapit bywa
+   elementem LCP na telefonie, a start z opacity:0 (.js-motion .reveal w styles.css) opóźniał go o ok. 1 s;
+   po dodaniu .is-in obowiązują reguły styles.css (podniesienie kart przy najechaniu bez zmian) */
+.js-motion #wstep + section .reveal:not(.is-in) { opacity: 1; transform: none; }

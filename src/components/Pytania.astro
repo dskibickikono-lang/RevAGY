@@ -17,9 +17,12 @@ interface Props {
   pytania: Pytanie[];
   // Które pytanie jest otwarte na starcie (indeks od 0). -1: wszystkie zamknięte.
   otwarte?: number;
+  // Prefiks identyfikatorów (#116), gdy na stronie są dwa bloki FAQ, np. 'cennik-'. Domyślnie pusty: id qa-1, qb-1 bez zmian.
+  prefiks?: string;
 }
 
-const { pytania, otwarte = 0 } = Astro.props;
+const { pytania, otwarte = 0, prefiks = '' } = Astro.props;
+if (typeof prefiks !== 'string' || !/^(?:[a-z][a-z0-9-]*-)?$/.test(prefiks)) throw new Error(`Pytania: prefiks „${prefiks}” musi mieć postać 'nazwa-'.`);
 if (!Array.isArray(pytania) || pytania.length === 0) throw new Error('Pytania: pusta lista pytań.');
 pytania.forEach((q, i) => {
   if (!q || typeof q.pytanie !== 'string' || !q.pytanie.trim() || typeof q.odpowiedz !== 'string' || !q.odpowiedz.trim()) {
@@ -36,8 +39,8 @@ pytania.forEach((q, i) => {
 <div class="faq" data-faq>
   {pytania.map((q, i) => (
     <div class={i === otwarte ? 'qa is-open' : 'qa'}>
-      <h3><button type="button" aria-expanded={i === otwarte ? 'true' : 'false'} aria-controls={`qa-${i + 1}`} id={`qb-${i + 1}`}>{q.pytanie}<span class="plus" aria-hidden="true"></span></button></h3>
-      <div class="qa-body" id={`qa-${i + 1}`} role="region" aria-labelledby={`qb-${i + 1}`}><div><p>{q.odpowiedz}</p>{q.odnosnik && <p><a class="link-btn" href={q.odnosnik.href}>{q.odnosnik.tekst}</a></p>}</div></div>
+      <h3><button type="button" aria-expanded={i === otwarte ? 'true' : 'false'} aria-controls={`${prefiks}qa-${i + 1}`} id={`${prefiks}qb-${i + 1}`}>{q.pytanie}<span class="plus" aria-hidden="true"></span></button></h3>
+      <div class="qa-body" id={`${prefiks}qa-${i + 1}`} role="region" aria-labelledby={`${prefiks}qb-${i + 1}`}><div><p>{q.odpowiedz}</p>{q.odnosnik && <p><a class="link-btn" href={q.odnosnik.href}>{q.odnosnik.tekst}</a></p>}</div></div>
     </div>
   ))}
 </div>

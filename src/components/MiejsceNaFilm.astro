@@ -3,6 +3,8 @@
 // „kadr” — obraz <nazwa>-kadr.jpg 1600×900; „film” — znacznik jak film strony głównej w src/pages/index.astro.
 // Komponent daje samą ramkę (.film-outer). Sekcję <section class="section" id="film">
 // i tekst obok (nagłówek, zdanie, lista kroków) pisze strona.
+import fs from 'node:fs';
+import path from 'node:path';
 import { stanFilmu, WYMIARY_KADRU } from '../config/filmy.mjs';
 import { zasob } from '../config/zasoby.mjs';
 
@@ -13,6 +15,11 @@ interface Props {
 
 const { nazwa } = Astro.props;
 const film = stanFilmu(nazwa);
+// Lżejsze wersje obrazu (AVIF, WebP; paczka C, #127): <nazwa>.avif i <nazwa>.webp obok JPG, jeśli istnieją w public/.
+// Przeglądarka bierze pierwszy obsługiwany format, JPG zostaje zapasem i źródłem wymiarów.
+const warianty = (rel) => [['avif', 'image/avif'], ['webp', 'image/webp']]
+  .map(([roz, typ]) => ({ rel: rel.replace(/\.jpg$/, `.${roz}`), typ }))
+  .filter((w) => w.rel !== rel && fs.existsSync(path.join(process.cwd(), 'public', w.rel)));
 ---
 <div class="film-outer">
   <div class="film" data-scale>
@@ -28,7 +35,10 @@ const film = stanFilmu(nazwa);
         </button>
       </>
     ) : (
-      <img src={'/' + zasob(film.kadr)} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} loading="lazy" decoding="async">
+      <picture>
+        {warianty(film.kadr).map((w) => <source srcset={'/' + zasob(w.rel)} type={w.typ}>)}
+        <img src={'/' + zasob(film.kadr)} width={WYMIARY_KADRU.szerokosc} height={WYMIARY_KADRU.wysokosc} alt={film.alt} loading="lazy" decoding="async">
+      </picture>
     )}
   </div>
 </div>
