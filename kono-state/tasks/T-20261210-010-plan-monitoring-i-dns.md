@@ -36,5 +36,5 @@ test odbioru, zmiany w panelu Hostido.
 
 ## Wynik
 
-- Plan gotowy, czeka na akceptację (reguła 8). PR: do uzupełnienia po otwarciu.
+- Plan gotowy, czeka na akceptację (reguła 8). PR: https://github.com/dskibickikono-lang/RevAGY/pull/242 (plan w a070533).
 - Testy: zmiana tylko w plikach Markdown `kono-state/`; kodu nie ruszano.
