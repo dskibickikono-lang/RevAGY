@@ -201,3 +201,8 @@ Nginx bez zmian i bez reloadu.
 Do zrobienia przez właściciela: `META_PIXEL_ID` i `META_CAPI_ACCESS_TOKEN` w `/etc/forms-gateway/env` + restart
 (stan 09.12 00:54 CET: env niezmieniany od 28.11, więc PageView z serwera = 503, Lead `capi` = `skipped`);
 wyłączenie Automatic Advanced Matching; test deduplikacji w Events Managerze. Wycofanie: sekcja 8.
+
+**10.12.2026:** właściciel wpisał `META_PIXEL_ID` i token (pierwszy token: Meta `capi_auth`; drugi z 17:11 CET OK).
+Restart bramki 17:12 CET, health 200. Wizyta testowa ze zgodą marketingową: `POST /api/capi/pageview` 200 `{"ok": true}`,
+piksel wysyła `www.facebook.com/tr/`. CSP blokuje dodatkowe połączenia piksela do `*.on.aws` / `*.cloud.run`
+(openbridge Meta) i obrazek `connect.facebook.net/log/error` — bez wpływu na PageView; CSP celowo bez zmian.
