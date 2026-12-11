@@ -8,7 +8,7 @@ opis: "Kryteria wyboru pierwszego procesu, pomiar stanu wyjściowego przed start
 lead: "Pierwszy proces decyduje, czy automatyzacja obroni się w liczbach. Ten tekst pomaga go wybrać, zmierzyć jego dzisiejszy koszt i przygotować się do konsultacji."
 klaster: automatyzacja-procesow
 usluga: /dla-firm.html
-powiazane: [koszt-recznego-przepisywania-danych, porownanie-rozwiazan, ile-kosztuje-audyt-automatyzacji]
+powiazane: [koszt-recznego-przepisywania-danych, przygotowanie-do-wdrozenia-automatyzacji, ile-kosztuje-audyt-automatyzacji]
 datePublished: "2026-11-22"
 dateModified: "2026-12-01"
 fraza: "jak wybrać proces do automatyzacji"
