@@ -14,22 +14,22 @@ export const KLASTRY = Object.freeze([
     'Teksty dla działu finansów: obieg faktur kosztowych, przypomnienia o należnościach i uzgodnienia z bankiem. Piszemy o tym, co da się oddać automatowi, a co zostaje przy akceptacji i decyzjach księgowych.'),
   klaster('sprzedaz', 'Sprzedaż', ['/sprzedaz.html'], 'Zobacz, co automatyzujemy w sprzedaży',
     'Leady, oferty, raporty',
-    'Teksty dla zespołów sprzedaży: jak zapytanie z formularza albo poczty trafia do systemu CRM bez przepisywania, jak szybciej przygotować ofertę i jak złożyć raport bez ręcznego zbierania danych.'),
+    'Teksty dla zespołów sprzedaży: jak zapytanie z formularza albo poczty trafia do systemu CRM bez przepisywania, jak połączyć CRM z programem księgowym i jak złożyć raport sprzedaży bez ręcznego zbierania danych.'),
   klaster('kadry-i-place', 'Kadry i płace', ['/kadry-i-place.html'], 'Zobacz, co automatyzujemy w kadrach i płacach',
     'Onboarding, czas pracy',
     'Teksty dla działów kadr i płac: przyjęcie pracownika, czas pracy, premie i umowy. Pokazujemy, jak dane przechodzą z systemu HR do programu kadrowo-płacowego raz, z kontrolą każdego pola.'),
   klaster('produkcja-i-logistyka', 'Produkcja i logistyka', ['/produkcja-i-logistyka.html'], 'Zobacz pilot dla produkcji i logistyki',
     'Zamówienia, dokumenty',
-    'Teksty dla zakładów produkcyjnych i firm logistycznych: zamówienia z poczty w systemie ERP, dokumenty przewozowe i raporty zmianowe. Każdy tekst kończy się listą rzeczy do sprawdzenia przed pilotem.'),
+    'Teksty dla zakładów produkcyjnych i firm logistycznych: zamówienia z poczty w systemie ERP, dokumenty wysyłkowe i przewozowe oraz planowanie, które wyrosło z arkusza. Każdy tekst kończy się listą rzeczy do sprawdzenia przed pilotem.'),
   klaster('integracje-i-agenci-ai', 'Integracje i agenci AI', ['/integracja-systemow.html', '/agenci-ai.html'], 'Zobacz, jak łączymy systemy',
     'Łączenie systemów, agenci',
     'Jak połączyć systemy, na których firma już pracuje, i kiedy agent AI ma sens, a kiedy wystarczy zwykła integracja. Porównania rozwiązań, rachunek kosztów i granice tego, co oddajemy automatowi.'),
   klaster('dane-i-bezpieczenstwo', 'Dane i bezpieczeństwo', ['/dane-i-bezpieczenstwo.html'], 'Zobacz, gdzie są dane po wdrożeniu',
     'RODO, dostęp do danych',
-    'Gdzie są dane po automatyzacji, kto ma do nich dostęp i co mówią przepisy. Przy każdym temacie prawnym podajemy źródło urzędowe i datę stanu prawnego.'),
+    'Gdzie są dane po automatyzacji, kto ma do nich dostęp i co mówią przepisy: RODO, AI Act i wewnętrzne zasady korzystania z AI. Przy każdym temacie prawnym podajemy źródło urzędowe i datę stanu prawnego.'),
   klaster('automatyzacja-procesow', 'Automatyzacja procesów', ['/dla-firm.html'], 'Zobacz, jak automatyzujemy procesy',
     'Wybór procesu, audyt',
-    'Od czego zacząć automatyzację: jak wybrać pierwszy proces, co sprawdza audyt i jak policzyć, czy wdrożenie się zwróci. Teksty przekrojowe, niezależne od działu.'),
+    'Od czego zacząć automatyzację: jak wybrać pierwszy proces, co sprawdza audyt, jak policzyć, czy wdrożenie się zwróci, i jak zarząd dostaje raport bez ręcznego składania danych. Teksty przekrojowe, niezależne od działu.'),
 ]);
 
 export const SLUGI_KLASTROW = Object.freeze(KLASTRY.map((k) => k.slug));
@@ -56,7 +56,7 @@ const OPISY = Object.freeze({
   'kadry-i-place': 'Poradniki dla kadr i płac: przyjęcie pracownika, czas pracy, premie i umowy. Dane z systemu HR trafiają do kadr i płac raz, z kontrolą pól.',
   'produkcja-i-logistyka': 'Poradniki dla produkcji i logistyki: zamówienia z poczty w systemie ERP, dokumenty przewozowe i raporty zmianowe bez ręcznego przepisywania.',
   'integracje-i-agenci-ai': 'Jak połączyć systemy, na których firma już pracuje, i kiedy agent AI ma sens, a kiedy wystarczy zwykła integracja. Porównania i rachunek kosztów.',
-  'dane-i-bezpieczenstwo': 'Gdzie są dane po automatyzacji, kto ma do nich dostęp i co mówią przepisy. Przy tematach prawnych podajemy źródło i datę stanu prawnego.',
+  'dane-i-bezpieczenstwo': 'RODO, AI Act i polityka AI w firmie: gdzie są dane po automatyzacji, kto ma do nich dostęp. Przy tematach prawnych podajemy źródło i datę stanu prawnego.',
   'automatyzacja-procesow': 'Od czego zacząć automatyzację: jak wybrać pierwszy proces, co sprawdza audyt i jak policzyć, czy wdrożenie się zwróci. Teksty przekrojowe.',
 });
 export const opisHuba = (k) => OPISY[k.slug];
