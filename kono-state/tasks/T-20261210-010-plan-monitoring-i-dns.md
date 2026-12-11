@@ -3,7 +3,7 @@ id: T-20261210-010
 title: Plan monitoringu produkcji (#82) i utwardzenia DNS domeny (#93) — paczka E pkt 1
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: dns-etap-1-u-wlasciciela
 created: 2026-12-10
 updated: 2026-12-11
 branch: agent/paczka-e-monitoring-dns
@@ -39,11 +39,15 @@ test odbioru, zmiany w panelu Hostido.
 11.12.2026 16:03 CET: „ok zgoda, gdzie zakładać konto” = akceptacja planu (Better Stack, wariant 0 zł). Wcześniej
 odrzucony wariant Cloudflare (domena w Hostido, Worker = własny kod alertów). Konto Better Stack zakłada właściciel.
 
+11.12.2026 16:14 CET: „nie chcę żadnych monitorów czy strona działa. To moja decyzja. Ogarnij mi tylko, żeby
+nikt nie podszywał się pod domenę.” Monitoring (#82) odrzucony; PR #252 i #253 zamknięte bez scalenia.
+Zakres: tylko DNS (#93), wersja wykonawcza w sekcji 6 planu.
+
 ## Wynik
 
 - Plan: https://github.com/dskibickikono-lang/RevAGY/pull/242 (a070533).
 - Warstwa 3: PR #252 (`agent/monitoring-kontrola-6h`, 4068931) — kontrola produkcji co 6 h + certyfikaty.
 - Warstwa 2: PR #253 (`agent/monitoring-skrypt-hosta`, c91ef75) — `deploy/monitoring/` + 7 testów.
 - Testy lokalne (Linux, kontener): `test:tools` 0 błędów (338 testów), eslint OK. Pełny CI na PR-ach.
-- Merge: właściciel. Dalej: konto Better Stack (P1, P2), instalacja na hoście za zgodą SSH (P6), test (P7), DNS D1+D2 (P8).
+- PR #252 i #253 zamknięte (decyzja właściciela). Dalej: DNS etap 1 w panelu Hostido + alias dmarc@ (właściciel), po 2–4 tyg. etap 2.
 - Testy: zmiana tylko w plikach Markdown `kono-state/`; kodu nie ruszano.

@@ -1,6 +1,10 @@
 # Plan: monitoring produkcji (#82) i DNS domeny (#93)
 
 Karta: `T-20261210-010`. Paczka E, pkt 1 (decyzja właściciela 10.12.2026: „Rób po kolei. Pkt 1. Bez backupów”).
+> **Aktualizacja 11.12.2026 16:14 CET — decyzja właściciela:** „nie chcę żadnych monitorów czy strona działa.
+> To moja decyzja. Ogarnij mi tylko, żeby nikt nie podszywał się pod domenę.” Sekcja 2 (monitoring) jest
+> **odrzucona**; PR #252 i #253 zamknięte bez scalenia. Obowiązuje tylko sekcja 3 (DNS) w wersji z sekcji 6.
+
 **To jest tylko plan.** Nic nie zmieniono na serwerze, w DNS ani w usługach zewnętrznych. Wykonanie każdego
 kroku czeka na wyraźną zgodę właściciela (reguła 8); kroki na hoście dodatkowo na dosłowne zdanie zgody na SSH.
 
@@ -126,3 +130,27 @@ bo surowe raporty XML są nieczytelne.
 5. Właściciel: DNS D1 + D2. Agent sprawdza rekordy publicznie.
 6. Po 2–4 tyg. raportów: decyzja D3 (SPF), potem ewentualnie D4.
 7. Zamknięcie #82 i #93 z dowodami; #83 zostaje otwarte.
+
+## 6. Wersja wykonawcza DNS (11.12.2026, po decyzji właściciela)
+
+Etap 1 (teraz, panel Hostido → strefa `revagy.pl`):
+
+| Typ | Nazwa | Wartość |
+|---|---|---|
+| CAA | `revagy.pl` | `0 issue "letsencrypt.org"` |
+| CAA | `revagy.pl` | `0 issuewild "letsencrypt.org"` |
+| CAA | `revagy.pl` | `0 issue "sectigo.com"` (zapasowy wystawca Caddy; bez niego awaria Let's Encrypt = brak odnowienia) |
+| TXT (zmiana) | `_dmarc.revagy.pl` | `v=DMARC1; p=quarantine; sp=reject; adkim=s; aspf=s; rua=mailto:dmarc@revagy.pl` |
+
+Plus alias `dmarc@revagy.pl` w Google Workspace (konsola administratora) do skrzynki właściciela; adres we własnej
+domenie nie wymaga rekordu autoryzacji odbiorcy.
+
+Etap 2 (po 2–4 tyg. raportów, jeśli nie pokażą wysyłki z Hostido ani innych prawowitych nadawców):
+
+| Typ | Nazwa | Wartość |
+|---|---|---|
+| TXT (zmiana) | `revagy.pl` SPF | `v=spf1 include:_spf.google.com -all` |
+| TXT (zmiana) | `_dmarc.revagy.pl` | `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s; rua=mailto:dmarc@revagy.pl` |
+
+Po etapie 2 poczta udająca `@revagy.pl` (i dowolną subdomenę) jest odrzucana przez serwery odbiorców.
+Kontrola: odczyt rekordów przez `dns.google` po każdym etapie.
