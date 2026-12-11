@@ -1,7 +1,7 @@
 ---
 tytul: "Agent AI w back office: co robi sam, a co czeka na akceptację"
 tytulSeo: "Agent AI w back office: co sam, co z akceptacją"
-opis: "Gdzie agent AI ma sens w back office, a gdzie wystarczy integracja: co model rozumie, czego pilnuje kod, które kroki czekają na akceptację i co trafia do dziennika."
+opis: "Kiedy agent AI ma sens w back office, a kiedy wystarczy integracja: co rozumie model, czego pilnuje kod i które kroki czekają na akceptację człowieka."
 lead: "Agent AI w back office przyjmuje polecenie zwykłą wiadomością, rozumie je i wykonuje ustalone kroki w systemach firmy, na przykład zapis w CRM albo przygotowanie oferty. Co wolno zapisać, pilnuje kod i uprawnienia, a każda operacja trafia do dziennika. Decyzje o cenach, wysyłce do klienta i zmianach na wielu wpisach czekają na człowieka."
 klaster: integracje-i-agenci-ai
 usluga: /agenci-ai.html
