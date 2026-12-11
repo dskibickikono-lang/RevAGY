@@ -13,11 +13,21 @@ import { FILMY_GLOWNEJ, videoObject } from '../config/filmy.mjs';
 import { USLUGI, KATALOG_OFERT } from '../data/uslugi.mjs';
 import { sprawdzDate } from '../config/podstrony.mjs';
 import { OFERTA } from '../data/oferta.mjs';
+import { wczytajBlog } from '../lib/wiedza/blog';
+import { klasterPoSlugu } from '../lib/wiedza/klastry.mjs';
+import { adresWpisu } from '../lib/wiedza/kolekcja.mjs';
 
 // Data ostatniej zmiany treści strony głównej (WebPage.dateModified i <lastmod> w sitemap.xml). Bez new Date().
 const aktualizacja = sprawdzDate('2026-12-01', 'aktualizacja');
 const tytul = 'Automatyzacja procesów i agenci AI dla firm B2B | REVAGY';
 const opis = `Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w ${OFERTA.dniPierwszejAutomatyzacji} od dostępu do systemów. Bezpłatna konsultacja.`;
+
+// Sekcja „Z bloga” (karta 014, D-074; style: #z-bloga w styles.css). Karta bez linii „min czytania” i daty: liczby na
+// głównej wymagają wierszy rejestru twierdzeń, a data zmieniałaby zrzuty. Stała lista trzech wpisów, żeby nowy wpis na blogu nie zmieniał wyglądu strony
+// głównej (zrzuty w CI). Zmiana listy = świadoma zmiana wyglądu głównej (tools/etapy/strona-glowna.json).
+const WPISY_Z_BLOGA = ['ai-act-w-firmie', 'arkusz-jako-system-w-produkcji', 'crm-i-program-ksiegowy'];
+const blog = await wczytajBlog();
+const zBloga = WPISY_Z_BLOGA.map((slug) => blog.wpisy.find((w) => w.id === slug)).filter(Boolean);
 
 // Jedno źródło pytań: sekcja #faq (<Pytania>) i FAQPage w danych strukturalnych.
 // Odnośnik pod odpowiedzią nie trafia do FAQPage (tylko tekst odpowiedzi).
@@ -527,6 +537,22 @@ const graf = grafStronyGlownej({
     </header>
     <Pytania pytania={pytania} />
   </section>
+
+  <!-- Z bloga (karta 014, D-074) -->
+  {zBloga.length === WPISY_Z_BLOGA.length && (
+  <section class="section wrap" id="z-bloga">
+        <header class="section-head left reveal">
+      <h2 class="h2">Z bloga</h2>
+      <p class="lead">Poradniki o automatyzacji w firmach 50–250 osób: co zrobić, od czego zacząć i co zostaje u ludzi.</p>
+    </header>
+    <ul class="wpisy-siatka">{zBloga.map((wpis) => (<li><article class="card card-mist wpis-karta">
+      <span class="etykieta">{klasterPoSlugu(wpis.data.klaster).nazwa}</span>
+      <h3 class="h4"><a href={adresWpisu(wpis.id)}>{wpis.data.tytul}</a></h3>
+      <p>{wpis.data.opis}</p>
+    </article></li>))}</ul>
+    <p class="wiecej"><a class="btn btn-outline" href="/wiedza.html">Wszystkie artykuły</a></p>
+  </section>
+  )}
 
   <!-- CTA -->
   <section class="section" id="kontakt">

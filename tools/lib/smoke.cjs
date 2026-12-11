@@ -24,8 +24,10 @@ function zmierzWysokosciWPrzegladarce() {
 function porownajWysokosci(baza, biezaca, pominiete = []) {
   const problemy = [];
   const pom = [];
-  const kb = baza.map((x) => x.klucz);
-  const kc = biezaca.map((x) => x.klucz);
+  // Sekcja zadeklarowana w geometria.sekcje może być nowa (jest teraz, nie było jej w bazie) albo usunięta:
+  // porównujemy kolejność pozostałych sekcji.
+  const kb = baza.map((x) => x.klucz).filter((k) => !pominiete.includes(k));
+  const kc = biezaca.map((x) => x.klucz).filter((k) => !pominiete.includes(k));
   if (kb.join('|') !== kc.join('|')) {
     problemy.push(`inna lista sekcji: baza [${kb.join(', ')}], teraz [${kc.join(', ')}]`);
   }
