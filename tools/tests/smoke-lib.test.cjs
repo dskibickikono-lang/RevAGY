@@ -35,6 +35,13 @@ test('geometria: inna lista sekcji jest błędem', () => {
   assert.match(r.problemy[0], /inna lista sekcji/);
 });
 
+test('geometria: nowa sekcja zadeklarowana w geometria.sekcje nie jest błędem, niezadeklarowana jest', () => {
+  const baza = W([['#a', 1], ['#c', 3]]);
+  const teraz = W([['#a', 1], ['#b', 2], ['#c', 3]]);
+  assert.deepEqual(porownajWysokosci(baza, teraz, ['#b']), { problemy: [], pominiete: [] });
+  assert.match(porownajWysokosci(baza, teraz).problemy[0], /inna lista sekcji/);
+});
+
 test('style: podzbiór wzorców przechodzi, nowy kolor i rozmiar są wykazane', () => {
   const wzorce = [{ kolory: ['rgb(0, 0, 0)'], kroje: ['Onest'], rozmiary: ['16px'] }, { kolory: ['rgb(255, 91, 20)'], kroje: [], rozmiary: ['14px'] }];
   assert.deepEqual(roznicaStylow(wzorce, { kolory: ['rgb(255, 91, 20)'], kroje: ['Onest'], rozmiary: ['14px'] }), { kolory: [], kroje: [], rozmiary: [] });
