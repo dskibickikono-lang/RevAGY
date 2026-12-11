@@ -5,7 +5,7 @@ opis: "Jakie dane osobowe możesz przekazać modelowi AI, kiedy potrzebna jest u
 lead: "Modelowi AI przekazujesz tylko te dane osobowe, których wymaga konkretne zadanie, na podstawie prawnej, którą już masz, i dostawcy związanemu umową powierzenia. Zanim cokolwiek wyślesz, ustal cel, zakres pól i miejsce przetwarzania. Pozostałe dane zostają w Twoim systemie."
 klaster: dane-i-bezpieczenstwo
 usluga: /dane-i-bezpieczenstwo.html
-powiazane: [jak-ai-laczy-sie-z-systemami, porownanie-rozwiazan, jak-wybrac-pierwszy-proces]
+powiazane: [jak-ai-laczy-sie-z-systemami, porownanie-rozwiazan, umowa-powierzenia-z-wykonawca-automatyzacji]
 datePublished: "2026-12-05"
 dateModified: "2026-12-05"
 fraza: "AI a RODO w firmie"
