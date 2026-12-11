@@ -1,5 +1,5 @@
 ---
-id: T-20261211-040
+id: T-20261211-050
 title: Wydanie main db67ad3 na revagy.pl (pkt 3b: 9 kolejnych wpisów Wiedzy), tylko paczka strony
 channel: pm-local
 requested_by: owner
@@ -12,7 +12,7 @@ depends_on: T-20261211-020 (wydanie 7c3fb87), pkt 3b (PR #254–#258)
 sha: db67ad3
 ---
 
-# T-20261211-040 — plan wydania `main` db67ad3 na produkcję
+# T-20261211-050 — plan wydania `main` db67ad3 na produkcję
 
 **Stan: plan do akceptacji. Bez SSH (także Fazy 0) i bez zmian na hoście** do pisemnej zgody właściciela w wątku
 wydania (sekcja 7). Zlecenie właściciela 11.12.2026 20:23 CET: „Tak” (wydać całą serię po merge #258). Procedura jak
