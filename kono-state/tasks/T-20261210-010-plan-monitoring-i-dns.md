@@ -3,7 +3,7 @@ id: T-20261210-010
 title: Plan monitoringu produkcji (#82) i utwardzenia DNS domeny (#93) — paczka E pkt 1
 channel: pm-local
 requested_by: owner
-status: dns-etap-1-u-wlasciciela
+status: dns-etap-1-wdrozony
 created: 2026-12-10
 updated: 2026-12-11
 branch: agent/paczka-e-monitoring-dns
@@ -49,5 +49,14 @@ Zakres: tylko DNS (#93), wersja wykonawcza w sekcji 6 planu.
 - Warstwa 3: PR #252 (`agent/monitoring-kontrola-6h`, 4068931) — kontrola produkcji co 6 h + certyfikaty.
 - Warstwa 2: PR #253 (`agent/monitoring-skrypt-hosta`, c91ef75) — `deploy/monitoring/` + 7 testów.
 - Testy lokalne (Linux, kontener): `test:tools` 0 błędów (338 testów), eslint OK. Pełny CI na PR-ach.
-- PR #252 i #253 zamknięte (decyzja właściciela). Dalej: DNS etap 1 w panelu Hostido + alias dmarc@ (właściciel), po 2–4 tyg. etap 2.
+- PR #252 i #253 zamknięte (decyzja właściciela).
+- 11.12.2026 16:20–16:21 CET DNS etap 1 WPISANY przez agenta (Claude in Chrome, panel zone-manager Hostido, po zalogowaniu
+  właściciela i jego zgodzie „wpisuj”): CAA `0 issue "letsencrypt.org"`, `0 issuewild "letsencrypt.org"`,
+  `0 issue "sectigo.com"`; `_dmarc` = `v=DMARC1; p=quarantine; sp=reject; adkim=s; aspf=s; rua=mailto:dmarc@revagy.pl`.
+  Weryfikacja publiczna (dns.google, cloudflare-dns): wszystkie 4 wartości widoczne; A/MX bez zmian.
+- Ustalenia ze strefy: wildcard `*.revagy.pl` (14.11) wystawił DirectAdmin Hostido (konto zone-manager aktywne od
+  14.11) — pokryty przez `issuewild letsencrypt.org`. W strefie są też `mail` A 185.110.48.32 (Hostido), `x._domainkey`
+  (drugi klucz DKIM, nadawca nieznany) oraz subdomeny `kanta`/`konta` z MX i SPF Google — sprawdzić w raportach DMARC.
+- Do zrobienia przez właściciela: alias `dmarc@revagy.pl` w Google Workspace (bez niego raporty się odbijają, nic nie psuje).
+- Etap 2 (SPF `-all` bez Hostido, DMARC `p=reject`) po 2–4 tyg. raportów; przypomnienie 04.01.2027.
 - Testy: zmiana tylko w plikach Markdown `kono-state/`; kodu nie ruszano.
