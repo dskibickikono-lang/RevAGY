@@ -1,0 +1,11 @@
+# Uruchamia revagy-zdrowie.service co 5 min. Okres heartbeatu w monitoringu: 5 min + 5 min tolerancji.
+[Unit]
+Description=REVAGY: kontrola zdrowia hosta co 5 min
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

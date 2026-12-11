@@ -1,0 +1,32 @@
+# Skrypt zdrowia hosta (deploy/monitoring/revagy-zdrowie.sh). Instalacja: /etc/systemd/system/. Opis: deploy/monitoring/README.md.
+[Unit]
+Description=REVAGY: kontrola zdrowia hosta (bramka, uslugi, dysk, certyfikaty)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# root bez uprawnień jądra: potrzebny tylko do odczytu zajętości /var/lib/docker (katalog 710 root).
+EnvironmentFile=-/etc/revagy-zdrowie.env
+ExecStart=/bin/sh /usr/local/lib/revagy/revagy-zdrowie.sh
+TimeoutStartSec=2min
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+UMask=0077
