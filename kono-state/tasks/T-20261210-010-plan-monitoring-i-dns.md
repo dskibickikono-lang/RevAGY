@@ -3,9 +3,9 @@ id: T-20261210-010
 title: Plan monitoringu produkcji (#82) i utwardzenia DNS domeny (#93) — paczka E pkt 1
 channel: pm-local
 requested_by: owner
-status: plan-do-akceptacji
+status: w-przegladzie
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-11
 branch: agent/paczka-e-monitoring-dns
 base: main
 issues: "#82, #93 (bez #83)"
@@ -34,7 +34,16 @@ Plan: `kono-state/notes/2026-12-10-plan-monitoring-i-dns.md`.
 Konto i alerty, adres DMARC, kto wystawił `*.revagy.pl`, zgoda na 2 PR-y, dosłowna zgoda SSH na instalację,
 test odbioru, zmiany w panelu Hostido.
 
+## Decyzja właściciela
+
+11.12.2026 16:03 CET: „ok zgoda, gdzie zakładać konto” = akceptacja planu (Better Stack, wariant 0 zł). Wcześniej
+odrzucony wariant Cloudflare (domena w Hostido, Worker = własny kod alertów). Konto Better Stack zakłada właściciel.
+
 ## Wynik
 
-- Plan gotowy, czeka na akceptację (reguła 8). PR: https://github.com/dskibickikono-lang/RevAGY/pull/242 (plan w a070533).
+- Plan: https://github.com/dskibickikono-lang/RevAGY/pull/242 (a070533).
+- Warstwa 3: PR #252 (`agent/monitoring-kontrola-6h`, 4068931) — kontrola produkcji co 6 h + certyfikaty.
+- Warstwa 2: PR #253 (`agent/monitoring-skrypt-hosta`, c91ef75) — `deploy/monitoring/` + 7 testów.
+- Testy lokalne (Linux, kontener): `test:tools` 0 błędów (338 testów), eslint OK. Pełny CI na PR-ach.
+- Merge: właściciel. Dalej: konto Better Stack (P1, P2), instalacja na hoście za zgodą SSH (P6), test (P7), DNS D1+D2 (P8).
 - Testy: zmiana tylko w plikach Markdown `kono-state/`; kodu nie ruszano.
