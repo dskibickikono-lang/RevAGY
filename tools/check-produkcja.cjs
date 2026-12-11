@@ -5,14 +5,46 @@
 
    Użycie:
      node tools/check-produkcja.cjs [adres bazowy]        (domyślnie https://revagy.pl)
-   Sprawdza stronę główną, jedną podstronę, arkusz stylów i stronę błędu oraz kilka kodów odpowiedzi.
+   Sprawdza stronę główną, jedną podstronę, arkusz stylów i stronę błędu oraz kilka kodów odpowiedzi, a także
+   ważność certyfikatów TLS (co najmniej MIN_DNI_CERT dni; dla revagy.pl także www, stats i podglad; #82).
    Kody: 0 zgodnie, 1 różnica, 2 błąd uruchomienia albo sieci. */
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
 
+const tls = require('node:tls');
+
 const WZORZEC = path.join(__dirname, '../deploy/nginx/revagy-naglowki.conf');
+// Caddy odnawia certyfikat ok. 30 dni przed końcem; 21 dni to już znak, że odnowienie nie działa.
+const MIN_DNI_CERT = 21;
+const DZIEN_MS = 24 * 60 * 60 * 1000;
+
+/** Hosty, których certyfikat sprawdzamy dla danego hosta bazowego. */
+function hostyCertyfikatow(host) {
+  return host === 'revagy.pl' ? ['revagy.pl', 'www.revagy.pl', 'stats.revagy.pl', 'podglad.revagy.pl'] : [host];
+}
+
+/** Pełne dni do wygaśnięcia certyfikatu (valid_to z tls, np. "Feb 11 12:00:00 2027 GMT"). */
+function dniDoWygasniecia(validTo, teraz = Date.now()) {
+  const koniec = Date.parse(validTo);
+  if (Number.isNaN(koniec)) throw new Error(`nieczytelna data ważności certyfikatu: ${validTo}`);
+  return Math.floor((koniec - teraz) / DZIEN_MS);
+}
+
+/** Data ważności certyfikatu, który serwer przedstawia dla hosta (z weryfikacją łańcucha i nazwy). */
+function wygasniecieCertyfikatu(host, timeoutMs = 20000) {
+  return new Promise((resolve, reject) => {
+    const s = tls.connect({ host, port: 443, servername: host, timeout: timeoutMs }, () => {
+      const cert = s.getPeerCertificate();
+      s.end();
+      if (!cert || !cert.valid_to) reject(new Error(`${host}: brak certyfikatu`));
+      else resolve(cert.valid_to);
+    });
+    s.on('timeout', () => { s.destroy(); reject(new Error(`${host}: przekroczony czas połączenia TLS`)); });
+    s.on('error', (e) => reject(new Error(`${host}: ${e.message}`)));
+  });
+}
 
 /** add_header <nazwa> "<wartość>" always; → { nazwa małymi literami: wartość } */
 function naglowkiZWzorca(tresc) {
@@ -63,15 +95,24 @@ async function main(argv = process.argv.slice(2)) {
     console.error(`BŁĄD sieci: ${e.message}`);
     return 2;
   }
+  for (const host of hostyCertyfikatow(u.hostname)) {
+    sprawdzen++;
+    try {
+      const dni = dniDoWygasniecia(await wygasniecieCertyfikatu(host));
+      if (dni < MIN_DNI_CERT) bledy.push(`certyfikat ${host}: wygasa za ${dni} dni (minimum ${MIN_DNI_CERT})`);
+    } catch (e) {
+      bledy.push(`certyfikat ${e.message}`);
+    }
+  }
   if (bledy.length) {
     console.error(`KONTROLA PRODUKCJI ${baza}: ${bledy.length} różnic(e) na ${sprawdzen} sprawdzeń:`);
     for (const b of bledy) console.error(`  - ${b}`);
     return 1;
   }
-  console.log(`KONTROLA PRODUKCJI ${baza}: OK, ${sprawdzen} sprawdzeń; nagłówki zgodne z deploy/nginx/revagy-naglowki.conf.`);
+  console.log(`KONTROLA PRODUKCJI ${baza}: OK, ${sprawdzen} sprawdzeń; nagłówki zgodne z deploy/nginx/revagy-naglowki.conf, certyfikaty ważne ≥ ${MIN_DNI_CERT} dni.`);
   return 0;
 }
 
 if (require.main === module) main().then((k) => process.exit(k), (e) => { console.error(e); process.exit(2); });
 
-module.exports = { naglowkiZWzorca, porownajNaglowki, main };
+module.exports = { naglowkiZWzorca, porownajNaglowki, hostyCertyfikatow, dniDoWygasniecia, MIN_DNI_CERT, main };

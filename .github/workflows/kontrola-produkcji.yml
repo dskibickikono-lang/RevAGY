@@ -1,9 +1,14 @@
 name: Kontrola produkcji
 
-# Uruchamiany ręcznie po wydaniu (deploy/PROMPT-AGENT-VPS.md, Faza 4). Tylko odczyt produkcji:
-# porównuje nagłówki bezpieczeństwa z https://revagy.pl z plikiem deploy/nginx/revagy-naglowki.conf
-# (tools/check-produkcja.cjs) i opcjonalnie wykonuje test dymny z atrapą Matomo. Niczego nie wdraża.
+# Uruchamiany ręcznie po wydaniu (deploy/PROMPT-AGENT-VPS.md, Faza 4) i co 6 h z harmonogramu (#82, T-20261210-010).
+# Tylko odczyt produkcji: porównuje nagłówki bezpieczeństwa z https://revagy.pl z plikiem
+# deploy/nginx/revagy-naglowki.conf, sprawdza kody odpowiedzi i ważność certyfikatów (tools/check-produkcja.cjs),
+# opcjonalnie (tylko ręcznie) wykonuje test dymny z atrapą Matomo. Niczego nie wdraża.
+# Harmonogram jest warstwą uzupełniającą: alarmy na telefon daje zewnętrzny monitoring (plan w kono-state/notes/
+# 2026-12-10-plan-monitoring-i-dns.md). GitHub wyłącza harmonogram po 60 dniach bez commitów w repozytorium.
 on:
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
       dymny:
@@ -14,6 +19,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: kontrola-produkcji
+  cancel-in-progress: false
 
 jobs:
   kontrola:

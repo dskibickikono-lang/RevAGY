@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { naglowkiZWzorca, porownajNaglowki } = require('../check-produkcja.cjs');
+const { naglowkiZWzorca, porownajNaglowki, hostyCertyfikatow, dniDoWygasniecia, MIN_DNI_CERT } = require('../check-produkcja.cjs');
 
 const wzorzec = fs.readFileSync(path.join(__dirname, '../../deploy/nginx/revagy-naglowki.conf'), 'utf8');
 
@@ -26,4 +26,18 @@ test('porownajNaglowki: brak nagłówka i inna wartość są zgłaszane', () => 
   assert.equal(b.length, 2);
   assert.ok(b.some((x) => x.startsWith('content-security-policy: oczekiwano')));
   assert.ok(b.includes('brak nagłówka x-frame-options'));
+});
+
+test('hostyCertyfikatow: revagy.pl obejmuje www, stats i podglad; inny host tylko siebie', () => {
+  assert.deepEqual(hostyCertyfikatow('revagy.pl'), ['revagy.pl', 'www.revagy.pl', 'stats.revagy.pl', 'podglad.revagy.pl']);
+  assert.deepEqual(hostyCertyfikatow('podglad.revagy.pl'), ['podglad.revagy.pl']);
+});
+
+test('dniDoWygasniecia liczy pełne dni i odrzuca nieczytelną datę', () => {
+  const teraz = Date.parse('2026-12-11T12:00:00Z');
+  assert.equal(dniDoWygasniecia('Feb 11 12:00:00 2027 GMT', teraz), 62);
+  assert.equal(dniDoWygasniecia('Dec 31 11:59:59 2026 GMT', teraz), 19);
+  assert.ok(dniDoWygasniecia('Dec 31 11:59:59 2026 GMT', teraz) < MIN_DNI_CERT);
+  assert.equal(dniDoWygasniecia('Dec 10 12:00:00 2026 GMT', teraz), -1);
+  assert.throws(() => dniDoWygasniecia('jutro', teraz), /nieczytelna/);
 });
