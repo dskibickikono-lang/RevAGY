@@ -4,7 +4,7 @@ opis: "Jak zapytanie z formularza na stronie trafia do CRM z uzupełnionymi dany
 lead: "Lead z formularza trafia do CRM bez przepisywania, gdy automat odbiera zapytanie, sprawdza firmę po numerze NIP, wykrywa ponowne zapytanie w otwartej sprawie i przypisuje handlowca według Twoich reguł. Handlowiec dostaje powiadomienie z gotowym wpisem. Rozmowa z klientem i decyzja, co dalej, zostają u niego."
 klaster: sprzedaz
 usluga: /sprzedaz.html
-powiazane: [zamowienia-z-maila-do-erp, onboarding-pracownika]
+powiazane: [zamowienia-z-maila-do-erp, onboarding-pracownika, oferta-z-danych-crm]
 datePublished: "2026-12-05"
 dateModified: "2026-12-05"
 fraza: "automatyzacja obsługi leadów"
