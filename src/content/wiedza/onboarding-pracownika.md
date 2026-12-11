@@ -4,7 +4,7 @@ opis: "Jak dane nowego pracownika przechodzą z umowy do systemu HR, kadr i pła
 lead: "Onboarding pracownika działa w jednym przepływie, gdy dane z podpisanej umowy wpisuje się raz, a automat przekazuje je do systemu HR, programu kadrowo-płacowego i osób, które mają coś przygotować. Każdy dostaje zadanie z terminem, a kontrola przed zapisem wyłapuje literówki, zanim wyjdą przy wypłacie. Decyzje i rozmowa z nowym pracownikiem zostają u ludzi."
 klaster: kadry-i-place
 usluga: /kadry-i-place.html
-powiazane: [lead-z-formularza-w-crm, zamowienia-z-maila-do-erp]
+powiazane: [lead-z-formularza-w-crm, zamowienia-z-maila-do-erp, offboarding-pracownika]
 datePublished: "2026-12-05"
 dateModified: "2026-12-05"
 fraza: "automatyzacja onboardingu pracowników"
