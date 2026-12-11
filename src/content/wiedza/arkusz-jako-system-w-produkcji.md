@@ -5,7 +5,7 @@ opis: "Objawy, że arkusz kalkulacyjny przestał wystarczać w planowaniu produk
 lead: "Arkusz kalkulacyjny przestaje wystarczać w planowaniu produkcji, gdy krąży w kilku wersjach, dane z systemu ERP trzeba do niego kopiować ręcznie, a formuły zna jedna osoba. Nie trzeba go wtedy wyrzucać. Przepływ danych między systemami przenosimy do połączenia z kontrolą i dziennikiem, a w arkuszu zostaje to, w czym jest dobry: analiza i decyzja planisty."
 klaster: produkcja-i-logistyka
 usluga: /produkcja-i-logistyka.html
-powiazane: [zamowienia-z-maila-do-erp, porownanie-rozwiazan, jak-wybrac-pierwszy-proces]
+powiazane: [zamowienia-z-maila-do-erp, raport-zmianowy-bez-przepisywania, jak-wybrac-pierwszy-proces]
 datePublished: "2026-12-10"
 dateModified: "2026-12-10"
 fraza: "arkusz kalkulacyjny w planowaniu produkcji"

@@ -4,7 +4,7 @@ opis: "Jak ułożyć obieg faktur kosztowych, gdy fakturę opisuje i akceptuje k
 lead: "W średniej firmie faktura kosztowa przechodzi przez kilka rąk, zanim trafi do księgowania, i najczęściej utyka w skrzynce osoby, która ma ją zaakceptować. Obieg działa, gdy każda faktura ma jedną kolejkę, zapisaną ścieżkę akceptacji i zastępcę dla każdej osoby. Automatyzacja pilnuje tych reguł, a decyzje zostawia ludziom."
 klaster: finanse
 usluga: /finanse.html
-powiazane: [ksef-faktury-kosztowe, windykacja-bez-psucia-relacji]
+powiazane: [ksef-faktury-kosztowe, windykacja-bez-psucia-relacji, uzgodnienia-bankowe-bez-recznego-parowania]
 datePublished: "2026-12-05"
 dateModified: "2026-12-05"
 fraza: "obieg faktur kosztowych"
