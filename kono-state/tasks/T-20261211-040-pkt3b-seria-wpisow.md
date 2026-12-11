@@ -8,7 +8,7 @@ created: 2026-12-11
 updated: 2026-12-11
 branch: agent/pkt3b-plan-wpisow
 base: main (e0c5b99)
-pr:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/254
 decisions: [D-018, D-025, D-033, D-042, D-044, D-060, D-062, D-063, D-065, D-070, D-071, D-072, D-074]
 ---
 
