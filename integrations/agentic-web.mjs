@@ -1,8 +1,10 @@
 // Integracja Astro: po buildzie zapisuje pliki dla agentów AI i narzędzi CLI/IDE (T-048):
 //   dist/api-static/facts.json        — dane firmy, warunki oferty, zasady, kalkulator zwrotu,
 //   dist/api-static/offerings.json    — usługi z podstron, pakiety, ścieżka współpracy, tor produkcja i logistyka,
-//   dist/api-static/case-studies.json — opisy wdrożeń z src/data/dowody.mjs i ujawnienie (D-055),
-//   dist/.well-known/agent.json       — karta agenta w stylu A2A: katalog statyczny tylko do odczytu,
+//   dist/api-static/case-studies.json — wszystkie opisy wdrożeń z src/data/dowody.mjs, ze stroną, tytułem i wynikiem (D-083),
+//                                       i ujawnienie (D-055),
+//   dist/.well-known/agent.json       — karta agenta w stylu A2A: katalog statyczny tylko do odczytu i akcja
+//                                       „przygotuj zgłoszenie” (odnośnik do wypełnionego formularza, wysyła człowiek, D-081),
 //   dist/.well-known/mcp.json         — manifest lokalnego serwera MCP (tools/mcp-revagy) i zasobów statycznych,
 //   dist/openapi.json                 — OpenAPI 3.1 dla wszystkich powyższych adresów GET i luster Markdown.
 // Blog /wiedza/ (T-20261204-007, #108): offerings.json dostaje pole „wiedza” z listą wpisów (tytuł, opis, adres, klaster,
@@ -41,7 +43,25 @@ export const PLIKI = {
   openapi: 'openapi.json',
 };
 
+// Akcja „przygotuj zgłoszenie” (D-081, R1A): agent składa odnośnik do formularza kontaktowego z parametrami, formularz
+// otwiera się wypełniony, a wysyła go zawsze człowiek (Turnstile i informacja o danych bez zmian). Bez punktu końcowego.
+// Wartości muszą zgadzać się z src/config/kontakt.ts (TEMATY_KONTAKTU, SKALE_KONTAKTU); pilnuje tego test
+// tools/tests/agentic-web.test.cjs. Odczyt parametrów w formularzu: tor T3 (public/assets/js/kontakt.js).
+// Zapisy liczb jak w tools/rejestr-twierdzen.json (agent-zgloszenie-*): „wielkosc=50-250”,
+// „1-49, 50-250, 251-1000, 1001-plus”, „do 500 znaków”.
+export const ZGLOSZENIE = {
+  strona: 'kontakt.html',
+  parametry: {
+    temat: ['audyt', 'wdrozenie', 'kalkulator-roi', 'inne'],
+    wielkosc: ['1-49', '50-250', '251-1000', '1001-plus'],
+    procesMaksZnakow: 500,
+  },
+  przyklad: 'kontakt.html?temat=audyt&wielkosc=50-250&proces=Faktury+kosztowe+przepisywane+do+ERP',
+  opis: 'Przygotuj zgłoszenie: złóż odnośnik do formularza kontaktowego z parametrami temat (audyt, wdrozenie, kalkulator-roi albo inne), wielkosc (wielkość firmy: 1-49, 50-250, 251-1000, 1001-plus) i proces (krótki opis procesu, do 500 znaków, zakodowany jak parametr adresu). Formularz otwiera się wypełniony, a parametry trafiają do pól jako zwykły tekst. Wysyła zawsze człowiek: sprawdza dane, czyta informację o przetwarzaniu danych i sam klika „Wyślij”. Formularz nigdy nie wysyła się sam, a agent nie ma punktu końcowego do wysyłania zgłoszeń.',
+};
+
 // Lista plików dla agentów w llms.txt (sekcja „Dla agentów i narzędzi”, integrations/llms-txt.mjs).
+// Ostatni wiersz to akcja „przygotuj zgłoszenie” (D-081).
 export const ZASOBY_AGENTOW = [
   { tytul: 'Fakty o firmie i warunki oferty (JSON)', sciezka: PLIKI.fakty },
   { tytul: 'Usługi, pakiety i tor produkcja i logistyka (JSON)', sciezka: PLIKI.oferta },
@@ -49,6 +69,8 @@ export const ZASOBY_AGENTOW = [
   { tytul: 'Opis statycznych adresów (OpenAPI 3.1)', sciezka: PLIKI.openapi },
   { tytul: 'Karta agenta (katalog tylko do odczytu)', sciezka: PLIKI.agent },
   { tytul: 'Manifest serwera MCP i zasobów', sciezka: PLIKI.mcp },
+  // Wiersz akcji wskazuje kartę agenta: llms.txt linkuje tylko strony z mapy witryny i pliki maszynowe (validate-dist).
+  { tytul: 'Przygotuj zgłoszenie: odnośnik do formularza kontaktowego z parametrami temat, wielkosc (1-49, 50-250, 251-1000, 1001-plus) i proces (do 500 znaków), np. /kontakt.html?temat=audyt&wielkosc=50-250&proces=…; formularz otwiera się wypełniony, wysyła zawsze człowiek. Opis w karcie agenta', sciezka: PLIKI.agent },
 ];
 
 
@@ -507,23 +529,41 @@ export function zbudujOferte({
 
 const POLA_WDROZENIA = ['nazwaSpolki', 'rodzajFirmy', 'etykietaPowiazania', 'skala', 'jakMierzone', 'cytat', 'szczegolyTechniczne'];
 
-/** Opisy wdrożeń wyłącznie z src/data/dowody.mjs; pomija wpisy bez żadnej opublikowanej wartości. */
+// Opis bez zgody na wynik (pole zgodaNaWynik ustawione i różne od true) nie podaje wyniku, tak jak strona (D-034).
+const wynikOpisu = (w) => ('zgodaNaWynik' in w && w.zgodaNaWynik !== true) || !Array.isArray(w.wynik) || !w.wynik.length ? null : w.wynik;
+
+/**
+ * Wszystkie opisy wdrożeń z src/data/dowody.mjs, także anonimowe (D-083): każdy z adresem strony i sekcji, tytułem
+ * i wynikiem ze strony, plus liczba opisów i podział na strony. Pola, których właściciel nie wypełnił, mają null.
+ */
 export function zbudujWdrozenia({ zmodyfikowano, dowody = DOWODY, marka = MARKA } = {}) {
   sprawdzDate(zmodyfikowano);
   const zdanie = maWartosc(dowody.zdanieUjawnienia) ? dowody.zdanieUjawnienia : null;
   const zGrupy = (w) => maWartosc(w.etykietaPowiazania) && String(w.etykietaPowiazania).includes('Grupa KONO');
-  const wdrozenia = Object.entries(dowody.wdrozenia)
-    .filter(([, w]) => POLA_WDROZENIA.some((p) => maWartosc(w[p])))
-    .map(([id, w]) => ({
+  const wdrozenia = Object.entries(dowody.wdrozenia).map(([id, w]) => {
+    for (const p of ['strona', 'sekcja', 'tytul']) {
+      if (!maWartosc(w[p])) throw new Error(`agentic-web: opis wdrożenia „${id}” nie ma pola „${p}” w src/data/dowody.mjs (D-083)`);
+    }
+    return {
       id,
+      strona: adresZrodla(w.strona, w.sekcja, marka),
+      sekcja: w.sekcja,
+      tytul: w.tytul,
+      wynik: wynikOpisu(w),
+      takzeNa: (w.takzeNa || []).map((t) => adresZrodla(t.strona, t.sekcja, marka)),
       ...Object.fromEntries(POLA_WDROZENIA.map((p) => [p, maWartosc(w[p]) ? w[p] : null])),
       ujawnienie: zdanie && zGrupy(w) ? zdanie : null,
-    }));
+    };
+  });
+  const strony = new Map();
+  for (const [id, w] of Object.entries(dowody.wdrozenia)) strony.set(w.strona, [...(strony.get(w.strona) || []), id]);
   return {
     zmodyfikowano,
     jezyk: 'pl-PL',
     zrodlo: new URL('wdrozenia.html', marka.url).href,
-    opis: 'Opisy wdrożeń opublikowane na stronie revagy.pl, wyłącznie z danych wprowadzonych przez właściciela za pisemną zgodą spółek. Pole „jakMierzone” opisuje metodę pomiaru; pole bez wartości oznacza, że opis jej nie podaje.',
+    opis: 'Wszystkie opisy wdrożeń opublikowane na stronie revagy.pl, wyłącznie z danych wprowadzonych przez właściciela za pisemną zgodą spółek. Pole „strona” wskazuje stronę i sekcję z pełnym opisem, „tytul” i „wynik” są dosłownie z tej strony, a „takzeNa” wskazuje inne strony, które o tym samym wdrożeniu wspominają. Opis anonimowy nie ma nazwy spółki (pole „nazwaSpolki” bez wartości). Pole „jakMierzone” opisuje metodę pomiaru; pole bez wartości oznacza, że opis jej nie podaje. Zdanie „cztery wdrożenia” na stronie dotyczy czterech opisów na stronie Wdrożenia.',
+    liczbaOpisow: wdrozenia.length,
+    podzialNaStrony: [...strony].map(([strona, opisy]) => ({ strona: adresZrodla(strona, null, marka), liczbaOpisow: opisy.length, opisy })),
     ujawnienie: wdrozenia.some((w) => w.ujawnienie) ? zdanie : null,
     wdrozenia,
   };
@@ -531,13 +571,13 @@ export function zbudujWdrozenia({ zmodyfikowano, dowody = DOWODY, marka = MARKA 
 
 const adresPliku = (rel, m = MARKA) => new URL(rel, m.url).href;
 
-export function zbudujKarteAgenta({ zmodyfikowano, lustra = [], marka = MARKA, wiedza = [], rss = false } = {}) {
+export function zbudujKarteAgenta({ zmodyfikowano, lustra = [], marka = MARKA, wiedza = [], rss = false, zgloszenie = ZGLOSZENIE } = {}) {
   sprawdzDate(zmodyfikowano);
   const json = ['application/json'];
   return {
     zmodyfikowano,
     name: marka.nazwa,
-    description: `${marka.opis} Ta karta opisuje statyczny katalog danych tylko do odczytu: nie ma punktu końcowego do wysyłania zadań ani wiadomości, a dane pobiera się zwykłym żądaniem GET z adresów podanych w umiejętnościach. Kontakt z firmą: ${marka.email}.`,
+    description: `${marka.opis} Ta karta opisuje statyczny katalog danych tylko do odczytu: nie ma punktu końcowego do wysyłania zadań ani wiadomości, a dane pobiera się zwykłym żądaniem GET z adresów podanych w umiejętnościach. Zgłoszenie agent przygotowuje jako odnośnik do wypełnionego formularza (umiejętność „przygotuj-zgloszenie”), a wysyła je zawsze człowiek. Kontakt z firmą: ${marka.email}.`,
     url: marka.url,
     provider: { organization: marka.nazwa, url: marka.url },
     version: zmodyfikowano,
@@ -588,6 +628,15 @@ export function zbudujKarteAgenta({ zmodyfikowano, lustra = [], marka = MARKA, w
         inputModes: [],
         outputModes: rss ? [...json, 'application/rss+xml'] : json,
       }] : []),
+      {
+        id: 'przygotuj-zgloszenie',
+        name: 'Przygotuj zgłoszenie',
+        description: `${zgloszenie.opis} Przykład: ${adresPliku(zgloszenie.przyklad, marka)}`,
+        tags: ['zgłoszenie', 'kontakt', 'formularz'],
+        examples: [adresPliku(zgloszenie.przyklad, marka)],
+        inputModes: [],
+        outputModes: ['text/uri-list'],
+      },
       {
         id: 'lustra-markdown',
         name: 'Strony w Markdown',
@@ -767,11 +816,22 @@ function schematy({ wiedza = false } = {}) {
       jezyk: S.tekst,
       zrodlo: S.url,
       opis: S.tekst,
+      liczbaOpisow: { type: 'integer', minimum: 0, description: 'Liczba wszystkich opisów wdrożeń na stronie.' },
+      podzialNaStrony: {
+        type: 'array',
+        description: 'Strony z pełnymi opisami i liczba opisów na każdej.',
+        items: obiekt({ strona: S.url, liczbaOpisow: { type: 'integer', minimum: 1 }, opisy: S.teksty }),
+      },
       ujawnienie: S.tekstLubNull,
       wdrozenia: {
         type: 'array',
         items: obiekt({
           id: S.tekst,
+          strona: { ...S.url, description: 'Strona i sekcja z pełnym opisem.' },
+          sekcja: S.tekst,
+          tytul: { ...S.tekst, description: 'Tytuł opisu, dosłownie ze strony.' },
+          wynik: { type: ['array', 'null'], items: S.tekst, description: 'Punkty wyniku, dosłownie ze strony; bez wartości, gdy opis nie podaje wyniku.' },
+          takzeNa: { type: 'array', items: S.url, description: 'Inne strony i sekcje, które wspominają to samo wdrożenie.' },
           nazwaSpolki: S.tekstLubNull,
           rodzajFirmy: S.tekstLubNull,
           etykietaPowiazania: S.tekstLubNull,
@@ -786,7 +846,7 @@ function schematy({ wiedza = false } = {}) {
   };
 }
 
-export function zbudujOpenApi({ zmodyfikowano, lustra = [], marka = MARKA, wiedza = [], rss = false } = {}) {
+export function zbudujOpenApi({ zmodyfikowano, lustra = [], marka = MARKA, wiedza = [], rss = false, zgloszenie = ZGLOSZENIE } = {}) {
   sprawdzDate(zmodyfikowano);
   const jsonOdp = (opis, schemat) => ({ description: opis, content: { 'application/json': { schema: schemat } } });
   const get = (operationId, summary, odpowiedz, extra = {}) => ({ get: { operationId, summary, ...extra, responses: { 200: odpowiedz } } });
@@ -816,7 +876,7 @@ export function zbudujOpenApi({ zmodyfikowano, lustra = [], marka = MARKA, wiedz
     info: {
       title: 'REVAGY — statyczne dane dla agentów i narzędzi (tylko do odczytu)',
       version: zmodyfikowano,
-      description: 'Statyczne pliki strony revagy.pl generowane przy budowaniu strony. Tylko żądania GET, bez uwierzytelniania i bez zapisu. Treść jest zgodna ze stroną z tej samej wersji.',
+      description: 'Statyczne pliki strony revagy.pl generowane przy budowaniu strony. Tylko żądania GET, bez uwierzytelniania i bez zapisu. Treść jest zgodna ze stroną z tej samej wersji. Adres /kontakt.html z parametrami otwiera wypełniony formularz; wysyła go zawsze człowiek.',
       contact: { name: marka.nazwa, url: marka.url, email: marka.email },
       'x-zmodyfikowano': zmodyfikowano,
     },
@@ -828,6 +888,19 @@ export function zbudujOpenApi({ zmodyfikowano, lustra = [], marka = MARKA, wiedz
       [`/${PLIKI.agent}`]: get('pobierzKarteAgenta', 'Karta agenta (katalog statyczny tylko do odczytu)', jsonOdp('Karta agenta.', { type: 'object' })),
       [`/${PLIKI.mcp}`]: get('pobierzManifestMcp', 'Manifest lokalnego serwera MCP i zasobów statycznych', jsonOdp('Manifest MCP.', { type: 'object' })),
       [`/${PLIKI.openapi}`]: get('pobierzOpenApi', 'Ten dokument', jsonOdp('Dokument OpenAPI 3.1.', { type: 'object' })),
+      [`/${zgloszenie.strona}`]: {
+        get: {
+          operationId: 'przygotujZgloszenie',
+          summary: 'Formularz kontaktowy wypełniony z parametrów (wysyła człowiek)',
+          description: zgloszenie.opis,
+          parameters: [
+            { name: 'temat', in: 'query', required: false, description: 'Temat zgłoszenia (pole „Temat” formularza).', schema: { type: 'string', enum: zgloszenie.parametry.temat } },
+            { name: 'wielkosc', in: 'query', required: false, description: 'Wielkość firmy w osobach (pole „Wielkość firmy” formularza): 1-49, 50-250, 251-1000, 1001-plus.', schema: { type: 'string', pattern: `^(${zgloszenie.parametry.wielkosc.join('|')})$` } },
+            { name: 'proces', in: 'query', required: false, description: 'Opis procesu, do 500 znaków; trafia do pola wiadomości jako zwykły tekst.', schema: { type: 'string', maxLength: zgloszenie.parametry.procesMaksZnakow } },
+          ],
+          responses: { 200: tekstOdp('Strona z formularzem kontaktowym. Formularz nie wysyła się sam.', 'text/html') },
+        },
+      },
       '/llms.txt': get('pobierzLlmsTxt', 'Spis stron w formacie llms.txt', tekstOdp('Spis stron.', 'text/plain')),
       '/llms-full.txt': get('pobierzLlmsFullTxt', 'Pełna treść wszystkich stron', tekstOdp('Pełna treść stron.', 'text/plain')),
       '/{strona}.html.md': {
@@ -891,7 +964,7 @@ export function zapiszPliki(distDir, pliki) {
 // ——— Kontrola cytatów przy buildzie ———
 
 /** Zdania przepisane ze stron: [{ plik, tekst }]. Każde musi występować na wskazanej stronie. */
-export function wymaganeCytaty() {
+export function wymaganeCytaty(dowody = DOWODY) {
   const c = [];
   const dodaj = (plik, ...teksty) => { for (const t of teksty) if (t) c.push({ plik, tekst: t }); };
   for (const w of WARUNKI_OFERTY) dodaj(w.strona, w.tekst);
@@ -905,6 +978,8 @@ export function wymaganeCytaty() {
   dodaj(SCIEZKA_WSPOLPRACY.strona, SCIEZKA_WSPOLPRACY.naglowek, ...SCIEZKA_WSPOLPRACY.kroki.map((k) => k.tekst));
   dodaj(PILOT.strona, PILOT.tekst, PILOT.nieObejmuje, PILOT.poPilocie);
   for (const w of PILOT.pilot) if (!w.zOferty) dodaj(PILOT.strona, w.parametr, w.ustalenie);
+  // Tytuł i wynik każdego opisu wdrożenia (D-083) muszą być na stronie z pełnym opisem.
+  for (const w of Object.values(dowody.wdrozenia)) dodaj(w.strona, w.tytul, ...(wynikOpisu(w) || []));
   return c;
 }
 
