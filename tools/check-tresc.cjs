@@ -123,7 +123,7 @@ function main(argv = process.argv.slice(2)) {
       }
     } else bledy.push(`llms-full.txt: brak pliku w ${dist}`);
     for (const s of strony) {
-      const argumenty = { tryb: s.tryb, plikStrony: s.plik, nazwy, frazy, rejestr };
+      const argumenty = { tryb: s.tryb, plikStrony: s.plik, nazwy, frazy, rejestr, dopuszczone };
       const lustro = path.join(dist, `${s.plik}.md`);
       if (!fs.existsSync(lustro)) bledy.push(`${s.plik}.md: brak lustra Markdown w ${dist}`);
       else {
@@ -142,7 +142,7 @@ function main(argv = process.argv.slice(2)) {
       if (!fs.existsSync(p)) { bledy.push(`${rel}: brak pliku w ${dist}`); continue; }
       let dane;
       try { dane = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { bledy.push(`${rel}: niepoprawny JSON (${e.message})`); continue; }
-      const w = sprawdzJsonTresc({ dane, nazwy, frazy, rejestr });
+      const w = sprawdzJsonTresc({ dane, nazwy, frazy, rejestr, dopuszczone });
       if (!w.length) console.log(`OK: ${rel}`);
       bledy.push(...w.map((b) => `${rel}: ${b}`));
     }

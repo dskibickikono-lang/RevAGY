@@ -48,8 +48,9 @@ dowody z produkcji z ujawnieniem powiązań z Grupą KONO (D-054, D-055).
 - Podstrony: kierunek A „Scena wszędzie” (D-048), własny plik układu (D-031), miejsce na film (D-022).
 - Nazwy własne systemów: w treści stron, nagłówkach i opisach wdrożeń tylko kategorie (D-018, D-033).
   Wyjątki: taśma logotypów na stronie głównej (D-050) oraz jedna lista „Przykładowe systemy, z którymi
-  integrujemy” na 6 podstronach, wyłącznie z białej listy `tools/nazwy-systemow.json` (D-070). Nazw nie ma
-  w plikach maszynowych (`llms.txt`, `llms-full.txt`, `*.html.md`, JSON dla agentów; D-070 pkt 5).
+  integrujemy” na 6 podstronach, wyłącznie z białej listy `tools/nazwy-systemow.json` (D-070). Ta sama lista
+  trafia do luster `*.html.md`, `llms-full.txt` i `api-static/offerings.json` (D-079); poza nią w plikach maszynowych
+  nazw nie ma.
 - Nie kopiujemy zasobów, tekstów ani logotypów strony wzorcowej (D-003).
 - Treści i interfejs wyłącznie po polsku, język biznesowy.
 

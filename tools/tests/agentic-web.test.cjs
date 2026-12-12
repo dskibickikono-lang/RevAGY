@@ -173,7 +173,8 @@ test('agentic-web: zbierzPodstrony czyta WebPage i Service z danych strukturalny
   try {
     for (const p of PODSTRONY) fs.writeFileSync(path.join(dir, p.plik), htmlPodstrony(p));
     const wynik = m.zbierzPodstrony(dir, PODSTRONY.map((p) => p.plik));
-    assert.deepEqual(wynik, PODSTRONY.map((p) => ({ ...p, poradnik: false })));
+    // Strona bez listy <ul data-nazwy-systemow> ma pustą listę systemów (D-079)
+    assert.deepEqual(wynik, PODSTRONY.map((p) => ({ ...p, poradnik: false, systemy: [] })));
     assert.throws(() => m.zbierzPodstrony(dir, ['nie-ma.html']), /nie-ma\.html/);
     fs.writeFileSync(path.join(dir, 'bez.html'), htmlPodstrony({ ...PODSTRONY[0], plik: 'bez.html' }, { bezUslugi: true }));
     // Strona bez Service i bez Article (poradnik, T-048, L11) to błąd
