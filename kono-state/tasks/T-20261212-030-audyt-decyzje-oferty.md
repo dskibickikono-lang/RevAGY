@@ -1,0 +1,30 @@
+---
+id: T-20261212-030
+title: Audyt 12.12.2026 — decyzje oferty, bloga i wiarygodności (pkt 5 cz. 2, 6, 7, ranking 4)
+channel: pm-local
+requested_by: owner
+status: w-toku
+created: 2026-12-12
+updated: 2026-12-12
+branch: agent/audyt-decyzje-oferty
+base: main (bc8dc0c)
+---
+
+# T-20261212-030 — decyzje z audytu (oferta, blog, wiarygodność)
+
+**Zlecenie:** właściciel 12.12.2026 16:27 CET („przeczytaj audyt i naprostuj sytuację”; pkt 1 robi sam).
+**Zakres:** dokument decyzji `kono-state/notes/2026-12-12-audyt-decyzje-oferty.md` (K1–K8). Bez zmian w kodzie.
+Po decyzjach i akceptacji planu: `src/data/oferta.mjs`, `src/data/bezpieczenstwo.mjs`.
+Poza zakresem: rejestr, `index.astro`, `PRODUCT.md` (wątek „Fix site and docs inconsistencies from audit”),
+monitoring (odrzucony 11.12.2026).
+
+## Stan
+
+- [x] Weryfikacja twierdzeń audytu na `main` bc8dc0c (wszystkie potwierdzone; H1 nie wynika z D-014).
+- [ ] Decyzje właściciela K1–K8.
+- [ ] Wiersze rejestru → koordynator.
+- [ ] Plan zmian w `src/data/` do akceptacji (reguła 8), potem PR.
+
+## Decyzje właściciela
+
+(uzupełniane po odpowiedziach)
