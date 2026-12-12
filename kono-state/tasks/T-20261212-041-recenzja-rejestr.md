@@ -3,7 +3,7 @@ id: T-20261212-041
 title: Tor T0 po recenzji agenta — wiersze D-080…D-083 w rejestrze decyzji i frazy zgłoszenia agenta
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (46e3c4c)
 created: 2026-12-12
 updated: 2026-12-12
 branch: agent/recenzja-rejestr
@@ -37,4 +37,4 @@ Właściciel 12.12.2026 23:53 czasu lokalnego: „Tak, wszystkie rekomendacje”
 ## Wynik
 PR #271, zmiany w f68afd4. Testy na Linuksie (kontener, build z kluczem Turnstile produkcji):
 `npm run test:tools` 333 testy, 332 pass, 0 fail, 1 pominięty; `npm run check:dist` 4/4 OK.
-Merge: właściciel, przed torami T1–T3. Na serwerze nic.
+Scalone 12.12.2026 23:02 UTC (main 46e3c4c) przez kono-agent-bot; właściciel potwierdził 23:03 UTC, że zamierzone. Na serwerze nic.
