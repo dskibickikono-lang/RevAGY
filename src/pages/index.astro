@@ -12,7 +12,7 @@ import { MARKA, grafStronyGlownej } from '../config/marka.mjs';
 import { FILMY_GLOWNEJ, videoObject } from '../config/filmy.mjs';
 import { USLUGI, KATALOG_OFERT } from '../data/uslugi.mjs';
 import { sprawdzDate } from '../config/podstrony.mjs';
-import { OFERTA } from '../data/oferta.mjs';
+import { OFERTA, cenaPakietu, maWartosc } from '../data/oferta.mjs';
 import { wczytajBlog } from '../lib/wiedza/blog';
 import { klasterPoSlugu } from '../lib/wiedza/klastry.mjs';
 import { adresWpisu } from '../lib/wiedza/kolekcja.mjs';
@@ -20,6 +20,8 @@ import { adresWpisu } from '../lib/wiedza/kolekcja.mjs';
 // Data ostatniej zmiany treści strony głównej (WebPage.dateModified i <lastmod> w sitemap.xml). Bez new Date().
 const aktualizacja = sprawdzDate('2026-12-01', 'aktualizacja');
 const tytul = 'Automatyzacja procesów i agenci AI dla firm B2B | REVAGY';
+// Cena „od” opieki miesięcznej w kaflu (D-072, D-076); bez kwoty ten sam napis co dziś.
+const cenaOpieki = (kwota) => (maWartosc(kwota) ? `od ${kwota.trim()}/mies.` : 'Wycena po audycie');
 const opis = `Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w ${OFERTA.dniPierwszejAutomatyzacji} od dostępu do systemów. Bezpłatna konsultacja.`;
 
 // Sekcja „Z bloga” (karta 014, D-074; style: #z-bloga w styles.css). Karta bez linii „min czytania” i daty: liczby na
@@ -468,7 +470,7 @@ const graf = grafStronyGlownej({
   <section class="section wrap" id="pakiety">
     <header class="section-head reveal">
       <h2 class="h2">Pakiet dopasowany do etapu firmy</h2>
-      <p class="lead">Wycenę podajemy po audycie, bo zależy od liczby procesów i systemów. Zakres poznasz już teraz. <a class="link-btn" href="dla-firm.html">Zobacz pakiety dla firm</a></p>
+      <p class="lead">Ceny „od”, wszystkie netto. Stałą cenę wdrożenia podajemy po audycie, bo zależy od liczby procesów i systemów. <a class="link-btn" href="dla-firm.html">Zobacz pakiety dla firm</a></p>
       <div class="seg seg-center" role="tablist" aria-label="Model współpracy">
         <button type="button" role="tab" aria-selected="true" data-mode="projekt">Wdrożenie</button>
         <button type="button" role="tab" aria-selected="false" data-mode="opieka">Stała opieka</button>
@@ -479,7 +481,8 @@ const graf = grafStronyGlownej({
       <article class="plan reveal">
         <h3 class="h3">Start</h3>
         <p class="plan-for">Dla firm, które chcą sprawdzić automatyzację na jednym procesie.</p>
-        <p class="plan-price">Wycena po audycie</p>
+        <p class="plan-price m-projekt">{cenaPakietu(OFERTA.cenaStartOd)}</p>
+        <p class="plan-price m-opieka">{cenaOpieki(OFERTA.cenaOpiekiStartOd)}</p>
         <ul class="ticks m-projekt"><li>Audyt jednego obszaru</li><li>1 proces zautomatyzowany od początku do końca</li><li>Do 3 integracji</li><li>Szkolenie zespołu</li></ul>
         <ul class="ticks m-opieka"><li>Monitoring przepływów w dni robocze</li><li>Poprawki i drobne zmiany</li><li>Raport kwartalny</li><li>Czas reakcji zapisany w umowie</li></ul>
         <a class="btn btn-outline" href="#kontakt">Zapytaj o Start</a>
@@ -488,7 +491,8 @@ const graf = grafStronyGlownej({
         <span class="plan-flag">Najczęściej wybierany</span>
         <h3 class="h3">Scale</h3>
         <p class="plan-for">Dla zespołów, które chcą zautomatyzować cały dział.</p>
-        <p class="plan-price">Wycena po audycie</p>
+        <p class="plan-price m-projekt">{cenaPakietu(OFERTA.cenaScaleOd)}</p>
+        <p class="plan-price m-opieka">{cenaOpieki(OFERTA.cenaOpiekiScaleOd)}</p>
         <ul class="ticks m-projekt"><li>Audyt działu z mapą procesów</li><li>Do 5 procesów i agent AI</li><li>Integracje CRM, ERP i poczty</li><li>Pulpit zarządczy</li><li>Sprinty co 2 tygodnie</li></ul>
         <ul class="ticks m-opieka"><li>Monitoring przepływów z alertami</li><li>Rozwój: nowe przepływy co miesiąc</li><li>Raport miesięczny z liczbami</li><li>Krótszy czas reakcji, zapisany w umowie</li><li>Stały opiekun</li></ul>
         <a class="btn btn-accent" href="#kontakt">Zapytaj o Scale</a>

@@ -35,7 +35,8 @@ dowody z produkcji z ujawnieniem powiązań z Grupą KONO (D-054, D-055).
 ## Operating Context
 
 - Strona statyczna Astro (`output: 'static'`), ręcznie pisany CSS i vanilla JS w `public/assets/`;
-  bez Tailwinda, bez React, bez bundlowania klienta. 17 stron, wspólna nawigacja i stopka (D-064).
+  bez Tailwinda, bez React, bez bundlowania klienta. 13 stron usług i informacji oraz blog `/wiedza/`
+  (lista, 7 hubów, 30 wpisów; 51 adresów w mapie strony), wspólna nawigacja i stopka (D-064).
 - Build wyłącznie w CI (D-010); wydanie na serwer tylko za zgodą właściciela.
 - Testy: `npm run build`, `npm run test:tools`, `npm run check:dist`, test dymny Playwright.
 
@@ -43,12 +44,13 @@ dowody z produkcji z ujawnieniem powiązań z Grupą KONO (D-054, D-055).
 
 - **Strona główna jest zamrożona.** `<main>` strony głównej, jej wygląd, animacje, wideo, motyw, kolory,
   krój i odstępy zostają bez zmian (D-005, D-015, D-021); chronią je zrzuty ekranu w 4 szerokościach w CI
-  (D-068). Wyjątki tylko te zapisane w rejestrze (D-046, D-049, D-056, D-057, D-058, D-060, D-064, D-067).
+  (D-068). Wyjątki tylko te zapisane w rejestrze (D-046, D-049, D-056, D-057, D-058, D-060, D-064, D-067, D-074, D-076).
 - Podstrony: kierunek A „Scena wszędzie” (D-048), własny plik układu (D-031), miejsce na film (D-022).
 - Nazwy własne systemów: w treści stron, nagłówkach i opisach wdrożeń tylko kategorie (D-018, D-033).
   Wyjątki: taśma logotypów na stronie głównej (D-050) oraz jedna lista „Przykładowe systemy, z którymi
-  integrujemy” na 6 podstronach, wyłącznie z białej listy `tools/nazwy-systemow.json` (D-070). Nazw nie ma
-  w plikach maszynowych (`llms.txt`, `llms-full.txt`, `*.html.md`, JSON dla agentów; D-070 pkt 5).
+  integrujemy” na 6 podstronach, wyłącznie z białej listy `tools/nazwy-systemow.json` (D-070). Ta sama lista
+  trafia do luster `*.html.md`, `llms-full.txt` i `api-static/offerings.json` (D-079); poza nią w plikach maszynowych
+  nazw nie ma.
 - Nie kopiujemy zasobów, tekstów ani logotypów strony wzorcowej (D-003).
 - Treści i interfejs wyłącznie po polsku, język biznesowy.
 
@@ -64,7 +66,8 @@ dowody z produkcji z ujawnieniem powiązań z Grupą KONO (D-054, D-055).
 
 - Opisy wdrożeń i liczby: `src/data/dowody.mjs`; wpisuje je wyłącznie właściciel (D-034). Puste pole = brak
   elementu na stronie.
-- Nie ma opinii klientów, cytatów bez zgód ani cennika pakietów (otwarte kwestie rejestru). Nie wymyślać
+- Cytaty klientów tylko z pisemnymi zgodami (D-054). Ceny „od” pakietów Start i Scale na `/dla-firm.html`
+  i w kaflach strony głównej (D-072, D-076); cena pilota Enterprise jeszcze bez kwoty (D-030). Nie wymyślać
   liczb, klientów, cytatów, zdjęć ani logotypów.
 - Na stronie nie ma fotografii; obraz to filmy z animowanymi ekranami i makiety w CSS.
 

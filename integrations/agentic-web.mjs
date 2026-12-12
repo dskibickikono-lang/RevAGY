@@ -161,11 +161,11 @@ export const KALKULATOR = {
   },
 };
 
-// Pakiety ze strony głównej (sekcja #pakiety). Cena Start i Scale: cenaPakietu z src/data/oferta.mjs
-// (dziś „Wycena po audycie”, jak na stronie). Oznaczenia popularności pakietu nie przenosimy.
+// Pakiety ze strony głównej (sekcja #pakiety). Ceny „od” wdrożenia i opieki Start i Scale z src/data/oferta.mjs,
+// tak jak w kaflach strony głównej i /dla-firm.html (D-072, D-076). Oznaczenia popularności pakietu nie przenosimy.
 export const PAKIETY = {
   strona: 'index.html', kotwica: 'pakiety',
-  tekst: 'Wycenę podajemy po audycie, bo zależy od liczby procesów i systemów.',
+  tekst: 'Ceny „od”, wszystkie netto. Stałą cenę wdrożenia podajemy po audycie, bo zależy od liczby procesów i systemów.',
   szczegoly: { strona: 'dla-firm.html', kotwica: 'pakiety' },
   modele: ['Wdrożenie', 'Stała opieka'],
   lista: [
@@ -173,6 +173,7 @@ export const PAKIETY = {
       nazwa: 'Start',
       dlaKogo: 'Dla firm, które chcą sprawdzić automatyzację na jednym procesie.',
       cenaZOferty: 'cenaStartOd',
+      cenaOpiekiZOferty: 'cenaOpiekiStartOd',
       wdrozenie: ['Audyt jednego obszaru', '1 proces zautomatyzowany od początku do końca', 'Do 3 integracji', 'Szkolenie zespołu'],
       stalaOpieka: ['Monitoring przepływów w dni robocze', 'Poprawki i drobne zmiany', 'Raport kwartalny', 'Czas reakcji zapisany w umowie'],
     },
@@ -180,6 +181,7 @@ export const PAKIETY = {
       nazwa: 'Scale',
       dlaKogo: 'Dla zespołów, które chcą zautomatyzować cały dział.',
       cenaZOferty: 'cenaScaleOd',
+      cenaOpiekiZOferty: 'cenaOpiekiScaleOd',
       wdrozenie: ['Audyt działu z mapą procesów', 'Do 5 procesów i agent AI', 'Integracje CRM, ERP i poczty', 'Pulpit zarządczy', 'Sprinty co 2 tygodnie'],
       stalaOpieka: ['Monitoring przepływów z alertami', 'Rozwój: nowe przepływy co miesiąc', 'Raport miesięczny z liczbami', 'Krótszy czas reakcji, zapisany w umowie', 'Stały opiekun'],
     },
@@ -266,6 +268,14 @@ function znanePodstronyZRepo() {
   return JSON.parse(fs.readFileSync(p, 'utf8')).strony.map((s) => s.plik);
 }
 
+// Lista „Przykładowe systemy, z którymi integrujemy” (<ul data-nazwy-systemow>, D-070, D-079): pozycje z gotowej strony,
+// więc dane dla agentów podają dokładnie te nazwy, które stoją na stronie. Brak listy = pusta tablica.
+function systemyZListy(html) {
+  const lista = html.match(/<ul\b[^>]*\bdata-nazwy-systemow\b[^>]*>([\s\S]*?)<\/ul>/i);
+  if (!lista) return [];
+  return [...lista[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => dekoduj(m[1].replace(/<[^>]+>/g, '')).trim()).filter(Boolean);
+}
+
 /**
  * Tytuł, opis i usługa każdej podstrony z danych strukturalnych gotowej strony (WebPage i Service
  * z src/layouts/PodstronaLayout.astro). Dzięki temu oferta mówi to samo co strona, bez parsowania .astro.
@@ -298,6 +308,7 @@ export function zbierzPodstrony(distDir, pliki = znanePodstronyZRepo()) {
       aktualizacja: strona.dateModified,
       usluga: usluga ? { nazwa: usluga.name, opis: usluga.description } : null,
       poradnik: Boolean(artykul),
+      systemy: systemyZListy(html),
     };
   });
 }
@@ -435,7 +446,7 @@ export function zbudujOferte({
     zmodyfikowano,
     jezyk: 'pl-PL',
     zrodlo: marka.url,
-    opis: 'Oferta REVAGY do odczytu maszynowego: usługi z podstron, pakiety, ścieżka współpracy i tor produkcja i logistyka. Kwot pakietów nie podajemy: wycenę podajemy po audycie.',
+    opis: 'Oferta REVAGY do odczytu maszynowego: usługi z podstron, pakiety, ścieżka współpracy i tor produkcja i logistyka. Ceny pakietów Start i Scale „od”, netto; stałą cenę wdrożenia podajemy po audycie.',
     uslugi: podstrony.filter((p) => p.usluga).map((p) => ({
       adres: p.adres,
       tytul: p.tytul,
@@ -444,6 +455,7 @@ export function zbudujOferte({
       opisUslugi: p.usluga.opis,
       aktualizacja: p.aktualizacja,
       lustroMarkdown: `${p.adres}.md`,
+      ...(p.systemy && p.systemy.length ? { systemy: p.systemy } : {}),
     })),
     poradniki: podstrony.filter((p) => p.poradnik).map((p) => ({
       adres: p.adres,
@@ -473,6 +485,7 @@ export function zbudujOferte({
         nazwa: p.nazwa,
         dlaKogo: p.dlaKogo,
         cena: p.cenaZOferty ? cenaPakietu(oferta[p.cenaZOferty]) : p.cena,
+        ...(p.cenaOpiekiZOferty && maWartosc(oferta[p.cenaOpiekiZOferty]) ? { cenaOpieki: `od ${oferta[p.cenaOpiekiZOferty].trim()}/mies.` } : {}),
         ...(p.odnosnik ? { odnosnik: { tekst: p.odnosnik.tekst, adres: adresZrodla(p.odnosnik.strona, null, marka) } } : {}),
         wdrozenie: p.wdrozenie,
         stalaOpieka: p.stalaOpieka,
@@ -712,7 +725,8 @@ function schematy({ wiedza = false } = {}) {
       opis: S.tekst,
       uslugi: {
         type: 'array',
-        items: obiekt({ adres: S.url, tytul: S.tekst, opis: S.tekst, nazwaUslugi: S.tekst, opisUslugi: S.tekst, aktualizacja: S.data, lustroMarkdown: S.url }),
+        items: obiekt({ adres: S.url, tytul: S.tekst, opis: S.tekst, nazwaUslugi: S.tekst, opisUslugi: S.tekst, aktualizacja: S.data, lustroMarkdown: S.url, systemy: S.teksty },
+          { wymagane: ['adres', 'tytul', 'opis', 'nazwaUslugi', 'opisUslugi', 'aktualizacja', 'lustroMarkdown'] }),
       },
       poradniki: {
         type: 'array',
@@ -738,7 +752,7 @@ function schematy({ wiedza = false } = {}) {
         lista: {
           type: 'array',
           items: obiekt({
-            nazwa: S.tekst, dlaKogo: S.tekst, cena: S.tekst, odnosnik: obiekt({ tekst: S.tekst, adres: S.url }), wdrozenie: S.teksty, stalaOpieka: S.teksty,
+            nazwa: S.tekst, dlaKogo: S.tekst, cena: S.tekst, cenaOpieki: S.tekst, odnosnik: obiekt({ tekst: S.tekst, adres: S.url }), wdrozenie: S.teksty, stalaOpieka: S.teksty,
           }, { wymagane: ['nazwa', 'dlaKogo', 'cena', 'wdrozenie', 'stalaOpieka'] }),
         },
       }),

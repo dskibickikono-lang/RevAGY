@@ -1,5 +1,10 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Nowa sekcja „Z bloga” (#z-bloga) między FAQ a kontaktem: trzy karty wpisów ze stałej listy i przycisk „Wszystkie artykuły” (karta 014, D-074); reszta strony bez zmian.",
-  "sekcje": [{ "selektor": "#z-bloga", "opis": "Nowa sekcja z trzema kartami wpisów bloga (D-074)." }]
+  "wyglad": "Sekcja „Pakiety” (#pakiety): w kaflach Start i Scale ceny „od” wdrożenia i opieki zamiast „Wycena po audycie” oraz nowe zdanie nad kaflami (D-076, spójność z /dla-firm.html, D-072); układ, kolory i krój bez zmian.",
+  "sekcje": [
+    {
+      "selektor": "#pakiety",
+      "opis": "Ceny „od” w kaflach i nowe zdanie nad kaflami (D-076); wysokość może się zmienić o linię tekstu."
+    }
+  ]
 }
