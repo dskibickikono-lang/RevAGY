@@ -4,6 +4,7 @@ title: Audyt 12.12.2026 — decyzje oferty, bloga i wiarygodności (pkt 5 cz. 2,
 channel: pm-local
 requested_by: owner
 status: w-toku
+zalezy_od: wątek „Fix site and docs inconsistencies from audit” (rejestr D-077/D-078/D-079, rejestr-twierdzen.json, integrations/agentic-web.mjs)
 created: 2026-12-12
 updated: 2026-12-12
 branch: agent/audyt-decyzje-oferty
@@ -31,6 +32,11 @@ monitoring (odrzucony 11.12.2026).
 - **K2 (warunki zakończenia):** 12.12.2026 17:53 CET opcja A: wdrożenie przerwane po etapie = płatne wykonane etapy; opieka z miesięcznym wypowiedzeniem na koniec miesiąca. Wdrożenie: `src/data/oferta.mjs` + wiersz rejestru.
 - **K3 (serie wpisów):** 12.12.2026 17:54 CET opcja C: serie wpisów kontynuowane bez pauzy na dane z GSC. Bez zmian w kodzie i rejestrze (D-065 bez zmian).
 
-Plan zmian K1+K2: `kono-state/notes/2026-12-12-plan-k1-zwrot-audytu.md` (czeka na akceptację).
+Plan zmian K1+K2: `kono-state/notes/2026-12-12-plan-k1-zwrot-audytu.md` (zaakceptowany przez właściciela 12.12.2026 17:56 CET, „Tak, wdrażaj K1 i K2”).
 
 PR: #262.
+
+## Wdrożenie K1+K2 (+ #systemy D-079)
+
+- Zmienione: 7 podstron (`dla-firm`, `finanse`, `sprzedaz`, `kadry-i-place`, `integracja-systemow`, `wdrozenia`, `agenci-ai`), 3 wpisy wiedzy, `src/data/oferta.mjs`; `data-llms-ignore` zdjęte z `#systemy` na 4 podstronach (D-079).
+- Lokalnie (kontener Linux): build pada w hooku agentic-web, check-tresc/validate-dist zgłaszają brak frazy „14 dni od zapłaty” w rejestrze twierdzeń i nazwy w llms-full.txt. Wszystkie trzy usuwa PR wątku „Fix site and docs…”; ten PR scalać po nim i po zielonym CI.

@@ -46,7 +46,7 @@ export const OFERTA = {
   // „Warunki zakończenia wdrożenia i opieki: …”, małą literą, bez kropki na końcu, np.
   // 'wdrożenie kończysz …, opiekę wypowiadasz z … wyprzedzeniem'. Bez wartości zdanie nie pokazuje się
   // w odpowiedzi „Co jeśli się rozmyślimy?”.
-  warunkiZakonczeniaUmowy: null,
+  warunkiZakonczeniaUmowy: 'wdrożenie możesz przerwać po każdym etapie i płacisz tylko za etapy wykonane, opiekę wypowiadasz z miesięcznym wyprzedzeniem na koniec miesiąca',
 
   // ——— /produkcja-i-logistyka.html ———
 

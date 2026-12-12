@@ -4,7 +4,7 @@
 # Każda liczba ma wiersz w tools/rejestr-twierdzen.json.
 tytul: "Ile kosztuje audyt automatyzacji i co w nim dostajesz"
 tytulSeo: "Ile kosztuje audyt automatyzacji i co w nim jest"
-opis: "Audyt procesu: 1 990 zł netto, 3–5 dni roboczych, wizyta u Ciebie w cenie, 14 dni na rezygnację. Sprawdź, co dostajesz i czego audyt nie obejmuje."
+opis: "Audyt procesu: 1 990 zł netto, 3–5 dni roboczych, wizyta u Ciebie w cenie, zwrot do dnia wizyty. Sprawdź, co dostajesz i czego audyt nie obejmuje."
 lead: "Audyt procesu w REVAGY kosztuje 1 990 zł netto, trwa 3–5 dni roboczych i jest w całości wliczany we wdrożenie. W cenie jest wizyta robocza w Twojej firmie, opis procesu z estymacją oszczędności i stała cena wdrożenia."
 klaster: automatyzacja-procesow
 usluga: /dla-firm.html
@@ -24,7 +24,7 @@ pytania:
   - pytanie: "Czy kwota audytu przepada, jeśli zamówię wdrożenie?"
     odpowiedz: "Nie. Audyt jest w całości wliczany we wdrożenie, a cena wdrożenia podana po audycie jest stała i nie rośnie w trakcie prac."
   - pytanie: "Co, jeśli w trakcie audytu zmienię zdanie?"
-    odpowiedz: "Masz 14 dni na rezygnację z pełnym zwrotem. Karta procesu z bezpłatnej konsultacji zostaje u Ciebie także wtedy, gdy nie zdecydujesz się na dalszą pracę."
+    odpowiedz: "Z pełnym zwrotem zrezygnujesz do dnia wizyty roboczej, najpóźniej w ciągu 14 dni od zapłaty. Karta procesu z bezpłatnej konsultacji zostaje u Ciebie także wtedy, gdy nie zdecydujesz się na dalszą pracę."
     odnosnik: { href: "/dla-firm.html", tekst: "Dla firm: pakiety i ścieżka współpracy" }
 ---
 
@@ -33,7 +33,7 @@ pytania:
 - Cena: 1 990 zł netto, w całości wliczane we wdrożenie.
 - Czas: 3–5 dni roboczych.
 - W cenie: wizyta robocza w Twojej siedzibie, opis procesu do automatyzacji z estymacją oszczędności, kryterium odbioru i stała cena wdrożenia.
-- Rezygnacja: 14 dni na rezygnację z pełnym zwrotem.
+- Rezygnacja: pełny zwrot do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty.
 
 REVAGY to firma, która łączy systemy, na których firmy B2B już pracują, i automatyzuje powtarzalne procesy bez wymiany tych systemów.
 
@@ -89,6 +89,6 @@ Część firm proponuje audyt bez opłaty. Nie oceniamy cudzych ofert. Zanim je 
 
 ## Co, jeśli zrezygnujesz
 
-Masz 14 dni na rezygnację z pełnym zwrotem. Karta procesu z bezpłatnej konsultacji zostaje u Ciebie także wtedy, gdy nie zdecydujesz się na audyt.
+Z pełnym zwrotem zrezygnujesz do dnia wizyty roboczej, najpóźniej w ciągu 14 dni od zapłaty. Karta procesu z bezpłatnej konsultacji zostaje u Ciebie także wtedy, gdy nie zdecydujesz się na audyt.
 
 Jeśli nie wiesz jeszcze, który proces wybrać, zacznij od tekstu [Jak wybrać pierwszy proces do automatyzacji](/wiedza/jak-wybrac-pierwszy-proces.html).
