@@ -30,4 +30,4 @@ rejestrze i na serwerze. Po akceptacji: tory T0–T4 jako osobne sesje L1 (rozł
 
 ## Wynik
 
-PR z planem: (uzupełnia się po otwarciu). Testy: nie dotyczy (tylko pliki `kono-state/`).
+PR z planem: #270 (plan @ 2805e79). Testy: nie dotyczy (tylko pliki `kono-state/`).
