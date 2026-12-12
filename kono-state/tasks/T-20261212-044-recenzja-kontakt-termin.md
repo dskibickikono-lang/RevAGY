@@ -8,7 +8,7 @@ created: 2026-12-12
 updated: 2026-12-12
 branch: agent/recenzja-t3-kontakt
 base: main (46e3c4c)
-pr: do uzupełnienia
+pr: 275 (3656e1c)
 decisions: [D-081, D-082, D-023, D-073, D-015, D-080]
 ---
 
@@ -45,5 +45,5 @@ od właściciela 13.12.2026 00:02 czasu lokalnego: `https://calendar.app.google/
   `proces` do 500 znaków).
 
 ## Wynik
-Testy na Linuksie (kontener, build z kluczem Turnstile produkcji): wpisywane niżej.
+Testy na Linuksie (kontener, build z kluczem Turnstile produkcji) na 3656e1c: `test:form` 24/24 grup OK; `check:dist` 4/4 OK; `test:tools` 333 (332 pass, 0 fail, 1 pominięty); smoke 533/534 (0 błędów, 1 pominięty); lint 53 błędy jak na main, 0 nowych. Zrzuty: /mnt/project-files/recenzja-agenta/t3-kontakt/.
 Merge: właściciel. Na serwerze nic (wydanie w osobnym wątku).
