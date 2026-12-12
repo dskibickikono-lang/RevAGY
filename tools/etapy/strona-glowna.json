@@ -1,10 +1,14 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Sekcja „Pakiety” (#pakiety): w kaflach Start i Scale ceny „od” wdrożenia i opieki zamiast „Wycena po audycie” oraz nowe zdanie nad kaflami (D-076, spójność z /dla-firm.html, D-072); układ, kolory i krój bez zmian.",
+  "wyglad": "Teksty po recenzji agenta (D-080): chip w hero „Automatyzacja i AI dla firm 50–250 osób” zamiast „…dla firm B2B”, w FAQ „Ile kosztuje audyt?” dodatkowe zdanie o zwrocie (D-077), w #kontakt jedno zdanie z podkreślonym odnośnikiem „Wybierz termin” do strony rezerwacji (D-082) zamiast dwóch zdań; układ, kolory, krój i animacje bez zmian.",
   "sekcje": [
     {
-      "selektor": "#pakiety",
-      "opis": "Ceny „od” w kaflach i nowe zdanie nad kaflami (D-076); wysokość może się zmienić o linię tekstu."
+      "selektor": "#faq",
+      "opis": "Zdanie o zwrocie za audyt w odpowiedzi „Ile kosztuje audyt?” (D-080 pkt 2); wysokość rośnie o linię tekstu."
+    },
+    {
+      "selektor": "#kontakt",
+      "opis": "Jedno zdanie z odnośnikiem „Wybierz termin” zamiast dwóch zdań (D-080 pkt 3); wysokość może się zmienić o linię tekstu."
     }
   ]
 }
