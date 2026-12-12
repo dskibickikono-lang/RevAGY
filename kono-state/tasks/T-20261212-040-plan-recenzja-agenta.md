@@ -3,7 +3,7 @@ id: T-20261212-040
 title: Plan poprawek po recenzji zewnętrznego agenta (6 punktów: zgłoszenie maszynowe, ceny, wdrożenia, zwrot audytu, termin, segment)
 channel: pm-local
 requested_by: owner
-status: plan-do-akceptacji
+status: zaakceptowany
 created: 2026-12-12
 updated: 2026-12-12
 branch: agent/plan-recenzja-agenta
@@ -21,12 +21,12 @@ rejestrze i na serwerze. Po akceptacji: tory T0–T4 jako osobne sesje L1 (rozł
 
 - [x] Weryfikacja 6 punktów na main (pkt 2 naprawiony przez D-076, czeka na wydanie; pkt 3: JSON ma 6 z 9 opisów).
 - [x] Plan z opcjami R1–R6 i torami T0–T5.
-- [ ] Decyzje właściciela R1–R6 (+ adres strony rezerwacji przy R2A).
+- [x] Decyzje właściciela R1–R6: wszystkie rekomendacje (R1A, R2A, R3A, R4A, R5A, R6). Brakuje adresu strony rezerwacji (R2A).
 - [ ] T0 wiersze rejestru → T1–T3 → T4 → wydanie (osobna zgoda).
 
 ## Decyzje właściciela
 
-(brak)
+- 12.12.2026 23:53 CET: właściciel wybrał „Tak, wszystkie rekomendacje” na karcie decyzji w wątku „Plan fixes from external agent review” (R1A link do wypełnionego formularza, R2A strona rezerwacji Google, R3A pełny case-studies.json, R4A zwrot D-077 w FAQ głównej, R5A chip hero „…dla firm 50–250 osób”, R6 test spójności warstw). Adres strony rezerwacji podaje właściciel.
 
 ## Wynik
 
