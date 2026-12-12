@@ -8,7 +8,7 @@ created: 2026-12-12
 updated: 2026-12-12
 branch: agent/recenzja-rejestr
 base: main (475cd49)
-pr: do uzupełnienia
+pr: 271 (f68afd4)
 decisions: [D-080, D-081, D-082, D-083, D-015, D-020, D-023, D-034, D-055, D-059, D-068, D-069, D-071, D-077]
 ---
 
@@ -35,4 +35,6 @@ Właściciel 12.12.2026 23:53 czasu lokalnego: „Tak, wszystkie rekomendacje”
   pokrywa `audyt-zwrot-do-wizyty` (`*`); zdanie w `#kontakt` jest bez liczb (sprawdzone `sprawdzLiczby` dla index.html).
 
 ## Wynik
-Do uzupełnienia po PR i testach.
+PR #271, zmiany w f68afd4. Testy na Linuksie (kontener, build z kluczem Turnstile produkcji):
+`npm run test:tools` 333 testy, 332 pass, 0 fail, 1 pominięty; `npm run check:dist` 4/4 OK.
+Merge: właściciel, przed torami T1–T3. Na serwerze nic.
