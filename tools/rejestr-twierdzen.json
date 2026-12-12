@@ -30,6 +30,7 @@
     { "id": "kpd-wd-jak-mierzone", "fraza": "porównanie 4 pełnych tygodni przed wdrożeniem i 4 po", "strony": ["wiedza/koszt-recznego-przepisywania-danych.html"], "rodzaj": "fakt", "zrodlo": "skrót opisu metody z ag-jak-mierzone (HR KADRA Sp. z o.o., T-036)", "jakMierzone": null, "status": "potwierdzone" },
     { "id": "audyt-czas", "fraza": "3–5 dni roboczych", "strony": ["*"], "rodzaj": "warunek-oferty", "zrodlo": "fakty do treści z 21.11.2026 (audyt)", "jakMierzone": null, "status": "potwierdzone" },
     { "id": "audyt-zwrot", "fraza": "14 dni na rezygnację", "strony": ["*"], "rodzaj": "warunek-oferty", "zrodlo": "D-028", "jakMierzone": null, "status": "potwierdzone" },
+    { "id": "audyt-zwrot-do-wizyty", "fraza": "14 dni od zapłaty", "strony": ["*"], "rodzaj": "warunek-oferty", "zrodlo": "D-028; D-077 (pełny zwrot do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty)", "jakMierzone": null, "status": "potwierdzone" },
     { "id": "wdrozenie-czas", "fraza": "14 dni roboczych", "strony": ["*"], "rodzaj": "warunek-oferty", "zrodlo": "D-025", "jakMierzone": null, "status": "potwierdzone" },
     { "id": "ubezpieczenie-oc", "fraza": "1 mln zł", "strony": ["*"], "rodzaj": "fakt", "zrodlo": "fakty do treści z 21.11.2026 (materiały z 18.11)", "jakMierzone": null, "status": "potwierdzone" },
     { "id": "segment-firmy", "fraza": "50–250 osób", "strony": ["*"], "rodzaj": "fakt", "zrodlo": "D-071 (segment 50–250 osób; zawęża D-016)", "jakMierzone": null, "status": "potwierdzone" },
