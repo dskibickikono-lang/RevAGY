@@ -55,5 +55,8 @@ Różnica zaczyna się od chipu w hero (y≈300–390); +26 px wysokości to lin
   (np. w `src/config/kontakt.*`), warto ją potem użyć na głównej (osobny drobny PR).
 - Po scaleniu deklarację w `tools/etapy/strona-glowna.json` można wyczyścić.
 
+## CI
+PR 274 @ bb16313: „Build, testy i artefakt wydania”, „Lighthouse podstron”, „Typy i lint”, „Zakres zmian” = success (12.12.2026 23:51 UTC).
+
 ## Status
 w-przegladzie; merge robi właściciel. Bez wydania na serwer.
