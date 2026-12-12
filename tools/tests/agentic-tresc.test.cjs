@@ -101,6 +101,10 @@ test('tresc-maszynowe (D-079): nazwa z białej listy strony przechodzi tylko jak
   assert.deepEqual(md('### Przykładowe systemy, z którymi integrujemy\n\n- HubSpot', 'sprzedaz.html'), []);
   assert.ok(md('- HubSpot', 'finanse.html').some((x) => /HubSpot/.test(x)), 'nazwa spoza białej listy tej strony');
   assert.ok(md('Łączymy HubSpot z systemem ERP.', 'sprzedaz.html').some((x) => /HubSpot/.test(x)), 'nazwa w zdaniu');
+  const dop365 = [{ nazwa: 'Microsoft 365', strony: ['integracja-systemow.html'] }];
+  const md365 = (tekst, plik) => sprawdzMarkdownTresc({ tekst, tryb: 'podstrona', plikStrony: plik, nazwy: NAZWY, frazy: FRAZY, rejestr: REJESTR, dopuszczone: dop365 });
+  assert.deepEqual(md365('- Microsoft 365', 'integracja-systemow.html'), [], 'liczba w nazwie z listy nie jest twierdzeniem');
+  assert.ok(md365('Działa 365 dni w roku.', 'integracja-systemow.html').some((x) => /liczba „365”/.test(x)), 'liczba w zdaniu nadal wymaga rejestru');
 });
 
 test('tresc-maszynowe (JSON, D-079): pole „systemy” przyjmuje tylko nazwy z białej listy i nie podlega kontroli liczb', () => {

@@ -79,10 +79,12 @@ function frazyWTekstach(teksty, frazy) {
 function sprawdzMarkdownTresc({ tekst, tryb = 'podstrona', plikStrony, nazwy = [], frazy = [], rejestr = { twierdzenia: [] }, dopuszczone = [] }) {
   const bledy = [];
   const segmenty = segmentyMarkdown(tekst);
-  if (tryb !== 'dokument-prawny') bledy.push(...nazwyWTekstach(segmenty, nazwy, 'treść', dozwoloneNaStronie(dopuszczone, plikStrony)));
+  const wolne = dozwoloneNaStronie(dopuszczone, plikStrony);
+  if (tryb !== 'dokument-prawny') bledy.push(...nazwyWTekstach(segmenty, nazwy, 'treść', wolne));
   bledy.push(...frazyWTekstach(segmenty, frazy));
   for (const m of String(tekst).matchAll(/\{\{[\s\S]*?\}\}/g)) bledy.push(`niewypełnione miejsce ${m[0].slice(0, 60)}`);
-  if (tryb !== 'dokument-prawny') bledy.push(...sprawdzLiczby(segmenty, rejestrZnormalizowany(rejestr), plikStrony));
+  // Pozycja listy nazw (np. „Microsoft 365”) to nazwa produktu, nie twierdzenie liczbowe (D-079).
+  if (tryb !== 'dokument-prawny') bledy.push(...sprawdzLiczby(segmenty.filter((t) => !wolne.has(spacje(t).trim())), rejestrZnormalizowany(rejestr), plikStrony));
   return bledy;
 }
 
