@@ -211,10 +211,10 @@ test('agentic-web: fakty — warunki oferty dosłownie ze stron, z pokryciem lic
   // D-019, D-023: bezpłatna konsultacja jednego procesu, 25 minut
   assert.match(tekstWarunku('konsultacja'), /25 minut/);
   assert.match(tekstWarunku('konsultacja'), /bezpłatna/);
-  // D-028 i fakty audytu: 1 990 zł, wliczany we wdrożenie, 14 dni na rezygnację z pełnym zwrotem, 3–5 dni roboczych
+  // D-028 i fakty audytu: 1 990 zł, wliczany we wdrożenie, pełny zwrot do dnia wizyty, najpóźniej 14 dni od zapłaty (D-077), 3–5 dni roboczych
   assert.match(tekstWarunku('audyt'), /1 990 zł/);
   assert.match(tekstWarunku('audyt'), /w całości wliczany we wdrożenie/);
-  assert.match(tekstWarunku('audyt'), /14 dni na rezygnację z pełnym zwrotem/);
+  assert.match(tekstWarunku('audyt'), /pełny zwrot przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty/);
   assert.match(tekstWarunku('audyt'), /3–5 dni roboczych/);
   // D-025: 14 dni roboczych od dostępu do systemów
   assert.match(tekstWarunku('pierwsza-automatyzacja'), /14 dni roboczych od dnia, w którym mamy dostęp do systemów/);
