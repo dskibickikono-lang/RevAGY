@@ -27,4 +27,6 @@ monitoring (odrzucony 11.12.2026).
 
 ## Decyzje właściciela
 
-(uzupełniane po odpowiedziach)
+- **K1 (zwrot za audyt):** 12.12.2026 17:53 CET właściciel wybrał opcję A na karcie decyzji: pełny zwrot do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty (zmienia D-028). Wdrożenie: 7 plików w `src/pages/` (poza zakresem tego wątku) + wiersz rejestru — przekazane koordynatorowi.
+
+PR: #262.
