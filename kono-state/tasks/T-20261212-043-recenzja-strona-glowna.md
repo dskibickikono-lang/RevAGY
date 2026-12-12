@@ -8,7 +8,7 @@ created: 2026-12-12
 updated: 2026-12-12
 branch: agent/recenzja-t2-glowna
 base: main (46e3c4c)
-pr: do uzupełnienia
+pr: 274 (eaae6cc)
 decisions: [D-080, D-077, D-082, D-071, D-015, D-021, D-068]
 ---
 
