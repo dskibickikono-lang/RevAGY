@@ -43,3 +43,18 @@ Strona główna bez zmian (nie ma tam tej frazy). Wydanie na serwer osobnym zlec
 | D-0xx | 2026-12-12 | Zwrot za audyt (zmienia D-028 w części „zwrot w 14 dni”; uzupełnia D-052, D-061): klient może zrezygnować z audytu z pełnym zwrotem do dnia wizyty roboczej, najpóźniej w ciągu 14 dni od zapłaty. Po wizycie zwrotu nie ma. Kwota 1 990 zł netto i wliczenie audytu we wdrożenie bez zmian. Karta `T-20261212-030`. | właściciel, 12.12.2026 17:53 czasu lokalnego, wybór „Do dnia wizyty, max 14 dni” na karcie decyzji (audyt z 12.12.2026, K1) | obowiązuje |
 
 W streszczeniu „Co dziś obowiązuje” pkt 1 bez zmian (nie wspomina zwrotu).
+
+---
+
+# Plan zmian K2: warunki zakończenia wdrożenia i opieki
+
+Decyzja właściciela 12.12.2026 17:53 CET (karta): opcja A.
+
+- `src/data/oferta.mjs:49`: `warunkiZakonczeniaUmowy: 'wdrożenie możesz przerwać po każdym etapie i płacisz tylko za etapy wykonane, opiekę wypowiadasz z miesięcznym wyprzedzeniem na koniec miesiąca'`.
+- Efekt: jedno zdanie dopisane do odpowiedzi FAQ „Co jeśli się rozmyślimy?” na `/dla-firm.html` (także w FAQPage). Bez cyfr,
+  więc bez wiersza w rejestrze twierdzeń. Inne strony pola nie używają.
+- Wiersz rejestru (do wątku „Fix site and docs inconsistencies from audit”):
+
+| D-0xx | 2026-12-12 | Warunki zakończenia wdrożenia i opieki (uzupełnia D-041 i D-072; pole `warunkiZakonczeniaUmowy` w `src/data/oferta.mjs`): wdrożenie klient może przerwać po każdym etapie i płaci tylko za etapy wykonane; opiekę wypowiada z miesięcznym wyprzedzeniem na koniec miesiąca, bez minimalnego okresu. Karta `T-20261212-030`. | właściciel, 12.12.2026 17:53 czasu lokalnego, wybór „Etapy + miesiąc wypowiedzenia” na karcie decyzji (audyt z 12.12.2026, K2) | obowiązuje |
+
+Uwaga: to samo musi być w szablonie umowy (poza repozytorium).
