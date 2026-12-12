@@ -41,7 +41,7 @@ Każda decyzja z rekomendacją. Punkty 4 i 6 zmieniają tekst strony głównej, 
   ([Cal.com Europe](https://cal.com/europe/)), trzeba potwierdzić przed wyborem.
 - C — zostaje formularz, tylko krótszy tekst („Odpowiemy w ciągu 1 dnia roboczego z 2–3 terminami”). Wymaga
   zobowiązania czasowego od właściciela.
-- Właściciel podaje: adres strony rezerwacji (agent go nie zgaduje), długość slotu (25 min jak D-073), godziny.
+- Adres strony rezerwacji (właściciel, 13.12.2026 00:02 CET): https://calendar.app.google/E5uMoi8Bxre3qy8Y6. Długość slotu i godziny ustawia właściciel w Kalendarzu Google (25 min jak D-073).
 
 **R3. Liczba wdrożeń (pkt 3)**
 - **A — rekomendacja:** strony bez zmian (D-020 „cztery” na /wdrozenia jest prawdą). Naprawiamy warstwę

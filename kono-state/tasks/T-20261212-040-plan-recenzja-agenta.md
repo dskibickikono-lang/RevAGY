@@ -21,7 +21,7 @@ rejestrze i na serwerze. Po akceptacji: tory T0–T4 jako osobne sesje L1 (rozł
 
 - [x] Weryfikacja 6 punktów na main (pkt 2 naprawiony przez D-076, czeka na wydanie; pkt 3: JSON ma 6 z 9 opisów).
 - [x] Plan z opcjami R1–R6 i torami T0–T5.
-- [x] Decyzje właściciela R1–R6: wszystkie rekomendacje (R1A, R2A, R3A, R4A, R5A, R6). Brakuje adresu strony rezerwacji (R2A).
+- [x] Decyzje właściciela R1–R6: wszystkie rekomendacje (R1A, R2A, R3A, R4A, R5A, R6). Adres strony rezerwacji (R2A): https://calendar.app.google/E5uMoi8Bxre3qy8Y6 (właściciel, 13.12.2026 00:02 CET).
 - [ ] T0 wiersze rejestru → T1–T3 → T4 → wydanie (osobna zgoda).
 
 ## Decyzje właściciela
