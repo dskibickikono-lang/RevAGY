@@ -15,6 +15,9 @@ const dist = path.join(temp, 'dist');
 const leadId = 'ld_' + 'a'.repeat(32);
 // Publiczne ID piksela Meta (T-20261208-001). Build testowy z pikselem: bez zgody marketingowej zero żądań do domen Meta.
 const META_PIXEL = '2699529653836588';
+// Strona rezerwacji Google (D-082): ten sam adres w src/config/kontakt.ts (REZERWACJA_TERMINU) i w kontakt.js.
+const REZERWACJA = 'https://calendar.app.google/E5uMoi8Bxre3qy8Y6';
+const DZIEKUJEMY = 'Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail. Termin rozmowy możesz też wybrać od razu: Wybierz termin';
 const UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const jestMeta = (hostname) => hostname === 'connect.facebook.net' || hostname === 'www.facebook.com' || hostname.endsWith('.facebook.com') || hostname.endsWith('.facebook.net');
 // Atrapa fbevents.js: przejmuje kolejkę fbq, zapisuje wywołania w window.__fbq i ustawia ciasteczko _fbp jak piksel.
@@ -101,6 +104,7 @@ function findForbiddenSyntax(node, jsRel, hits) {
   }
 }
 let checks = 0;
+let formularzZOdnosnika = null;
 function ok(name) { checks++; console.log(`OK ${name}`); }
 (async () => {
   let browser, harness;
@@ -334,7 +338,9 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     const timeoutKey = requests.at(-1).headers['idempotency-key'];
     await send(202, { ok: true, lead_id: leadId });
     assert.equal(requests.at(-1).headers['idempotency-key'], timeoutKey);
-    assert.equal(await status.textContent(), 'Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail.');
+    assert.equal(await status.textContent(), DZIEKUJEMY);
+    assert.deepEqual(await status.locator('a').evaluateAll((a) => a.map((x) => [x.getAttribute('href'), x.target, x.rel, x.textContent])),
+      [[REZERWACJA, '_blank', 'noopener', 'Wybierz termin']]);
     assert.equal(await page.locator('#kontakt-name').inputValue(), '');
     assert.equal(await page.locator('#kontakt-message-count').textContent(), '0 / 4000 znaków');
     assert.equal(await status.evaluate((el) => document.activeElement === el), true);
@@ -472,6 +478,64 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
       assert.equal(await t.page.locator('#kontakt-name').inputValue(), 'Osoba Testowa');
       ok('#124: lead.v2 — 4 przedziały wielkości firmy i „Nie podaję” (bez klucza), bez volume, odrzucenie company_size przez bramkę');
     }
+    // D-082 i D-081 (karta T-20261212-044): odnośnik „Wybierz termin” na /kontakt.html i wstępne wypełnienie formularza
+    // z odnośnika agenta AI (?temat=&wielkosc=&proces=): tylko wartości z list, proces jako tekst do 500 znaków, bez wysyłki.
+    {
+      const konfig = fs.readFileSync(path.join(root, 'src/config/kontakt.ts'), 'utf8');
+      const skrypt = fs.readFileSync(path.join(root, 'public/assets/js/kontakt.js'), 'utf8');
+      assert.ok(konfig.includes(`REZERWACJA_TERMINU = '${REZERWACJA}'`), 'adres rezerwacji w src/config/kontakt.ts');
+      assert.ok(skrypt.includes(`'${REZERWACJA}'`), 'ten sam adres rezerwacji w kontakt.js');
+      assert.ok(/PROCES_Z_ODNOSNIKA_MAX = 500;/.test(konfig) && /\.slice\(0, 500\)/.test(skrypt), 'limit 500 znaków w konfiguracji i skrypcie');
+      const t = await setup();
+      formularzZOdnosnika = t;
+      await t.page.goto(harness.tlsBase + '/kontakt.html');
+      const termin = t.page.locator('main a', { hasText: 'Wybierz termin' });
+      assert.equal(await termin.count(), 1);
+      assert.deepEqual(await termin.evaluate((a) => [a.getAttribute('href'), a.target, a.rel]), [REZERWACJA, '_blank', 'noopener']);
+      assert.ok(await termin.isVisible());
+      assert.equal(await t.page.locator('iframe[src*="calendar"]').count(), 0);
+      assert.equal(await t.page.locator('#kontakt-topic').inputValue(), '');
+      assert.equal(await t.page.locator('#kontakt-message').inputValue(), '');
+      ok('D-082: „Wybierz termin” na /kontakt.html do strony rezerwacji Google w nowej karcie, bez iframe; bez parametrów pola puste');
+
+      const proces = '<img src=x onerror="window.__xss=1"> Faktury z maila do ERP,\r\nok. 300 miesięcznie\u0000' + 'ą'.repeat(600);
+      await t.page.goto(harness.tlsBase + '/kontakt.html?temat=audyt&wielkosc=50-250&proces=' + encodeURIComponent(proces));
+      await t.page.waitForTimeout(300);
+      const tekst = await t.page.locator('#kontakt-message').inputValue();
+      assert.equal(await t.page.locator('#kontakt-topic').inputValue(), 'audyt');
+      assert.equal(await t.page.locator('#kontakt-company_size').inputValue(), '50-250');
+      assert.equal(Array.from(tekst).length, 500);
+      assert.ok(tekst.startsWith('<img src=x onerror="window.__xss=1"> Faktury z maila do ERP,\nok. 300 miesięcznie '), JSON.stringify(tekst.slice(0, 90)));
+      assert.ok(!tekst.includes('\u0000') && !tekst.includes('\r'));
+      assert.equal(await t.page.locator('#kontakt-message-count').textContent(), `${tekst.length} / 4000 znaków`);
+      assert.equal(await t.page.locator('#kontakt-form img').count(), 0);
+      assert.equal(await t.page.evaluate(() => window.__xss), undefined);
+      assert.equal(await t.page.locator('#kontakt-name').inputValue(), '');
+      assert.equal(t.requests.length, 0, 'formularz nie wysyła się sam');
+      ok('D-081: ?temat=&wielkosc=&proces= wypełnia temat, wielkość i wiadomość (tekst, do 500 znaków, bez CR i znaków sterujących), nic się nie wysyła');
+
+      await t.page.goto(harness.tlsBase + '/kontakt.html?temat=%3Cb%3E&wielkosc=5000&proces=%20%20');
+      await t.page.waitForTimeout(300);
+      assert.deepEqual([await t.page.locator('#kontakt-topic').inputValue(), await t.page.locator('#kontakt-company_size').inputValue(), await t.page.locator('#kontakt-message').inputValue()], ['', '', '']);
+      await t.page.goto(harness.tlsBase + '/kontakt.html?temat=wdrozenie&wielkosc=1001-plus');
+      await t.page.waitForTimeout(300);
+      assert.deepEqual([await t.page.locator('#kontakt-topic').inputValue(), await t.page.locator('#kontakt-company_size').inputValue()], ['wdrozenie', '1001-plus']);
+      ok('D-081: wartości spoza list i pusty opis pomijane, pola zostają puste');
+      // Wypełniony z odnośnika formularz wysyła człowiek: wartości z parametrów trafiają do lead.v2 jak wybrane ręcznie.
+      t.state.code = 202;
+      t.state.data = { ok: true, lead_id: leadId };
+      await t.page.goto(harness.tlsBase + '/kontakt.html?temat=audyt&wielkosc=50-250&proces=' + encodeURIComponent('Obieg faktur kosztowych'));
+      await t.page.locator('#kontakt-name').fill('Osoba Testowa');
+      await t.page.locator('#kontakt-email').fill('agent@example.com');
+      await t.page.locator('#kontakt-company').fill('Firma Testowa');
+      await t.page.locator('#kontakt-form [type=submit]').click();
+      await t.page.waitForFunction(() => window.__accepted.length === 1);
+      const body = t.requests.at(-1).body;
+      assert.deepEqual([body.topic, body.company_size, body.message], ['audyt', '50-250', 'Obieg faktur kosztowych']);
+      for (const klucz of ['temat', 'wielkosc', 'proces']) assert.ok(!Object.hasOwn(body, klucz), klucz);
+      assert.equal(await t.page.locator('#kontakt-form [data-status]').textContent(), DZIEKUJEMY);
+      ok('D-081: wysłanie przez człowieka formularza z odnośnika daje lead.v2 z topic, company_size i message; bez pól temat/wielkosc/proces');
+    }
     // S-04 (T-047): wejście z kampanii przez stronę błędu 404 albo politykę prywatności, potem formularz na stronie głównej.
     // wejscie.js zapisuje źródło na pierwszej stronie, więc lead dochodzi do CRM z UTM i ścieżką pierwszego wejścia.
     for (const [wejscie, landing, zrodlo] of [
@@ -593,7 +657,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(await lateChallenge.page.locator('#kontakt-challenge iframe').count(), 1);
     assert.equal(lateChallenge.requests.length, 1);
     assert.equal(lateChallenge.requests[0].body['cf-turnstile-response'], 'test-turnstile-token');
-    assert.equal(await lateChallenge.page.locator('#kontakt-form [data-status]').textContent(), 'Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail.');
+    assert.equal(await lateChallenge.page.locator('#kontakt-form [data-status]').textContent(), DZIEKUJEMY);
     ok('późne ładowanie api.js: brak duplikatu <script>, jedno renderowanie widgetu i udana wysyłka');
 
     const retryAfterTimeout = await setup();
@@ -623,7 +687,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.ok(retryAfterTimeout.requests[1].body.t_ms > retryAfterTimeout.requests[0].body.t_ms);
     assert.equal(retryAfterTimeout.requests[1].headers['idempotency-key'], firstTimeoutKey);
     assert.equal(retryAfterTimeout.state.idempotency.get(firstTimeoutKey).accepted, true);
-    assert.equal(await retryAfterTimeout.page.locator('#kontakt-form [data-status]').textContent(), 'Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail.');
+    assert.equal(await retryAfterTimeout.page.locator('#kontakt-form [data-status]').textContent(), DZIEKUJEMY);
     ok('ponowienie po timeout z zrotowanym tokenem Turnstile i nowym t_ms zachowuje Idempotency-Key i przechodzi weryfikację hasza (202)');
 
     const tokenTimeout = await setup();
@@ -675,7 +739,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     await lateIdle.page.locator('#kontakt-form [type=submit]').click();
     await lateIdle.page.waitForFunction(() => document.querySelector('#kontakt-form [type=submit]').getAttribute('aria-busy') === 'false');
     assert.equal(lateIdle.requests.length, 1);
-    assert.equal(await lateIdle.page.locator('#kontakt-form [data-status]').textContent(), 'Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail.');
+    assert.equal(await lateIdle.page.locator('#kontakt-form [data-status]').textContent(), DZIEKUJEMY);
     ok('późne załadowanie api.js w stanie bezczynności automatycznie czyści błąd preloadu w [data-status] i #kontakt-challenge-error');
 
     // Piksel Meta i zgoda marketingowa (T-20261208-001). Zgoda na statystyki „nie”, decyzja marketingowa jeszcze nie zapadła.
@@ -757,7 +821,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.deepEqual(await mk.page.evaluate(() => window.__violations), []);
     assert.deepEqual(bezId.errors, []);
 
-    for (const item of [t, nojs, old, fail, subpageTouch, privateTab, challengeErr, tokenTimeout, lateChallenge, lateIdle, retryAfterTimeout]) {
+    for (const item of [t, nojs, old, fail, formularzZOdnosnika, subpageTouch, privateTab, challengeErr, tokenTimeout, lateChallenge, lateIdle, retryAfterTimeout]) {
       assert.deepEqual(item.errors, []);
       assert.deepEqual(item.external, []);
       assert.deepEqual(item.state.meta || [], [], 'bez zgody marketingowej zero żądań do domen Meta');
