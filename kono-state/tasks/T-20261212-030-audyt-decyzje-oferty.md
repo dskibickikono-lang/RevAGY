@@ -3,7 +3,7 @@ id: T-20261212-030
 title: Audyt 12.12.2026 — decyzje oferty, bloga i wiarygodności (pkt 5 cz. 2, 6, 7, ranking 4)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (2a6cf18)
 zalezy_od: wątek „Fix site and docs inconsistencies from audit” (rejestr D-077/D-078/D-079, rejestr-twierdzen.json, integrations/agentic-web.mjs)
 created: 2026-12-12
 updated: 2026-12-12

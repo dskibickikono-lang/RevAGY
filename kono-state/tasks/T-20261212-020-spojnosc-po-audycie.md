@@ -3,12 +3,12 @@ id: T-20261212-020
 title: Spójność cen, dokumentów i plików maszynowych po audycie właściciela (sekcja 2 pkt 2, 4, 5)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (98df587)
 created: 2026-12-12
 updated: 2026-12-12
 branch: agent/audyt-spojnosc
 base: main (bc8dc0c)
-pr: []
+pr: [265 (296f991), 266 (08526bf), 267 (98df587), PR sprzątający]
 decisions: [D-076, D-079, D-012, D-015, D-017, D-036, D-044, D-054, D-059, D-069, D-070, D-072, D-073, D-074]
 ---
 
@@ -46,3 +46,15 @@ Uwaga do planu: wiersz D-073 nie jest uszkodzony (`\|` to poprawnie zapisana kre
 
 ## Wynik
 (uzupełnić: PR, SHA, testy)
+
+## PR 267 (K1/K2 z wątku oferty, T-20261212-030)
+- Rejestr: D-077 (zwrot do dnia wizyty, najpóźniej 14 dni od zapłaty), D-078 (warunki zakończenia), status D-028.
+- `tools/rejestr-twierdzen.json`: wiersz `audyt-zwrot-do-wizyty` („14 dni od zapłaty”), zgoda właściciela na karcie 19:25 lokalnie.
+- Zdania o zwrocie w `integrations/agentic-web.mjs` i teście weszły w PR 264 razem ze stronami (generator porównuje je ze stroną).
+
+## Wynik
+- Scalone przez właściciela 12.12.2026 ok. 20:34 lokalnie: PR 265 (296f991), 266 (08526bf), 267 (98df587); PR 264 wątku oferty (2a6cf18).
+- CI zielone na głowach PR: 265 cab8468, 266 afe5e05 (poprawka: liczba w nazwie z listy, np. „Microsoft 365”, nie jest twierdzeniem), 267 db3e83e.
+- Sprzątanie po 264: usunięte stare wiersze `audyt-zwrot`, `df-audyt-zwrot-14-dni-faq`, `por-audyt-zwrot-14-dni`; status karty T-20261212-030.
+- Nie wydane na serwer (osobne zlecenie i dosłowna zgoda SSH).
+- Do osobnej poprawki: `tools/tests/validate-dist.test.cjs` ma na sztywno dateModified głównej 2026-12-01, więc data głównej nie została podniesiona mimo zmiany cen.
