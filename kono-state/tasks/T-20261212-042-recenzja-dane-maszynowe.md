@@ -8,7 +8,7 @@ created: 2026-12-12
 updated: 2026-12-12
 branch: agent/recenzja-t1-dane
 base: main (46e3c4c)
-pr: —
+pr: 273 (a23d33a)
 decisions: [D-081, D-083, D-020, D-034, D-055, D-059, D-071]
 ---
 
@@ -56,4 +56,4 @@ auto-wysyłki. Przykład w danych: `kontakt.html?temat=audyt&wielkosc=50-250&pro
   albo `integrations/llms-txt.mjs` (poza zakresem).
 
 ## Wynik
-(SHA, PR i testy niżej)
+PR #273, zmiany w a23d33a. Testy na Linuksie (kontener, build z kluczem Turnstile produkcji): `npm run test:tools` 335, 334 pass, 0 fail, 1 pominięty; `npm run check:dist` 4/4 OK. Merge: właściciel. Na serwerze nic.
