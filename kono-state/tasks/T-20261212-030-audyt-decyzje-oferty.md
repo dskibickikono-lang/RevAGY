@@ -29,6 +29,7 @@ monitoring (odrzucony 11.12.2026).
 
 - **K1 (zwrot za audyt):** 12.12.2026 17:53 CET właściciel wybrał opcję A na karcie decyzji: pełny zwrot do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty (zmienia D-028). Wdrożenie: 7 plików w `src/pages/` (poza zakresem tego wątku) + wiersz rejestru — przekazane koordynatorowi.
 - **K2 (warunki zakończenia):** 12.12.2026 17:53 CET opcja A: wdrożenie przerwane po etapie = płatne wykonane etapy; opieka z miesięcznym wypowiedzeniem na koniec miesiąca. Wdrożenie: `src/data/oferta.mjs` + wiersz rejestru.
+- **K3 (serie wpisów):** 12.12.2026 17:54 CET opcja C: serie wpisów kontynuowane bez pauzy na dane z GSC. Bez zmian w kodzie i rejestrze (D-065 bez zmian).
 
 Plan zmian K1+K2: `kono-state/notes/2026-12-12-plan-k1-zwrot-audytu.md` (czeka na akceptację).
 
