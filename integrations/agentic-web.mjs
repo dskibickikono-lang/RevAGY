@@ -268,6 +268,14 @@ function znanePodstronyZRepo() {
   return JSON.parse(fs.readFileSync(p, 'utf8')).strony.map((s) => s.plik);
 }
 
+// Lista „Przykładowe systemy, z którymi integrujemy” (<ul data-nazwy-systemow>, D-070, D-079): pozycje z gotowej strony,
+// więc dane dla agentów podają dokładnie te nazwy, które stoją na stronie. Brak listy = pusta tablica.
+function systemyZListy(html) {
+  const lista = html.match(/<ul\b[^>]*\bdata-nazwy-systemow\b[^>]*>([\s\S]*?)<\/ul>/i);
+  if (!lista) return [];
+  return [...lista[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => dekoduj(m[1].replace(/<[^>]+>/g, '')).trim()).filter(Boolean);
+}
+
 /**
  * Tytuł, opis i usługa każdej podstrony z danych strukturalnych gotowej strony (WebPage i Service
  * z src/layouts/PodstronaLayout.astro). Dzięki temu oferta mówi to samo co strona, bez parsowania .astro.
@@ -300,6 +308,7 @@ export function zbierzPodstrony(distDir, pliki = znanePodstronyZRepo()) {
       aktualizacja: strona.dateModified,
       usluga: usluga ? { nazwa: usluga.name, opis: usluga.description } : null,
       poradnik: Boolean(artykul),
+      systemy: systemyZListy(html),
     };
   });
 }
@@ -446,6 +455,7 @@ export function zbudujOferte({
       opisUslugi: p.usluga.opis,
       aktualizacja: p.aktualizacja,
       lustroMarkdown: `${p.adres}.md`,
+      ...(p.systemy && p.systemy.length ? { systemy: p.systemy } : {}),
     })),
     poradniki: podstrony.filter((p) => p.poradnik).map((p) => ({
       adres: p.adres,
@@ -715,7 +725,8 @@ function schematy({ wiedza = false } = {}) {
       opis: S.tekst,
       uslugi: {
         type: 'array',
-        items: obiekt({ adres: S.url, tytul: S.tekst, opis: S.tekst, nazwaUslugi: S.tekst, opisUslugi: S.tekst, aktualizacja: S.data, lustroMarkdown: S.url }),
+        items: obiekt({ adres: S.url, tytul: S.tekst, opis: S.tekst, nazwaUslugi: S.tekst, opisUslugi: S.tekst, aktualizacja: S.data, lustroMarkdown: S.url, systemy: S.teksty },
+          { wymagane: ['adres', 'tytul', 'opis', 'nazwaUslugi', 'opisUslugi', 'aktualizacja', 'lustroMarkdown'] }),
       },
       poradniki: {
         type: 'array',

@@ -33,8 +33,16 @@ Uwaga do planu: wiersz D-073 nie jest uszkodzony (`\|` to poprawnie zapisana kre
 - Rejestr: D-076, status D-072, D-017, D-044, D-059, otwarte kwestie, streszczenie pkt 3 i 4. `PRODUCT.md`.
 - Testy lokalne (Linux, kontener): build OK, `test:tools` 330/0/1 pominięty, `check:dist` 4/4 OK (baza bc8dc0c).
 
-## PR C (nazwy w plikach maszynowych, D-079)
-W toku.
+## PR C (nazwy w plikach maszynowych, D-079), gałąź `agent/audyt-nazwy-maszynowe` (na bazie PR 265)
+- Rejestr: D-079, statusy D-059 i D-070, streszczenie pkt 6; `PRODUCT.md`; opis `tools/nazwy-systemow.json`.
+- `integrations/agentic-web.mjs`: pole `systemy` usługi w `offerings.json` z listy `<ul data-nazwy-systemow>` gotowej strony.
+- `tools/lib/tresc-maszynowe.cjs`, `tools/check-tresc.cjs`: nazwa z białej listy strony dozwolona tylko jako cała
+  pozycja listy w lustrze tej strony i w `llms-full.txt`; pole `systemy` w JSON tylko z białej listy. Testy w
+  `tools/tests/agentic-tresc.test.cjs`, `agentic-web.test.cjs`.
+- Podstrony: `produkcja-i-logistyka`, `dane-i-bezpieczenstwo` bez `data-llms-ignore` w `#systemy`. Pozostałe 4
+  (`integracja-systemow`, `sprzedaz`, `finanse`, `kadry-i-place`) zmienia wątek oferty (T-20261212-030); do tego czasu
+  ich listy są w `offerings.json`, ale nie w lustrach.
+- Testy lokalne (Linux): build OK, `test:tools` 332/0/1 pominięty, `check:dist` 4/4 OK.
 
 ## Wynik
 (uzupełnić: PR, SHA, testy)

@@ -94,3 +94,19 @@ test('tresc-maszynowe (JSON): nazwy, liczby i zaślepki w wartościach; pola tec
   assert.ok(b.some((x) => /liczba „48”/.test(x)), b.join('\n'));
   assert.ok(b.some((x) => /uwaga: niewypełnione miejsce „TODO”/.test(x)), b.join('\n'));
 });
+
+test('tresc-maszynowe (D-079): nazwa z białej listy strony przechodzi tylko jako pozycja listy w lustrze tej strony', () => {
+  const dopuszczone = [{ nazwa: 'Comarch ERP', strony: ['finanse.html'] }, { nazwa: 'HubSpot', strony: ['sprzedaz.html'] }];
+  const md = (tekst, plik) => sprawdzMarkdownTresc({ tekst, tryb: 'podstrona', plikStrony: plik, nazwy: NAZWY, frazy: FRAZY, rejestr: REJESTR, dopuszczone });
+  assert.deepEqual(md('### Przykładowe systemy, z którymi integrujemy\n\n- HubSpot', 'sprzedaz.html'), []);
+  assert.ok(md('- HubSpot', 'finanse.html').some((x) => /HubSpot/.test(x)), 'nazwa spoza białej listy tej strony');
+  assert.ok(md('Łączymy HubSpot z systemem ERP.', 'sprzedaz.html').some((x) => /HubSpot/.test(x)), 'nazwa w zdaniu');
+});
+
+test('tresc-maszynowe (JSON, D-079): pole „systemy” przyjmuje tylko nazwy z białej listy i nie podlega kontroli liczb', () => {
+  const dopuszczone = [{ nazwa: 'HubSpot', strony: ['sprzedaz.html'] }, { nazwa: 'Microsoft 365', strony: ['integracja-systemow.html'] }];
+  const j = (dane) => sprawdzJsonTresc({ dane, nazwy: NAZWY, frazy: FRAZY, rejestr: REJESTR, dopuszczone });
+  assert.deepEqual(j({ uslugi: [{ systemy: ['HubSpot', 'Microsoft 365'] }] }), []);
+  assert.ok(j({ uslugi: [{ systemy: ['Optima'] }] }).some((x) => /nie jest nazwą z białej listy/.test(x)));
+  assert.ok(j({ uslugi: [{ opis: 'HubSpot' }] }).some((x) => /nazwa własna systemu „HubSpot”/.test(x)), 'poza polem „systemy” nadal błąd');
+});
