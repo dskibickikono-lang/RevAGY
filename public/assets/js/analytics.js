@@ -333,7 +333,7 @@
     banner.tabIndex = -1;
     banner.innerHTML = marketingowy ? `
       <h2 id="consent-title">Pomiar reklam Meta</h2>
-      <p>Za Twoją zgodą uruchamiamy piksel Meta (Facebook, Instagram). Meta dostaje wtedy informację o odsłonach stron i wysłanym formularzu, adres IP, dane przeglądarki i identyfikatory z ciasteczek _fbp i _fbc, żeby mierzyć skuteczność naszych reklam. Meta może przetwarzać te dane w USA. Szczegóły: <a href="${policyUrl}">polityka prywatności</a>.</p>
+      <p>Za Twoją zgodą uruchamiamy piksel Meta (Facebook, Instagram) i Conversions API. Meta dostaje wtedy informację o odsłonach stron i wysłanym formularzu (ze skrótem SHA-256 e-maila i telefonu, bez treści wiadomości), adres IP, dane przeglądarki i identyfikatory z ciasteczek _fbp i _fbc, żeby mierzyć skuteczność naszych reklam. Meta może przetwarzać te dane w USA. Szczegóły: <a href="${policyUrl}">polityka prywatności</a>.</p>
       <div class="consent-actions">
         <button type="button" class="btn btn-quiet" data-zgoda-marketing="nie">Odrzucam</button>
         <button type="button" class="btn btn-accent" data-zgoda-marketing="tak">Zgadzam się</button>

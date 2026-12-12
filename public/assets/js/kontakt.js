@@ -91,26 +91,29 @@
     const h = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
     return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
   }
-  // event_id (kanoniczny UUID) zawsze: bramka wysyła Lead do Meta Conversions API po przyjęciu zapytania (informacja
-  // pod formularzem). fbp i fbc (ciasteczka piksela) tylko przy zgodzie marketingowej (analytics.js, docs/meta-capi.md).
+  // Pola Conversions API (event_id, event_source_url, fbp, fbc) wyłącznie przy włączonym pikselu Meta
+  // i aktywnej zgodzie marketingowej (D-075, art. 6 ust. 1 lit. a RODO). Bez zgody formularz nie wysyła
+  // event_id, więc forms-gateway pomija krok capi (skipped: missing_event_id) i nic nie trafia do Meta.
   function capiFields() {
+    const pixelScript = document.querySelector('script[data-meta-piksel]');
+    const pixelId = pixelScript ? (pixelScript.getAttribute('data-meta-piksel') || '').trim() : '';
+    if (!/^[0-9]{5,25}$/.test(pixelId)) return {};
+    let zgoda = null;
+    try { zgoda = localStorage.getItem('revagy-zgoda-marketing'); } catch (_) { /* pamięć niedostępna: brak zgody */ }
+    if (zgoda !== 'tak') return {};
     const out = { event_id: uuid4().toLowerCase() };
     if (location.protocol === 'https:' && (location.hostname === 'revagy.pl' || location.hostname === 'www.revagy.pl')) {
       out.event_source_url = `https://${location.hostname}${location.pathname}`.slice(0, 2048);
     }
-    let zgoda = null;
-    try { zgoda = localStorage.getItem('revagy-zgoda-marketing'); } catch (_) { /* pamięć niedostępna: bez fbp/fbc */ }
-    if (zgoda === 'tak') {
-      const cookie = (name) => {
-        const hit = document.cookie.split('; ').find((c) => c.indexOf(`${name}=`) === 0);
-        if (!hit) return '';
-        try { return singleLine(decodeURIComponent(hit.slice(name.length + 1)), 1e4); } catch (_) { return ''; }
-      };
-      const fbp = cookie('_fbp');
-      const fbc = cookie('_fbc');
-      if (fbp && fbp.length <= 256) out.fbp = fbp;
-      if (fbc && fbc.length <= 512) out.fbc = fbc;
-    }
+    const cookie = (name) => {
+      const hit = document.cookie.split('; ').find((c) => c.indexOf(`${name}=`) === 0);
+      if (!hit) return '';
+      try { return singleLine(decodeURIComponent(hit.slice(name.length + 1)), 1e4); } catch (_) { return ''; }
+    };
+    const fbp = cookie('_fbp');
+    const fbc = cookie('_fbc');
+    if (fbp && fbp.length <= 256) out.fbp = fbp;
+    if (fbc && fbc.length <= 512) out.fbc = fbc;
     return out;
   }
   function challengeUnavailable() {
@@ -393,7 +396,8 @@
         resetChallenge();
         say('Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail.');
         status.focus();
-        document.dispatchEvent(new CustomEvent('lead:accepted', { detail: { lead_id: data.lead_id, event_id: capi.event_id } }));
+        const detail = capi && capi.event_id ? { lead_id: data.lead_id, event_id: capi.event_id } : { lead_id: data.lead_id };
+        document.dispatchEvent(new CustomEvent('lead:accepted', { detail }));
       } else {
         resetChallenge();
         if (code === 400 && data && data.error === 'validation') {

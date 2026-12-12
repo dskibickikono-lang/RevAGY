@@ -204,7 +204,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.ok(honey.left < 0);
     assert.notEqual(honey.display, 'none');
     assert.deepEqual([honey.tab, honey.hidden, honey.auto, honey.type], [-1, 'true', 'off', 'text']);
-    const expectedNotice = 'Dane z formularza przetwarzamy, żeby odpowiedzieć na Twoje zapytanie (art. 6 ust. 1 lit. b lub f RODO). Administratorem jest Dawid Skibicki, prowadzący działalność pod marką REVAGY. Odbiorcy: Hetzner (serwer), Attio (CRM), Cloudflare Turnstile (ochrona przed spamem), Google (poczta i powiadomienia), Meta (pomiar skuteczności reklam: zdarzenie wysłania formularza ze skrótem e-maila i telefonu, bez treści wiadomości). Część z nich może przetwarzać dane poza EOG na podstawie standardowych klauzul umownych. Zapytanie przechowujemy przez czas obsługi i do 3 lat po jej zakończeniu. To nie jest zgoda na marketing. Szczegóły: https://revagy.pl/polityka-prywatnosci.html';
+    const expectedNotice = 'Dane z formularza przetwarzamy, żeby odpowiedzieć na Twoje zapytanie (art. 6 ust. 1 lit. b lub f RODO). Administratorem jest Dawid Skibicki, prowadzący działalność pod marką REVAGY. Odbiorcy: Hetzner (serwer), Attio (CRM), Cloudflare Turnstile (ochrona przed spamem), Google (poczta i powiadomienia). Część z nich może przetwarzać dane poza EOG na podstawie standardowych klauzul umownych. Zapytanie przechowujemy przez czas obsługi i do 3 lat po jej zakończeniu. To nie jest zgoda na marketing. Szczegóły: https://revagy.pl/polityka-prywatnosci.html';
     assert.equal(await page.locator('.kontakt-notice').textContent(), expectedNotice);
     assert.equal(await page.locator('.kontakt-notice a').getAttribute('href'), '/polityka-prywatnosci.html');
     ok('etykiety, dostępność, ukryta pułapka, dokładny tekst informacji i leniwe ładowanie');
@@ -267,17 +267,13 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(first.headers.origin, harness.tlsBase);
     assert.match(first.headers['idempotency-key'], /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     assert.equal(first.headers['content-type'], 'application/json');
-    assert.deepEqual(Object.keys(first.body).sort(), ['schema_version', 'name', 'email', 'company', 'phone', 'topic', 'company_size', 'message', 'website', 'notice_version', 'cf-turnstile-response', 't_ms', 'utm_source', 'utm_campaign', 'utm_content', 'referrer', 'landing_path', 'event_id', 'event_source_url'].sort());
+    assert.deepEqual(Object.keys(first.body).sort(), ['schema_version', 'name', 'email', 'company', 'phone', 'topic', 'company_size', 'message', 'website', 'notice_version', 'cf-turnstile-response', 't_ms', 'utm_source', 'utm_campaign', 'utm_content', 'referrer', 'landing_path'].sort());
     assert.equal(first.body.schema_version, 'lead.v2');
     assert.equal(first.body.company_size, '50-250');
     assert.ok(!Object.hasOwn(first.body, 'volume'));
-    assert.equal(first.body.notice_version, 'revagy-2026-12-v1');
-    // Conversions API (T-20261208-001): event_id zawsze (kanoniczny UUIDv4), adres strony bez parametrów i portu,
-    // fbp/fbc tylko przy zgodzie marketingowej (tu brak decyzji).
-    assert.match(first.body.event_id, UUID4);
-    assert.notEqual(first.body.event_id, first.headers['idempotency-key']);
-    assert.equal(first.body.event_source_url, 'https://revagy.pl/');
-    assert.ok(!Object.hasOwn(first.body, 'fbp') && !Object.hasOwn(first.body, 'fbc'));
+    assert.equal(first.body.notice_version, 'revagy-2026-11-v1');
+    // Conversions API (D-075): bez zgody marketingowej zero pól CAPI w POST /api/kontakt (bramka pomija krok capi).
+    for (const pole of ['event_id', 'event_source_url', 'fbp', 'fbc']) assert.ok(!Object.hasOwn(first.body, pole), `bez zgody marketingowej nie wolno wysyłać ${pole}`);
     assert.equal(first.body.company, 'Firma Testowa');
     assert.equal(first.body.website, '');
     assert.equal(first.body['cf-turnstile-response'], 'test-turnstile-token');
@@ -297,7 +293,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
       assert.equal(await status.locator('a').getAttribute('href'), 'mailto:kontakt@revagy.pl');
       assert.equal(await page.locator('#kontakt-message').inputValue(), first.body.message);
       assert.equal(requests.at(-1).headers['idempotency-key'], first.headers['idempotency-key']);
-      assert.equal(requests.at(-1).body.event_id, first.body.event_id); // ten sam Lead przy ponowieniu tego samego klucza
+      assert.ok(!Object.hasOwn(requests.at(-1).body, 'event_id'));
     }
     await send(400, { error: 'validation', fields: ['email', 'company'] });
     assert.equal(await page.locator('#kontakt-email').getAttribute('aria-invalid'), 'true');
@@ -311,7 +307,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     await send(409, { error: 'idempotency_conflict' });
     await send(503);
     assert.notEqual(requests.at(-1).headers['idempotency-key'], first.headers['idempotency-key']);
-    assert.notEqual(requests.at(-1).body.event_id, first.body.event_id); // nowy klucz po konflikcie = nowy event_id
+    assert.ok(!Object.hasOwn(requests.at(-1).body, 'event_id'));
     const conflictKey = requests.at(-1).headers['idempotency-key'];
     await page.locator('#kontakt-message').fill('Zmieniona treść');
     await send(503);
@@ -338,15 +334,13 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(await page.locator('#kontakt-name').inputValue(), '');
     assert.equal(await page.locator('#kontakt-message-count').textContent(), '0 / 4000 znaków');
     assert.equal(await status.evaluate((el) => document.activeElement === el), true);
-    // Ponowienie po timeoucie tym samym kluczem niesie ten sam event_id; ten id dostaje zdarzenie lead:accepted (piksel Lead).
-    assert.equal(requests.at(-1).body.event_id, requests.at(-2).body.event_id);
-    assert.deepEqual(await page.evaluate(() => window.__accepted), [{ lead_id: leadId, event_id: requests.at(-1).body.event_id }]);
+    // Bez zgody marketingowej zdarzenie lead:accepted nie niesie event_id (D-075).
+    assert.deepEqual(await page.evaluate(() => window.__accepted), [{ lead_id: leadId }]);
     assert.deepEqual(await page.evaluate(() => window._paq), []);
     await fill();
     await send(503);
     assert.notEqual(requests.at(-1).headers['idempotency-key'], timeoutKey);
-    assert.match(requests.at(-1).body.event_id, UUID4);
-    assert.notEqual(requests.at(-1).body.event_id, first.body.event_id); // nowe zapytanie = nowy event_id
+    assert.ok(!Object.hasOwn(requests.at(-1).body, 'event_id'));
     ok('timeout 20 s, blokada wysyłki, sukces, fokus, zdarzenie i nowy klucz po 202');
     await page.goto(harness.tlsBase + '/?utm_source=drugie#kontakt');
     await page.waitForFunction(() => !!window.__turnstileOptions);
@@ -710,10 +704,18 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     await mk.page.locator('#kontakt-email').fill('test@example.com');
     await mk.page.locator('#kontakt-company').fill('Firma Testowa');
     await mk.page.locator('#kontakt-topic').selectOption('audyt');
+    // Ponowienie po 503 tym samym kluczem idempotencji niesie ten sam event_id (deduplikacja i brak 409).
+    mk.state.code = 503; mk.state.data = { error: 'queue_full' };
+    await mk.page.locator('#kontakt-form [type=submit]').click();
+    await mk.page.waitForFunction(() => document.querySelector('#kontakt-form [type=submit]').getAttribute('aria-busy') === 'false');
+    const mkRetryReq = mk.requests.at(-1);
+    assert.match(mkRetryReq.body.event_id, UUID4);
     mk.state.code = 202; mk.state.data = { ok: true, lead_id: leadId };
     await mk.page.locator('#kontakt-form [type=submit]').click();
     await mk.page.waitForFunction(() => window.__accepted.length === 1);
     const mkBody = mk.requests.at(-1).body;
+    assert.equal(mk.requests.at(-1).headers['idempotency-key'], mkRetryReq.headers['idempotency-key']);
+    assert.equal(mkBody.event_id, mkRetryReq.body.event_id);
     assert.match(mkBody.event_id, UUID4);
     assert.notEqual(mkBody.event_id, pv[3].eventID);
     assert.equal(mkBody.fbp, 'fb.1.1700000000000.1234567890');
@@ -723,7 +725,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.deepEqual(lead, [['track', 'Lead', {}, { eventID: mkBody.event_id }]]);
     const fbqJson = JSON.stringify(await mk.page.evaluate(() => window.__fbq));
     for (const value of ['Osoba Testowa', 'test@example.com', 'Firma Testowa']) assert.ok(!fbqJson.includes(value));
-    ok('Lead: event_id i fbp w POST /api/kontakt, piksel Lead po lead:accepted z tym samym event_id, bez danych pól w pikselu');
+    ok('Lead (tylko po zgodzie marketingowej): event_id i fbp w POST /api/kontakt, ten sam event_id przy ponowieniu, piksel Lead po lead:accepted z tym samym event_id');
     // Cofnięcie zgody z „Ustawień prywatności”: przycisk „Zmień zgodę na pomiar reklam Meta” w banerze statystyk otwiera
     // baner marketingowy bez zmiany decyzji o statystykach; „Odrzucam” kasuje _fbp/_fbc i przeładowuje.
     await mk.page.evaluate(() => { document.cookie = '_fbc=fb.1.1700000000000.abc; path=/'; });
@@ -739,7 +741,17 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(mk.state.meta.length, metaBefore);
     assert.equal(await mk.page.evaluate(() => typeof window.fbq), 'undefined');
     assert.equal(await mk.page.locator('.consent').count(), 0);
-    ok('cofnięcie zgody marketingowej: usunięte _fbp/_fbc, po przeładowaniu zero żądań do Meta');
+    // Po cofnięciu zgody marketingowej kolejne wysłanie formularza nie zawiera żadnych pól CAPI (D-075).
+    await mk.page.locator('#kontakt-name').fill('Osoba Po Cofnieciu');
+    await mk.page.locator('#kontakt-email').fill('po-cofnieciu@example.com');
+    await mk.page.locator('#kontakt-company').fill('Firma Testowa');
+    await mk.page.locator('#kontakt-topic').selectOption('audyt');
+    mk.state.code = 202; mk.state.data = { ok: true, lead_id: leadId };
+    await mk.page.locator('#kontakt-form [type=submit]').click();
+    await mk.page.waitForFunction(() => window.__accepted.length === 1);
+    const poCofnieciu = mk.requests.at(-1).body;
+    for (const pole of ['event_id', 'event_source_url', 'fbp', 'fbc']) assert.ok(!Object.hasOwn(poCofnieciu, pole), `po cofnięciu zgody nie wolno wysyłać ${pole}`);
+    ok('cofnięcie zgody marketingowej: usunięte _fbp/_fbc, po przeładowaniu zero żądań do Meta i zero pól CAPI w formularzu');
     // Build bez PUBLIC_META_PIXEL_ID (atrybut usunięty z HTML): nawet przy zapisanej zgodzie „tak” brak piksela i banera.
     const bezId = await setup();
     await bezId.context.addInitScript(() => { localStorage.setItem('revagy-zgoda-analityka', 'nie'); localStorage.setItem('revagy-zgoda-marketing', 'tak'); });
@@ -751,7 +763,15 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     await bezId.page.waitForTimeout(800);
     assert.equal(await bezId.page.locator('script[data-meta-piksel]').count(), 0);
     assert.deepEqual([bezId.state.meta || [], bezId.state.pageviews || [], await bezId.page.evaluate(() => typeof window.fbq), await bezId.page.locator('.consent').count()], [[], [], 'undefined', 0]);
-    ok('brak PUBLIC_META_PIXEL_ID: brak piksela, banera marketingowego i POST PageView');
+    await bezId.page.locator('#kontakt-name').fill('Osoba Bez Piksela');
+    await bezId.page.locator('#kontakt-email').fill('bez-piksela@example.com');
+    await bezId.page.locator('#kontakt-company').fill('Firma Testowa');
+    await bezId.page.locator('#kontakt-topic').selectOption('audyt');
+    bezId.state.code = 202; bezId.state.data = { ok: true, lead_id: leadId };
+    await bezId.page.locator('#kontakt-form [type=submit]').click();
+    await bezId.page.waitForFunction(() => window.__accepted.length === 1);
+    for (const pole of ['event_id', 'event_source_url', 'fbp', 'fbc']) assert.ok(!Object.hasOwn(bezId.requests.at(-1).body, pole), `bez PUBLIC_META_PIXEL_ID nie wolno wysyłać ${pole}`);
+    ok('brak PUBLIC_META_PIXEL_ID: brak piksela, banera marketingowego, POST PageView i pól CAPI w formularzu');
     assert.deepEqual(mk.errors, []);
     assert.deepEqual(mk.external, []);
     assert.deepEqual(await mk.page.evaluate(() => window.__violations), []);

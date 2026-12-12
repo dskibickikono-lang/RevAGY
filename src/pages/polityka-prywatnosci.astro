@@ -9,12 +9,12 @@ import { META_PIXEL_ID } from '../config/meta';
   canonical="https://revagy.pl/polityka-prywatnosci.html"
   variant="subpage"
   okruszek="Polityka prywatności"
-  aktualizacja="2026-12-08"
+  aktualizacja="2026-12-12"
   typStrony="WebPage"
 >
 <main id="start" class="wrap doc-page">
   <h1>Polityka prywatności</h1>
-  <p class="lead">Krótko: statystyki odwiedzin prowadzimy na własnym serwerze (Matomo) i w narzędziu Microsoft Clarity, a skuteczność naszych reklam mierzymy pikselem Meta. W przeglądarce każde z tych narzędzi działa tylko za Twoją osobną zgodą. Po przyjęciu zapytania z formularza przekazujemy Meta informację o nim w zakresie opisanym niżej.</p>
+  <p class="lead">Krótko: statystyki odwiedzin prowadzimy na własnym serwerze (Matomo) i w narzędziu Microsoft Clarity, a skuteczność naszych reklam mierzymy pikselem Meta i Conversions API. Każde z tych narzędzi — w tym przekazanie do Meta zdarzenia wysłania formularza — działa wyłącznie za Twoją osobną zgodą.</p>
 
   <h2>Kto odpowiada za dane</h2>
   <p>Administratorem danych jest <strong>Dawid Skibicki</strong>, przedsiębiorca działający pod marką <strong>REVAGY</strong>, ul. Gabriela Narutowicza 7/7, 14-200 Iława, NIP 7441749535, REGON 389229155.</p>
@@ -64,16 +64,10 @@ import { META_PIXEL_ID } from '../config/meta';
           <td>Nagrania do 30 dni, zestawienia i mapy kliknięć do 13 miesięcy (według ustawień Microsoft Clarity)</td>
         </tr>
         <tr>
-          <td><strong>Zgadzasz się na pomiar reklam</strong> (piksel Meta, tylko po zgodzie marketingowej)</td>
-          <td>Odsłony stron i wysłanie formularza (zdarzenia PageView i Lead), adres otwartej strony, adres IP, przeglądarka i urządzenie, identyfikatory z ciasteczek <code>_fbp</code> i <code>_fbc</code>, techniczny identyfikator zdarzenia (<code>event_id</code>, bez treści pól). Odsłony nasz serwer wysyła do Meta także przez Conversions API, z tym samym identyfikatorem, żeby Meta nie liczyła ich podwójnie</td>
-          <td>Pomiar skuteczności naszych reklam w serwisach Meta: Twoja zgoda (art. 6 ust. 1 lit. a RODO)</td>
-          <td>U nas zdarzenia nie są zapisywane. Ciasteczka do 90 dni. Okres przechowywania po stronie Meta określa Meta</td>
-        </tr>
-        <tr>
-          <td><strong>Wysyłasz formularz kontaktowy</strong> (przekazanie do Meta)</td>
-          <td>Zdarzenie Lead wysyłane z naszego serwera po przyjęciu zapytania (Conversions API): skrót SHA-256 adresu e-mail i telefonu (bez jawnych wartości), adres IP, przeglądarka, adres strony, czas, <code>event_id</code>; identyfikatory <code>_fbp</code> i <code>_fbc</code> tylko przy zgodzie marketingowej. Bez treści wiadomości, nazwy firmy i tematu</td>
-          <td>Pomiar, które reklamy prowadzą do zapytań: nasz uzasadniony interes (art. 6 ust. 1 lit. f RODO). Możesz wnieść sprzeciw, pisząc na adres podany wyżej</td>
-          <td>U nas jak dane formularza. Okres przechowywania po stronie Meta określa Meta</td>
+          <td><strong>Zgadzasz się na pomiar reklam</strong> (piksel Meta i Conversions API, tylko po zgodzie marketingowej)</td>
+          <td>Odsłony stron i wysłanie formularza (zdarzenia PageView i Lead), adres otwartej strony, adres IP, przeglądarka i urządzenie, identyfikatory z ciasteczek <code>_fbp</code> i <code>_fbc</code>, techniczny identyfikator zdarzenia (<code>event_id</code>). Przy wysłaniu formularza nasz serwer przekazuje Meta dodatkowo skrót SHA-256 adresu e-mail i telefonu (bez jawnych wartości, bez treści wiadomości, nazwy firmy i tematu), z tym samym <code>event_id</code>, żeby Meta nie liczyła zdarzeń podwójnie. Bez zgody marketingowej nic nie trafia do Meta — ani z przeglądarki, ani z serwera</td>
+          <td>Pomiar skuteczności naszych reklam w serwisach Meta: Twoja zgoda marketingowa (art. 6 ust. 1 lit. a RODO)</td>
+          <td>U nas zdarzenia PageView nie są zapisywane, a dane z formularza jak wyżej. Ciasteczka do 90 dni. Okres przechowywania po stronie Meta określa Meta</td>
         </tr>
       </tbody>
     </table>
@@ -114,10 +108,10 @@ import { META_PIXEL_ID } from '../config/meta';
     <li>Cloudflare — Turnstile, ochrona formularza przed spamem.</li>
     <li>Google — Workspace: poczta i powiadomienia.</li>
     <li>Microsoft — Microsoft Clarity, statystyki i nagrania wizyt, tylko po zgodzie. Dostawca: Microsoft Ireland Operations Limited (Irlandia) oraz Microsoft Corporation (USA).</li>
-    <li>Meta — piksel Meta (po zgodzie marketingowej) i Conversions API (zdarzenia PageView i Lead opisane wyżej). Dostawca: Meta Platforms Ireland Limited (Irlandia) oraz Meta Platforms, Inc. (USA).</li>
+    <li>Meta — piksel Meta i Conversions API (zdarzenia PageView i Lead opisane wyżej), wyłącznie po zgodzie marketingowej. Dostawca: Meta Platforms Ireland Limited (Irlandia) oraz Meta Platforms, Inc. (USA).</li>
   </ul>
   <p>Część odbiorców może przetwarzać dane poza Europejskim Obszarem Gospodarczym (EOG) na podstawie standardowych klauzul umownych. Microsoft Corporation może przetwarzać dane z Microsoft Clarity w USA na podstawie standardowych klauzul umownych oraz certyfikacji w programie EU-U.S. Data Privacy Framework. Meta Platforms, Inc. może przetwarzać dane z piksela i Conversions API w USA na tej samej podstawie (standardowe klauzule umowne i EU-U.S. Data Privacy Framework).</p>
-  <p>Statystyk z Matomo i Microsoft Clarity nie przekazujemy firmom reklamowym. Meta dostaje wyłącznie dane opisane wyżej przy pikselu i formularzu. Nie podejmujemy na ich podstawie zautomatyzowanych decyzji wobec odwiedzających.</p>
+  <p>Statystyk z Matomo i Microsoft Clarity nie przekazujemy firmom reklamowym. Meta dostaje wyłącznie dane opisane wyżej i tylko po Twojej zgodzie marketingowej. Nie podejmujemy na ich podstawie zautomatyzowanych decyzji wobec odwiedzających.</p>
 
   <h2>Twoje prawa</h2>
   <ul>
@@ -129,6 +123,6 @@ import { META_PIXEL_ID } from '../config/meta';
   </ul>
   <p>Żeby skorzystać z tych praw, napisz na <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a>.</p>
 
-  <p style="margin-top:44px">Wersja z <time datetime="2026-12-08">8 grudnia 2026</time>.</p>
+  <p style="margin-top:44px">Wersja z <time datetime="2026-12-12">12 grudnia 2026</time>.</p>
 </main>
 </BaseLayout>

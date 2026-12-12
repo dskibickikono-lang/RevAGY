@@ -496,7 +496,7 @@ if (require.main === module) (async () => {
       check('formularz kontaktowy w sekcji #kontakt (gdy build ma klucz Turnstile)',
         await page.evaluate(() => {
           const f = document.querySelector('#kontakt #kontakt-form');
-          return f ? f.getAttribute('action') === '/api/kontakt' && f.dataset.noticeVersion === 'revagy-2026-12-v1' : !document.querySelector('script[src*="kontakt.js"]');
+          return f ? f.getAttribute('action') === '/api/kontakt' && f.dataset.noticeVersion === 'revagy-2026-11-v1' : !document.querySelector('script[src*="kontakt.js"]');
         }));
       check('adres kanoniczny to https://revagy.pl/', (await page.getAttribute('link[rel=canonical]', 'href')) === 'https://revagy.pl/');
 
