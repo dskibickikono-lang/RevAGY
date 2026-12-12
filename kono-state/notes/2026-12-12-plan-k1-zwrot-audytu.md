@@ -26,8 +26,8 @@ Zmienia D-028 w części „zwrot w 14 dni”. Stan sprawdzony na `main` bc8dc0c
 | `src/content/wiedza/ile-kosztuje-audyt-automatyzacji.md` | :7 opis, :27 FAQ, :36, :92 |
 | `src/content/wiedza/porownanie-rozwiazan.md` | :31 |
 | `src/content/wiedza/jak-wybrac-pierwszy-proces.md` | :125 |
-| `integrations/agentic-web.mjs` | :71, :203 (llms, `*.html.md`, api-static) |
-| `tools/tests/agentic-web.test.cjs` | :216 asercja frazy |
+| `integrations/agentic-web.mjs` | :71, :203 (llms, `*.html.md`, api-static) — robi wątek „Fix site and docs inconsistencies from audit” |
+| `tools/tests/agentic-web.test.cjs` | :216 asercja frazy — jw. |
 | `tools/rejestr-twierdzen.json` | `audyt-zwrot`, `df-audyt-zwrot-14-dni-faq`, `por-audyt-zwrot-14-dni`: nowe frazy, źródło D-028 + nowy wiersz |
 
 Wpis z opisem `:7` ma limit 160 znaków; nowy opis: „Audyt procesu: 1 990 zł netto, 3–5 dni roboczych, wizyta u Ciebie
