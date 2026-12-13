@@ -8,7 +8,7 @@ created: 2026-12-13
 updated: 2026-12-13
 branch: agent/recenzja-t4-spojnosc
 base: main (828fbac)
-pr: (uzupełnia PR)
+pr: 276 (d5d4f91)
 decisions: [D-020, D-023, D-028, D-071, D-072, D-076, D-077, D-080, D-081, D-082, D-083]
 ---
 
