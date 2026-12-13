@@ -25,5 +25,5 @@ export const BEZPIECZENSTWO = {
   // Pełne zdanie, np. 'W pakiecie Enterprise wdrażamy rozwiązanie w Waszej chmurze albo na Waszych serwerach.'
   // Pokazuje się w odpowiedzi „Gdzie będą przetwarzane nasze dane?” i jako wiersz „Wdrożenie u Was”
   // w tabeli „Co obowiązuje dziś”. null: ani zdania, ani wiersza.
-  wdrozenieUKlienta: null,
+  wdrozenieUKlienta: 'W pakiecie Enterprise wdrażamy rozwiązanie w Waszej chmurze albo na Waszych serwerach.',
 };
