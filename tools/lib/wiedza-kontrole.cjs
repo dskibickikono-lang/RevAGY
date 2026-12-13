@@ -13,11 +13,19 @@
       - żadna strona szkicu w dist/ (build z REVAGY_SZKICE=1 nie nadaje się do wydania),
       - każda tabela w przewijanym regionie z tabindex="0", role="region" i nazwą (#123),
       - obrazy w <main> z alt, width, height i loading="lazy"; brak ?temat= w odnośnikach do kontaktu,
-      - styl bloga wiedza.css podpięty na każdej stronie bloga, brak znaczników szkicu. */
+      - styl bloga wiedza.css podpięty na każdej stronie bloga, brak znaczników szkicu.
+   3. Nazwy systemów we wpisach (D-084, zmienia D-065 pkt 8): na stronie wpisu (wiedza/<slug>.html ze źródłem w
+      src/content/wiedza) nazwa z białej listy tools/nazwy-systemow.json („dopuszczone” z wypełnioną drogą połączenia,
+      razem z odmianami) wolno w treści: akapity, listy, tabele, ramki i odpowiedzi FAQ (także Answer.text w JSON-LD).
+      Nigdy w tytule, opisie, OG/Twitter, nagłówkach h1–h6 ani w pozostałych polach JSON-LD (headline, name, description,
+      pytania FAQ). Listing, huby i strona redakcji: bez nazw jak dotąd (D-033). Nazwy spoza „dopuszczone” (np. n8n, Make)
+      zostają zakazane wszędzie. */
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { sprawdzStrone } = require('./tresc.cjs');
+const { sprawdzStrone, frazaRe, spacje } = require('./tresc.cjs');
+
+const DOMYSLNA_LISTA_NAZW = path.join(__dirname, '..', 'nazwy-systemow.json');
 
 const ZNACZNIKI_SZKICU = /\[(?:Szkic|Tekst)[^\]]*\]|\[liczba\]|(?<![\p{L}\p{N}_])TODO(?![\p{L}\p{N}_])/u;
 
@@ -142,11 +150,74 @@ function sprawdzObrazy(html) {
 }
 
 /**
- * Kontrola jednej strony bloga z dist/.
+ * Formy nazw dozwolone w treści wpisu (D-084): nazwy z „dopuszczone” z wypełnioną drogą połączenia i ich odmiany
+ * z „odmiany”, od najdłuższej (żeby „Comarch ERP” wygrało z „Comarch”).
+ * @param {{ dopuszczone?: object[], odmiany?: object }} lista zawartość tools/nazwy-systemow.json
+ * @returns {string[]}
+ */
+function nazwyDozwoloneWeWpisie(lista) {
+  const odm = (lista && lista.odmiany && typeof lista.odmiany === 'object') ? lista.odmiany : {};
+  const nazwy = new Set();
+  for (const d of (lista && Array.isArray(lista.dopuszczone) ? lista.dopuszczone : [])) {
+    if (!d || typeof d.nazwa !== 'string' || typeof d.droga !== 'string' || !d.droga.trim()) continue;
+    nazwy.add(d.nazwa);
+    for (const f of Array.isArray(odm[d.nazwa]) ? odm[d.nazwa] : []) nazwy.add(f);
+  }
+  return [...nazwy].sort((a, b) => b.length - a.length);
+}
+
+const ZAMIENNIK_NAZWY = 'system';
+const maskuj = (tekst, formy) => formy.reduce((t, f) => t.replace(frazaRe(f, { slowo: true }), ZAMIENNIK_NAZWY), spacje(tekst));
+const NAGLOWEK = /(<h[1-6]\b[\s\S]*?<\/h[1-6]>)/i;
+
+/**
+ * Strona wpisu z dozwolonymi nazwami zastąpionymi słowem „system” tam, gdzie D-084 je dopuszcza: treść <main> poza
+ * nagłówkami h1–h6 i pola Answer.text w JSON-LD. Reszta (tytuł, meta, nagłówki, inne pola JSON-LD) zostaje bez zmian,
+ * więc ogólna kontrola D-033 dalej łapie w nich każdą nazwę.
+ */
+function maskujDozwoloneWeWpisie(html, formy) {
+  if (!formy.length) return html;
+  let out = html.replace(/(<main\b[^>]*>)([\s\S]*?)(<\/main>)/i, (_, a, srodek, z) => a
+    + srodek.split(new RegExp(NAGLOWEK.source, 'gi')).map((cz, i) => (i % 2 ? cz : maskuj(cz, formy))).join('') + z);
+  out = out.replace(/(<script\b[^>]*type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/gi, (cale, a, json, z) => {
+    let dane;
+    try { dane = JSON.parse(json); } catch { return cale; }
+    const odwiedz = (w) => {
+      if (Array.isArray(w)) { w.forEach(odwiedz); return; }
+      if (!w || typeof w !== 'object') return;
+      if ([].concat(w['@type'] || []).includes('Answer') && typeof w.text === 'string') w.text = maskuj(w.text, formy);
+      Object.values(w).forEach(odwiedz);
+    };
+    odwiedz(dane);
+    return a + JSON.stringify(dane).replace(/</g, '\\u003c') + z;
+  });
+  return out;
+}
+
+/** Nazwy z białej listy w nagłówkach wpisu: osobny, czytelny błąd D-084 (nagłówki nie są treścią). */
+function nazwyWNaglowkach(html, formy) {
+  const bledy = [];
+  const main = (/<main\b[\s\S]*?<\/main>/i.exec(html) || [''])[0];
+  for (const m of main.matchAll(new RegExp(NAGLOWEK.source, 'gi'))) {
+    const tekst = m[1].replace(/<[^>]*>/g, ' ');
+    const poziom = m[1].slice(1, 3).toLowerCase();
+    for (const f of formy) {
+      const t = spacje(tekst).match(frazaRe(f, { slowo: true }));
+      if (t) { bledy.push(`nazwa systemu „${t[0]}” w nagłówku <${poziom}> wpisu (D-084: nazwy z białej listy tylko w treści wpisu, nie w nagłówkach)`); break; }
+    }
+  }
+  return bledy;
+}
+
+/**
+ * Kontrola jednej strony bloga z dist/. wpis: strona wpisu (ma źródło Markdown); dozwolone: formy nazw z
+ * nazwyDozwoloneWeWpisie() — tylko dla wpisu, w treści (D-084).
  * @returns {string[]} błędy (bez prefiksu pliku)
  */
-function sprawdzStroneWiedzy({ plik, html, nazwy = [], frazy = [], rejestr = { twierdzenia: [] } }) {
-  const bledy = sprawdzStrone({ plik, html: bezLicznikow(html), nazwy, frazy, rejestr, tryb: 'kontakt' });
+function sprawdzStroneWiedzy({ plik, html, nazwy = [], frazy = [], rejestr = { twierdzenia: [] }, wpis = false, dozwolone = [] }) {
+  const formy = wpis ? dozwolone : [];
+  const bledy = sprawdzStrone({ plik, html: maskujDozwoloneWeWpisie(bezLicznikow(html), formy), nazwy, frazy, rejestr, tryb: 'kontakt' });
+  bledy.push(...nazwyWNaglowkach(html, formy));
   bledy.push(...sprawdzTabele(html));
   bledy.push(...sprawdzObrazy(html));
   if (/href="\/kontakt\.html\?/.test(html)) bledy.push('odnośnik do /kontakt.html z parametrem — formularz nie czyta parametrów');
@@ -159,11 +230,15 @@ function sprawdzStroneWiedzy({ plik, html, nazwy = [], frazy = [], rejestr = { t
 
 /**
  * Cały blog: źródła i strony w dist/.
- * @param {{ dist: string, zrodla: string, oferta?: object, nazwy?: string[], frazy?: string[], rejestr?: object }} a
+ * @param {{ dist: string, zrodla: string, oferta?: object, nazwy?: string[], frazy?: string[], rejestr?: object, listaNazw?: object }} a
+ *   listaNazw: zawartość tools/nazwy-systemow.json (biała lista D-084); bez niej czytany jest plik domyślny
  * @returns {{ bledy: string[], ok: string[] }}
  */
-function sprawdzWiedze({ dist, zrodla, oferta = {}, nazwy = [], frazy = [], rejestr = { twierdzenia: [] } }) {
+function sprawdzWiedze({ dist, zrodla, oferta = {}, nazwy = [], frazy = [], rejestr = { twierdzenia: [] }, listaNazw }) {
   const bledy = [];
+  // Biała lista D-084: z argumentu albo z domyślnego tools/nazwy-systemow.json (check-tresc.cjs jej nie przekazuje).
+  const lista = listaNazw || (fs.existsSync(DOMYSLNA_LISTA_NAZW) ? JSON.parse(fs.readFileSync(DOMYSLNA_LISTA_NAZW, 'utf8')) : {});
+  const dozwolone = nazwyDozwoloneWeWpisie(lista);
   const ok = [];
   const wpisy = wczytajZrodla(zrodla);
   for (const w of wpisy) {
@@ -172,9 +247,10 @@ function sprawdzWiedze({ dist, zrodla, oferta = {}, nazwy = [], frazy = [], reje
     bledy.push(...b);
   }
   const szkice = new Set(wpisy.filter((w) => w.szkic).map((w) => `wiedza/${w.slug}.html`));
+  const stronyWpisow = new Set(wpisy.map((w) => `wiedza/${w.slug}.html`));
   for (const s of stronyWiedzy(dist)) {
     if (szkice.has(s)) { bledy.push(`${s}: strona szkicu w dist/ (build z REVAGY_SZKICE=1 nie nadaje się do wydania)`); continue; }
-    const b = sprawdzStroneWiedzy({ plik: s, html: fs.readFileSync(path.join(dist, s), 'utf8'), nazwy, frazy, rejestr });
+    const b = sprawdzStroneWiedzy({ plik: s, html: fs.readFileSync(path.join(dist, s), 'utf8'), nazwy, frazy, rejestr, wpis: stronyWpisow.has(s), dozwolone });
     if (!b.length) ok.push(`${s} (wiedza)`);
     bledy.push(...b.map((x) => `${s}: ${x}`));
   }
@@ -184,4 +260,5 @@ function sprawdzWiedze({ dist, zrodla, oferta = {}, nazwy = [], frazy = [], reje
 module.exports = {
   rozbierzMarkdown, blokWSkrocie, frazyOferty, sprawdzZrodloWpisu, wczytajZrodla, stronyWiedzy, bezLicznikow,
   sprawdzTabele, sprawdzObrazy, sprawdzStroneWiedzy, sprawdzWiedze, ZNACZNIKI_SZKICU,
+  nazwyDozwoloneWeWpisie, maskujDozwoloneWeWpisie, nazwyWNaglowkach,
 };
