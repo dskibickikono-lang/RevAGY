@@ -3,7 +3,7 @@ id: T-20261213-010
 title: Wydanie main 828fbac na revagy.pl (poprawki po recenzji agenta, D-080–D-082), tylko paczka strony
 channel: pm-local
 requested_by: owner
-status: plan-do-akceptacji
+status: wdrozone
 created: 2026-12-13
 updated: 2026-12-13
 branch: agent/wydanie-main-828fbac
@@ -14,8 +14,8 @@ sha: 828fbac
 
 # T-20261213-010 — plan wydania `main` 828fbac na produkcję
 
-**Stan: plan do akceptacji. Bez SSH (także Fazy 0) i bez zmian na hoście** do pisemnej zgody właściciela w wątku
-wydania (sekcja 7). Zlecenie właściciela 13.12.2026 02:39 CET: „tak” (wydać main z poprawkami po recenzji). Procedura
+**Stan: wdrożone 13.12.2026, 15:10:41 CET.** Zgoda właściciela w wątku wydania 13.12.2026 15:08 CET (zdanie z sekcji 7).
+Przebieg i wyniki: sekcja 8. Zlecenie właściciela 13.12.2026 02:39 CET: „tak” (wydać main z poprawkami po recenzji). Procedura
 jak T-20261212-090: **bez zmian nginx**, między `2a6cf18` a `828fbac` nic w `deploy/`.
 
 ## 1. Co wydajemy
@@ -92,3 +92,27 @@ Bez nginx, bez reloadu, w pełni odwracalne (ta sama wersja informacji przy form
 ## 7. Zgoda właściciela (do napisania w wątku wydania)
 
 „Zgoda na wydanie main 828fbac na skibiai: tylko paczka strony przez wydanie.sh, bez zmian nginx.”
+
+## 8. Wykonanie (13.12.2026, czasy UTC)
+
+**Faza 0 (14:10):** `/var/www/revagy.pl`, `releases/`, `manifests/` `root:root 755`; `current` → `releases/2a6cf18…`,
+manifest bieżący `65a7d27e…` zgodny; sumy `revagy.pl.conf`, `revagy-naglowki.conf`, Caddyfile zgodne; `nginx -t`,
+`caddy validate` OK; `caddy`, `nginx`, `docker` `active`; wolne 17 GB; bramka `/v1/health` 200.
+
+**Faza 1–2:** `SHA256SUMS` i `gh attestation verify` na Windows OK; `scp`; `chmod go-w`; na hoście sumy paczki, manifestu
+(`17f6a1a4…`) i `wydanie.sh` OK; `dist` 216 plików = manifest; diff: 16 zmienionych, 0 dodanych/usuniętych, bez CSS,
+obrazów, wideo, wpisów i JS poza `kontakt.js`. Backup `~/revagy-backup/release-2a6cf18…-20261213T141039Z.tar.gz`.
+`wydanie.sh` **14:10:41**: `current` → `releases/828fbaca69094d715ae9fdbbcb43ffadd36fbcba`; `diff -qr dist current`:
+0 różnic. Nginx bez zmian i bez reloadu.
+
+**Kontrole (observed_at 2026-12-13T15:11:43+01:00):**
+- `/` i `/kontakt.html`: link „Wybierz termin” do `calendar.app.google/E5uMoi8Bxre3qy8Y6` z `target="_blank"`;
+  `revagy-2026-12-v1` przy formularzu; piksel obecny. `/`: „50–250 osób”, `#z-bloga`, ceny „od”.
+- `kontakt.js?v=ba775071` `200`, zawiera link do terminu; polityka z wierszem o Kalendarzu Google.
+- Sitemap 51/51 `200`; 301 jednym skokiem bez zmian; nagłówki `/` identyczne jak przed wydaniem, 1× HSTS;
+  bramka `/v1/health` 200; skibilabs.pl, skoben.pl, www.skoben.pl bez zmian; usługi `active`.
+- „Kontrola produkcji” z testem dymnym: [run 49119886303](https://github.com/dskibickikono-lang/RevAGY/actions/runs/49119886303)
+  `success`, nagłówki 33/33, test dymny 526/527, 0 błędów, 1 pominięty (submit `kontakt.js` z atrapą bramki, tylko
+  lokalnie). Formularza nie wysyłano; wstępnego wypełnienia z odnośnika nie sprawdzano ręcznie na produkcji.
+
+Wycofanie: sekcja 6.
