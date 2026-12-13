@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { TURNSTILE_SITEKEY } from '../config/kontakt';
+import { TURNSTILE_SITEKEY, REZERWACJA_TERMINU } from '../config/kontakt';
 import { MARKA } from '../config/marka.mjs';
 import FormularzKontaktowy from '../components/FormularzKontaktowy.astro';
 ---
@@ -20,7 +20,8 @@ import FormularzKontaktowy from '../components/FormularzKontaktowy.astro';
       <div class="cta-glow" aria-hidden="true"></div>
       <div class="cta-inner">
         <h1 class="display-2">Sprawdź, co w Twojej firmie może robić się samo</h1>
-        <p class="lead">Napisz do nas ze służbowej skrzynki. Wrócimy z terminem bezpłatnej konsultacji. Bezpłatna konsultacja jednego procesu trwa 25 minut. Po rozmowie otrzymasz kartę procesu.</p>
+        <p class="lead">Wybierz termin bezpłatnej konsultacji w kalendarzu albo napisz do nas ze służbowej skrzynki, a wrócimy z terminem. Bezpłatna konsultacja jednego procesu trwa 25 minut. Po rozmowie otrzymasz kartę procesu.</p>
+        <a class="btn btn-light btn-lg" href={REZERWACJA_TERMINU} target="_blank" rel="noopener" aria-label="Wybierz termin (strona rezerwacji Google, nowa karta)" data-track="Kontakt: Wybierz termin">Wybierz termin</a>
         {TURNSTILE_SITEKEY && (
           <FormularzKontaktowy />
         )}
