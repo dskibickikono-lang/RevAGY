@@ -3,7 +3,8 @@
 // Transport stdio: JSON-RPC 2.0, jedna wiadomość w jednym wierszu (specyfikacja MCP 2025-06-18).
 // Źródło danych: katalog zbudowanej strony (--dist=<katalog>, domyślnie <repo>/dist):
 //   api-static/facts.json, api-static/offerings.json, api-static/case-studies.json, .well-known/mcp.json
-//   i lustra Markdown stron (*.html.md). Serwer mówi więc dokładnie to samo co strona z tej samej wersji.
+//   i lustra Markdown stron (*.html.md), a adres strony rezerwacji terminu z kontakt.html (D-082).
+//   Serwer mówi więc dokładnie to samo co strona z tej samej wersji.
 // Serwer niczego nie wysyła, nie łączy się z siecią i nie zapisuje plików.
 // Użycie: node tools/mcp-revagy/server.mjs --dist=dist
 
@@ -59,6 +60,24 @@ function czytajJson(rel) {
   }
 }
 
+// Zdanie kontaktu w briefie (D-080, D-082): termin z tej samej strony rezerwacji co odnośnik „Wybierz termin”
+// na /kontakt.html. Adresu nie wpisujemy tutaj, tylko czytamy go ze zbudowanej strony; bez odnośnika zostaje strona kontaktu.
+const STRONA_KONTAKTU = 'https://revagy.pl/kontakt.html';
+function zdanieKontaktu() {
+  let adres;
+  try {
+    const html = czytajPlik('kontakt.html');
+    const a = html.match(/<a\b[^>]*data-track="Kontakt: Wybierz termin"[^>]*>/);
+    const href = a && a[0].match(/\bhref="(https:\/\/[^"]+)"/);
+    adres = href ? href[1].replace(/&amp;/g, '&') : null;
+  } catch {
+    adres = null;
+  }
+  return adres
+    ? `Termin bezpłatnej konsultacji możesz też wybrać od razu w kalendarzu: ${adres}`
+    : `Termin bezpłatnej konsultacji możesz też wybrać na stronie kontaktu: ${STRONA_KONTAKTU}`;
+}
+
 // Lista luster z manifestu zbudowanej strony; brak manifestu = brak stron do czytania.
 function lustra() {
   try {
@@ -112,7 +131,7 @@ function wywolajNarzedzie(nazwa, args) {
       const brief = zbudujBrief(args, {
         email: fakty.firma.kontakt.email,
         nazwy: nazwySystemow(),
-        zdanieKontaktu: 'Napisz do nas ze służbowej skrzynki. Wrócimy z terminem bezpłatnej konsultacji.',
+        zdanieKontaktu: zdanieKontaktu(),
       });
       const tekst = [
         `Do: ${brief.do}`,

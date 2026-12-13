@@ -3,9 +3,9 @@ id: T-20261212-044
 title: Tor T3 po recenzji agenta — „Wybierz termin” (Kalendarz Google) i formularz wypełniany z odnośnika agenta
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (828fbac)
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 branch: agent/recenzja-t3-kontakt
 base: main (46e3c4c)
 pr: 275 (3656e1c)

@@ -3,9 +3,9 @@ id: T-20261212-043
 title: Tor T2 po recenzji agenta — teksty strony głównej (chip hero, zwrot w FAQ, „Wybierz termin” w #kontakt)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (856df70)
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 branch: agent/recenzja-t2-glowna
 base: main (46e3c4c)
 pr: 274 (eaae6cc)
