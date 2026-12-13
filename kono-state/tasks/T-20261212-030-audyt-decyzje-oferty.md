@@ -47,3 +47,4 @@ PR: #262.
 
 - 13.12.2026 15:33 CET właściciel: „Tak, wszystkie rekomendacje” K4–K8. Plan: `kono-state/notes/2026-12-13-plan-k4-k8.md` (czeka na akceptację; K5 i K8b czekają na dane od właściciela).
 - K5: 13.12.2026 15:35 CET właściciel „Tak, chmura i serwery”. `wdrozenieUKlienta` wpisane, asercja w `tools/tests/dowody-sprzedaz.test.cjs` zaktualizowana (zakres od koordynatora). Linux: build OK, check:dist 4/4, test:tools bez błędów. Wiersz rejestru: wątek „Apply audit decisions…”.
+- K8b: 13.12.2026 właściciel: imię i nazwisko „Dawid Skibicki”, zdjęcie odłożone; 17:40 CET „/kontakt, loga z linkami” i „Tak, pobierz loga i wdrażaj”. Sekcja `#zalozyciel` na `/kontakt.html` z logami Skibi Labs i SKOBEN (SVG z ich stron, linki do skibilabs.pl i skoben.pl). Linux: build OK, check:dist 4/4, test:tools 348/0. Zrzuty: /mnt/project-files/kontakt-zalozyciel/.
