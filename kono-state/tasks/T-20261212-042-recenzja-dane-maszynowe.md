@@ -3,9 +3,9 @@ id: T-20261212-042
 title: Tor T1 po recenzji agenta — pełny case-studies.json (D-083) i akcja „przygotuj zgłoszenie” (D-081)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (b5a11b4)
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 branch: agent/recenzja-t1-dane
 base: main (46e3c4c)
 pr: 273 (a23d33a)
