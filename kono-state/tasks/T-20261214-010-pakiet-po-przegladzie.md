@@ -3,7 +3,7 @@ id: T-20261214-010
 title: Pakiet po przeglądzie backlogu 14.12 (karty, zamknięcie issues, PR 263, panel zgód, testy JS)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie
 created: 2026-12-14
 updated: 2026-12-14
 branch: claude/project-thread-6vhou3
@@ -32,4 +32,13 @@ T-20261212-010 (kroki GSC właściciela), T-20261204-015 (pomiar bloga, czeka na
 
 ## Wynik
 
-- PR (ta karta + porządek): do uzupełnienia.
+- Poz. 1: PR #284 scalony (df65505).
+- Poz. 2: zamknięte 14.12 z komentarzem: #90, #92, #100, #103, #105, #122, #126, #128, #129, #130 (completed), #82, #83 (not_planned).
+- Poz. 3: PR #263 — merge `main` do gałęzi (0c3b422), CI zielone, scalony przez właściciela (c085de3).
+- Poz. 4: wariant B wybrany przez właściciela 14.12 16:58 CET (opisy zwinięte, ważność 12 mies.), „Zgoda” 17:01 CET.
+  Kod: `analytics.js` (jeden panel, `revagy-zgoda-meta` z wersją `2026-12` i datą, `window.revagyZgoda`, zdarzenie
+  `revagy:zgoda`), `clarity.js` (bez własnej kopii klucza i hostów), `kontakt.js` (pola CAPI tylko przy ważnej zgodzie),
+  `styles.css` (`.consent-opcje`), polityka prywatności, testy. Plan i zrzuty: `/mnt/project-files/panel-zgod/`.
+  Testy lokalne (build z pikselem): test:tools 348/353 + js-*.test.cjs 14/14 przez Chromium, test:form 25/25,
+  check:dist 4/4, smoke 535/535, zrzuty głównej: różnica tylko w pustym odstępie na końcu (29–70 px).
+- Poz. 5: #101 = PR #285 (inny wątek), scalony; #97 po panelu zgód.
