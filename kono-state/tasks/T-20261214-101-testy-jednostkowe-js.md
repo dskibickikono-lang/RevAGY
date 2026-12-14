@@ -3,7 +3,7 @@ id: T-20261214-101
 title: Testy jednostkowe skryptów public/assets/js (część #101)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (PR #285)
 created: 2026-12-14
 updated: 2026-12-14
 branch: agent/testy-js-101
@@ -33,6 +33,9 @@ przechwytywane i liczone. Bez przeglądarki lokalnie testy są pomijane, w CI (`
 (`pominBezBuildu`, #100). Chromium spoza Playwright: `CHROMIUM_PATH`.
 
 ## Wynik
+
+PR [#285](https://github.com/dskibickikono-lang/RevAGY/pull/285), commit `3dd9967`.
+
 
 | Plik | Skrypt | Testy | Co sprawdza |
 |---|---|---|---|
