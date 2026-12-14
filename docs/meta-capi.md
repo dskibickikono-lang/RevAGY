@@ -33,22 +33,27 @@ bez banera marketingowego, bez piksela i bez POST PageView.
    `POST /api/capi/pageview` z tym samym `event_id` (UUIDv4, małe litery), `event_source_url`
    (`https://<host>/<ścieżka>`, bez parametrów i portu) oraz `fbp`/`fbc` z ciasteczek, jeśli są. Best-effort: 404
    (brak trasy nginx), 429, 503 i błąd sieci niczego nie psują.
-4. **Lead.** `public/assets/js/kontakt.js` dodaje do POST `/api/kontakt` `event_id` (zawsze) i `event_source_url`,
-   a `fbp`/`fbc` tylko przy zgodzie marketingowej. Pola są związane z `Idempotency-Key`: ponowienie tego samego
-   zapytania niesie ten sam `event_id` (zmiana dałaby 409 `idempotency_conflict`), nowy klucz = nowy `event_id`.
-   Po przyjęciu (`lead:accepted`, szczegół `{ lead_id, event_id }`) piksel wysyła `Lead` z tym samym `eventID`
-   tylko przy zgodzie. Lead z serwera wysyła forms-gateway (krok `capi`) na podstawie informacji pod formularzem.
+4. **Lead (wyłącznie po zgodzie marketingowej, D-075).** `public/assets/js/kontakt.js` dołącza do POST `/api/kontakt`
+   pola CAPI (`event_id`, `event_source_url`, `fbp`/`fbc`) **wyłącznie wtedy**, gdy strona ma ustawione `data-meta-piksel`
+   i użytkownik wyraził zgodę marketingową (`revagy-zgoda-marketing = tak`, art. 6 ust. 1 lit. a RODO). Pola są związane
+   z `Idempotency-Key`: ponowienie tego samego zapytania niesie ten sam `event_id` (zmiana dałaby 409 `idempotency_conflict`),
+   nowy klucz = nowy `event_id`. Po przyjęciu (`lead:accepted`, szczegół `{ lead_id, event_id }`) piksel wysyła `Lead`
+   z tym samym `eventID`, a forms-gateway wysyła serwerowe `Lead` (krok `capi`). Bez zgody marketingowej (albo bez ID piksela)
+   formularz nie wysyła `event_id` ani innych pól CAPI, dzięki czemu `forms-gateway` (`intake.py` + `worker.py`) nie zapisuje
+   kontekstu IP/UA pod CAPI, oznacza krok `capi` jako `skipped: missing_event_id` i nic nie trafia do Meta.
 5. **Cofnięcie zgody marketingowej** usuwa `_fbp` i `_fbc` (bez domeny i dla domen nadrzędnych), wywołuje
-   `fbq('consent', 'revoke')` i przeładowuje stronę, jeśli piksel już działał. Kolejne wejścia: brak żądań do Meta.
+   `fbq('consent', 'revoke')` i przeładowuje stronę, jeśli piksel już działał. Kolejne wejścia i wysyłki formularza:
+   brak żądań do Meta (ani z przeglądarki, ani z serwera).
 
 ## Informacja pod formularzem i polityka
 
-- `KONTAKT_NOTICE` ma nowe wydanie **`revagy-2026-12-v1`** (Meta dopisana do odbiorców). `revagy-2026-11-v1`
-  nie jest nadpisywane.
-- `src/pages/polityka-prywatnosci.astro`: usunięte „strona nie ma reklam” i „statystyk nie udostępniamy firmom
-  reklamowym” w dotychczasowym brzmieniu; dopisane wiersze tabeli (piksel po zgodzie, Lead z serwera), ciasteczka
-  `_fbp`/`_fbc`, klucz zgody, odbiorca Meta Platforms Ireland / Meta Platforms, Inc. (USA, SCC i EU-U.S. DPF),
-  sposób cofnięcia zgody. Bez obietnicy „dane tylko w UE”.
+- `KONTAKT_NOTICE` używa wydania **`revagy-2026-11-v1`** (bez Meta w odbiorcach formularza kontaktowego, D-075; wydanie
+  `revagy-2026-11-v1` jest aktywne w `forms-gateway`). Przekazanie `Lead` do Meta odbywa się wyłącznie na podstawie
+  odrębnej zgody marketingowej (art. 6 ust. 1 lit. a RODO), nie na podstawie informacji pod formularzem.
+- `src/pages/polityka-prywatnosci.astro`: jednoznacznie wskazuje, że zarówno piksel Meta, jak i Conversions API
+  (`PageView` oraz `Lead` ze skrótem SHA-256 e-maila i telefonu, bez treści wiadomości) działają wyłącznie po zgodzie
+  marketingowej (art. 6 ust. 1 lit. a RODO), opisuje ciasteczka `_fbp`/`_fbc`, klucz zgody, odbiorcę Meta Platforms Ireland /
+  Meta Platforms, Inc. (USA, SCC i EU-U.S. DPF) oraz sposób cofnięcia zgody. Bez obietnicy „dane tylko w UE”.
 
 ## Konfiguracja w repo (część B)
 

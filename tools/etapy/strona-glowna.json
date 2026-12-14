@@ -1,10 +1,5 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Zdanie o kontroli w hero (D-087): na końcu akapitu pod H1 dopisane „Wyjątki i decyzje zatwierdza Wasz zespół.”; H1, chip, przyciski, układ, kolory, krój i animacje bez zmian.",
-  "sekcje": [
-    {
-      "selektor": "main > section:nth-of-type(1)",
-      "opis": "Hero: akapit pod H1 dłuższy o jedno zdanie (D-087); wysokość może urosnąć o linię tekstu."
-    }
-  ]
+  "wyglad": "Krótsza informacja o danych pod formularzem w #kontakt po przywróceniu wydania revagy-2026-11-v1 bez Meta (D-075); reszta strony bez zmian.",
+  "sekcje": [{ "selektor": "#kontakt", "opis": "Krótsza klauzula pod formularzem kontaktowym (revagy-2026-11-v1, D-075)." }]
 }
