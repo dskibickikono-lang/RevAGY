@@ -172,7 +172,7 @@ const pytania = [
     </header>
     <ol class="ticks kroki reveal">
       <li>Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajecie jednostronicową kartę procesu, która zostaje u Was.</li>
-      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczane we wdrożenie. 14 dni na rezygnację z pełnym zwrotem. Rezultat: raport z zakresem i ceną wdrożenia.</li>
+      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczane we wdrożenie, pełny zwrot przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty. Rezultat: raport z zakresem i ceną wdrożenia.</li>
       <li>Wdrożenie. Pierwsza automatyzacja: {OFERTA.dniPierwszejAutomatyzacji} od dnia, w którym mamy dostęp do systemów. Rezultat: działający przepływ między systemami.</li>
       <li>Opieka: monitoring i czas reakcji zapisane w umowie. Rezultat: stały monitoring i raport z jego działania.</li>
     </ol>
@@ -203,8 +203,8 @@ const pytania = [
   </section>
 
   {/* Nazwy systemów na podstronie: D-070 (D-059 Wariant 1). Lista musi zgadzać się z tools/nazwy-systemow.json → "dopuszczone";
-      nazw nie ma w nagłówkach ani w opisach wdrożeń (D-018). Sekcja nie trafia do plików maszynowych (data-llms-ignore). */}
-  <section class="section section-tight wrap" id="systemy" data-llms-ignore="true">
+      nazw nie ma w nagłówkach ani w opisach wdrożeń (D-018). Sekcja trafia do plików maszynowych (D-079). */}
+  <section class="section section-tight wrap" id="systemy">
     <header class="section-head reveal">
       <h2 class="h2">Przykładowe systemy, z którymi integrujemy</h2>
       <p class="lead">Pełna lista jest na stronie <a href="/integracja-systemow.html#systemy">Integracja systemów</a>. Jeśli Twojego systemu tu nie ma, sprawdzimy na konsultacji, którą drogą da się go połączyć.</p>

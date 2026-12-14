@@ -10,6 +10,7 @@ const path = require('node:path');
 const { tmp, zapisz, uruchom, TOOLS, REPO } = require('./pomoc.cjs');
 const {
   sprawdzZrodloWpisu, sprawdzStroneWiedzy, sprawdzWiedze, frazyOferty, bezLicznikow, blokWSkrocie, stronyWiedzy,
+  nazwyDozwoloneWeWpisie,
 } = require('../lib/wiedza-kontrole.cjs');
 
 const OFERTA = { cenaAudytu: '1 990 zł netto', terminPierwszejAutomatyzacji: '14 dni roboczych od dnia, w którym mamy dostęp do systemów', cenaPilota: null };
@@ -92,6 +93,68 @@ test('wiedza: strona bloga — każda reguła zatrzymuje build', () => {
   assert.match(bledy('<p>[Szkic szablonu] Tytuł</p>'), /znacznik szkicu/);
 });
 
+// ---------- D-084: nazwy z białej listy w treści wpisu ----------
+const LISTA_NAZW = {
+  nazwy: ['HubSpot', 'Comarch', 'Comarch ERP', 'Microsoft 365', 'n8n', 'Bez Drogi'],
+  odmiany: { HubSpot: ['HubSpota', 'HubSpocie'] },
+  dopuszczone: [
+    { nazwa: 'HubSpot', strony: ['sprzedaz.html'], droga: 'API' },
+    { nazwa: 'Comarch ERP', strony: ['finanse.html'], droga: 'API' },
+    { nazwa: 'Microsoft 365', strony: ['integracja-systemow.html'], droga: 'API' },
+    { nazwa: 'Bez Drogi', strony: ['integracja-systemow.html'], droga: null },
+  ],
+};
+const NAZWY_D084 = [...LISTA_NAZW.nazwy, 'HubSpota', 'HubSpocie'];
+const DOZWOLONE = nazwyDozwoloneWeWpisie(LISTA_NAZW);
+const wpisZNazwa = ({ tresc = '', title = 'Wpis | REVAGY', opis = 'Opis wpisu', ld = null } = {}) => `<!doctype html><html lang="pl"><head><title>${title}</title>
+<meta name="description" content="${opis}"><meta property="og:title" content="${title}">
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
+<link rel="stylesheet" href="/assets/css/wiedza.css?v=0123abcd"></head><body><main id="start"><h1>Wpis</h1>
+${tresc}
+</main></body></html>`;
+const sprawdzWpis = (html, wpis = true) => sprawdzStroneWiedzy({ plik: 'wiedza/a.html', html, nazwy: NAZWY_D084, frazy: [], rejestr: REJESTR, wpis, dozwolone: DOZWOLONE });
+const faq = (pytanie, odpowiedz) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: pytanie, acceptedAnswer: { '@type': 'Answer', text: odpowiedz } }] });
+
+test('D-084: formy dozwolone we wpisie — tylko „dopuszczone” z drogą połączenia, z odmianami, najdłuższe najpierw', () => {
+  assert.deepEqual(DOZWOLONE, ['Microsoft 365', 'Comarch ERP', 'HubSpocie', 'HubSpota', 'HubSpot']);
+  assert.deepEqual(nazwyDozwoloneWeWpisie({}), []);
+});
+
+test('D-084: nazwa z białej listy w treści wpisu (akapit, lista, tabela, odpowiedź FAQ) przechodzi', () => {
+  const tresc = '<h2>Połączenie z CRM</h2><p>Lead trafia do HubSpota przez API, a faktura do Comarch ERP.</p>'
+    + '<ul><li>Microsoft 365: poczta i kalendarz.</li></ul><p>W HubSpocie powstaje zadanie.</p>';
+  assert.deepEqual(sprawdzWpis(wpisZNazwa({ tresc, ld: faq('Jak działa połączenie?', 'Przez API HubSpot.') })), []);
+});
+
+test('D-084: nazwa w tytule, opisie, nagłówku i polach JSON-LD poza odpowiedzią FAQ zatrzymuje wpis', () => {
+  const b = (o) => sprawdzWpis(wpisZNazwa(o)).join('\n');
+  assert.match(b({ title: 'Lead w HubSpot | REVAGY' }), /„HubSpot” w: tytuł/);
+  assert.match(b({ opis: 'Jak połączyć HubSpot z ERP' }), /„HubSpot” w: opis/);
+  assert.match(b({ tresc: '<h2>Lead do HubSpota</h2>' }), /„HubSpota” w nagłówku <h2> wpisu \(D-084/);
+  assert.match(b({ tresc: '<h3>Comarch ERP krok po kroku</h3>' }), /„Comarch ERP” w nagłówku <h3>/);
+  assert.match(b({ ld: faq('Czy HubSpot wystarczy?', 'Tak.') }), /„HubSpot” w: dane strukturalne.*Question.*name/);
+  assert.match(b({ ld: { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: 'HubSpot i faktury', datePublished: '2026-12-13', dateModified: '2026-12-13' } }), /„HubSpot” w: dane strukturalne.*headline/);
+});
+
+test('D-084: nazwy spoza białej listy, bez drogi albo poza wpisem dalej zakazane (D-033)', () => {
+  const b = (tresc, wpis) => sprawdzWpis(wpisZNazwa({ tresc }), wpis).join('\n');
+  assert.match(b('<p>Obieg w n8n.</p>', true), /„n8n”/);
+  assert.match(b('<p>System Bez Drogi.</p>', true), /„Bez Drogi”/);
+  assert.match(b('<p>Moduł Comarch Optima.</p>', true), /„Comarch”/);
+  assert.match(b('<p>Lead w HubSpot.</p>', false), /„HubSpot” w: treść <main>/);
+  assert.match(sprawdzStroneWiedzy({ plik: 'wiedza/a.html', html: wpisZNazwa({ tresc: '<p>Lead w HubSpot.</p>' }), nazwy: NAZWY_D084, frazy: [], rejestr: REJESTR }).join('\n'), /„HubSpot”/);
+});
+
+test('D-084: sprawdzWiedze — nazwa dozwolona tylko na stronie wpisu ze źródłem, nie na hubie ani listingu', () => {
+  const { dist, zr } = katalogi({
+    zrodla: { 'a.md': md() },
+    strony: { 'wiedza/a.html': strona({ tresc: '<p>Lead trafia do HubSpota.</p>' }), 'wiedza/finanse.html': strona({ tresc: '<p>Lead trafia do HubSpota.</p>' }) },
+  });
+  const w = sprawdzWiedze({ dist, zrodla: zr, nazwy: NAZWY_D084, rejestr: REJESTR, listaNazw: LISTA_NAZW });
+  assert.deepEqual(w.bledy.filter((x) => x.startsWith('wiedza/a.html')), []);
+  assert.match(w.bledy.join('\n'), /wiedza\/finanse\.html: nazwa własna systemu „HubSpota”/);
+});
+
 // ---------- CLI: check-tresc --tylko-wiedza i pełny tryb ----------
 function katalogi({ zrodla = {}, strony = {} } = {}) {
   const dir = tmp('revagy-wiedza-');
@@ -112,12 +175,13 @@ test('check-tresc --tylko-wiedza: poprawny blog kod 0, zepsuty wpis kod 1, stron
   assert.match(r.out, /OK: wiedza\/a\.html \(wiedza\)/);
   assert.match(r.out, /a\.md \(źródło\)/);
 
-  const zly = katalogi({ zrodla: { 'a.md': md({ tresc: '# H1\n\n[x](porownanie.html)\n' }) }, strony: { 'wiedza/a.html': strona({ tresc: '<p>Dane z Salesforce.</p>' }) } });
+  const zly = katalogi({ zrodla: { 'a.md': md({ tresc: '# H1\n\n[x](porownanie.html)\n' }) }, strony: { 'wiedza/a.html': strona({ tresc: '<p>Dane z n8n, a lead w Salesforce.</p>' }) } });
   const z = uruchom([CHECK, `--dist=${zly.dist}`, `--wiedza=${zly.zr}`, '--tylko-wiedza']);
   assert.equal(z.kod, 1, z.out);
   assert.match(z.err, /nagłówek „# ” w treści/);
   assert.match(z.err, /odnośnik względny/);
-  assert.match(z.err, /wiedza\/a\.html: nazwa własna systemu „Salesforce”/);
+  assert.match(z.err, /wiedza\/a\.html: nazwa własna systemu „n8n”/);
+  assert.doesNotMatch(z.err, /„Salesforce”/);
 
   const szkic = katalogi({ zrodla: { 'a.md': md({ szkic: true }) }, strony: { 'wiedza/a.html': strona() } });
   const s = uruchom([CHECK, `--dist=${szkic.dist}`, `--wiedza=${szkic.zr}`, '--tylko-wiedza']);

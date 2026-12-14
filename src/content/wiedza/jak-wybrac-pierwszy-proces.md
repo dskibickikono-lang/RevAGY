@@ -122,6 +122,6 @@ Jeśli żadna droga łączenia nie jest możliwa, mówimy to na konsultacji.
 ## Co dzieje się po karcie
 
 1. Bezpłatna konsultacja jednego procesu trwa 25 minut i kończy się kartą procesu.
-2. Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł, jest w całości wliczany we wdrożenie i daje 14 dni na rezygnację z pełnym zwrotem.
+2. Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł, jest w całości wliczany we wdrożenie i daje pełny zwrot przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty.
 3. Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do systemów.
 4. Monitoring i czas reakcji po wdrożeniu zapisujemy w umowie.

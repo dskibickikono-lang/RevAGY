@@ -46,7 +46,7 @@ export const OFERTA = {
   // „Warunki zakończenia wdrożenia i opieki: …”, małą literą, bez kropki na końcu, np.
   // 'wdrożenie kończysz …, opiekę wypowiadasz z … wyprzedzeniem'. Bez wartości zdanie nie pokazuje się
   // w odpowiedzi „Co jeśli się rozmyślimy?”.
-  warunkiZakonczeniaUmowy: null,
+  warunkiZakonczeniaUmowy: 'wdrożenie możesz przerwać po każdym etapie i płacisz tylko za etapy wykonane, opiekę wypowiadasz z miesięcznym wyprzedzeniem na koniec miesiąca',
 
   // ——— /produkcja-i-logistyka.html ———
 
@@ -72,7 +72,7 @@ export const OFERTA = {
   // Zdanie o tym, kto ma dostęp do danych klienta z pilota i wdrożenia: czy tylko REVAGY i jak to jest
   // zapisane (umowa powierzenia, osobne konta i dostępy). Pełne zdania z kropką. Bez wartości cała sekcja
   // „Wasze dane zostają w REVAGY” nie pokazuje się, razem z nagłówkiem.
-  zdanieRozdzialDanych: null,
+  zdanieRozdzialDanych: 'Dostęp do danych z pilota i wdrożenia mają tylko osoby REVAGY wskazane w umowie powierzenia; po zakończeniu usuwamy kopie w terminie z umowy.',
 };
 
 export { maWartosc };

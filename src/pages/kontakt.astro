@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { TURNSTILE_SITEKEY } from '../config/kontakt';
+import { TURNSTILE_SITEKEY, REZERWACJA_TERMINU } from '../config/kontakt';
 import { MARKA } from '../config/marka.mjs';
 import FormularzKontaktowy from '../components/FormularzKontaktowy.astro';
 ---
@@ -20,7 +20,8 @@ import FormularzKontaktowy from '../components/FormularzKontaktowy.astro';
       <div class="cta-glow" aria-hidden="true"></div>
       <div class="cta-inner">
         <h1 class="display-2">Sprawdź, co w Twojej firmie może robić się samo</h1>
-        <p class="lead">Napisz do nas ze służbowej skrzynki. Wrócimy z terminem bezpłatnej konsultacji. Bezpłatna konsultacja jednego procesu trwa 25 minut. Po rozmowie otrzymasz kartę procesu.</p>
+        <p class="lead">Wybierz termin bezpłatnej konsultacji w kalendarzu albo napisz do nas ze służbowej skrzynki, a wrócimy z terminem. Bezpłatna konsultacja jednego procesu trwa 25 minut. Po rozmowie otrzymasz kartę procesu.</p>
+        <a class="btn btn-light btn-lg" href={REZERWACJA_TERMINU} target="_blank" rel="noopener" aria-label="Wybierz termin (strona rezerwacji Google, nowa karta)" data-track="Kontakt: Wybierz termin">Wybierz termin</a>
         {TURNSTILE_SITEKEY && (
           <FormularzKontaktowy />
         )}
@@ -30,6 +31,19 @@ import FormularzKontaktowy from '../components/FormularzKontaktowy.astro';
         </div>
       </div>
     </div>
+  </section>
+  {/* Osoba na /kontakt (audyt 12.12.2026 K8, karta T-20261212-030): imię i nazwisko założyciela, bez zdjęcia
+      (decyzja właściciela 13.12.2026). Loga marek założyciela z ich stron, linki do skibilabs.pl i skoben.pl. */}
+  <section class="section section-tight wrap" id="zalozyciel">
+    <header class="section-head reveal">
+      <h2 class="h2">Dawid Skibicki, założyciel REVAGY</h2>
+      <p class="lead">Każde zgłoszenie czytam i prowadzę osobiście. Na konsultacji rozmawiasz z osobą, która potem projektuje i wdraża automatyzację.</p>
+      <p class="lead" style="margin-top:20px">Inne projekty założyciela:</p>
+      <ul style="display:flex;flex-wrap:wrap;gap:12px;list-style:none;margin:12px 0 0;padding:0">
+        <li><a class="chip" href="https://skibilabs.pl/" target="_blank" rel="noopener" aria-label="Skibi Labs (nowa karta)" style="gap:8px;border:1px solid var(--line, rgba(0,0,0,.12));color:inherit;text-decoration:none"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true"><defs><linearGradient id="logo-g-skibilabs" x1="3" y1="2" x2="19" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#58b4ff"></stop><stop offset="0.55" stop-color="#2947ff"></stop><stop offset="1" stop-color="#1b0e8a"></stop></linearGradient><clipPath id="logo-c-skibilabs"><rect x="1" y="1" width="20" height="20" rx="6"></rect></clipPath></defs><rect x="1" y="1" width="20" height="20" rx="6" fill="#0c0d0f"></rect><g clip-path="url(#logo-c-skibilabs)" stroke="url(#logo-g-skibilabs)" stroke-width="3.4" stroke-linecap="round"><path d="M2 9.5 9.5 17"></path><path d="M6 4.5 17.5 16"></path><path d="M12.5 5 20 12.5"></path></g><rect x="1.5" y="1.5" width="19" height="19" rx="5.5" stroke="#fff" stroke-opacity="0.14"></rect></svg>Skibi Labs</a></li>
+        <li><a class="chip" href="https://skoben.pl/" target="_blank" rel="noopener" aria-label="SKOBEN (nowa karta)" style="gap:8px;border:1px solid var(--line, rgba(0,0,0,.12));color:inherit;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18.5V9a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path><path d="M2.5 18.5h19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path><circle cx="12" cy="12.25" r="1.35" fill="currentColor"></circle></svg>SKOBEN</a></li>
+      </ul>
+    </header>
   </section>
 </main>
 </BaseLayout>

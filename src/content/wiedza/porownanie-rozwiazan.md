@@ -28,7 +28,7 @@ pytania:
     odpowiedz: "Tak. Wejściem jest płatny pilot jednej linii albo jednej zmiany. Opisujemy go na stronie „Produkcja i logistyka”."
     odnosnik: { href: "/produkcja-i-logistyka.html", tekst: "Produkcja i logistyka" }
   - pytanie: "Ile kosztuje sprawdzenie, która droga pasuje?"
-    odpowiedz: "Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł i jest w całości wliczany we wdrożenie, z 14 dniami na rezygnację z pełnym zwrotem. Pakiety opisuje strona „Dla firm”, a przykłady połączeń strona „Wdrożenia”."
+    odpowiedz: "Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł i jest w całości wliczany we wdrożenie, z pełnym zwrotem przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty. Pakiety opisuje strona „Dla firm”, a przykłady połączeń strona „Wdrożenia”."
     odnosnik: { href: "/dla-firm.html", tekst: "Dla firm" }
 ---
 

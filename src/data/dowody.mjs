@@ -3,6 +3,9 @@
 // Zasada: pole bez wartości to null (albo false). Strona pokazuje wtedy wariant anonimowy,
 // bez tego elementu. Komponent src/components/OpisWdrozenia.astro wyświetla element
 // tylko wtedy, gdy pole ma wartość.
+// Pola strona, sekcja, tytul, wynik i takzeNa (D-083) mówią, gdzie stoi pełny opis i co podaje: tytuł i punkty wyniku
+// są przepisane dosłownie ze strony (integrations/agentic-web.mjs sprawdza to przy buildzie) i trafiają do
+// api-static/case-studies.json. Strony ich nie czytają; po zmianie tekstu opisu na stronie popraw też te pola.
 
 export const DOWODY = {
   wdrozenia: {
@@ -11,6 +14,19 @@ export const DOWODY = {
     // i /kadry-i-place.html (sekcja #wdrozenie).
     // Dane właściciela z 25.11.2026, pisemne zgody spółki i osoby cytowanej (D-034, T-036).
     'agencja-pracy-umowy': {
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'wdrozenia.html',
+      sekcja: 'umowy',
+      tytul: 'Umowy bez przepisywania',
+      wynik: [
+        'ok. 12 godzin pracy kadr tygodniowo mniej',
+        'ok. 90% mniej korekt',
+        'umowa w systemie po ok. 10 minutach zamiast po ok. 3 dniach. Skrócenie czasu to w dużej mierze zasługa podpisu na tablecie.',
+      ],
+      takzeNa: [
+        { strona: 'integracja-systemow.html', sekcja: 'wdrozenie' },
+        { strona: 'kadry-i-place.html', sekcja: 'wdrozenie' },
+      ],
       nazwaSpolki: 'HR KADRA Sp. z o.o.',
       // Podmiot niezależny, poza grupą KONO: bez etykiety powiązania (D-054, wyjątek od D-020).
       etykietaPowiazania: null,
@@ -35,6 +51,17 @@ export const DOWODY = {
     // /wdrozenia.html (sekcja #raport) i /finanse.html (sekcja #wdrozenie).
     // Dane właściciela z 25.11.2026, pisemne zgody (D-034, T-036).
     'stan-zalogi': {
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'wdrozenia.html',
+      sekcja: 'raport',
+      tytul: 'Jeden raport zarządu z kilku źródeł',
+      wynik: [
+        'przygotowanie raportu zarządu: z ok. 6 godzin tygodniowo do zera',
+      ],
+      takzeNa: [
+        { strona: 'finanse.html', sekcja: 'wdrozenie' },
+        { strona: 'integracja-systemow.html', sekcja: 'problemy' },
+      ],
       nazwaSpolki: 'HR KONO',
       // Pokazywana w podpisie opisu i w nawiasie po zdaniu z liczbami.
       etykietaPowiazania: 'Grupa KONO',
@@ -53,6 +80,18 @@ export const DOWODY = {
     // i /produkcja-i-logistyka.html (sekcja #dowod, opis przez OpisWdrozenia).
     // Dane właściciela z 25.11.2026, pisemne zgody (D-034, T-036).
     'pilotaz-produkcja': {
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      // Wynik trafia do danych maszynowych tylko razem ze zgodą na wynik (zgodaNaWynik, jak scena na stronie).
+      strona: 'produkcja-i-logistyka.html',
+      sekcja: 'dowod',
+      tytul: 'Zakład produkcyjny',
+      wynik: [
+        'ok. 20 min',
+        'przygotowanie raportu zmianowego, od udostępnienia danych za zmianę do zapisania raportu; wcześniej ok. 6 h',
+      ],
+      takzeNa: [
+        { strona: 'integracja-systemow.html', sekcja: 'pytania' },
+      ],
       etykietaPowiazania: 'Grupa KONO',
       nazwaSpolki: 'HR KONO',
       skala: 'ok. 180 pracowników w zakładzie pilotażowym',
@@ -70,6 +109,15 @@ export const DOWODY = {
     },
     // Podstrona /wdrozenia.html, sekcja #zezwolenia („Alert o kończącym się zezwoleniu 30 dni wcześniej”).
     'alert-zezwolenia': {
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'wdrozenia.html',
+      sekcja: 'zezwolenia',
+      tytul: 'Alert o kończącym się zezwoleniu 30 dni wcześniej',
+      wynik: [
+        'alert przychodzi 30 dni przed końcem ważności zezwolenia',
+        'ok. 5 godzin pracy tygodniowo mniej',
+      ],
+      takzeNa: [],
       // Rodzaj firmy, np. 'Agencja pracy'. Do potwierdzenia przez właściciela; bez wartości linia się nie pokazuje.
       rodzajFirmy: null,
       // Nazwa spółki. Tylko po pisemnej zgodzie spółki na nazwę i liczby.
@@ -87,6 +135,15 @@ export const DOWODY = {
     },
     // Podstrona /wdrozenia.html, sekcja #kandydaci („Kandydat w systemie w ok. 5 minut”).
     'kandydaci-zgloszenia': {
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'wdrozenia.html',
+      sekcja: 'kandydaci',
+      tytul: 'Kandydat w systemie w ok. 5 minut',
+      wynik: [
+        'kandydat w systemie w ok. 5 minut zamiast po ok. 48 godzinach',
+        'ok. 30% więcej kontaktów z kandydatami tego samego dnia',
+      ],
+      takzeNa: [],
       // Rodzaj firmy, np. 'Agencja pracy'. Do potwierdzenia przez właściciela; bez wartości linia się nie pokazuje.
       rodzajFirmy: null,
       nazwaSpolki: null,
@@ -98,6 +155,16 @@ export const DOWODY = {
     },
     // Podstrona /sprzedaz.html, sekcja #wdrozenie-zapytania („Zapytanie ze strony u handlowca z regionu”).
     'sprzedaz-zapytania': {
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'sprzedaz.html',
+      sekcja: 'wdrozenie-zapytania',
+      tytul: 'Zapytanie ze strony u handlowca z regionu',
+      wynik: [
+        'zapytanie firmy z formularza trafia do CRM z handlowcem przypisanym według regionu na podstawie stałych reguł; zapytanie, w którym nie wybrano tematu, trafia e-mailem do wskazanej osoby',
+        'ponowne zapytanie od firmy z otwartą sprawą jest dopisywane do tej sprawy, a zapytanie od obecnego klienta dostaje w CRM jego dotychczasowego opiekuna',
+        'podział regionów zmienia się w jednym arkuszu, a codzienna kontrola wykrywa zapytania, których reguły nie przypisały do handlowca',
+      ],
+      takzeNa: [],
       // Rodzaj firmy, np. 'Firma usługowa'. Do potwierdzenia przez właściciela; bez wartości linia się nie pokazuje.
       rodzajFirmy: null,
       // Pozostałe pola wpisuje właściciel, tylko po pisemnej zgodzie spółki (D-034). Każda liczba wymaga
@@ -115,6 +182,19 @@ export const DOWODY = {
     // logi wykonania. Czasy są techniczne (z logów); bez porównawczego pomiaru pracy ręcznej, skuteczności spraw
     // ani odsetka korekt handlowca — nie dopisywać ich. Liczba wiadomości obejmuje doprecyzowania.
     'sprzedaz-oferty': {
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'sprzedaz.html',
+      sekcja: 'wdrozenie-oferty',
+      tytul: 'Oferta z kalkulatora i z komunikatora zespołu',
+      wynik: [
+        'kalkulator osobno przygotowuje ofertę dla klienta i kalkulację wewnętrzną',
+        'mapa w kalkulatorze pokazuje podział terenu między handlowców i bieżące zapotrzebowanie klientów ładowane z arkusza',
+        'handlowiec wpisuje w komunikatorze numer NIP, a agent, czyli program w komunikatorze zespołu, pobiera dane firmy z CRM, pyta o brakujące dane i zapisuje w CRM notatkę z parametrami oferty; stawki i warunki podaje handlowiec',
+        'agent nie wysyła niczego klientowi: gotowy PDF wraca do wątku zespołu w komunikatorze, a ofertę klientowi wysyła handlowiec',
+        'cenę wylicza kod kalkulatora, nie model AI: stawki, marże i rabaty pochodzą wyłącznie z zatwierdzonych danych albo od handlowca',
+        'plik PDF powstaje lokalnie, a rejestr ofert wiąże handlowca, wersję danych wejściowych i plik PDF z jego sumą kontrolną',
+      ],
+      takzeNa: [],
       // Rodzaj firmy: bez wartości linia się nie pokazuje (podpis ma nazwę spółki).
       rodzajFirmy: null,
       nazwaSpolki: 'KONO Sp. z o.o.',
@@ -136,6 +216,21 @@ export const DOWODY = {
     // logi wykonania. Nie mieszać z porządkowaniem CRM (LE-00): to osobne wdrożenie, bez wpisu w tym pliku.
     // Liczba wiadomości obejmuje doprecyzowania (nie jest liczbą poleceń); liczba nadawców nie jest liczbą handlowców.
     'sprzedaz-crm': {
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'sprzedaz.html',
+      sekcja: 'wdrozenie-crm',
+      tytul: 'Nowy lead i obsługa CRM z komunikatora zespołu',
+      wynik: [
+        'o nowym leadzie z formularza przypisany handlowiec dostaje wiadomość w komunikatorze, a gdy wysyłka się nie uda, SMS',
+        'pulpit pokazuje czas reakcji handlowców na nowe leady w podziale na źródła leadów i regiony, a co miesiąc powstaje z niego raport',
+        'handlowiec pisze albo nagrywa wiadomość głosową w komunikatorze, a agent zakłada w CRM firmę, osobę, leada albo zadanie z terminem i odpowiada numerem wpisu w CRM',
+        'agent uzupełnia tylko puste pola, a przed założeniem firmy sprawdza ją po numerze NIP',
+        'wiadomość głosową zamienia na tekst lokalny moduł transkrypcji, zanim agent odczyta polecenie',
+        'każdy zapis do CRM ma klucz idempotencji, więc powtórzone polecenie nie tworzy duplikatu, a dziennik zapisuje rodzaj operacji, identyfikator wpisu, status, czas i rodzaj błędu',
+        'uprawnienia handlowca sprawdza kod: zmiana opiekuna wpisu wymaga uprawnień administratora, a operacja na wielu wpisach naraz wymaga podglądu i wyraźnego potwierdzenia',
+        'komunikator wybrał zespół; obsługa kanału jest oddzielona od operacji w CRM, więc ten sam agent może działać w innym komunikatorze, w czacie na stronie albo w poczcie',
+      ],
+      takzeNa: [],
       rodzajFirmy: null,
       nazwaSpolki: 'KONO Sp. z o.o.',
       etykietaPowiazania: 'Grupa KONO',
@@ -153,6 +248,18 @@ export const DOWODY = {
     // potok reguł bez modeli AI, wdrożony w HR KONO. Discovery produkcyjne z 01.12.2026
     // (kono-state/notes/2026-12-01-discovery-lead-engine-i-sprzedaz.md), zgoda właściciela na nazwę i liczby.
     'lead-engine': {
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'sprzedaz.html',
+      sekcja: 'wdrozenie-lead-engine',
+      tytul: 'Lead Engine: nocny potok leadów z ogłoszeń i rejestrów publicznych',
+      wynik: [
+        'każdej nocy system pobiera nowe ogłoszenia, ustala NIP firmy i uzupełnia dane z rejestrów publicznych, a handlowiec przed 7:00 ma gotowe leady w CRM i poranne podsumowanie w komunikatorze',
+        '154 z 159 nocnych uruchomień od 29 czerwca 2026 zakończyło się sukcesem, a w listopadzie 30 na 30 dni',
+        'nazwę firmy z ogłoszenia dopasowuje z uwzględnieniem polskiej odmiany i form prawnych, z progiem pewności 0,85; firma bez potwierdzonego NIP-u nie trafia do CRM, tylko do sekcji ręcznej weryfikacji w podsumowaniu',
+        'tej samej firmy nie wysyła ponownie przez 30 dni, odrzuca konkurencję według kodów PKD, a istniejącej firmy w CRM nie dubluje: uzupełnia tylko puste pola i nie nadpisuje ręcznych poprawek handlowca',
+        'region wyznacza z kodu TERC i według niego przypisuje handlowca; przy błędnej mapie regionów system się nie uruchamia, zamiast zgadywać',
+      ],
+      takzeNa: [],
       rodzajFirmy: null,
       nazwaSpolki: 'HR KONO',
       etykietaPowiazania: 'Grupa KONO',

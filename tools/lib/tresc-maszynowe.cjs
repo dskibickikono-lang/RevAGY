@@ -11,7 +11,7 @@
      rejestrowych, adresów, dat, wersji i identyfikatorów (rejestr, decyzje; lista POLA_BEZ_LICZB), pokryte wpisem
      rejestru dowolnej strony. */
 
-const { frazaRe, spacje, sprawdzLiczby } = require('./tresc.cjs');
+const { frazaRe, spacje, sprawdzLiczby, dozwoloneNaStronie } = require('./tresc.cjs');
 
 const BLOK = '\u2029';
 const ZASLEPKA = /(?<![\p{L}\p{N}_])(TODO|FIXME|undefined|null|NaN)(?![\p{L}\p{N}_])|\{\{|\$\{/u;
@@ -47,11 +47,14 @@ function segmentyMarkdown(md) {
   return segmenty.map(bezDwukropka);
 }
 
-function nazwyWTekstach(teksty, nazwy, gdzie) {
+/* Nazwa z białej listy strony (D-070, D-079) jest dozwolona tylko jako cały segment, czyli pozycja listy
+   „Przykładowe systemy, z którymi integrujemy” w lustrze tej strony. W zdaniu nadal jest błędem (D-033). */
+function nazwyWTekstach(teksty, nazwy, gdzie, wolne = new Set()) {
   const bledy = [];
   for (const nazwa of nazwy) {
     const re = frazaRe(nazwa, { slowo: true });
     for (const t of teksty) {
+      if (wolne.has(spacje(t).trim())) continue;
       const m = spacje(t).match(re);
       if (m) { bledy.push(`nazwa własna systemu „${m[0]}” w: ${gdzie} (D-033: tylko kategorie)`); break; }
     }
@@ -73,13 +76,15 @@ function frazyWTekstach(teksty, frazy) {
  * @param {{ tekst: string, tryb?: string, plikStrony: string, nazwy: string[], frazy: string[], rejestr: object }} a
  *   plikStrony: strona, z której pochodzi treść (zakres wpisów rejestru)
  */
-function sprawdzMarkdownTresc({ tekst, tryb = 'podstrona', plikStrony, nazwy = [], frazy = [], rejestr = { twierdzenia: [] } }) {
+function sprawdzMarkdownTresc({ tekst, tryb = 'podstrona', plikStrony, nazwy = [], frazy = [], rejestr = { twierdzenia: [] }, dopuszczone = [] }) {
   const bledy = [];
   const segmenty = segmentyMarkdown(tekst);
-  if (tryb !== 'dokument-prawny') bledy.push(...nazwyWTekstach(segmenty, nazwy, 'treść'));
+  const wolne = dozwoloneNaStronie(dopuszczone, plikStrony);
+  if (tryb !== 'dokument-prawny') bledy.push(...nazwyWTekstach(segmenty, nazwy, 'treść', wolne));
   bledy.push(...frazyWTekstach(segmenty, frazy));
   for (const m of String(tekst).matchAll(/\{\{[\s\S]*?\}\}/g)) bledy.push(`niewypełnione miejsce ${m[0].slice(0, 60)}`);
-  if (tryb !== 'dokument-prawny') bledy.push(...sprawdzLiczby(segmenty, rejestrZnormalizowany(rejestr), plikStrony));
+  // Pozycja listy nazw (np. „Microsoft 365”) to nazwa produktu, nie twierdzenie liczbowe (D-079).
+  if (tryb !== 'dokument-prawny') bledy.push(...sprawdzLiczby(segmenty.filter((t) => !wolne.has(spacje(t).trim())), rejestrZnormalizowany(rejestr), plikStrony));
   return bledy;
 }
 
@@ -92,12 +97,18 @@ function tekstyJson(w, sciezka = '', klucz = '') {
 }
 
 /** @param {{ dane: unknown, nazwy: string[], frazy: string[], rejestr: object }} a */
-function sprawdzJsonTresc({ dane, nazwy = [], frazy = [], rejestr = { twierdzenia: [] } }) {
+function sprawdzJsonTresc({ dane, nazwy = [], frazy = [], rejestr = { twierdzenia: [] }, dopuszczone = [] }) {
   const bledy = [];
   const wartosci = tekstyJson(dane);
+  // Pole „systemy” usługi (offerings.json, D-079): każda pozycja to dokładnie jedna nazwa z białej listy.
+  const zBialejListy = new Set((Array.isArray(dopuszczone) ? dopuszczone : []).map((d) => d && d.nazwa).filter(Boolean));
   for (const [sciezka, k, v] of wartosci) {
     // „type”: nazwy typów JSON Schema (np. ["string", "null"] w openapi.json), nie treść
     if (k !== 'type' && ZASLEPKA.test(v)) bledy.push(`${sciezka}: niewypełnione miejsce „${v.match(ZASLEPKA)[0]}”`);
+    if (k === 'systemy') {
+      if (!zBialejListy.has(v.trim())) bledy.push(`${sciezka}: „${v}” nie jest nazwą z białej listy tools/nazwy-systemow.json (D-070, D-079)`);
+      continue;
+    }
     for (const nazwa of nazwy) {
       const m = spacje(v).match(frazaRe(nazwa, { slowo: true }));
       if (m) bledy.push(`${sciezka}: nazwa własna systemu „${m[0]}” (D-033: tylko kategorie)`);
@@ -105,7 +116,7 @@ function sprawdzJsonTresc({ dane, nazwy = [], frazy = [], rejestr = { twierdzeni
   }
   bledy.push(...frazyWTekstach(wartosci.map(([, , v]) => v), frazy));
   // Wzór kalkulatora zapisany symbolami (kalkulatorRoi.wzor.*) ma stałe z app.js, sprawdzane testem tools/tests/agentic-web.test.cjs.
-  const doLiczb = wartosci.filter(([sciezka, k, v]) => !POLA_BEZ_LICZB.test(k) && !/(^|\.)wzor\./.test(sciezka) && !/^(https?:|mailto:|tel:|\/)/.test(v) && !/^[\w.+-]+@[\w.-]+$/.test(v));
+  const doLiczb = wartosci.filter(([sciezka, k, v]) => k !== 'systemy' && !POLA_BEZ_LICZB.test(k) && !/(^|\.)wzor\./.test(sciezka) && !/^(https?:|mailto:|tel:|\/)/.test(v) && !/^[\w.+-]+@[\w.-]+$/.test(v));
   const segmenty = doLiczb.map(([, , v]) => bezDwukropka(v.replace(/https?:\/\/\S+/g, '')));
   const bledyLiczb = sprawdzLiczby(segmenty, rejestrZnormalizowany(rejestr, true), '*');
   bledy.push(...bledyLiczb);

@@ -33,9 +33,10 @@ const POTWIERDZONE_WSZEDZIE = POTWIERDZONE.map((t) => ({ ...t, strony: ['*'] }))
 
 const norm = (s) => spacje(String(s)).replace(/\s+/g, ' ').trim();
 // Wpis bloga (wiedza/<slug>.html) ma źródło w src/content/wiedza/<slug>.md (karta T-20261204-012), podstrona w src/pages.
+// Twarda spacja zapisana w źródle jako \u00a0 (np. propy sceny dowodu w OpisWdrozenia) = zwykła spacja.
 const zrodloStrony = (plik) => norm(czytaj(plik.startsWith('wiedza/')
   ? `src/content/${plik.replace(/\.html$/, '')}.md`
-  : `src/pages/${plik.replace(/\.html$/, '')}.astro`));
+  : `src/pages/${plik.replace(/\.html$/, '')}.astro`).replace(/\\u00a0/g, ' '));
 
 const ZMODYFIKOWANO = '2026-11-22';
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
@@ -173,7 +174,8 @@ test('agentic-web: zbierzPodstrony czyta WebPage i Service z danych strukturalny
   try {
     for (const p of PODSTRONY) fs.writeFileSync(path.join(dir, p.plik), htmlPodstrony(p));
     const wynik = m.zbierzPodstrony(dir, PODSTRONY.map((p) => p.plik));
-    assert.deepEqual(wynik, PODSTRONY.map((p) => ({ ...p, poradnik: false })));
+    // Strona bez listy <ul data-nazwy-systemow> ma pustą listę systemów (D-079)
+    assert.deepEqual(wynik, PODSTRONY.map((p) => ({ ...p, poradnik: false, systemy: [] })));
     assert.throws(() => m.zbierzPodstrony(dir, ['nie-ma.html']), /nie-ma\.html/);
     fs.writeFileSync(path.join(dir, 'bez.html'), htmlPodstrony({ ...PODSTRONY[0], plik: 'bez.html' }, { bezUslugi: true }));
     // Strona bez Service i bez Article (poradnik, T-048, L11) to błąd
@@ -210,10 +212,10 @@ test('agentic-web: fakty — warunki oferty dosłownie ze stron, z pokryciem lic
   // D-019, D-023: bezpłatna konsultacja jednego procesu, 25 minut
   assert.match(tekstWarunku('konsultacja'), /25 minut/);
   assert.match(tekstWarunku('konsultacja'), /bezpłatna/);
-  // D-028 i fakty audytu: 1 990 zł, wliczany we wdrożenie, 14 dni na rezygnację z pełnym zwrotem, 3–5 dni roboczych
+  // D-028 i fakty audytu: 1 990 zł, wliczany we wdrożenie, D-077 zwrot do dnia wizyty (najpóźniej 14 dni od zapłaty), 3–5 dni roboczych
   assert.match(tekstWarunku('audyt'), /1 990 zł/);
   assert.match(tekstWarunku('audyt'), /w całości wliczany we wdrożenie/);
-  assert.match(tekstWarunku('audyt'), /14 dni na rezygnację z pełnym zwrotem/);
+  assert.match(tekstWarunku('audyt'), /pełny zwrot przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty/);
   assert.match(tekstWarunku('audyt'), /3–5 dni roboczych/);
   // D-025: 14 dni roboczych od dostępu do systemów
   assert.match(tekstWarunku('pierwsza-automatyzacja'), /14 dni roboczych od dnia, w którym mamy dostęp do systemów/);
@@ -374,29 +376,71 @@ test('agentic-web: oferta — ścieżka współpracy i tor produkcja i logistyka
 
 // ——— 5. Wdrożenia ———
 
-test('agentic-web: wdrożenia — wyłącznie z src/data/dowody.mjs, z polem jakMierzone i ujawnieniem D-055', async () => {
+test('agentic-web: wdrożenia — wszystkie opisy z src/data/dowody.mjs (D-083), z polem jakMierzone i ujawnieniem D-055', async () => {
   const { pliki } = await zestaw();
   const { DOWODY, maWartosc } = await imp('src/data/dowody.mjs');
   const w = pliki['api-static/case-studies.json'];
   const ZDANIE = 'Opisy oznaczone „Grupa KONO” pochodzą ze spółek Grupy KONO, która jest klientem REVAGY.';
   assert.equal(w.ujawnienie, ZDANIE);
   const POLA = ['nazwaSpolki', 'rodzajFirmy', 'etykietaPowiazania', 'skala', 'jakMierzone', 'cytat', 'szczegolyTechniczne'];
-  const opublikowane = Object.entries(DOWODY.wdrozenia).filter(([, d]) => POLA.some((p) => maWartosc(d[p])));
-  assert.deepEqual(w.wdrozenia.map((x) => x.id), opublikowane.map(([id]) => id));
+  // Wszystkie opisy, także anonimowe (same null), w kolejności z dowody.mjs.
+  assert.deepEqual(w.wdrozenia.map((x) => x.id), Object.keys(DOWODY.wdrozenia));
+  assert.equal(w.liczbaOpisow, Object.keys(DOWODY.wdrozenia).length);
+  assert.equal(w.liczbaOpisow, 9);
+  assert.ok(w.wdrozenia.some((x) => x.nazwaSpolki === null), 'opisy anonimowe zostają');
   for (const x of w.wdrozenia) {
     const zrodlo = DOWODY.wdrozenia[x.id];
-    assert.deepEqual(Object.keys(x).sort(), ['id', ...POLA, 'ujawnienie'].sort(), `${x.id}: pola`);
+    assert.deepEqual(Object.keys(x).sort(), ['id', 'strona', 'sekcja', 'tytul', 'wynik', 'takzeNa', ...POLA, 'ujawnienie'].sort(), `${x.id}: pola`);
     assert.ok('jakMierzone' in x);
     for (const p of POLA) assert.deepEqual(x[p], maWartosc(zrodlo[p]) ? zrodlo[p] : null, `${x.id}.${p}`);
     const grupa = String(zrodlo.etykietaPowiazania || '').includes('Grupa KONO');
     assert.equal(x.ujawnienie, grupa ? ZDANIE : null, `${x.id}: ujawnienie`);
+    assert.equal(x.strona, `https://revagy.pl/${zrodlo.strona}#${zrodlo.sekcja}`, `${x.id}: strona`);
+    assert.equal(x.tytul, zrodlo.tytul);
+    assert.deepEqual(x.takzeNa, (zrodlo.takzeNa || []).map((t) => `https://revagy.pl/${t.strona}#${t.sekcja}`));
+    // Wynik tylko ze zgodą na wynik, jak na stronie (D-034).
+    const bezZgody = 'zgodaNaWynik' in zrodlo && zrodlo.zgodaNaWynik !== true;
+    assert.deepEqual(x.wynik, bezZgody ? null : zrodlo.wynik, `${x.id}: wynik`);
   }
   assert.ok(w.wdrozenia.some((x) => x.ujawnienie === ZDANIE));
+  // Podział na strony: suma = liczba opisów; „cztery wdrożenia” na /wdrozenia.html (D-020) = 4 opisy z tej strony.
+  assert.equal(w.podzialNaStrony.reduce((n, p) => n + p.liczbaOpisow, 0), w.liczbaOpisow);
+  for (const p of w.podzialNaStrony) assert.equal(p.liczbaOpisow, p.opisy.length, p.strona);
+  assert.equal(w.podzialNaStrony.find((p) => p.strona === 'https://revagy.pl/wdrozenia.html').liczbaOpisow, 4);
   // Bez opisów z etykietą „Grupa KONO” nie ma zdania ujawnienia.
   const m = await wczytaj();
-  const bez = m.zbudujWdrozenia({ zmodyfikowano: ZMODYFIKOWANO, dowody: { ...DOWODY, wdrozenia: { a: { nazwaSpolki: 'X', etykietaPowiazania: null, jakMierzone: 'pomiar' } } } });
+  const opis = { strona: 'wdrozenia.html', sekcja: 'umowy', tytul: 'T', wynik: ['w'], nazwaSpolki: 'X', etykietaPowiazania: null, jakMierzone: 'pomiar' };
+  const bez = m.zbudujWdrozenia({ zmodyfikowano: ZMODYFIKOWANO, dowody: { ...DOWODY, wdrozenia: { a: opis } } });
   assert.equal(bez.ujawnienie, null);
   assert.equal(bez.wdrozenia[0].ujawnienie, null);
+  // Opis anonimowy bez żadnego pola właściciela też jest w pliku.
+  const anon = m.zbudujWdrozenia({ zmodyfikowano: ZMODYFIKOWANO, dowody: { ...DOWODY, wdrozenia: { a: { strona: 'wdrozenia.html', sekcja: 'x', tytul: 'T', wynik: null } } } });
+  assert.equal(anon.liczbaOpisow, 1);
+  assert.equal(anon.wdrozenia[0].nazwaSpolki, null);
+  assert.equal(anon.wdrozenia[0].wynik, null);
+  // Zgoda na wynik cofnięta: bez wyniku.
+  const bezZgody = m.zbudujWdrozenia({ zmodyfikowano: ZMODYFIKOWANO, dowody: { ...DOWODY, wdrozenia: { a: { ...opis, zgodaNaWynik: false } } } });
+  assert.equal(bezZgody.wdrozenia[0].wynik, null);
+  // Brak strony, sekcji albo tytułu zatrzymuje build.
+  for (const p of ['strona', 'sekcja', 'tytul']) {
+    assert.throws(() => m.zbudujWdrozenia({ zmodyfikowano: ZMODYFIKOWANO, dowody: { ...DOWODY, wdrozenia: { a: { ...opis, [p]: null } } } }), new RegExp(`„${p}”`));
+  }
+});
+
+test('agentic-web: wdrożenia — strona i sekcje istnieją w źródłach stron, tytuł i wynik są cytatami ze strony z pełnym opisem', async () => {
+  const m = await wczytaj();
+  const { DOWODY } = await imp('src/data/dowody.mjs');
+  const cytaty = m.wymaganeCytaty();
+  for (const [id, w] of Object.entries(DOWODY.wdrozenia)) {
+    for (const { strona, sekcja } of [{ strona: w.strona, sekcja: w.sekcja }, ...(w.takzeNa || [])]) {
+      const zrodlo = czytaj(`src/pages/${strona.replace(/\.html$/, '')}.astro`);
+      assert.ok(zrodlo.includes(`id="${sekcja}"`), `${id}: brak sekcji #${sekcja} w ${strona}`);
+    }
+    const src = czytaj(`src/pages/${w.strona.replace(/\.html$/, '')}.astro`);
+    assert.ok(new RegExp(`id="${id}"|wdrozenie\\('${id}'\\)`).test(src), `${id}: strona ${w.strona} nie pokazuje tego opisu`);
+    assert.ok(cytaty.some((c) => c.plik === w.strona && c.tekst === w.tytul), `${id}: tytuł bez kontroli cytatu`);
+    for (const t of w.wynik || []) assert.ok(cytaty.some((c) => c.plik === w.strona && c.tekst === t), `${id}: wynik bez kontroli cytatu`);
+  }
 });
 
 // ——— 6. Karta agenta, manifest MCP, OpenAPI ———
@@ -414,12 +458,62 @@ test('agentic-web: karta agenta — katalog statyczny tylko do odczytu, bez punk
   assert.match(a.description, /nie ma punktu końcowego/);
   assert.deepEqual(a.defaultInputModes, []);
   assert.deepEqual(a.defaultOutputModes, ['application/json', 'text/markdown']);
-  assert.deepEqual(a.skills.map((s) => s.id), ['fakty', 'oferta', 'wdrozenia', 'kalkulator-roi', 'lustra-markdown']);
+  assert.deepEqual(a.skills.map((s) => s.id), ['fakty', 'oferta', 'wdrozenia', 'kalkulator-roi', 'przygotuj-zgloszenie', 'lustra-markdown']);
   for (const s of a.skills) {
     assert.ok(s.name && s.description && Array.isArray(s.tags) && s.tags.length, s.id);
     assert.deepEqual(s.inputModes, []);
   }
   for (const l of lustra) assert.ok(JSON.stringify(a).includes(l.lustro), `brak lustra ${l.lustro}`);
+});
+
+test('agentic-web: akcja „przygotuj zgłoszenie” (D-081) — odnośnik do wypełnionego formularza, wysyła człowiek', async () => {
+  const m = await wczytaj();
+  const { pliki } = await zestaw();
+  const Z = m.ZGLOSZENIE;
+  // Wartości jak w formularzu (src/config/kontakt.ts): kontrakt z odczytem parametrów w public/assets/js/kontakt.js.
+  const kontakt = czytaj('src/config/kontakt.ts');
+  const wartosci = (nazwa) => [...kontakt.split(`export const ${nazwa} = [`)[1].split('];')[0].matchAll(/wartosc: '([^']+)'/g)].map((x) => x[1]);
+  assert.deepEqual(Z.parametry.temat, wartosci('TEMATY_KONTAKTU'));
+  assert.deepEqual(Z.parametry.wielkosc, wartosci('SKALE_KONTAKTU'));
+  assert.equal(Z.parametry.procesMaksZnakow, 500);
+  assert.equal(Z.strona, 'kontakt.html');
+  // Przykład: adres formularza, parametry z list, bez kodów procentowych (liczby bez pokrycia w rejestrze).
+  const u = new URL(Z.przyklad, 'https://revagy.pl/');
+  assert.equal(u.pathname, '/kontakt.html');
+  assert.ok(Z.parametry.temat.includes(u.searchParams.get('temat')));
+  assert.ok(Z.parametry.wielkosc.includes(u.searchParams.get('wielkosc')));
+  assert.ok(u.searchParams.get('proces').length > 0 && u.searchParams.get('proces').length <= 500);
+  assert.doesNotMatch(Z.przyklad, /%/);
+  // Frazy z rejestru twierdzeń (agent-zgloszenie-*) dosłownie, a w opisie: człowiek wysyła, formularz sam nie wysyła.
+  for (const f of ['1-49, 50-250, 251-1000, 1001-plus', 'do 500 znaków']) assert.ok(Z.opis.includes(f), f);
+  assert.match(Z.opis, /Wysyła zawsze człowiek/);
+  assert.match(Z.opis, /nigdy nie wysyła się sam/);
+  // Karta agenta: umiejętność z przykładem, karta dalej bez punktu końcowego.
+  const a = pliki['.well-known/agent.json'];
+  const sk = a.skills.find((x) => x.id === 'przygotuj-zgloszenie');
+  assert.ok(sk.description.includes(Z.opis));
+  assert.deepEqual(sk.examples, ['https://revagy.pl/kontakt.html?temat=audyt&wielkosc=50-250&proces=Faktury+kosztowe+przepisywane+do+ERP']);
+  assert.match(a.description, /nie ma punktu końcowego/);
+  assert.match(a.description, /wysyła je zawsze człowiek/);
+  assert.equal(JSON.stringify(a).includes('"url":"https://revagy.pl/kontakt'), false, 'karta nie podaje adresu jako punktu końcowego');
+  // OpenAPI: GET /kontakt.html z parametrami zapytania, bez metod zapisu.
+  const op = pliki['openapi.json'].paths['/kontakt.html'];
+  assert.deepEqual(Object.keys(op), ['get']);
+  assert.equal(op.get.operationId, 'przygotujZgloszenie');
+  assert.ok(op.get.responses['200'].content['text/html']);
+  const par = Object.fromEntries(op.get.parameters.map((x) => [x.name, x]));
+  assert.deepEqual(Object.keys(par), ['temat', 'wielkosc', 'proces']);
+  for (const x of Object.values(par)) { assert.equal(x.in, 'query'); assert.equal(x.required, false); }
+  assert.deepEqual(par.temat.schema.enum, Z.parametry.temat);
+  const re = new RegExp(par.wielkosc.schema.pattern);
+  for (const w of Z.parametry.wielkosc) assert.match(w, re);
+  assert.doesNotMatch('50-251', re);
+  assert.equal(par.proces.schema.maxLength, 500);
+  // llms.txt: ostatni wiersz sekcji „Dla agentów i narzędzi” opisuje akcję i wskazuje kartę agenta (plik z listy).
+  const ost = m.ZASOBY_AGENTOW[m.ZASOBY_AGENTOW.length - 1];
+  assert.equal(ost.sciezka, m.PLIKI.agent);
+  for (const f of ['wielkosc=50-250', '1-49, 50-250, 251-1000, 1001-plus', 'do 500 znaków', 'wysyła zawsze człowiek']) assert.ok(ost.tytul.includes(f), f);
+  assert.doesNotMatch(ost.tytul, /[[\]]/, 'tytuł bez nawiasów kwadratowych (tekst odnośnika Markdown)');
 });
 
 test('agentic-web: manifest MCP — serwer stdio z repozytorium publicznego, narzędzia jak w serwerze, zasoby statyczne', async () => {

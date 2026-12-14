@@ -36,3 +36,12 @@ export const SKALE_KONTAKTU = [
   { wartosc: '251-1000', etykieta: '251–1000 osób' },
   { wartosc: '1001-plus', etykieta: 'Powyżej 1000 osób' },
 ];
+
+// Strona rezerwacji terminu konsultacji w Kalendarzu Google (D-082, karta T-20261212-044). Adres podaje tylko właściciel
+// (13.12.2026); slot 25 minut i godziny ustawia w Kalendarzu Google. Ten sam adres wpisany jest w public/assets/js/kontakt.js
+// (podziękowanie po wysłaniu formularza); tools/test-formularz.cjs pilnuje zgodności. Odnośnik otwiera nową kartę, bez iframe i bez zmian CSP.
+export const REZERWACJA_TERMINU = 'https://calendar.app.google/E5uMoi8Bxre3qy8Y6';
+
+// Wstępne wypełnienie formularza z odnośnika agenta AI (D-081): ?temat=&wielkosc=&proces=. temat i wielkosc tylko z opcji
+// powyższych list; proces trafia do pola wiadomości jako zwykły tekst, do 500 znaków. Formularz nigdy nie wysyła się sam.
+export const PROCES_Z_ODNOSNIKA_MAX = 500;

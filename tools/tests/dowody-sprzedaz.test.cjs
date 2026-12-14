@@ -91,7 +91,8 @@ test('oświadczenie o modelach AI (D-063) i brak RPA (D-062)', async () => {
   const { BEZPIECZENSTWO } = await imp('src/data/bezpieczenstwo.mjs');
   assert.equal(BEZPIECZENSTWO.aiNaDanychKlienta, 'Lead Engine i integracje oparte na regułach wykonują operacje bez użycia modeli językowych. W agentach konwersacyjnych model przetwarza polecenia oraz dane potrzebne do wykonania uzgodnionego zadania. Zakres danych, dostawców, region przetwarzania, retencję i warunki dotyczące trenowania określamy dla danego wdrożenia.');
   assert.equal(BEZPIECZENSTWO.odpowiedzNaAnkiete, null);
-  assert.equal(BEZPIECZENSTWO.wdrozenieUKlienta, null);
+  // Wdrożenie u klienta: potwierdzone przez właściciela 13.12.2026 (audyt K5, issue #55).
+  assert.equal(BEZPIECZENSTWO.wdrozenieUKlienta, 'W pakiecie Enterprise wdrażamy rozwiązanie w Waszej chmurze albo na Waszych serwerach.');
   // Od karty T-20261204-012 odpowiedź jest w pytaniach wpisu /wiedza/porownanie-rozwiazan.html (wcześniej src/data/poradniki.mjs).
   const porownanie = fs.readFileSync(path.join(ROOT, 'src', 'content', 'wiedza', 'porownanie-rozwiazan.md'), 'utf8');
   assert.match(porownanie, /pytanie: "Czy budujecie automaty klikające po ekranie\?"\n    odpowiedz: "Nie\. REVAGY nie dostarcza rozwiązań typu RPA/);

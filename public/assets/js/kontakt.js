@@ -304,6 +304,25 @@
     document.getElementById('kontakt-message-count').textContent = `${fields.message.value.length} / 4000 znaków`;
   }
   fields.message.addEventListener('input', updateCount);
+
+  // Wstępne wypełnienie z odnośnika agenta AI (D-081): ?temat=&wielkosc=&proces=. temat i wielkosc tylko z opcji list na
+  // stronie (src/config/kontakt.ts), proces jako zwykły tekst w polu wiadomości (value, nigdy HTML), do 500 znaków
+  // (PROCES_Z_ODNOSNIKA_MAX). Pola już wypełnione (np. przywrócone przez przeglądarkę) zostają. Formularz nie wysyła się sam.
+  {
+    const temat = params.get('temat');
+    const wielkosc = params.get('wielkosc');
+    const proces = params.get('proces');
+    if (temat && !fields.topic.value && opcjePola('topic').includes(temat)) fields.topic.value = temat;
+    if (wielkosc && !fields.company_size.value && opcjePola('company_size').includes(wielkosc)) fields.company_size.value = wielkosc;
+    if (proces && !fields.message.value) {
+      // eslint-disable-next-line no-control-regex
+      const tekst = Array.from(proces.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim()).slice(0, 500).join('');
+      if (tekst) {
+        fields.message.value = tekst;
+        updateCount();
+      }
+    }
+  }
   function validate(body) {
     const invalid = new Set();
     names.filter((n) => n !== 'message').forEach((n) => { if (/[\r\n]/.test(body[n] || '')) invalid.add(n); });
@@ -394,7 +413,16 @@
         form.reset();
         updateCount();
         resetChallenge();
-        say('Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail.');
+        say('Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail. Termin rozmowy możesz też wybrać od razu:');
+        // Strona rezerwacji Google (D-082): najpierw zgłoszenie trafia do CRM, potem wybór terminu. Adres jak
+        // REZERWACJA_TERMINU w src/config/kontakt.ts; skrypt z public/ nie importuje konfiguracji builda.
+        const termin = document.createElement('a');
+        termin.href = 'https://calendar.app.google/E5uMoi8Bxre3qy8Y6';
+        termin.target = '_blank';
+        termin.rel = 'noopener';
+        termin.dataset.track = 'Formularz: Wybierz termin';
+        termin.textContent = 'Wybierz termin';
+        status.append(' ', termin);
         status.focus();
         const detail = capi && capi.event_id ? { lead_id: data.lead_id, event_id: capi.event_id } : { lead_id: data.lead_id };
         document.dispatchEvent(new CustomEvent('lead:accepted', { detail }));
