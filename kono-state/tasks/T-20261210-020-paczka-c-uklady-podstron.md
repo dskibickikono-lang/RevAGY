@@ -3,9 +3,9 @@ id: T-20261210-020
 title: Paczka C — układy podstron (C1–C5)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (0c9ee43, wydanie 0c9ee43)
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-14
 branch: claude/project-thread-gbwbvn
 base: main (84e641f)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/243

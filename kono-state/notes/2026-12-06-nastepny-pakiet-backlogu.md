@@ -1,5 +1,7 @@
 # Następny pakiet prac — stan backlogu na 06.12.2026
 
+> **Nieaktualne (stan 06.12.2026).** Bieżący stan: `kono-state/notes/2026-12-14-przeglad-backlogu.md`.
+
 Karta: `T-20261206-004`. Baza: `main` 6e0f810. Produkcja: b002735 (między b002735 a 6e0f810 brak zmian
 w `src/`, `public/`, `integrations/` — wydanie nie jest potrzebne).
 

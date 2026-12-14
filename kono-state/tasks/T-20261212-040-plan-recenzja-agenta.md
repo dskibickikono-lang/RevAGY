@@ -3,9 +3,9 @@ id: T-20261212-040
 title: Plan poprawek po recenzji zewnętrznego agenta (6 punktów: zgłoszenie maszynowe, ceny, wdrożenia, zwrot audytu, termin, segment)
 channel: pm-local
 requested_by: owner
-status: zaakceptowany
+status: wdrozone (tory T0–T4: PR 271, 273–276; wydanie 7b92834)
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-14
 branch: agent/plan-recenzja-agenta
 base: main (2a6cf18)
 ---
