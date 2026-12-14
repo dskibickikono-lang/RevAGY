@@ -3,9 +3,9 @@ id: T-20261211-040
 title: Punkt 3b — kolejna seria wpisów /wiedza/ (plan 8+1 tematów, linkowanie, luki hubów)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (PR 254–258, wydanie db67ad3)
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-14
 branch: agent/pkt3b-plan-wpisow
 base: main (e0c5b99)
 pr: [254 (plan, zmergowany 6c96ca2), 255, 256, 257, PR B]

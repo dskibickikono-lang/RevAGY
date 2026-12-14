@@ -3,9 +3,9 @@ id: T-20261207-010
 title: Ceny „od” pakietów Start i Scale oraz opieki na /dla-firm.html
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (b5c3682, wydanie 552e00e)
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-14
 branch: agent/ceny-pakietow
 base: main (c436f43)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/228

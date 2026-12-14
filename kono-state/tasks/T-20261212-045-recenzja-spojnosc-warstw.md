@@ -3,9 +3,9 @@ id: T-20261212-045
 title: Tor T4 po recenzji agenta — test spójności warstw (R6) i zdanie kontaktu w briefie MCP
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (42b2500, wydanie 7b92834)
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-14
 branch: agent/recenzja-t4-spojnosc
 base: main (828fbac)
 pr: 276 (d5d4f91)
