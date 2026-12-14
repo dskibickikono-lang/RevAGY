@@ -786,6 +786,13 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .consent-actions .btn { padding: 0 12px; }
 .consent .btn-quiet { background: var(--night-3); color: var(--on-night); }
 .consent .btn-quiet:hover { background: var(--ink-2); }
+.consent-opcje { display: grid; gap: 10px; }
+.consent-opcja { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 6px; }
+.consent-opcja label { display: flex; align-items: center; gap: 10px; min-height: 24px; font-size: .9375rem; font-weight: 600; color: var(--on-night); cursor: pointer; }
+.consent-opcja input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--accent); }
+.consent-opcja .link-btn, .consent-zapisz { min-height: 24px; font-size: .875rem; color: var(--on-night); text-decoration: underline; text-underline-offset: 3px; }
+.consent-opcja p { grid-column: 1 / -1; }
+.consent-zapisz { justify-self: start; }
 
 /* ---------- strony tekstowe i 404 ---------- */
 .doc-page { padding-block: clamp(40px, 6vw, 88px) clamp(56px, 8vw, 120px); max-width: calc(780px + 2 * var(--gutter)); }

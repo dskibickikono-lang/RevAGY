@@ -98,9 +98,9 @@
     const pixelScript = document.querySelector('script[data-meta-piksel]');
     const pixelId = pixelScript ? (pixelScript.getAttribute('data-meta-piksel') || '').trim() : '';
     if (!/^[0-9]{5,25}$/.test(pixelId)) return {};
-    let zgoda = null;
-    try { zgoda = localStorage.getItem('revagy-zgoda-marketing'); } catch (_) { /* pamięć niedostępna: brak zgody */ }
-    if (zgoda !== 'tak') return {};
+    // Stan zgody z panelu (analytics.js, #94): wygasła albo nieznana zgoda = brak zgody.
+    const zgoda = window.revagyZgoda && typeof window.revagyZgoda.marketing === 'function' && window.revagyZgoda.marketing();
+    if (!zgoda) return {};
     const out = { event_id: uuid4().toLowerCase() };
     if (location.protocol === 'https:' && (location.hostname === 'revagy.pl' || location.hostname === 'www.revagy.pl')) {
       out.event_source_url = `https://${location.hostname}${location.pathname}`.slice(0, 2048);

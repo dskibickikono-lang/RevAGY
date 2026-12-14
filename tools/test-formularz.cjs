@@ -736,16 +736,27 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(await lateIdle.page.locator('#kontakt-form [data-status]').textContent(), DZIEKUJEMY);
     ok('późne załadowanie api.js w stanie bezczynności automatycznie czyści błąd preloadu w [data-status] i #kontakt-challenge-error');
 
-    // Piksel Meta i zgoda marketingowa (T-20261208-001). Zgoda na statystyki „nie”, decyzja marketingowa jeszcze nie zapadła.
+    // Piksel Meta i zgoda marketingowa (T-20261208-001) w jednym panelu zgód (#261). Zgoda na statystyki „nie”,
+    // decyzja marketingowa jeszcze nie zapadła: panel pokazuje oba pola, statystyki odznaczone.
     const mk = await setup({ viewport: { width: 1280, height: 900 } });
     await mk.context.addInitScript(() => { if (!sessionStorage.getItem('__mk')) { sessionStorage.setItem('__mk', '1'); localStorage.setItem('revagy-zgoda-analityka', 'nie'); } });
     await mk.page.goto(harness.tlsBase + '/kontakt.html');
     assert.equal(await mk.page.locator('script[src*="assets/js/analytics.js"]').getAttribute('data-meta-piksel'), META_PIXEL);
-    const bannerM = mk.page.locator('.consent [data-zgoda-marketing="tak"]');
-    await bannerM.waitFor();
-    assert.equal(await mk.page.locator('.consent [data-consent]').count(), 0);
+    const poleM = mk.page.locator('.consent [data-zgoda-pole="marketing"]');
+    await poleM.waitFor();
+    assert.equal(await mk.page.locator('.consent [data-zgoda-pole]').count(), 2);
+    assert.equal(await mk.page.locator('.consent [data-zgoda-pole="analityka"]').isChecked(), false);
+    assert.equal(await poleM.isChecked(), false);
+    // Opisy zwinięte (wariant B): „Szczegóły” rozwija opis i zmienia aria-expanded.
+    assert.equal(await mk.page.locator('#consent-opis-marketing').isVisible(), false);
+    const szczegolyM = mk.page.locator('.consent [aria-controls="consent-opis-marketing"]');
+    await szczegolyM.click();
+    assert.equal(await szczegolyM.getAttribute('aria-expanded'), 'true');
+    assert.ok((await mk.page.locator('#consent-opis-marketing').innerText()).includes('Conversions API'));
     assert.deepEqual([mk.state.meta || [], mk.state.pageviews || [], await mk.page.evaluate(() => typeof window.fbq)], [[], [], 'undefined']);
-    await bannerM.click();
+    await poleM.check();
+    await mk.page.locator('.consent [data-consent-zapisz]').click();
+    assert.deepEqual(await mk.page.evaluate(() => [localStorage.getItem('revagy-zgoda-analityka'), localStorage.getItem('revagy-zgoda-marketing'), JSON.parse(localStorage.getItem('revagy-zgoda-meta')).wersja]), ['nie', 'tak', '2026-12']);
     await mk.page.waitForFunction(() => (window.__fbq || []).some((c) => c[0] === 'track' && c[1] === 'PageView'));
     await mk.page.waitForFunction(() => document.cookie.includes('_fbp='));
     const fbqCalls = await mk.page.evaluate(() => window.__fbq);
@@ -763,7 +774,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(pvReq.body.event_source_url, 'https://revagy.pl/kontakt.html');
     assert.equal(pvReq.body.fbp, 'fb.1.1700000000000.1234567890');
     assert.ok(mk.state.meta.every((u) => u.startsWith('https://connect.facebook.net/')), mk.state.meta.join(' | '));
-    ok('zgoda marketingowa: osobny baner, piksel dopiero po „tak”, PageView z tym samym event_id w pikselu i POST /api/capi/pageview (404 nie psuje strony)');
+    ok('zgoda marketingowa: jeden panel z dwoma polami i zwiniętymi opisami, piksel dopiero po zaznaczeniu i „Zapisz mój wybór”, PageView z tym samym event_id w pikselu i POST /api/capi/pageview (404 nie psuje strony)');
     await mk.page.locator('#kontakt-name').fill('Osoba Testowa');
     await mk.page.locator('#kontakt-email').fill('test@example.com');
     await mk.page.locator('#kontakt-company').fill('Firma Testowa');
@@ -790,15 +801,16 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     const fbqJson = JSON.stringify(await mk.page.evaluate(() => window.__fbq));
     for (const value of ['Osoba Testowa', 'test@example.com', 'Firma Testowa']) assert.ok(!fbqJson.includes(value));
     ok('Lead (tylko po zgodzie marketingowej): event_id i fbp w POST /api/kontakt, ten sam event_id przy ponowieniu, piksel Lead po lead:accepted z tym samym event_id');
-    // Cofnięcie zgody z „Ustawień prywatności”: przycisk „Zmień zgodę na pomiar reklam Meta” w banerze statystyk otwiera
-    // baner marketingowy bez zmiany decyzji o statystykach; „Odrzucam” kasuje _fbp/_fbc i przeładowuje.
+    // Cofnięcie zgody z „Ustawień prywatności”: panel ma zaznaczony obecny wybór; odznaczenie Meta i „Zapisz mój wybór”
+    // nie zmienia decyzji o statystykach, kasuje _fbp/_fbc i przeładowuje.
     await mk.page.evaluate(() => { document.cookie = '_fbc=fb.1.1700000000000.abc; path=/'; });
     await mk.page.locator('footer [data-consent-open]').click();
-    await mk.page.locator('.consent [data-zgoda-marketing-open]').click();
-    assert.equal(await mk.page.locator('.consent [data-consent]').count(), 0);
-    assert.equal(await mk.page.evaluate(() => localStorage.getItem('revagy-zgoda-analityka')), 'nie'); // statystyki bez zmian
+    assert.equal(await mk.page.locator('.consent [data-zgoda-pole="marketing"]').isChecked(), true);
+    assert.equal(await mk.page.locator('.consent [data-zgoda-pole="analityka"]').isChecked(), false);
+    await mk.page.locator('.consent [data-zgoda-pole="marketing"]').uncheck();
     const metaBefore = mk.state.meta.length;
-    await Promise.all([mk.page.waitForEvent('load'), mk.page.locator('.consent [data-zgoda-marketing="nie"]').click()]);
+    await Promise.all([mk.page.waitForEvent('load'), mk.page.locator('.consent [data-consent-zapisz]').click()]);
+    assert.equal(await mk.page.evaluate(() => localStorage.getItem('revagy-zgoda-analityka')), 'nie'); // statystyki bez zmian
     assert.equal(await mk.page.evaluate(() => localStorage.getItem('revagy-zgoda-marketing')), 'nie');
     assert.equal(await mk.page.evaluate(() => /(^|; )_fb[pc]=/.test(document.cookie)), false);
     await mk.page.waitForTimeout(500);
@@ -836,6 +848,40 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     await bezId.page.waitForFunction(() => window.__accepted.length === 1);
     for (const pole of ['event_id', 'event_source_url', 'fbp', 'fbc']) assert.ok(!Object.hasOwn(bezId.requests.at(-1).body, pole), `bez PUBLIC_META_PIXEL_ID nie wolno wysyłać ${pole}`);
     ok('brak PUBLIC_META_PIXEL_ID: brak piksela, banera marketingowego, POST PageView i pól CAPI w formularzu');
+    // #94: zgoda wygasa po 12 miesiącach albo po zmianie wersji panelu. Do nowej decyzji nic nie startuje, panel wraca
+    // z poprzednim wyborem, a formularz nie wysyła pól CAPI. Decyzja sprzed klucza revagy-zgoda-meta dostaje dzisiejszą datę.
+    for (const [opis, metaZgody] of [
+      ['po 12 miesiącach', { wersja: '2026-12', data: '2020-01-01' }],
+      ['po zmianie wersji panelu', { wersja: '2000-01', data: new Date().toISOString().slice(0, 10) }],
+    ]) {
+      const wyg = await setup({ viewport: { width: 1280, height: 900 } });
+      await wyg.context.addInitScript((m) => {
+        if (sessionStorage.getItem('__wyg')) return;
+        sessionStorage.setItem('__wyg', '1');
+        localStorage.setItem('revagy-zgoda-analityka', 'tak'); localStorage.setItem('revagy-zgoda-marketing', 'tak');
+        localStorage.setItem('revagy-zgoda-meta', JSON.stringify(m));
+      }, metaZgody);
+      await wyg.page.goto(harness.tlsBase + '/kontakt.html');
+      await wyg.page.locator('.consent [data-zgoda-pole="marketing"]').waitFor();
+      assert.equal(await wyg.page.locator('.consent [data-zgoda-pole="marketing"]').isChecked(), true, opis);
+      assert.equal(await wyg.page.locator('.consent [data-zgoda-pole="analityka"]').isChecked(), true, opis);
+      assert.deepEqual([wyg.state.meta || [], wyg.state.pageviews || [], await wyg.page.evaluate(() => typeof window.fbq)], [[], [], 'undefined'], opis);
+      assert.equal(await wyg.page.evaluate(() => window.revagyZgoda.marketing()), false, opis);
+      // „Odrzucam” = obie zgody „nie”, nowa data i wersja.
+      await wyg.page.locator('.consent [data-consent="nie"]').click();
+      assert.deepEqual(await wyg.page.evaluate(() => [localStorage.getItem('revagy-zgoda-analityka'), localStorage.getItem('revagy-zgoda-marketing'), JSON.parse(localStorage.getItem('revagy-zgoda-meta')).wersja]), ['nie', 'nie', '2026-12'], opis);
+      assert.equal(await wyg.page.locator('.consent').count(), 0, opis);
+      assert.deepEqual(wyg.errors, []);
+      await wyg.context.close();
+    }
+    const stara = await setup({ viewport: { width: 1280, height: 900 } });
+    await stara.context.addInitScript(() => { localStorage.setItem('revagy-zgoda-analityka', 'nie'); localStorage.setItem('revagy-zgoda-marketing', 'nie'); localStorage.removeItem('revagy-zgoda-meta'); });
+    await stara.page.goto(harness.tlsBase + '/kontakt.html');
+    await stara.page.waitForTimeout(800);
+    assert.equal(await stara.page.locator('.consent').count(), 0);
+    assert.equal(await stara.page.evaluate(() => JSON.parse(localStorage.getItem('revagy-zgoda-meta')).data), new Date().toISOString().slice(0, 10));
+    await stara.context.close();
+    ok('zgoda wygasa po 12 miesiącach i po zmianie wersji panelu (#94): panel wraca z poprzednim wyborem, nic nie startuje; „Odrzucam” zapisuje obie decyzje; decyzja sprzed panelu zostaje z dzisiejszą datą');
     assert.deepEqual(mk.errors, []);
     assert.deepEqual(mk.external, []);
     assert.deepEqual(await mk.page.evaluate(() => window.__violations), []);
