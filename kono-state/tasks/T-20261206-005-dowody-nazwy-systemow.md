@@ -3,9 +3,9 @@ id: T-20261206-005
 title: Dowody integracji dla 18 nazw systemów (krok 9 normalnej ścieżki, D-059 Wariant 1)
 channel: pm-local
 requested_by: owner
-status: czeka-na-decyzje-wlasciciela
+status: wdrozone (17c6a7a, wydanie 856bdeb)
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-14
 branch: agent/dowody-nazwy-systemow
 base: main
 depends_on: D-018, D-033, D-050, D-059, T-049

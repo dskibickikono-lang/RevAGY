@@ -1,0 +1,210 @@
+'use strict';
+/* Testy jednostkowe public/assets/js/analytics.js i clarity.js (#101): baner zgody i start pomiaru (D-039, D-040, D-056).
+   Bez zgody: zero żądań do Matomo, Clarity i Meta. Po zgodzie: kolejka Matomo, tag Clarity z consentv2, zdarzenia
+   (kliknięcia, przewinięcie, przyjęty formularz, wpis bloga). Odmowa i wycofanie: kasowanie ciasteczek, przeładowanie.
+   Poza revagy.pl / www.revagy.pl nic nie startuje. Telefon: baner pierwszej wizyty dopiero po przewinięciu o 200 px.
+   Tekstów banera marketingowego i pól Conversions API nie sprawdzamy (zmienia je PR 263, D-075).
+   Prawdziwe Chromium, strona testowa pod https://revagy.pl bez sieci (js-pomoc.cjs). */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { OPCJE_TESTU, przegladarka, otworz } = require('./js-pomoc.cjs');
+
+const KLUCZ = 'revagy-zgoda-analityka';
+const KLUCZ_MARKETING = 'revagy-zgoda-marketing';
+const LEAD = `ld_${'0123456789abcdef'.repeat(2)}`;
+const PIKSEL = '1234567890123456';
+
+const BODY = `
+<main>
+  <section class="hero-outer"><h1>Strona</h1></section>
+  <section id="oferta" style="height:1500px"><a id="link-oferta" href="#oferta" data-track="Zobacz ofertę">Oferta</a></section>
+  <section id="kontakt" style="height:1500px"><p>kontakt</p></section>
+</main>
+<footer><button type="button" data-consent-open>Ustawienia prywatności</button></footer>`;
+
+const jestMatomo = (u) => u.startsWith('https://stats.revagy.pl/');
+const jestClarity = (u) => /clarity\.ms/.test(u);
+const jestMeta = (u) => /facebook\.(net|com)/.test(new URL(u).hostname) || u.includes('/api/capi/');
+
+/** Zapis decyzji przed startem strony; tylko gdy jej jeszcze nie ma (przeładowanie nie nadpisuje wycofania). */
+const zDecyzja = (wartosci) => (page) => page.addInitScript((w) => {
+  Object.entries(w).forEach(([k, v]) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); });
+}, wartosci);
+
+const paq = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window._paq)));
+const zdarzenia = async (page) => (await paq(page)).filter((c) => c[0] === 'trackEvent');
+const baner = (page) => page.$('section.consent');
+/** Czeka (do 5 s), aż warunek po stronie testu będzie prawdziwy. */
+async function czekaj(warunek) {
+  for (let i = 0; i < 100 && !warunek(); i++) await new Promise((r) => setTimeout(r, 50));
+}
+
+test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE_TESTU, async (t) => {
+  const browser = await przegladarka(t);
+  if (!browser) return;
+  t.after(() => browser.close());
+  const strona = (opcje = {}) => otworz(browser, {
+    body: BODY, skrypty: ['analytics.js', 'clarity.js'], ...opcje,
+    obsluz: (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
+  });
+
+  await t.test('pierwsza wizyta: baner bez zabierania fokusu, zero żądań i ciasteczek przed decyzją', async () => {
+    const { page, zadania, bledy } = await strona();
+    await page.waitForSelector('section.consent[role="dialog"]');
+    assert.equal(await page.$eval('section.consent', (b) => b.getAttribute('aria-labelledby')), 'consent-title');
+    assert.equal(await page.evaluate(() => document.activeElement === document.body), true);
+    assert.equal(await page.$$eval('section.consent [data-consent]', (b) => b.map((x) => x.dataset.consent).join()), 'nie,tak');
+    assert.deepEqual(await paq(page), []);
+    assert.equal(await page.evaluate(() => typeof window.clarity), 'undefined');
+    assert.deepEqual(zadania, []);
+    assert.deepEqual(await page.context().cookies(), []);
+    assert.deepEqual(bledy, []);
+    await page.context().close();
+  });
+
+  await t.test('„Zgadzam się”: zapis decyzji, Matomo z konfiguracją, Clarity z consentv2 (tylko statystyki)', async () => {
+    const { page, zadania } = await strona();
+    await page.click('section.consent [data-consent="tak"]');
+    assert.equal(await baner(page), null);
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), KLUCZ), 'tak');
+    const kolejka = await paq(page);
+    for (const wywolanie of [['setTrackerUrl', 'https://stats.revagy.pl/matomo.php'], ['setSiteId', '1'], ['setCookieDomain', '*.revagy.pl'],
+      ['setSecureCookie', true], ['trackPageView']]) {
+      assert.ok(kolejka.some((c) => JSON.stringify(c) === JSON.stringify(wywolanie)), JSON.stringify(wywolanie));
+    }
+    await page.waitForFunction(() => document.querySelector('script[src*="clarity.ms"]') && document.querySelector('script[src$="matomo.js"]'));
+    const clarity = await page.evaluate(() => Array.from(window.clarity.q, (a) => Array.from(a)));
+    assert.deepEqual(clarity[0], ['consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' }]);
+    await czekaj(() => zadania.some(jestMatomo) && zadania.some(jestClarity));
+    assert.ok(zadania.some(jestMatomo), 'matomo.js');
+    assert.ok(zadania.some((u) => u === 'https://www.clarity.ms/tag/zhlvuu1fed'), 'tag Clarity');
+    await page.context().close();
+  });
+
+  await t.test('zgoda zapisana: bez banera; kliknięcie, przewinięcie i przyjęty formularz trafiają do Matomo', async () => {
+    const { page } = await strona({ przed: zDecyzja({ [KLUCZ]: 'tak' }) });
+    await page.waitForTimeout(100);
+    assert.equal(await baner(page), null);
+    await page.click('#link-oferta');
+    assert.deepEqual((await zdarzenia(page)).find((c) => c[1] === 'Klik'), ['trackEvent', 'Klik', 'oferta', 'Zobacz ofertę']);
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForFunction(() => window._paq.filter((c) => c[1] === 'Przewinięcie').length === 4);
+    assert.deepEqual((await zdarzenia(page)).filter((c) => c[1] === 'Przewinięcie').map((c) => c[3]), ['25%', '50%', '75%', '100%']);
+
+    await page.evaluate((id) => {
+      document.dispatchEvent(new CustomEvent('lead:accepted', { detail: { lead_id: id } }));
+      document.dispatchEvent(new CustomEvent('lead:accepted', { detail: { lead_id: 'ld_zly' } }));
+      document.dispatchEvent(new CustomEvent('lead:accepted', { detail: null }));
+    }, LEAD);
+    assert.deepEqual((await zdarzenia(page)).filter((c) => c[1] === 'Formularz'), [['trackEvent', 'Formularz', 'Przyjęty', `revagy / ${LEAD}`]]);
+    await page.context().close();
+  });
+
+  await t.test('poza produkcją (podglad.revagy.pl) zgoda niczego nie uruchamia', async () => {
+    const { page, zadania } = await strona({ host: 'podglad.revagy.pl', przed: zDecyzja({ [KLUCZ]: 'tak' }) });
+    await page.click('#link-oferta');
+    await page.evaluate((id) => document.dispatchEvent(new CustomEvent('lead:accepted', { detail: { lead_id: id } })), LEAD);
+    await page.waitForTimeout(200);
+    assert.deepEqual(await paq(page), []);
+    assert.equal(await page.evaluate(() => typeof window.clarity), 'undefined');
+    assert.deepEqual(zadania, []);
+    await page.context().close();
+  });
+
+  await t.test('„Odrzucam”: zapis „nie”, ciasteczka Clarity skasowane (także domeny .revagy.pl), po przeładowaniu bez banera', async () => {
+    const { page, zadania } = await strona();
+    await page.evaluate(() => {
+      document.cookie = '_clck=abc; path=/; domain=.revagy.pl';
+      document.cookie = '_clsk=def; path=/';
+    });
+    await page.click('section.consent [data-consent="nie"]');
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), KLUCZ), 'nie');
+    assert.equal(await page.evaluate(() => document.cookie), '');
+    await page.reload();
+    await page.waitForTimeout(200);
+    assert.equal(await baner(page), null);
+    assert.deepEqual(zadania, []);
+    await page.context().close();
+  });
+
+  await t.test('wycofanie zgody z „Ustawień prywatności”: deleteCookies, przeładowanie, potem zero żądań', async () => {
+    const { page, zadania } = await strona({ przed: zDecyzja({ [KLUCZ]: 'tak' }) });
+    await page.click('[data-consent-open]');
+    assert.equal(await page.evaluate(() => document.activeElement.classList.contains('consent')), true, 'fokus w banerze');
+    // Kolejka Matomo z chwili przed przeładowaniem (pagehide) zostaje w pamięci sesji karty.
+    await page.evaluate(() => window.addEventListener('pagehide', () => sessionStorage.setItem('paq-przed', JSON.stringify(window._paq))));
+    const przeladowanie = page.waitForEvent('load');
+    await page.click('section.consent [data-consent="nie"]');
+    await przeladowanie;
+    const kolejkaPrzed = JSON.parse(await page.evaluate(() => sessionStorage.getItem('paq-przed')));
+    assert.deepEqual(kolejkaPrzed[kolejkaPrzed.length - 1], ['deleteCookies']);
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), KLUCZ), 'nie');
+    const przed = zadania.length;
+    await page.waitForTimeout(200);
+    assert.deepEqual(await paq(page), []);
+    assert.deepEqual(zadania.slice(przed), []);
+    await page.context().close();
+  });
+
+  await t.test('Escape zamyka baner otwarty z „Ustawień prywatności” bez zmiany decyzji i oddaje fokus', async () => {
+    const { page } = await strona({ przed: zDecyzja({ [KLUCZ]: 'nie' }) });
+    await page.click('[data-consent-open]');
+    await page.keyboard.press('Escape');
+    assert.equal(await baner(page), null);
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), KLUCZ), 'nie');
+    assert.equal(await page.evaluate(() => document.activeElement.hasAttribute('data-consent-open')), true);
+    await page.context().close();
+  });
+
+  await t.test('telefon: baner pierwszej wizyty dopiero po przewinięciu o 200 px', async () => {
+    const { page } = await strona({ kontekst: { viewport: { width: 390, height: 844 } } });
+    await page.waitForTimeout(300);
+    assert.equal(await baner(page), null);
+    await page.evaluate(() => window.scrollTo(0, 250));
+    await page.waitForSelector('section.consent');
+    await page.context().close();
+  });
+
+  await t.test('wpis bloga: wyświetlenie po zgodzie, zapamiętany wpis; bez zgody pamięć wpisu czyszczona', async () => {
+    const body = BODY.replace('<main>', '<main><article data-wiedza-id="ksef-faktury-kosztowe"><h1>Wpis</h1></article>');
+    const zgoda = await strona({ body, przed: zDecyzja({ [KLUCZ]: 'tak' }) });
+    assert.deepEqual((await zdarzenia(zgoda.page)).filter((c) => c[1] === 'wiedza')[0], ['trackEvent', 'wiedza', 'wyswietlenie', 'ksef-faktury-kosztowe']);
+    assert.equal(await zgoda.page.evaluate(() => sessionStorage.getItem('revagy-wiedza-ostatni-wpis')), 'ksef-faktury-kosztowe');
+    await zgoda.page.evaluate((id) => document.dispatchEvent(new CustomEvent('lead:accepted', { detail: { lead_id: id } })), LEAD);
+    assert.ok((await zdarzenia(zgoda.page)).some((c) => c[1] === 'wiedza' && c[2] === 'formularz-po-wpisie'));
+    await zgoda.page.context().close();
+
+    const bez = await strona({
+      body,
+      przed: async (page) => {
+        await zDecyzja({ [KLUCZ]: 'nie' })(page);
+        await page.addInitScript(() => sessionStorage.setItem('revagy-wiedza-ostatni-wpis', 'stary-wpis'));
+      },
+    });
+    assert.equal(await bez.page.evaluate(() => sessionStorage.getItem('revagy-wiedza-ostatni-wpis')), null);
+    assert.deepEqual(await paq(bez.page), []);
+    await bez.page.context().close();
+  });
+
+  await t.test('piksel Meta: bez zgody marketingowej zero żądań do Meta; po statystykach baner marketingowy, odmowa zapisana', async () => {
+    const { page, zadania } = await strona({ atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` } });
+    await page.click('section.consent [data-consent="tak"]');
+    await page.waitForSelector('section.consent [data-zgoda-marketing="nie"]');
+    await page.click('section.consent [data-zgoda-marketing="nie"]');
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), KLUCZ_MARKETING), 'nie');
+    assert.equal(await baner(page), null);
+    await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(() => typeof window.fbq), 'undefined');
+    assert.deepEqual(zadania.filter(jestMeta), []);
+    await page.context().close();
+  });
+
+  await t.test('bez ID piksela nie ma banera marketingowego', async () => {
+    const { page } = await strona();
+    await page.click('section.consent [data-consent="tak"]');
+    await page.waitForTimeout(200);
+    assert.equal(await baner(page), null);
+    await page.context().close();
+  });
+});
