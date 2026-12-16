@@ -206,7 +206,7 @@
       const id = event.detail && event.detail.event_id;
       if (running && typeof id === 'string' && UUID.test(id)) window.fbq('track', 'Lead', {}, { eventID: id });
     });
-    return { enabled: Boolean(pixelId), readChoice: read, saveChoice: save, start, withdraw };
+    return { enabled: Boolean(pixelId), readChoice: read, saveChoice: save, start, withdraw, running: () => running };
   })();
 
   /* ---------- zdarzenia ---------- */
@@ -306,10 +306,48 @@
     window.addEventListener('pagehide', flush);
   }
 
-  /* ---------- baner zgody ---------- */
+  /* ---------- panel zgód (#261, #94, #112) ----------
+     Jeden panel dla statystyk (Matomo + Microsoft Clarity) i pomiaru reklam Meta (tylko gdy jest ID piksela).
+     Klucze decyzji bez zmian: revagy-zgoda-analityka i revagy-zgoda-marketing („tak”/„nie”). Klucz revagy-zgoda-meta
+     trzyma wersję tekstu panelu i datę decyzji: po 12 miesiącach albo po zmianie wersji panel pyta ponownie,
+     a do nowej decyzji nic z pomiaru nie startuje. Decyzje sprzed tego klucza zostają i dostają dzisiejszą datę. */
+  const ZGODA_META = 'revagy-zgoda-meta';
+  const ZGODA_WERSJA = '2026-12';
+  const ZGODA_WAZNOSC_DNI = 365;
+  const dzis = () => new Date().toISOString().slice(0, 10);
+  const zapiszMeta = () => { try { localStorage.setItem(ZGODA_META, JSON.stringify({ wersja: ZGODA_WERSJA, data: dzis() })); } catch (err) { /* tryb prywatny */ } };
+  function zgodaWazna() {
+    let raw = null;
+    try { raw = localStorage.getItem(ZGODA_META); } catch (err) { return true; }
+    if (!raw) {
+      // Decyzja sprzed panelu (bez daty): uznajemy ją i zaczynamy liczyć 12 miesięcy od dziś.
+      if (readChoice() || meta.readChoice()) zapiszMeta();
+      return true;
+    }
+    try {
+      const m = JSON.parse(raw);
+      const wiek = (Date.parse(dzis()) - Date.parse(m.data)) / 864e5;
+      return m.wersja === ZGODA_WERSJA && Number.isFinite(wiek) && wiek >= 0 && wiek <= ZGODA_WAZNOSC_DNI;
+    } catch (err) { return false; }
+  }
+  const wazna = zgodaWazna();
+  // Stan widziany przez resztę strony: przy wygasłej zgodzie obie decyzje traktujemy jak niepodjęte.
+  const stan = () => ({
+    analityka: wazna || decyzjaPoPanelu ? readChoice() : null,
+    marketing: meta.enabled && (wazna || decyzjaPoPanelu) ? meta.readChoice() : null,
+  });
+  let decyzjaPoPanelu = false;
+  // Wspólna konfiguracja zgody dla clarity.js (#112): jeden klucz, jedne hosty, jedno zdarzenie zmiany.
+  window.revagyZgoda = {
+    hosty: CFG.hosts.slice(),
+    analityka: () => stan().analityka === 'tak',
+    marketing: () => stan().marketing === 'tak',
+  };
+  const ogloś = () => document.dispatchEvent(new CustomEvent('revagy:zgoda', { detail: stan() }));
+
   let banner;
-  let odstep = null; // pusty element na końcu strony, gdy baner jest otwarty (T-039)
-  let opener = null; // przycisk „Ustawienia prywatności”, który otworzył baner (fokus wraca do niego)
+  let odstep = null; // pusty element na końcu strony, gdy panel jest otwarty (T-039)
+  let opener = null; // przycisk „Ustawienia prywatności”, który otworzył panel (fokus wraca do niego)
   function closeBanner() {
     if (!banner) return;
     banner.remove();
@@ -319,84 +357,110 @@
     if (opener && opener.isConnected) opener.focus();
     opener = null;
   }
-  function openBanner(event, rodzaj) {
-    // Otwarcie przez użytkownika: fokus do banera, a Escape zamyka go bez zmiany decyzji.
-    // Przy pierwszej wizycie baner nie zabiera fokusu z czytanej strony.
-    // rodzaj 'marketing' (T-20261208-001): osobny baner zgody marketingowej, pokazywany po decyzji o statystykach.
+  const OPISY = {
+    analityka: 'Zapisujemy, które sekcje oglądasz, w co klikasz i jak długo, razem z adresem IP i danymi przeglądarki. Statystyki prowadzimy na własnym serwerze (Matomo) i w narzędziu Microsoft Clarity.',
+    marketing: 'Uruchamiamy piksel Meta (Facebook, Instagram) i Conversions API. Meta dostaje informację o odsłonach stron i wysłanym formularzu (ze skrótem SHA-256 e-maila i telefonu, bez treści wiadomości), adres IP, dane przeglądarki i identyfikatory z ciasteczek _fbp i _fbc, żeby mierzyć skuteczność naszych reklam. Meta może przetwarzać te dane w USA.',
+  };
+  function opcja(nazwa, etykieta, zaznaczona) {
+    return `
+        <div class="consent-opcja">
+          <label><input type="checkbox" data-zgoda-pole="${nazwa}"${zaznaczona ? ' checked' : ''}> ${etykieta}</label>
+          <button type="button" class="link-btn" data-zgoda-szczegoly aria-expanded="false" aria-controls="consent-opis-${nazwa}">Szczegóły</button>
+          <p id="consent-opis-${nazwa}" hidden>${OPISY[nazwa]}</p>
+        </div>`;
+  }
+  // Zastosowanie decyzji: start albo wycofanie każdego narzędzia, zapis daty i wersji, zdarzenie dla clarity.js.
+  function zastosuj(analityka, marketing) {
+    const przed = { analityka: readChoice(), marketing: meta.readChoice() };
+    saveChoice(analityka);
+    if (meta.enabled) meta.saveChoice(marketing);
+    zapiszMeta();
+    decyzjaPoPanelu = true;
+    closeBanner();
+    ogloś();
+    let przeladuj = false;
+    if (analityka === 'tak') start();
+    else {
+      blogEnabled = false;
+      clearBlog();
+      if (przed.analityka === 'tak' && started) { paq.push(['deleteCookies']); przeladuj = true; }
+    }
+    if (meta.enabled) {
+      if (marketing === 'tak') meta.start();
+      else meta.withdraw(false);
+      if (przed.marketing === 'tak' && marketing !== 'tak' && meta.running()) przeladuj = true;
+    }
+    // Załadowane skrypty zostają w pamięci strony do przeładowania: przeładowanie zatrzymuje je od razu.
+    if (przeladuj) setTimeout(() => location.reload(), 150);
+  }
+  function openBanner(event, fokusNa) {
+    // Otwarcie przez użytkownika: fokus do panelu, a Escape zamyka go bez zmiany decyzji.
+    // Przy pierwszej wizycie panel nie zabiera fokusu z czytanej strony.
     const byUser = Boolean(event && event.currentTarget);
-    const marketingowy = rodzaj === 'marketing';
     if (banner) { if (byUser) banner.focus(); return; }
+    const teraz = { analityka: readChoice() === 'tak', marketing: meta.readChoice() === 'tak' };
     banner = document.createElement('section');
     banner.className = 'consent';
     banner.setAttribute('role', 'dialog');
     banner.setAttribute('aria-labelledby', 'consent-title');
     banner.tabIndex = -1;
-    banner.innerHTML = marketingowy ? `
-      <h2 id="consent-title">Pomiar reklam Meta</h2>
-      <p>Za Twoją zgodą uruchamiamy piksel Meta (Facebook, Instagram) i Conversions API. Meta dostaje wtedy informację o odsłonach stron i wysłanym formularzu (ze skrótem SHA-256 e-maila i telefonu, bez treści wiadomości), adres IP, dane przeglądarki i identyfikatory z ciasteczek _fbp i _fbc, żeby mierzyć skuteczność naszych reklam. Meta może przetwarzać te dane w USA. Szczegóły: <a href="${policyUrl}">polityka prywatności</a>.</p>
+    banner.innerHTML = meta.enabled ? `
+      <h2 id="consent-title">Prywatność i pomiar</h2>
+      <p>Bez Twojej zgody nie uruchamiamy żadnego z tych narzędzi. Szczegóły: <a href="${policyUrl}">polityka prywatności</a>.</p>
+      <div class="consent-opcje">${opcja('analityka', 'Statystyki odwiedzin', teraz.analityka)}${opcja('marketing', 'Pomiar reklam Meta', teraz.marketing)}
+      </div>
       <div class="consent-actions">
-        <button type="button" class="btn btn-quiet" data-zgoda-marketing="nie">Odrzucam</button>
-        <button type="button" class="btn btn-accent" data-zgoda-marketing="tak">Zgadzam się</button>
-      </div>` : `
+        <button type="button" class="btn btn-quiet" data-consent="nie">Odrzucam</button>
+        <button type="button" class="btn btn-accent" data-consent="tak">Zgadzam się</button>
+      </div>
+      <button type="button" class="link-btn consent-zapisz" data-consent-zapisz>Zapisz mój wybór</button>` : `
       <h2 id="consent-title">Statystyki odwiedzin</h2>
       <p>Za Twoją zgodą zapisujemy, które sekcje oglądasz, w co klikasz i jak długo, razem z adresem IP i danymi przeglądarki. Statystyki prowadzimy na własnym serwerze (Matomo) i w narzędziu Microsoft Clarity. Szczegóły: <a href="${policyUrl}">polityka prywatności</a>.</p>
       <div class="consent-actions">
         <button type="button" class="btn btn-quiet" data-consent="nie">Odrzucam</button>
         <button type="button" class="btn btn-accent" data-consent="tak">Zgadzam się</button>
-      </div>${meta.enabled && byUser ? `
-      <p><button type="button" class="link-btn" data-zgoda-marketing-open>Zmień zgodę na pomiar reklam Meta</button></p>` : ''}`;
+      </div>`;
     banner.addEventListener('click', (e) => {
-      // „Ustawienia prywatności”: przejście do zgody marketingowej bez zmiany decyzji o statystykach.
-      if (e.target.closest('[data-zgoda-marketing-open]')) {
-        const op = opener;
-        closeBanner();
-        openBanner(op ? { currentTarget: op } : null, 'marketing');
+      const szczegoly = e.target.closest('[data-zgoda-szczegoly]');
+      if (szczegoly) {
+        const opis = banner.querySelector(`#${szczegoly.getAttribute('aria-controls')}`);
+        const otworz = szczegoly.getAttribute('aria-expanded') !== 'true';
+        szczegoly.setAttribute('aria-expanded', String(otworz));
+        szczegoly.textContent = otworz ? 'Zwiń' : 'Szczegóły';
+        if (opis) opis.hidden = !otworz;
         return;
       }
-      const btnM = e.target.closest('[data-zgoda-marketing]');
-      if (btnM) {
-        const beforeM = meta.readChoice();
-        meta.saveChoice(btnM.dataset.zgodaMarketing);
-        closeBanner();
-        if (btnM.dataset.zgodaMarketing === 'tak') meta.start();
-        else meta.withdraw(beforeM === 'tak');
+      if (e.target.closest('[data-consent-zapisz]')) {
+        const pole = (n) => (banner.querySelector(`[data-zgoda-pole="${n}"]`).checked ? 'tak' : 'nie');
+        zastosuj(pole('analityka'), pole('marketing'));
         return;
       }
       const btn = e.target.closest('[data-consent]');
-      if (!btn) return;
-      const before = readChoice();
-      const zUstawien = opener; // przycisk „Ustawienia prywatności” albo null (pierwsza wizyta)
-      saveChoice(btn.dataset.consent);
-      closeBanner();
-      if (btn.dataset.consent === 'tak') start();
-      else {
-        blogEnabled = false;
-        clearBlog();
-        if (before === 'tak' && started) { paq.push(['deleteCookies']); setTimeout(() => location.reload(), 150); return; }
-      }
-      // Po decyzji o statystykach: baner marketingowy, jeśli piksel jest włączony, a decyzji marketingowej jeszcze nie ma.
-      // Zmianę wcześniejszej decyzji daje przycisk „Zmień zgodę na pomiar reklam Meta” w „Ustawieniach prywatności”.
-      if (meta.enabled && !meta.readChoice()) openBanner(zUstawien ? { currentTarget: zUstawien } : null, 'marketing');
+      if (btn) zastosuj(btn.dataset.consent, btn.dataset.consent);
     });
     banner.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && opener) { e.stopPropagation(); closeBanner(); }
     });
     document.body.appendChild(banner);
-    // Fokus klawiatury nie chowa się pod banerem (WCAG 2.4.11): przewijanie do elementu z fokusem zostawia nad
-    // banerem tyle miejsca, ile baner zajmuje (T-039).
+    // Fokus klawiatury nie chowa się pod panelem (WCAG 2.4.11): przewijanie do elementu z fokusem zostawia nad
+    // panelem tyle miejsca, ile panel zajmuje (T-039).
     const wysokosc = Math.ceil(banner.getBoundingClientRect().height) + 32;
     document.documentElement.style.scrollPaddingBottom = `${wysokosc}px`;
-    // Odstęp na końcu strony: linki stopki na samym dole też da się przewinąć nad baner.
+    // Odstęp na końcu strony: linki stopki na samym dole też da się przewinąć nad panel.
     odstep = document.createElement('div');
     odstep.setAttribute('aria-hidden', 'true');
     odstep.style.height = `${wysokosc}px`;
     document.body.insertBefore(odstep, banner);
-    if (byUser) { opener = event.currentTarget; banner.focus(); }
+    if (byUser) {
+      opener = event.currentTarget;
+      const cel = fokusNa && banner.querySelector(`[data-zgoda-pole="${fokusNa}"]`);
+      (cel || banner).focus();
+    }
   }
 
-  // Element z fokusem, który jest już w oknie, ale pod banerem: margines przewijania go nie odsłoni, więc przewijamy
-  // stronę o tyle, żeby dolna krawędź elementu wypadła nad banerem (WCAG 2.4.11, T-039).
-  // Otwarte menu nawigacji (T-053, D-064): nakładka zakrywa stronę i baner, a baner ma inert — tła nie przewijamy.
+  // Element z fokusem, który jest już w oknie, ale pod panelem: margines przewijania go nie odsłoni, więc przewijamy
+  // stronę o tyle, żeby dolna krawędź elementu wypadła nad panelem (WCAG 2.4.11, T-039).
+  // Otwarte menu nawigacji (T-053, D-064): nakładka zakrywa stronę i panel, a panel ma inert — tła nie przewijamy.
   document.addEventListener('focusin', (e) => {
     if (!banner || banner.contains(e.target) || e.target === document.body) return;
     if (banner.inert || document.querySelector('.site-header.menu-open')) return;
@@ -407,37 +471,37 @@
     }
   });
 
-  $$('[data-consent-open]').forEach((btn) => btn.addEventListener('click', openBanner));
+  $$('[data-consent-open]').forEach((btn) => btn.addEventListener('click', (e) => openBanner(e)));
+  // Polityka prywatności: ten sam panel z fokusem na zgodzie marketingowej.
+  $$('[data-zgoda-marketing-open]').forEach((btn) => btn.addEventListener('click', (e) => {
+    if (meta.enabled) openBanner(e, 'marketing');
+  }));
 
-  // Pierwsza wizyta (T-039, D-056): baner pokazuje się dopiero po wczytaniu krojów, żeby nie zmieniał wysokości
+  // Pierwsza wizyta (T-039, D-056): panel pokazuje się dopiero po wczytaniu krojów, żeby nie zmieniał wysokości
   // na ekranie. Na telefonie i tablecie (do 900 px) dopiero po przewinięciu o 200 px: wcześniej zasłaniałby przyciski
-  // pierwszego ekranu. Statystyki i tak nie startują przed zgodą. „Ustawienia prywatności” otwierają baner od razu.
-  // rodzaj 'marketing': ta sama zasada dla banera zgody marketingowej (gdy decyzja o statystykach już zapadła).
-  function openBannerLater(rodzaj) {
-    const marketingowy = rodzaj === 'marketing';
-    const decyzja = () => (marketingowy ? meta.readChoice() : readChoice());
+  // pierwszego ekranu. Pomiar i tak nie startuje przed zgodą. „Ustawienia prywatności” otwierają panel od razu.
+  const brakDecyzji = () => {
+    const s = stan();
+    return !s.analityka || (meta.enabled && !s.marketing);
+  };
+  function openBannerLater() {
     const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     fonts.then(() => {
-      if (banner || decyzja()) return;
-      if (!window.matchMedia('(max-width: 900px)').matches || window.scrollY >= 200) { openBanner(null, rodzaj); return; }
+      if (banner || !brakDecyzji()) return;
+      if (!window.matchMedia('(max-width: 900px)').matches || window.scrollY >= 200) { openBanner(null); return; }
       const onScroll = () => {
         if (window.scrollY < 200) return;
         window.removeEventListener('scroll', onScroll);
-        if (!banner && !decyzja()) openBanner(null, rodzaj);
+        if (!banner && brakDecyzji()) openBanner(null);
       };
       window.addEventListener('scroll', onScroll, { passive: true });
     });
   }
 
-  // Polityka prywatności: przycisk zmiany samej zgody marketingowej.
-  $$('[data-zgoda-marketing-open]').forEach((btn) => btn.addEventListener('click', (e) => {
-    if (meta.enabled) openBanner(e, 'marketing');
-  }));
-
-  const choice = readChoice();
-  if (choice !== 'tak') clearBlog();
-  if (choice === 'tak') start();
-  else if (choice !== 'nie') openBannerLater();
-  if (meta.readChoice() === 'tak') meta.start();
-  else if (meta.enabled && choice && !meta.readChoice()) openBannerLater('marketing');
+  const s0 = stan();
+  if (s0.analityka !== 'tak') clearBlog();
+  if (s0.analityka === 'tak') start();
+  if (s0.marketing === 'tak') meta.start();
+  ogloś();
+  if (brakDecyzji()) openBannerLater();
 })();

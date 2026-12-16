@@ -1,4 +1,5 @@
 'use strict';
+const { zgodaNaStatystyki } = require('./smoke.cjs');
 
 // T-20261204-015: korzysta z atrapy Matomo i izolacji sieci głównego smoke.
 async function sprawdzPomiarWiedzy({ browser, newPage, base, enforceIsolation, isLocalHarness, production, check, skip }) {
@@ -44,7 +45,7 @@ async function sprawdzPomiarWiedzy({ browser, newPage, base, enforceIsolation, i
     check('Wiedza: odmowa po reloadzie — brak zdarzeń i atrybucji', (await zdarzenia(page)).length === 0 && log.stats.length === 0 && await page.evaluate((key) => sessionStorage.getItem(key) === null, blogKey));
 
     await page.locator('footer [data-consent-open]').click();
-    await page.locator('[data-consent="tak"]').click();
+    await zgodaNaStatystyki(page);
     await page.waitForFunction(() => Boolean(window.__wyslane));
     await klik(page, '[data-wiedza-cta="cta-srodek"] p a[href="/kontakt.html"]');
     await klik(page, '.cta-wpisu a');

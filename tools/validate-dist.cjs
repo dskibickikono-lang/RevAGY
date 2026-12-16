@@ -1092,21 +1092,24 @@ function main() {
       "hosts: ['revagy.pl', 'www.revagy.pl']",
       "cookieDomain: '*.revagy.pl'",
       "storageKey: 'revagy-zgoda-analityka'",
+      "const ZGODA_WAZNOSC_DNI = 365;",
+      "window.revagyZgoda = {",
     ];
     for (const inv of invariants) {
       if (!ajs.includes(inv)) errors.push(`Naruszenie niezmiennika w analytics.js: brak ${inv}`);
     }
   }
 
-  // Niezmienniki clarity.js (T-022): ta sama zgoda co Matomo, tylko domena produkcyjna, projekt zhlvuu1fed
+  // Niezmienniki clarity.js (T-022, #112): ta sama zgoda co Matomo z jednej konfiguracji w analytics.js
+  // (window.revagyZgoda i zdarzenie revagy:zgoda), tylko domena produkcyjna, projekt zhlvuu1fed
   const clarityEntry = actualMap.get('assets/js/clarity.js');
   if (clarityEntry) {
     const cjs = fs.readFileSync(clarityEntry.full, 'utf8');
     const invariants = [
-      "tagUrl: 'https://www.clarity.ms/tag/zhlvuu1fed'",
-      "hosts: ['revagy.pl', 'www.revagy.pl']",
-      "storageKey: 'revagy-zgoda-analityka'",
-      "if (readChoice() === 'tak') start();",
+      "const TAG_URL = 'https://www.clarity.ms/tag/zhlvuu1fed';",
+      "window.revagyZgoda.hosty.includes(location.hostname)",
+      "document.addEventListener('revagy:zgoda'",
+      "if (window.revagyZgoda) zastosuj(window.revagyZgoda.analityka());",
       "window.clarity('consent', false)",
     ];
     for (const inv of invariants) {

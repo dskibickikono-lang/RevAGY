@@ -35,7 +35,7 @@ const { sprawdzPomiarWiedzy } = require('./lib/smoke-wiedza.cjs');
 const {
   zmierzWysokosciWPrzegladarce, porownajWysokosci, zbierzStyleWPrzegladarce, roznicaStylow,
   sprawdzMenuHref, proporcje16x9, ocenRamkeFilmu, nazwaZrzutu, adresKanoniczny,
-  sprawdzNawigacjeSsr, sprawdzOkruszkiSsr, NAWIGACJA_D064,
+  sprawdzNawigacjeSsr, sprawdzOkruszkiSsr, NAWIGACJA_D064, zgodaNaStatystyki,
 } = require('./lib/smoke.cjs');
 
 const args = process.argv.slice(2);
@@ -481,7 +481,7 @@ if (require.main === module) (async () => {
       check('tytuł zawiera REVAGY', (await page.title()).includes('REVAGY'));
       check('baner zgody widoczny przy pierwszej wizycie', await page.locator('.consent').isVisible());
       // T-024: baner mówi, że statystyki trafiają także do Microsoft Clarity.
-      const tekstBanera = (await page.locator('.consent').innerText()).replace(/\s+/g, ' ');
+      const tekstBanera = (await page.locator('.consent').textContent()).replace(/\s+/g, ' ');
       check('baner zgody wymienia Microsoft Clarity i nie mówi, że dane zostają na naszym serwerze',
         tekstBanera.includes('Microsoft Clarity') && !tekstBanera.includes('zostają na naszym serwerze'), tekstBanera);
       const ld = await page.evaluate(() => {
@@ -721,7 +721,7 @@ if (require.main === module) (async () => {
     {
       const { context, page, log } = await newPage(browser, { width: 1440, height: 900 }, {}, { enforceIsolation });
       await page.goto(`${base}/`, { waitUntil: 'load' });
-      await page.click('[data-consent="tak"]');
+      await zgodaNaStatystyki(page);
       await page.waitForTimeout(800);
       await page.click('.hero-cta .btn-light');
       await scrollTo(page, '#kalkulator');
@@ -855,7 +855,7 @@ if (require.main === module) (async () => {
     if (harness) {
       const { context, page, log } = await newPage(browser, { width: 1280, height: 800 }, {}, { enforceIsolation: true });
       await page.goto(`${harness.httpBase}/`, { waitUntil: 'load' });
-      await page.click('[data-consent="tak"]');
+      await zgodaNaStatystyki(page);
       await page.waitForTimeout(700);
       const paqLen = await page.evaluate(() => (Array.isArray(window._paq) ? window._paq.length : -1));
       const choice = await page.evaluate(() => localStorage.getItem('revagy-zgoda-analityka'));

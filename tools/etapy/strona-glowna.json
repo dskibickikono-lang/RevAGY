@@ -1,5 +1,5 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Krótsza informacja o danych pod formularzem w #kontakt po przywróceniu wydania revagy-2026-11-v1 bez Meta (D-075); reszta strony bez zmian.",
-  "sekcje": [{ "selektor": "#kontakt", "opis": "Krótsza klauzula pod formularzem kontaktowym (revagy-2026-11-v1, D-075)." }]
+  "wyglad": "Jeden panel zgód zamiast dwóch banerów (#261, wariant B): panel tylko przy pierwszej wizycie i w „Ustawieniach prywatności”; strona bez zmian, dłuższy o 29–70 px jest tylko pusty odstęp pod panelem na końcu strony (wysokość panelu + 32 px, T-039).",
+  "sekcje": []
 }

@@ -187,16 +187,45 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
     await bez.page.context().close();
   });
 
-  await t.test('piksel Meta: bez zgody marketingowej zero żądań do Meta; po statystykach baner marketingowy, odmowa zapisana', async () => {
+  await t.test('piksel Meta: jeden panel z dwoma polami (#261); same statystyki bez Meta, zero żądań do Meta', async () => {
     const { page, zadania } = await strona({ atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` } });
-    await page.click('section.consent [data-consent="tak"]');
-    await page.waitForSelector('section.consent [data-zgoda-marketing="nie"]');
-    await page.click('section.consent [data-zgoda-marketing="nie"]');
+    assert.equal(await page.locator('section.consent [data-zgoda-pole]').count(), 2);
+    await page.check('section.consent [data-zgoda-pole="analityka"]');
+    await page.click('section.consent [data-consent-zapisz]');
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), KLUCZ), 'tak');
     assert.equal(await page.evaluate((k) => localStorage.getItem(k), KLUCZ_MARKETING), 'nie');
-    assert.equal(await baner(page), null);
+    assert.equal(await baner(page), null); // jedna decyzja: drugi baner się nie pojawia
     await page.waitForTimeout(200);
     assert.equal(await page.evaluate(() => typeof window.fbq), 'undefined');
     assert.deepEqual(zadania.filter(jestMeta), []);
+    await page.context().close();
+  });
+
+  await t.test('panel: „Szczegóły” rozwija opis (aria-expanded), „Odrzucam” zapisuje obie decyzje z wersją i datą (#94)', async () => {
+    const { page } = await strona({ atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` } });
+    const przycisk = page.locator('section.consent [aria-controls="consent-opis-analityka"]');
+    assert.equal(await page.locator('#consent-opis-analityka').isVisible(), false);
+    await przycisk.click();
+    assert.equal(await przycisk.getAttribute('aria-expanded'), 'true');
+    assert.match(await page.locator('#consent-opis-analityka').innerText(), /Microsoft Clarity/);
+    await page.click('section.consent [data-consent="nie"]');
+    const zapis = await page.evaluate(() => [localStorage.getItem('revagy-zgoda-analityka'), localStorage.getItem('revagy-zgoda-marketing'), JSON.parse(localStorage.getItem('revagy-zgoda-meta'))]);
+    assert.deepEqual(zapis.slice(0, 2), ['nie', 'nie']);
+    assert.equal(zapis[2].wersja, '2026-12');
+    assert.match(zapis[2].data, /^\d{4}-\d{2}-\d{2}$/);
+    await page.context().close();
+  });
+
+  await t.test('wygasła zgoda (#94): po 12 miesiącach nic nie startuje, panel wraca z poprzednim wyborem', async () => {
+    const { page, zadania } = await strona({
+      przed: zDecyzja({ [KLUCZ]: 'tak', [KLUCZ_MARKETING]: 'tak', 'revagy-zgoda-meta': JSON.stringify({ wersja: '2026-12', data: '2020-01-01' }) }),
+      atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` },
+    });
+    await page.waitForSelector('section.consent');
+    assert.equal(await page.isChecked('section.consent [data-zgoda-pole="analityka"]'), true);
+    await page.waitForTimeout(200);
+    assert.deepEqual(zadania.filter((u) => jestMatomo(u) || jestClarity(u) || jestMeta(u)), []);
+    assert.equal(await page.evaluate(() => window.revagyZgoda.analityka()), false);
     await page.context().close();
   });
 
