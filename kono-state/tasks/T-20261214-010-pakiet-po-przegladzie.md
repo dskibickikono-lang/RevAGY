@@ -41,4 +41,9 @@ T-20261212-010 (kroki GSC właściciela), T-20261204-015 (pomiar bloga, czeka na
   `styles.css` (`.consent-opcje`), polityka prywatności, testy. Plan i zrzuty: `/mnt/project-files/panel-zgod/`.
   Testy lokalne (build z pikselem): test:tools 348/353 + js-*.test.cjs 14/14 przez Chromium, test:form 25/25,
   check:dist 4/4, smoke 535/535, zrzuty głównej: różnica tylko w pustym odstępie na końcu (29–70 px).
-- Poz. 5: #101 = PR #285 (inny wątek), scalony; #97 po panelu zgód.
+- Poz. 4: PR #286 scalony (e39fba4) 16.12.
+- Poz. 5: #101 = PR #285 (inny wątek), scalony. #97 etap 1 (ten PR): 12 sekcji smoke jako `sekcja(id, …)`,
+  filtr `--sekcje=`, czas każdej sekcji, wyjątek w sekcji = błąd zamiast przerwania testu, `--powtorz-bledy`
+  z raportem NIESTABILNA, bez argumentów `--serve=dist`. Pełny smoke lokalnie 533/534 (1 pominięty: baza = main).
+  Czas: sekcja 9 (nawigacja) 110 s, 8 (podstrony) 80 s, reszta ≤ 20 s. Zostaje (etap 2): 97 stałych pauz
+  `waitForTimeout`, przejście na `@playwright/test`, `--powtorz-bledy` w CI (zmiana `ci.yml`).
