@@ -3,9 +3,9 @@ id: T-20261214-010
 title: Pakiet po przeglądzie backlogu 14.12 (karty, zamknięcie issues, PR 263, panel zgód, testy JS)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (fcdc052)
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-16
 branch: claude/project-thread-6vhou3
 base: main (7b92834)
 ---

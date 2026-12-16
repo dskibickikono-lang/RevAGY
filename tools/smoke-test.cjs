@@ -356,21 +356,56 @@ const WASKIE = [
   { szer: 375, viewport: { width: 375, height: 667 }, extra: { hasTouch: true, isMobile: true } },
 ];
 
-// Po załadowaniu strony: czekamy na kroje pisma i chwilę na skrypty.
-async function poZaladowaniu(page, ms = 400) {
+/* Czekanie na warunek zamiast stałych pauz (#97, etap 2). Żadna z funkcji nie rzuca po upływie limitu: zwraca
+   false, a asercja po niej pokazuje zastany stan. Stała pauza zostaje tylko tam, gdzie test sprawdza, że coś się NIE
+   dzieje (brak żądania, panel się nie zamyka), i ma wtedy komentarz z powodem. */
+
+// Warunek w przeglądarce (odpytywany w każdej klatce) prawdziwy przed upływem `limit` ms.
+const czekajNa = (page, fn, arg, limit = 5000) => page.waitForFunction(fn, arg, { timeout: limit }).then(() => true, () => false);
+
+// Warunek po stronie Node (np. licznik przechwyconych żądań w `log`) prawdziwy przed upływem `limit` ms.
+async function czekajWNode(warunek, limit = 5000) {
+  const koniec = Date.now() + limit;
+  while (!warunek()) {
+    if (Date.now() > koniec) return false;
+    await new Promise((ok) => setTimeout(ok, 25));
+  }
+  return true;
+}
+
+// `n` klatek animacji: przeliczone style i układ, obserwatory (IntersectionObserver, ResizeObserver) po wywołaniu.
+const poKlatkach = (page, n = 2) => page.evaluate((k) => new Promise((ok) => {
+  let i = 0;
+  const f = () => (++i >= k ? ok(true) : requestAnimationFrame(f));
+  requestAnimationFrame(f);
+}), n);
+
+// Koniec skończonych animacji i przejść CSS (nieskończone, np. pasek integracji, są pomijane). Zaczyna po dwóch
+// klatkach, żeby objąć przejście wywołane zmianą klasy tuż przed wywołaniem; `limit` chroni przed zawieszeniem.
+const poAnimacjach = (page, limit = 3000) => page.evaluate((lim) => new Promise((ok) => {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const skonczone = document.getAnimations().filter((a) => a.playState === 'running' && a.effect && Number.isFinite(a.effect.getComputedTiming().endTime));
+    Promise.race([Promise.all(skonczone.map((a) => a.finished.catch(() => null))), new Promise((r) => setTimeout(r, lim))])
+      .then(() => requestAnimationFrame(() => ok(true)));
+  }));
+}), limit);
+
+// Po załadowaniu strony: kroje pisma wczytane, skrypty i obserwatory po pierwszych klatkach. Na koniec animacji
+// wejścia nie czekamy (trwają ~1,3 s); test, który ich potrzebuje, woła poAnimacjach sam.
+async function poZaladowaniu(page) {
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  await page.waitForTimeout(ms);
+  await poKlatkach(page);
 }
 
 /* Czeka, aż przewijanie strony się zatrzyma (#96): scrollY bez zmian przez `klatki` kolejnych klatek animacji
    (płynne przewijanie `scroll-behavior: smooth` trwa różnie długo zależnie od obciążenia maszyny). Zamiast sztywnej
    pauzy; zwraca false, gdy przewijanie nie ustało w `limit` klatek (asercja po nim pokaże stan). */
-const poUstaniuPrzewijania = (page, { klatki = 5, limit = 900 } = {}) => page.evaluate(([k, lim]) => new Promise((ok) => {
+const poUstaniuPrzewijania = (page, { klatki = 5, limit = 900, sel = null } = {}) => page.evaluate(([k, lim, s]) => new Promise((ok) => {
   let ostatni = NaN;
   let stale = 0;
   let n = 0;
   const f = () => {
-    const y = window.scrollY;
+    const y = s ? document.querySelector(s).scrollLeft : window.scrollY;
     stale = y === ostatni ? stale + 1 : 0;
     ostatni = y;
     if (stale >= k) ok(true);
@@ -378,7 +413,7 @@ const poUstaniuPrzewijania = (page, { klatki = 5, limit = 900 } = {}) => page.ev
     else requestAnimationFrame(f);
   };
   requestAnimationFrame(f);
-}), [klatki, limit]);
+}), [klatki, limit, sel]);
 
 const scrollTo = (page, sel, offset = 120) => page.evaluate(([s, o]) => {
   const el = document.querySelector(s);
@@ -510,7 +545,7 @@ if (require.main === module) (async () => {
       {
         const { context, page, log } = await newPage(browser, { width: 1440, height: 900 }, {}, { enforceIsolation });
         const res = await page.goto(`${base}/`, { waitUntil: 'load' });
-        await page.waitForTimeout(1200);
+        await poZaladowaniu(page);
 
         if (isLocalHarness) {
           const hdrs = res.headers();
@@ -557,7 +592,7 @@ if (require.main === module) (async () => {
         await page.fill('#calc-hours', '10');
         await page.fill('#calc-rate', '100');
         await page.click('label[for="share-80"]');
-        await page.waitForTimeout(700);
+        await czekajNa(page, () => ['res-hours', 'res-year', 'res-fte'].map((id) => document.getElementById(id).textContent.replace(/\s/g, '')).join('|') === '693|831000|4,3');
         const calc = await page.evaluate(() => ['res-hours', 'res-year', 'res-fte'].map((id) => document.getElementById(id).textContent.replace(/\s/g, '')));
         check('kalkulator liczy zgodnie ze wzorem (693 h, 831 000 zł, 4,3 etatu)', calc.join('|') === '693|831000|4,3', calc.join('|'));
 
@@ -565,7 +600,7 @@ if (require.main === module) (async () => {
           const s = document.querySelectorAll('.story-step')[2];
           window.scrollTo({ top: window.scrollY + s.getBoundingClientRect().top - 250, behavior: 'instant' });
         });
-        await page.waitForTimeout(500);
+        await czekajNa(page, () => document.querySelectorAll('.pane')[2].classList.contains('is-active'));
         const story = await page.evaluate(() => ({
           pane: [...document.querySelectorAll('.pane')].findIndex((p) => p.classList.contains('is-active')),
           top: Math.round(document.querySelector('.story-stage').getBoundingClientRect().top),
@@ -573,15 +608,17 @@ if (require.main === module) (async () => {
         check('sekcja procesu: przyklejony ekran pokazuje krok 3', story.pane === 2 && story.top > 60 && story.top < 400, JSON.stringify(story));
 
         await scrollTo(page, '#zastosowania');
-        await page.waitForTimeout(400);
+        await poKlatkach(page);
         const before = await page.evaluate(() => document.querySelector('[data-carousel]').scrollLeft);
         await page.click('[data-car-next]');
-        await page.waitForTimeout(900);
+        await czekajNa(page, (x) => document.querySelector('[data-carousel]').scrollLeft > x + 200, before);
+        await poUstaniuPrzewijania(page, { sel: '[data-carousel]' });
         const afterArrow = await page.evaluate(() => document.querySelector('[data-carousel]').scrollLeft);
         check('karuzela przewija się strzałką', afterArrow > before + 200);
         await page.locator('[data-carousel]').focus();
         await page.keyboard.press('ArrowLeft');
-        await page.waitForTimeout(700);
+        await czekajNa(page, (x) => document.querySelector('[data-carousel]').scrollLeft < x - 100, afterArrow);
+        await poUstaniuPrzewijania(page, { sel: '[data-carousel]' });
         check('karuzela obsługuje klawiaturę (ArrowLeft)', (await page.evaluate(() => document.querySelector('[data-carousel]').scrollLeft)) < afterArrow - 100);
         // #115: przerwane przeciąganie myszą (pointercancel, np. puszczenie przycisku poza oknem) nie zostawia karuzeli „przyklejonej”
         {
@@ -594,7 +631,7 @@ if (require.main === module) (async () => {
           const poPrzerwaniu = await page.evaluate(() => document.querySelector('[data-carousel]').classList.contains('is-drag'));
           await page.mouse.up();
           check('karuzela: przerwane przeciąganie kończy tryb przeciągania (#115)', wTrakcie && !poPrzerwaniu, JSON.stringify({ wTrakcie, poPrzerwaniu }));
-          await page.waitForTimeout(500);
+          await poUstaniuPrzewijania(page, { sel: '[data-carousel]' });
         }
         check('pasek integracji jest zapętlony', await page.evaluate(() => document.querySelector('[data-marquee]').children.length === 22));
         const marqueeStan = await page.evaluate(() => {
@@ -613,13 +650,13 @@ if (require.main === module) (async () => {
 
         // Film w hero ma własny przycisk wstrzymania (D-046): zmienia się tylko aria-pressed, nazwa zostaje.
         await page.evaluate(() => window.scrollTo(0, 0));
-        await page.waitForTimeout(600);
+        await czekajNa(page, () => { const v = document.getElementById('hero-video'); return Boolean(v && !v.paused); });
         const heroPrzed = await page.evaluate(() => { const v = document.getElementById('hero-video'); const b = document.querySelector('[data-video-pause="hero-video"]'); return { jest: Boolean(v && b), paused: v ? v.paused : null, pressed: b ? b.getAttribute('aria-pressed') : null }; });
         await page.click('[data-video-pause="hero-video"]');
-        await page.waitForTimeout(200);
+        await czekajNa(page, () => document.getElementById('hero-video').paused && document.querySelector('[data-video-pause="hero-video"]').getAttribute('aria-pressed') === 'true');
         const heroPauza = await page.evaluate(() => { const v = document.getElementById('hero-video'); const b = document.querySelector('[data-video-pause="hero-video"]'); return { paused: v.paused, pressed: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label') }; });
         await page.click('[data-video-pause="hero-video"]');
-        await page.waitForTimeout(400);
+        await czekajNa(page, () => !document.getElementById('hero-video').paused && document.querySelector('[data-video-pause="hero-video"]').getAttribute('aria-pressed') === 'false');
         const heroWznowienie = await page.evaluate(() => { const v = document.getElementById('hero-video'); const b = document.querySelector('[data-video-pause="hero-video"]'); return { paused: v.paused, pressed: b.getAttribute('aria-pressed') }; });
         check('film w hero: przycisk wstrzymuje i wznawia, zmienia się tylko aria-pressed',
           heroPrzed.jest && heroPrzed.paused === false && heroPrzed.pressed === 'false'
@@ -629,7 +666,8 @@ if (require.main === module) (async () => {
         // Film pulpitu w sekcji „Możliwości” ma własny przycisk wstrzymania (T-045, WCAG 2.2.2): ten sam handler
         // data-video-pause, stała nazwa, zmienia się tylko aria-pressed.
         await scrollTo(page, '.card-video', 200);
-        await page.waitForTimeout(1200);
+        await czekajNa(page, () => { const v = document.getElementById('dashboard-video'); return Boolean(v && !v.paused); }, null, 8000);
+        await poAnimacjach(page);
         const stanPulpitu = () => page.evaluate(() => {
           const v = document.getElementById('dashboard-video');
           const b = document.querySelector('[data-video-pause="dashboard-video"]');
@@ -638,10 +676,10 @@ if (require.main === module) (async () => {
         const pulpitPrzed = await stanPulpitu();
         const pulpitMiejsce = await page.evaluate(pomiarPrzyciskuPulpituWPrzegladarce);
         await page.click('[data-video-pause="dashboard-video"]');
-        await page.waitForTimeout(200);
+        await czekajNa(page, () => document.getElementById('dashboard-video').paused && document.querySelector('[data-video-pause="dashboard-video"]').getAttribute('aria-pressed') === 'true');
         const pulpitPauza = await stanPulpitu();
         await page.click('[data-video-pause="dashboard-video"]');
-        await page.waitForTimeout(400);
+        await czekajNa(page, () => !document.getElementById('dashboard-video').paused && document.querySelector('[data-video-pause="dashboard-video"]').getAttribute('aria-pressed') === 'false');
         const pulpitWznowienie = await stanPulpitu();
         check('film pulpitu: przycisk wstrzymuje (aria-pressed="true") i wznawia (aria-pressed="false"), nazwa „Wstrzymaj film pulpitu” bez zmian',
           pulpitPrzed.jest && pulpitPrzed.paused === false && pulpitPrzed.pressed === 'false'
@@ -663,7 +701,7 @@ if (require.main === module) (async () => {
           fokusPulpitu.aktywny && fokusPulpitu.widoczny && fokusPulpitu.styl !== 'none' && parseFloat(fokusPulpitu.szer) >= 2, JSON.stringify(fokusPulpitu));
         await page.evaluate(() => document.activeElement && document.activeElement.blur());
         await page.evaluate(() => window.scrollTo(0, 0));
-        await page.waitForTimeout(300);
+        await poKlatkach(page);
         // Baner zgody a „Ustawienia prywatności” (S-11). Gdy baner już stoi (pierwsza wizyta), klik przenosi do niego fokus
         // i niczego nie zamyka. Gdy banera nie ma, klik go otwiera z fokusem, a Escape zamyka i oddaje fokus przyciskowi.
         const banerFokus = await page.evaluate(() => {
@@ -683,16 +721,16 @@ if (require.main === module) (async () => {
         check('baner zgody: „Ustawienia prywatności” przenoszą fokus do banera', banerFokus.jest && banerFokus.ok, JSON.stringify(banerFokus));
 
         await scrollTo(page, '#film');
-        await page.waitForTimeout(1500);
+        await czekajNa(page, () => { const v = [...document.querySelectorAll('video')]; const m = document.querySelector('[data-main-video]'); return v.length === 3 && v.every((x) => /\.(webm|mp4)$/.test(x.currentSrc.split('?')[0])) && Boolean(m && !m.paused && m.readyState >= 2); }, null, 8000);
         const videos = await page.evaluate(() => [...document.querySelectorAll('video')].map((v) => ({ src: v.currentSrc.split('/').pop().split('?')[0], ready: v.readyState })));
         check('3 filmy mają wybrane źródło', videos.length === 3 && videos.every((v) => /\.(webm|mp4)$/.test(v.src)), JSON.stringify(videos));
         check('film z agentem odtwarza się w kadrze', await page.evaluate(() => { const v = document.querySelector('[data-main-video]'); return !v.paused && v.readyState >= 2; }));
         await page.click('[data-video-toggle]');
-        await page.waitForTimeout(200);
+        await czekajNa(page, () => document.querySelector('[data-main-video]').paused && document.querySelector('[data-video-toggle]').getAttribute('aria-pressed') === 'true');
         const pausedAfterToggle = await page.evaluate(() => document.querySelector('[data-main-video]').paused && document.querySelector('[data-video-toggle]').getAttribute('aria-pressed') === 'true');
         const ariaPauza = await page.evaluate(() => { const b = document.querySelector('[data-video-toggle]'); return { label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed') }; });
         await page.click('[data-video-toggle]');
-        await page.waitForTimeout(200);
+        await czekajNa(page, () => !document.querySelector('[data-main-video]').paused && document.querySelector('[data-video-toggle]').getAttribute('aria-pressed') === 'false');
         const playingAfterToggle = await page.evaluate(() => !document.querySelector('[data-main-video]').paused);
         const ariaWznowienie = await page.evaluate(() => { const b = document.querySelector('[data-video-toggle]'); return { label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed') }; });
         check('przycisk pauzy/wznowienia filmu działa', pausedAfterToggle && playingAfterToggle);
@@ -708,7 +746,7 @@ if (require.main === module) (async () => {
 
         await scrollTo(page, '#faq');
         await page.click('#qb-3');
-        await page.waitForTimeout(700);
+        await czekajNa(page, () => document.querySelector('#qa-3').getBoundingClientRect().height > 40);
         check('FAQ rozwija odpowiedź', await page.evaluate(() => document.querySelector('#qa-3').getBoundingClientRect().height > 40));
 
         await scrollTo(page, '#kontakt');
@@ -716,7 +754,7 @@ if (require.main === module) (async () => {
         check('kontakt prowadzi na kontakt@revagy.pl', mail.startsWith('mailto:kontakt@revagy.pl'), mail);
         await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
         await page.click('[data-copy]');
-        await page.waitForTimeout(300);
+        await czekajNa(page, () => /Skopiowano|kontakt@revagy\.pl/.test(document.querySelector('[data-copy-msg]').textContent));
         check('„Kopiuj adres” potwierdza skopiowanie lub pokazuje adres', /Skopiowano|kontakt@revagy\.pl/.test(await page.textContent('[data-copy-msg]')));
         check('stopka zawiera NIP 7441749535', (await page.textContent('.footer-legal')).includes('7441749535'));
         // #130: pole dotyku linków stopki i „Kopiuj adres” co najmniej 24 px wysokości (WCAG 2.5.8; było 23 px).
@@ -741,13 +779,13 @@ if (require.main === module) (async () => {
         // Odmowa zgody
         await page.click('[data-consent="nie"]');
         await page.click('.menu-cta a[href="/#kalkulator"]');
-        await page.waitForTimeout(500);
+        await czekajNa(page, () => localStorage.getItem('revagy-zgoda-analityka') === 'nie' && !document.querySelector('.consent'));
         const stored = await page.evaluate(() => localStorage.getItem('revagy-zgoda-analityka'));
         check('odmowa: baner znika, decyzja zapisana, statystyki milczą', stored === 'nie' && !(await page.locator('.consent').count()) && log.stats.length === 0, `zapis=${stored} żądania=${log.stats.length}`);
 
         // Przeładowanie po odmowie
         await page.reload({ waitUntil: 'load' });
-        await page.waitForTimeout(500);
+        await poZaladowaniu(page);
         const storedReload = await page.evaluate(() => localStorage.getItem('revagy-zgoda-analityka'));
         const cookiesReload = await context.cookies();
         check('odmowa po przeładowaniu: baner nie wraca, 0 żądań i 0 ciasteczek', storedReload === 'nie' && (await page.locator('.consent').count()) === 0 && log.stats.length === 0 && cookiesReload.length === 0);
@@ -765,17 +803,21 @@ if (require.main === module) (async () => {
         const { context, page, log } = await newPage(browser, { width: 1440, height: 900 }, {}, { enforceIsolation });
         await page.goto(`${base}/`, { waitUntil: 'load' });
         await zgodaNaStatystyki(page);
-        await page.waitForTimeout(800);
+        // Po zgodzie czekamy na pierwsze wywołanie trackera; poza produkcją sprawdzamy brak ładowania, więc zostaje stała pauza.
+        if (production) await czekajNa(page, () => (window.__wyslane || []).some((c) => c[0] === 'trackPageView'));
+        else await page.waitForTimeout(800);
         await page.click('.hero-cta .btn-light');
         await scrollTo(page, '#kalkulator');
-        await page.waitForTimeout(1200);
+        await poKlatkach(page);
         await page.fill('#calc-people', '15');
         await page.dispatchEvent('#calc-people', 'input');
-        await page.waitForTimeout(2300); // debounce 2000ms w analytics.js
+        // Debounce 2000 ms w analytics.js: na produkcji czekamy na samo zdarzenie, poza nią (brak trackera) stała pauza.
+        if (production) await czekajNa(page, () => (window.__wyslane || []).some((c) => c[1] === 'Kalkulator' && c[2] === 'Ustawienia'), null, 6000);
+        else await page.waitForTimeout(2300);
         await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-        await page.waitForTimeout(600);
+        await poKlatkach(page, 3);
         await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
-        await page.waitForTimeout(200);
+        await poKlatkach(page);
 
         const paq = await page.evaluate(() => (window.__wyslane || (Array.isArray(window._paq) ? window._paq : [])).map((c) => c.slice(0, 4).join(' › ')));
 
@@ -804,7 +846,7 @@ if (require.main === module) (async () => {
           // nie wysyła dla niej nowych zdarzeń. Kolejność: powrót (start pomiaru) → ukrycie (zamknięcie pomiaru)
           // → powrót → 1,3 s → ukrycie. Bez poprawki drugi powrót nie startuje pomiaru i ostatnie ukrycie nic nie wysyła.
           await scrollTo(page, '#kalkulator');
-          await page.waitForTimeout(600);
+          await poKlatkach(page);
           const czasyKalkulatora = async () => (await page.evaluate(() => (window.__wyslane || []).map((c) => c.slice(0, 4).join(' › '))))
             .filter((c) => c.includes('Czas w kadrze') && c.includes('kalkulator')).length;
           await page.evaluate(() => {
@@ -815,10 +857,10 @@ if (require.main === module) (async () => {
             };
             window.__ustawWidocznosc(false);
           });
-          await page.waitForTimeout(300);
+          await page.waitForTimeout(300); // celowo: czas w kadrze liczony w sekundach (#113)
           await page.evaluate(() => { window.__ustawWidocznosc(true); window.__ustawWidocznosc(false); });
           const przedPowrotem = await czasyKalkulatora();
-          await page.waitForTimeout(1300);
+          await page.waitForTimeout(1300); // celowo: ≥ 1 s w kadrze, inaczej analytics.js nic nie wysyła
           await page.evaluate(() => { window.__ustawWidocznosc(true); window.__ustawWidocznosc(false); delete document.hidden; delete document.visibilityState; });
           const poPowrocie = await czasyKalkulatora();
           check('zgoda: po powrocie na kartę czas w kadrze liczy się dalej (#113)', poPowrocie > przedPowrotem, `kalkulator: przed=${przedPowrotem} po=${poPowrocie}`);
@@ -828,7 +870,8 @@ if (require.main === module) (async () => {
           log.clarity.length = 0;
           await page.evaluate(() => { sessionStorage.removeItem('__revagy_paq_log'); sessionStorage.removeItem('__revagy_clarity_log'); });
           await page.reload({ waitUntil: 'load' });
-          await page.waitForTimeout(800);
+          await czekajWNode(() => log.clarity.length >= 1 && log.stats.some((u) => u.endsWith('/matomo.js')));
+          await czekajNa(page, () => (window.__wyslane || []).some((c) => c[0] === 'trackPageView'));
           check('zapamiętana zgoda: tag Clarity wstawiony ponownie dokładnie raz',
             (await page.locator('script[src*="clarity.ms"]').count()) === 1 && log.clarity.filter((u) => u === CLARITY_TAG).length === 1,
             log.clarity.join(' | '));
@@ -860,7 +903,7 @@ if (require.main === module) (async () => {
             page.waitForNavigation({ waitUntil: 'load' }),
             page.click('[data-consent="nie"]'),
           ]);
-          await page.waitForTimeout(600);
+          await poZaladowaniu(page);
           const afterWithdraw = await page.evaluate(() => ({
             choice: localStorage.getItem('revagy-zgoda-analityka'),
             deleteCalled: sessionStorage.getItem('__revagy_delete_cookies_called'),
@@ -901,7 +944,7 @@ if (require.main === module) (async () => {
         const { context, page, log } = await newPage(browser, { width: 1280, height: 800 }, {}, { enforceIsolation: true });
         await page.goto(`${harness.httpBase}/`, { waitUntil: 'load' });
         await zgodaNaStatystyki(page);
-        await page.waitForTimeout(700);
+        await page.waitForTimeout(700); // celowo: sprawdzamy brak żądań do trackera
         const paqLen = await page.evaluate(() => (Array.isArray(window._paq) ? window._paq.length : -1));
         const choice = await page.evaluate(() => localStorage.getItem('revagy-zgoda-analityka'));
         check('hostname poza revagy.pl/www.revagy.pl: tracker zablokowany mimo lokalnej zgody', choice === 'tak' && log.stats.length === 0 && paqLen === 0, `choice=${choice} stats=${log.stats.length} paq=${paqLen}`);
@@ -937,7 +980,7 @@ if (require.main === module) (async () => {
 
         // #120: na /kontakt.html formularz jest w pierwszym ekranie; Turnstile ładuje się dopiero przy interakcji.
         if (kontaktState.form) {
-          await page.waitForTimeout(1500);
+          await page.waitForTimeout(1500); // celowo: Turnstile NIE może się załadować bez interakcji
           const ts = () => page.evaluate(() => Boolean(document.querySelector('script[src^="https://challenges.cloudflare.com/turnstile/"]')));
           const widacOdWejscia = await page.evaluate(() => { const r = document.querySelector('#kontakt-form').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
           const przed = await ts();
@@ -962,10 +1005,10 @@ if (require.main === module) (async () => {
           const { context: ctxW, page: pw } = await newPage(browser, { width: 1280, height: 900 }, {}, { enforceIsolation });
           const czytaj = () => pw.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('fg_first_touch')); } catch (e) { return `błąd: ${e.message}`; } });
           await pw.goto(`${base}${adres}`, { waitUntil: 'load' });
-          await pw.waitForTimeout(300);
+          await czekajNa(pw, () => Boolean(sessionStorage.getItem('fg_first_touch')));
           const pierwszy = await czytaj();
           await pw.goto(`${base}/?utm_source=drugie-wejscie`, { waitUntil: 'load' });
-          await pw.waitForTimeout(300);
+          await czekajNa(pw, () => Boolean(sessionStorage.getItem('fg_first_touch')));
           const poGlownej = await czytaj();
           const zrodlo = new URL(adres, 'https://x').searchParams.get('utm_source');
           check(`${sciezka}: wejście z utm_source zapisuje fg_first_touch, strona główna go nie nadpisuje (S-04)`,
@@ -1024,14 +1067,15 @@ if (require.main === module) (async () => {
       {
         const { context, page, log } = await newPage(browser, { width: 390, height: 844 }, { hasTouch: true, isMobile: true }, { enforceIsolation });
         await page.goto(`${base}/`, { waitUntil: 'load' });
-        await page.waitForTimeout(600);
+        await poZaladowaniu(page);
         // Na telefonie baner pojawia się dopiero po przewinięciu (T-039): przewijamy, odrzucamy, wracamy na górę.
         await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
         await page.click('[data-consent="nie"]');
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-        await page.waitForTimeout(300);
+        await poKlatkach(page);
         await page.click('.menu-toggle');
-        await page.waitForTimeout(400);
+        await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
+        await poAnimacjach(page);
         check('telefon: menu się otwiera', await page.evaluate(() => document.querySelector('.site-header').classList.contains('menu-open')));
         await page.click('.menu-cta a[href="/#kalkulator"]');
         await poUstaniuPrzewijania(page);
@@ -1042,7 +1086,7 @@ if (require.main === module) (async () => {
         });
         check('telefon: ekran procesu mieści się, brak przewijania w poziomie', fit.left >= 12 && fit.right <= 378 && fit.over === 0, JSON.stringify(fit));
         await scrollTo(page, '.card-video', 120);
-        await page.waitForTimeout(500);
+        await poAnimacjach(page);
         const pulpitTelefon = await page.evaluate(pomiarPrzyciskuPulpituWPrzegladarce);
         check('telefon: przycisk filmu pulpitu ≥ 44×44 px w prawym górnym rogu karty, na wierzchu, nie zachodzi na tekst karty',
           pomiarPrzyciskuPulpituOk(pulpitTelefon), JSON.stringify(pulpitTelefon));
@@ -1060,9 +1104,9 @@ if (require.main === module) (async () => {
           const pomiar = async (adres) => {
             const { context, page } = await newPage(browser, viewport, { ...extra, reducedMotion: 'reduce' }, { enforceIsolation });
             await page.goto(`${base}${adres}`, { waitUntil: 'load' });
-            await poZaladowaniu(page, 600);
+            await poZaladowaniu(page);
             await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-            await page.waitForTimeout(200);
+            await poKlatkach(page);
             const w = await page.evaluate(zmierzWysokosciWPrzegladarce);
             await context.close();
             return w;
@@ -1085,7 +1129,7 @@ if (require.main === module) (async () => {
         for (const { szer, viewport, extra } of PODGLADY) {
           const { context, page } = await newPage(browser, viewport, { ...extra, reducedMotion: 'reduce' }, { enforceIsolation });
           await page.goto(`${base}/`, { waitUntil: 'load' });
-          await poZaladowaniu(page, 600);
+          await poZaladowaniu(page);
           await page.screenshot({ path: path.join(zrzutyDir, nazwaZrzutu('/', szer)), fullPage: true });
           await context.close();
         }
@@ -1117,7 +1161,7 @@ if (require.main === module) (async () => {
           for (const { szer, viewport, extra } of PODGLADY) {
             const { context, page, log } = await newPage(browser, viewport, extra, { enforceIsolation });
             const res = await page.goto(`${base}${adres}`, { waitUntil: 'load' });
-            await poZaladowaniu(page, 600);
+            await poZaladowaniu(page);
             check(`${p} (${szer}): odpowiada 200`, res && res.status() === 200, res ? String(res.status()) : 'brak odpowiedzi');
             // Baner zgody nie może zasłaniać przycisków filmu i menu.
             if (await page.locator('[data-consent="nie"]').count()) await page.click('[data-consent="nie"]');
@@ -1142,10 +1186,10 @@ if (require.main === module) (async () => {
                 });
                 const przed = await stanQa();
                 await page.locator('[data-faq] .qa').nth(1).locator('button').click();
-                await page.waitForTimeout(300);
+                await czekajNa(page, () => document.querySelectorAll('[data-faq] .qa')[1].classList.contains('is-open'));
                 const po = await stanQa();
                 await page.locator('[data-faq] .qa').nth(1).locator('button').click();
-                await page.waitForTimeout(300);
+                await czekajNa(page, () => !document.querySelectorAll('[data-faq] .qa')[1].classList.contains('is-open'));
                 const znow = await stanQa();
                 check(`${p}: FAQ — pytanie rozwija się i zwija`, !przed.open && przed.aria === 'false' && po.open && po.aria === 'true' && !znow.open && znow.aria === 'false',
                   JSON.stringify({ przed, po, znow }));
@@ -1168,9 +1212,9 @@ if (require.main === module) (async () => {
                   mo.observe(document, { childList: true, subtree: true });
                 });
                 await pi.goto(`${base}${adres}`, { waitUntil: 'load' });
-                await pi.waitForTimeout(300);
+                await poKlatkach(pi);
                 await pi.locator('[data-faq] .qa').nth(1).locator('button').click();
-                await pi.waitForTimeout(300);
+                await czekajNa(pi, () => document.querySelectorAll('[data-faq] .qa')[1].classList.contains('is-open'));
                 const otwarte = await pi.evaluate(() => document.querySelectorAll('[data-faq] .qa')[1].classList.contains('is-open'));
                 check(`${p}: karuzela bez przycisków i niepełny kalkulator nie wyłączają FAQ ani nie dają błędów JS (#111)`,
                   otwarte && logI.errors.length === 0, JSON.stringify({ otwarte, bledy: logI.errors }));
@@ -1182,10 +1226,10 @@ if (require.main === module) (async () => {
                 const { context: ctxW, page: pw } = await newPage(browser, viewport, extra, { enforceIsolation });
                 const czytaj = () => pw.evaluate(() => { try { return JSON.parse(sessionStorage.getItem('fg_first_touch')); } catch (e) { return `błąd: ${e.message}`; } });
                 await pw.goto(`${base}${adres}?utm_source=test-wejscie`, { waitUntil: 'load' });
-                await pw.waitForTimeout(300);
+                await czekajNa(pw, () => Boolean(sessionStorage.getItem('fg_first_touch')));
                 const pierwszy = await czytaj();
                 await pw.goto(`${base}${adres}?utm_source=drugie-wejscie`, { waitUntil: 'load' });
-                await pw.waitForTimeout(300);
+                await czekajNa(pw, () => Boolean(sessionStorage.getItem('fg_first_touch')));
                 const drugi = await czytaj();
                 check(`${p}: wejście z utm_source zapisuje fg_first_touch ze ścieżką podstrony`,
                   Boolean(pierwszy && pierwszy.utm_source === 'test-wejscie' && pierwszy.landing_path === adres), JSON.stringify(pierwszy));
@@ -1203,10 +1247,11 @@ if (require.main === module) (async () => {
               let zamkniete = false;
               if (ok) {
                 await page.click('.menu-toggle');
-                await page.waitForTimeout(400);
+                await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
                 otwarte = await page.evaluate(() => document.querySelector('.site-header').classList.contains('menu-open'));
                 await page.click('.menu-zamknij');
-                await page.waitForTimeout(400);
+                await czekajNa(page, () => !document.querySelector('.site-header').classList.contains('menu-open'));
+                await poAnimacjach(page);
                 zamkniete = await page.evaluate(() => !document.querySelector('.site-header').classList.contains('menu-open'));
               }
               check(`${p} (390): menu mobilne otwiera się i zamyka`, ok && otwarte && zamkniete, JSON.stringify({ ok: Boolean(ok), otwarte, zamkniete }));
@@ -1256,15 +1301,15 @@ if (require.main === module) (async () => {
                 const img = await page.evaluate(() => { const i = document.querySelector('.film img'); return i ? { complete: i.complete, nw: i.naturalWidth, nh: i.naturalHeight } : null; });
                 check(`${p} (${szer}): stan „kadr” — obraz załadowany`, img && img.complete && img.nw > 0 && img.nh > 0, JSON.stringify(img));
               } else if (szer === 1280) {
-                await page.waitForTimeout(1500);
+                await czekajNa(page, () => { const v = document.querySelector('[data-main-video]'); return Boolean(v && !v.paused && v.readyState >= 2); }, null, 8000);
                 const v = await page.evaluate(() => { const x = document.querySelector('[data-main-video]'); return { src: x.currentSrc.split('/').pop().split('?')[0], paused: x.paused, ready: x.readyState }; });
                 check(`${p}: stan „film” — wybrane źródło i odtwarzanie w kadrze`, /\.(webm|mp4)$/.test(v.src) && !v.paused && v.ready >= 2, JSON.stringify(v));
                 await page.click('[data-video-toggle]');
-                await page.waitForTimeout(200);
+                await czekajNa(page, () => document.querySelector('[data-main-video]').paused && document.querySelector('[data-video-toggle]').getAttribute('aria-pressed') === 'true');
                 const pauza = await page.evaluate(() => document.querySelector('[data-main-video]').paused && document.querySelector('[data-video-toggle]').getAttribute('aria-pressed') === 'true');
                 const ariaPauza = await page.evaluate(() => { const b = document.querySelector('[data-video-toggle]'); return { label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed') }; });
                 await page.click('[data-video-toggle]');
-                await page.waitForTimeout(200);
+                await czekajNa(page, () => !document.querySelector('[data-main-video]').paused && document.querySelector('[data-video-toggle]').getAttribute('aria-pressed') === 'false');
                 const wznowienie = await page.evaluate(() => !document.querySelector('[data-main-video]').paused);
                 const ariaWznowienie = await page.evaluate(() => { const b = document.querySelector('[data-video-toggle]'); return { label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed') }; });
                 check(`${p}: stan „film” — przycisk pauzy/wznowienia działa`, pauza && wznowienie, JSON.stringify({ pauza, wznowienie }));
@@ -1309,13 +1354,13 @@ if (require.main === module) (async () => {
                   await scrollTo(pg, '.film');
                   await pg.waitForFunction(() => { const i = document.querySelector('.film img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 8000 }).catch(() => {});
                   await pg.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-                  await pg.waitForTimeout(300);
+                  await poKlatkach(pg);
                 }
                 await pg.screenshot({ path: path.join(zrzutyDir, nazwaZrzutu(p, szer)), fullPage: true });
               }
               if (szer === 1280 && ramka && ramka.film) {
                 await scrollTo(pg, '.film');
-                await pg.waitForTimeout(1200);
+                await pg.waitForTimeout(1200); // celowo: przy ograniczonym ruchu film NIE może ruszyć
                 check(`${p}: przy ograniczonym ruchu film jest wstrzymany`, await pg.evaluate(() => document.querySelector('[data-main-video]').paused));
               }
               await ctx.close();
@@ -1358,7 +1403,7 @@ if (require.main === module) (async () => {
               await scrollTo(pg, '.film');
               await pg.waitForFunction(() => { const i = document.querySelector('.film img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 8000 }).catch(() => {});
               await pg.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-              await pg.waitForTimeout(300);
+              await poKlatkach(pg);
             }
             await pg.screenshot({ path: path.join(zrzutyDir, nazwaZrzutu(p, szer)), fullPage: true });
           }
@@ -1408,10 +1453,10 @@ if (require.main === module) (async () => {
         for (const szer of [360, 390]) {
           const { context: ctx, page: pg } = await newPage(browser, { width: szer, height: 844 }, { hasTouch: true, isMobile: true, reducedMotion: 'reduce' }, { enforceIsolation });
           await pg.goto(`${base}${p}`, { waitUntil: 'load' });
-          await poZaladowaniu(pg, 800);
+          await poZaladowaniu(pg);
           const przed = await pg.locator('.consent').count();
           await pg.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
-          await pg.waitForTimeout(800);
+          await czekajNa(pg, () => { const b = document.querySelector('.consent'); return Boolean(b && b.getBoundingClientRect().height); });
           const po = await pg.locator('.consent').isVisible().catch(() => false);
           check(`${p} (${szer}×844): baner zgody dopiero po przewinięciu`, przed === 0 && po, `przed przewinięciem: ${przed}, po: ${po}`);
           await ctx.close();
@@ -1420,7 +1465,7 @@ if (require.main === module) (async () => {
       {
         const { context: ctx, page: pg } = await newPage(browser, { width: 1280, height: 800 }, {}, { enforceIsolation });
         await pg.goto(`${base}/`, { waitUntil: 'load' });
-        await poZaladowaniu(pg, 800);
+        await poZaladowaniu(pg);
         const r = await pg.evaluate(() => { const b = document.querySelector('.consent'); return b ? Math.round(b.getBoundingClientRect().left) : null; });
         check('/ (1280×800): baner zgody od razu, w prawej połowie okna', r !== null && r > 640, String(r));
         await ctx.close();
@@ -1430,10 +1475,10 @@ if (require.main === module) (async () => {
       for (const [szer, wys] of [[1280, 800], [390, 844]]) {
         const { context: ctx, page: pg } = await newPage(browser, { width: szer, height: wys }, szer < 900 ? { hasTouch: true, isMobile: true, reducedMotion: 'reduce' } : { reducedMotion: 'reduce' }, { enforceIsolation });
         await pg.goto(`${base}/`, { waitUntil: 'load' });
-        await poZaladowaniu(pg, 800);
+        await poZaladowaniu(pg);
         if (szer < 900) {
           await pg.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
-          await pg.waitForTimeout(800);
+          await czekajNa(pg, () => { const b = document.querySelector('.consent'); return Boolean(b && b.getBoundingClientRect().height); });
           await pg.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         }
         const zasloniete = [];
@@ -1462,7 +1507,7 @@ if (require.main === module) (async () => {
           const o = await newPage(browser, viewport, { ...extra, javaScriptEnabled: js }, { enforceIsolation });
           if (zgoda) await o.context.addInitScript((z) => { try { localStorage.setItem('revagy-zgoda-analityka', z); } catch (e) { /* brak pamięci */ } }, zgoda);
           o.res = await o.page.goto(`${base}${adres}`, { waitUntil: 'load' });
-          if (js) await poZaladowaniu(o.page, 300);
+          if (js) await poZaladowaniu(o.page);
           return o;
         };
         const stan = (page) => page.evaluate(() => ({
@@ -1551,7 +1596,7 @@ if (require.main === module) (async () => {
           const wiersze = await page.evaluate(wierszeTekstuWPrzegladarce, '.main-nav > .nav-item > .nav-link, .main-nav > a, .menu-cta > a');
           check(`nawigacja ${szer}: etykiety paska i CTA w jednym wierszu`, wiersze.length === 6 && wiersze.every((w) => w.wiersze === 1), JSON.stringify(wiersze));
           await page.evaluate(() => window.scrollTo({ top: 1600, behavior: 'instant' }));
-          await page.waitForTimeout(200);
+          await poKlatkach(page);
           const przyklejony = await page.evaluate(() => Math.round(document.querySelector('body > header').getBoundingClientRect().top));
           check(`nawigacja ${szer}: pasek przyklejony po przewinięciu`, przyklejony === 0, String(przyklejony));
           await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
@@ -1560,11 +1605,13 @@ if (require.main === module) (async () => {
           // trzy panele: podgląd po najechaniu (~100 ms), pełna szerokość, jasne tło, bez przyciemnienia strony
           for (let i = 0; i < 3; i++) {
             await page.mouse.move(szer / 2, 700);
-            await page.waitForTimeout(450);
+            await czekajNa(page, () => [...document.querySelectorAll('.nav-item')].every((g) => !g.classList.contains('is-open')));
+            await poAnimacjach(page);
             const b = await page.locator('.nav-item > .nav-link').nth(i).boundingBox();
             await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
             const odRazu = (await stan(page)).panele[i];
-            await page.waitForTimeout(650);
+            await czekajNa(page, (k) => { const p = document.querySelectorAll('.nav-panel')[k]; const cs = getComputedStyle(p); return document.querySelectorAll('.nav-item')[k].classList.contains('is-open') && cs.visibility === 'visible' && Number(cs.opacity) === 1; }, i);
+            await poAnimacjach(page);
             const panel = await page.evaluate((k) => {
               const p = document.querySelectorAll('.nav-panel')[k];
               const r = p.getBoundingClientRect();
@@ -1608,56 +1655,56 @@ if (require.main === module) (async () => {
           // mostek szczeliny: z przycisku w dół do panelu
           const link0 = await page.locator('#panel-rozwiazania a').first().boundingBox();
           await page.mouse.move(link0.x + 10, link0.y + link0.height / 2, { steps: 8 });
-          await page.waitForTimeout(400);
+          await page.waitForTimeout(400); // celowo: panel NIE może się zamknąć (timer zamknięcia 120 ms)
           check(`nawigacja ${szer}: przejście myszą z przycisku do panelu nie zamyka podglądu`, (await stan(page)).panele[0], JSON.stringify(await stan(page)));
           // Escape przy nieruchomym kursorze nad przyciskiem: zamyka, fokus na przycisku, bez ponownego otwarcia
           await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
-          await page.waitForTimeout(300);
+          await poKlatkach(page, 3);
           await page.keyboard.press('Escape');
-          await page.waitForTimeout(400);
+          await page.waitForTimeout(400); // celowo: Escape NIE może ponownie otworzyć panelu
           const poEsc = await page.evaluate(() => ({ otwarte: document.querySelector('.nav-item').classList.contains('is-open'), fokus: document.activeElement === document.querySelector('.nav-item > .nav-link') }));
           check(`nawigacja ${szer}: Escape zamyka podgląd mimo kursora nad przyciskiem i oddaje fokus przyciskowi`, !poEsc.otwarte && poEsc.fokus, JSON.stringify(poEsc));
           await page.mouse.move(szer / 2, 700);
-          await page.waitForTimeout(300);
+          await poKlatkach(page, 3);
           // #76: Escape przy kursorze poza grupą nie wycisza podglądu — pierwsze najechanie otwiera panel
           await page.focus('.nav-item >> nth=0 >> .nav-link');
           await page.keyboard.press('Enter');
           const poEnterDaleko = (await stan(page)).panele[0];
           await page.keyboard.press('Escape');
-          await page.waitForTimeout(200);
+          await czekajNa(page, () => [...document.querySelectorAll('.nav-item')].every((g) => !g.classList.contains('is-open')));
           const poEscDaleko = await stan(page);
           await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2, { steps: 4 });
-          await page.waitForTimeout(300);
+          await czekajNa(page, () => document.querySelectorAll('.nav-item')[0].classList.contains('is-open'));
           const poNajechaniuEsc = await stan(page);
           check(`nawigacja ${szer}: po Escape z kursorem poza grupą pierwsze najechanie otwiera podgląd (#76)`,
             poEnterDaleko && poEscDaleko.panele.every((x) => !x) && poNajechaniuEsc.panele.join() === 'true,false,false' && poNajechaniuEsc.rozwiniete[0] === 'true',
             JSON.stringify({ poEnterDaleko, poEscDaleko, poNajechaniuEsc }));
           await page.mouse.click(5, 700);
-          await page.waitForTimeout(300);
+          await czekajNa(page, () => [...document.querySelectorAll('.nav-item')].every((g) => !g.classList.contains('is-open')));
           // przypięcie kliknięciem: wyjście myszy nie zamyka, najechanie innej grupy nie podmienia, drugi klik zamyka
           await page.click('.nav-item >> nth=0 >> .nav-link');
           await page.mouse.move(szer / 2, 700);
-          await page.waitForTimeout(400);
+          await page.waitForTimeout(400); // celowo: przypięty panel NIE może się zamknąć
           const przypiety = (await stan(page)).panele[0];
           const b1 = await page.locator('.nav-item > .nav-link').nth(1).boundingBox();
           await page.mouse.move(b1.x + b1.width / 2, b1.y + b1.height / 2);
-          await page.waitForTimeout(400);
+          await page.waitForTimeout(400); // celowo: najechanie innej grupy NIE może podmienić panelu
           const poNajechaniu = await stan(page);
           await page.click('.nav-item >> nth=0 >> .nav-link');
           await page.mouse.move(szer / 2, 700);
-          await page.waitForTimeout(400);
+          await czekajNa(page, () => [...document.querySelectorAll('.nav-item')].every((g) => !g.classList.contains('is-open')));
           const poDrugimKliku = await stan(page);
           check(`nawigacja ${szer}: klik przypina panel, najechanie innej grupy go nie podmienia, ponowny klik zamyka`,
             przypiety && poNajechaniu.panele.join() === 'true,false,false' && poDrugimKliku.panele.every((x) => !x), JSON.stringify({ przypiety, poNajechaniu, poDrugimKliku }));
           // fokus klawiatury w panelu otwartym podglądem: wyjście myszy nie zamyka
           await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
-          await page.waitForTimeout(350);
+          await czekajNa(page, () => document.querySelectorAll('.nav-item')[0].classList.contains('is-open'));
           await page.focus('#panel-rozwiazania a');
           await page.mouse.move(szer / 2, 700);
-          await page.waitForTimeout(400);
+          await page.waitForTimeout(400); // celowo: fokus w panelu — NIE może się zamknąć
           check(`nawigacja ${szer}: fokus klawiatury w panelu — wyjście myszy nie zamyka`, (await stan(page)).panele[0], JSON.stringify(await stan(page)));
           await page.mouse.click(5, 700);
-          await page.waitForTimeout(300);
+          await czekajNa(page, () => [...document.querySelectorAll('.nav-item')].every((g) => !g.classList.contains('is-open')));
           check(`nawigacja ${szer}: klik poza nagłówkiem zamyka panel`, (await stan(page)).panele.every((x) => !x), JSON.stringify(await stan(page)));
           // klawiatura W3C: Tab przechodzi po pasku bez otwierania; Enter otwiera, Spacja zamyka
           await page.focus('.header-row > .logo');
@@ -1706,11 +1753,12 @@ if (require.main === module) (async () => {
             && p.logo.r <= p.kompakt.l && p.kompakt.r <= p.menu.l, JSON.stringify(p));
           if (zrzutyDir && [320, 390, 640, 844, 1020].includes(w)) await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${w}x${h}-zamkniete.png`) });
           await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
-          await page.waitForTimeout(150);
+          await poKlatkach(page);
           // Dotknięcie w miejscu przycisku (page.click przewijałby przyklejony element do jego miejsca w układzie).
           const przycisk = await page.locator('.menu-toggle').boundingBox();
           await page.mouse.click(przycisk.x + przycisk.width / 2, przycisk.y + przycisk.height / 2);
-          await page.waitForTimeout(350);
+          await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
+          await poAnimacjach(page);
           const n = await page.evaluate(pomiarNakladkiWPrzegladarce);
           const ctaOk = n.cta.length === 2 && n.cta.every((c) => c.h >= 44 && c.w >= 44 && c.t >= 0 && c.b <= n.okno.h);
           check(`nawigacja ${w}×${h}: otwarta nakładka role="dialog" aria-modal="true" aria-label="Menu główne" na cały ekran, fokus na „Zamknij”`,
@@ -1726,7 +1774,7 @@ if (require.main === module) (async () => {
           const dwie = await stan(page);
           check(`nawigacja ${w}×${h}: można rozwinąć więcej niż jedną grupę`, dwie.rozwiniete.join() === 'true,true,false', JSON.stringify(dwie));
           if (zrzutyDir && [320, 390, 640, 844, 1020].includes(w)) {
-            await page.waitForTimeout(320);
+            await poAnimacjach(page);
             await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${w}x${h}-otwarte.png`) });
           }
           // focus trap
@@ -1736,7 +1784,8 @@ if (require.main === module) (async () => {
           for (let k = 0; k < ile + 2; k++) { await page.keyboard.press('Shift+Tab'); wNakladce.push(await page.evaluate(() => document.getElementById('menu-glowne').contains(document.activeElement))); }
           check(`nawigacja ${w}×${h}: Tab i Shift+Tab krążą wyłącznie w nakładce (${ile} elementów)`, wNakladce.every(Boolean), JSON.stringify(wNakladce));
           await page.keyboard.press('Escape');
-          await page.waitForTimeout(300);
+          await czekajNa(page, () => !document.querySelector('.site-header').classList.contains('menu-open'));
+          await poKlatkach(page);
           const poEsc = await page.evaluate(() => ({
             otwarte: document.querySelector('.site-header').classList.contains('menu-open'), fokus: document.activeElement === document.querySelector('.menu-toggle'),
             y: Math.round(window.scrollY), inert: [...document.querySelectorAll('[inert]')].length, overflow: getComputedStyle(document.documentElement).overflowY,
@@ -1746,7 +1795,7 @@ if (require.main === module) (async () => {
           // powiększenie tekstu do 200% (WCAG 1.4.4): nic nie wychodzi poza okno i nie jest ucięte
           if (w <= 390) {
             await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; window.scrollTo({ top: 0, behavior: 'instant' }); });
-            await page.waitForTimeout(200);
+            await poKlatkach(page);
             const z = await page.evaluate(pomiarPaskaWPrzegladarce);
             const wiersz = await page.evaluate(() => { const r = document.querySelector('.header-row'); return r.scrollWidth - r.clientWidth; });
             // Kryterium dotyczy paska: przy 200% treść strony może sama wymagać przewijania, pasek ma się zawinąć bez ucinania.
@@ -1761,13 +1810,14 @@ if (require.main === module) (async () => {
         for (const [w, h] of [[320, 568], [390, 844]]) {
           const { context, page, log } = await otworz({ width: w, height: h }, '/finanse.html', { extra: { hasTouch: true, isMobile: true }, zgoda: null });
           await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
-          await page.waitForTimeout(900);
+          await czekajNa(page, () => { const b = document.querySelector('.consent'); return Boolean(b && b.getBoundingClientRect().height); });
           const baner = await page.locator('.consent').isVisible().catch(() => false);
           if (zrzutyDir && w === 320) await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${w}x${h}-baner-zamkniete.png`) });
           await page.evaluate(() => { window.__scrollBy = 0; const o = window.scrollBy.bind(window); window.scrollBy = (...a) => { window.__scrollBy++; return o(...a); }; });
           const przycisk = await page.locator('.menu-toggle').boundingBox();
           await page.mouse.click(przycisk.x + przycisk.width / 2, przycisk.y + przycisk.height / 2);
-          await page.waitForTimeout(350);
+          await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
+          await poAnimacjach(page);
           const y0 = await page.evaluate(() => window.scrollY);
           const trafienia = await page.evaluate(() => [...document.querySelectorAll('.menu-cta a')].map((a) => {
             const r = a.getBoundingClientRect();
@@ -1815,13 +1865,13 @@ if (require.main === module) (async () => {
           const KOTWICA = { hasTouch: true, isMobile: true, reducedMotion: 'reduce' };
           let { context, page } = await otworz({ width: 390, height: 844 }, '/', { extra: KOTWICA });
           await page.click('.menu-toggle');
-          await page.waitForTimeout(300);
+          await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
           await page.click('.menu-zamknij');
-          await page.waitForTimeout(300);
+          await czekajNa(page, () => !document.querySelector('.site-header').classList.contains('menu-open') && document.activeElement === document.querySelector('.menu-toggle'));
           const poX = await page.evaluate(() => ({ otwarte: document.querySelector('.site-header').classList.contains('menu-open'), fokus: document.activeElement === document.querySelector('.menu-toggle') }));
           check('nawigacja 390: „Zamknij” (X) zamyka i oddaje fokus „Menu”', !poX.otwarte && poX.fokus, JSON.stringify(poX));
           await page.click('.menu-toggle');
-          await page.waitForTimeout(300);
+          await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
           await page.click('.menu-cta a[href="/#kalkulator"]');
           // #96: zamiast sztywnych 1500 ms czekamy na koniec płynnego przewijania do sekcji
           await page.waitForFunction(() => location.hash === '#kalkulator', null, { timeout: 5000 }).catch(() => {});
@@ -1829,16 +1879,18 @@ if (require.main === module) (async () => {
           check('nawigacja 390: /#kalkulator na stronie głównej — menu zamknięte, przewijanie odblokowane, kalkulator odsłonięty pod paskiem', ok(k1), JSON.stringify(k1));
           // Wstecz: wraca z #kalkulator i zamyka otwartą nakładkę
           await page.click('.menu-toggle');
-          await page.waitForTimeout(300);
+          await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
           await page.goBack();
-          await page.waitForTimeout(600);
+          await czekajNa(page, () => !document.querySelector('.site-header').classList.contains('menu-open') && location.hash === '');
+          await poKlatkach(page);
           const wstecz = await page.evaluate(() => ({ otwarte: document.querySelector('.site-header').classList.contains('menu-open'), inert: document.querySelectorAll('[inert]').length, overflow: getComputedStyle(document.documentElement).overflowY, hash: location.hash }));
           check('nawigacja 390: Wstecz zamyka nakładkę i sprząta inert oraz blokadę przewijania', !wstecz.otwarte && wstecz.inert === 0 && wstecz.overflow !== 'hidden' && wstecz.hash === '', JSON.stringify(wstecz));
           // zmiana szerokości ponad 1020 px przy otwartej nakładce
           await page.click('.menu-toggle');
-          await page.waitForTimeout(300);
+          await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
           await page.setViewportSize({ width: 1100, height: 844 });
-          await page.waitForTimeout(500);
+          await czekajNa(page, () => !document.querySelector('.site-header').classList.contains('menu-open'));
+          await poKlatkach(page);
           const szeroko = await page.evaluate(() => {
             const a = document.activeElement;
             const r = a && a.getBoundingClientRect();
@@ -1850,16 +1902,16 @@ if (require.main === module) (async () => {
             for (const sz of [1020, 1021]) {
               await page.setViewportSize({ width: sz, height: 800 });
               await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-              await page.waitForTimeout(300);
+              await poAnimacjach(page);
               await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${sz}x800-prog.png`) });
             }
           }
           await context.close();
           ({ context, page } = await otworz({ width: 390, height: 844 }, '/finanse.html', { extra: KOTWICA }));
           await page.click('.menu-toggle');
-          await page.waitForTimeout(300);
+          await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
           await Promise.all([page.waitForURL('**/#kalkulator', { timeout: 10000 }).catch(() => {}), page.click('.menu-cta a[href="/#kalkulator"]')]);
-          await poZaladowaniu(page, 0);
+          await poZaladowaniu(page);
           const k2 = await kalkulatorPoPrzewinieciu(page);
           check('nawigacja 390: /#kalkulator z podstrony — strona główna z kalkulatorem odsłoniętym pod paskiem', new URL(page.url()).pathname === '/' && ok(k2), JSON.stringify({ url: page.url(), ...k2 }));
           await context.close();
@@ -1869,7 +1921,7 @@ if (require.main === module) (async () => {
         for (const [w, h, sel] of [[390, 844, '.cta-kompakt'], [1280, 800, '.menu-cta a[href="/kontakt.html"]']]) {
           const { context, page } = await otworz({ width: w, height: h }, '/finanse.html?utm_source=smoke-nawigacja&utm_medium=test', { extra: w < 900 ? { hasTouch: true, isMobile: true } : {} });
           await Promise.all([page.waitForURL('**/kontakt.html', { timeout: 10000 }).catch(() => {}), page.click(sel)]);
-          await poZaladowaniu(page, 300);
+          await poZaladowaniu(page);
           const k = await page.evaluate(() => {
             const f = document.getElementById('kontakt-form');
             const cel = f || document.querySelector('.cta-mail');
@@ -1894,14 +1946,16 @@ if (require.main === module) (async () => {
             if (tryb === 'zablokowany nav.js') await context.route('**/assets/js/nav.js*', (r) => r.abort());
             for (const c of CELE) {
               await page.goto(`${base}/polityka-prywatnosci.html`, { waitUntil: 'load' });
-              await page.waitForTimeout(100);
+              // Bez JS strona nie wykonuje skryptów (także requestAnimationFrame), więc czekanie w przeglądarce jest niemożliwe.
+              if (tryb !== 'bez JS') await poKlatkach(page);
               const navJs = await page.evaluate(() => document.querySelector('.site-header').classList.contains('nav-js'));
               if (telefon) {
                 await page.click('.menu-toggle');
               } else if (c.grupa !== null) {
                 await page.hover(`.nav-item >> nth=${c.grupa} >> .nav-link`);
               }
-              await page.waitForTimeout(250);
+              if (tryb === 'bez JS') await page.waitForTimeout(250); // celowo: bez JS nie da się czekać w przeglądarce
+              else await poAnimacjach(page);
               const link = page.locator(`.main-nav a[href="${c.href}"]`);
               await link.scrollIntoViewIfNeeded().catch(() => {});
               const r = await link.boundingBox();
@@ -1924,14 +1978,19 @@ if (require.main === module) (async () => {
             if (tryb === 'zablokowany nav.js') {
               await context.route('**/assets/js/nav.js*', (r) => r.abort());
               await page.goto(`${base}/finanse.html`, { waitUntil: 'load' });
-              await page.waitForTimeout(100);
+              await poKlatkach(page);
             }
             if (telefon) {
               await page.click('.menu-toggle');
             } else {
               await page.hover('.nav-item >> nth=0 >> .nav-link');
             }
-            await page.waitForTimeout(700);
+            if (tryb === 'bez JS') {
+              await page.waitForTimeout(700); // celowo: bez JS nie da się czekać w przeglądarce
+            } else {
+              if (tryb === 'z nav.js' && !telefon) await czekajNa(page, () => document.querySelector('.nav-item').classList.contains('is-open'));
+              await poAnimacjach(page);
+            }
             const d = await page.evaluate(() => ({
               navJs: document.querySelector('.site-header').classList.contains('nav-js'),
               przyciski: [...document.querySelectorAll('.main-nav .nav-item > .nav-link')].map((b) => {
@@ -1961,7 +2020,7 @@ if (require.main === module) (async () => {
           check('nawigacja: /nie-ma/takiej/strony — 404, skip link, nagłówek z <nav>, stopka 5 kolumn, wszystkie odnośniki 200',
             res.status() === 404 && d.skip && d.nav === 1 && d.stopka === 5 && d.linki >= 20 && zle.length === 0, JSON.stringify({ status: res.status(), ...d, zle }));
           await page.click('.menu-toggle');
-          await page.waitForTimeout(300);
+          await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
           await Promise.all([page.waitForURL('**/agenci-ai.html', { timeout: 10000 }).catch(() => {}), page.click('.main-nav a[href="/agenci-ai.html"]').catch(() => {})]);
           check('nawigacja: z zagnieżdżonego 404 menu prowadzi do /agenci-ai.html (nie do 404)', new URL(page.url()).pathname === '/agenci-ai.html', page.url());
           await context.close();
@@ -1982,8 +2041,8 @@ if (require.main === module) (async () => {
               })));
             });
             await page.goto(`${base}${adres}`, { waitUntil: 'load' });
-            await poZaladowaniu(page, 300);
-            await page.waitForTimeout(500);
+            await poZaladowaniu(page);
+            await page.waitForTimeout(500); // celowo: okno na przesunięcia układu (CLS)
             const cls = await page.evaluate(() => new Promise((ok) => {
               const wpisy = [];
               new PerformanceObserver((l) => wpisy.push(...l.getEntries())).observe({ type: 'layout-shift', buffered: true });
@@ -2012,7 +2071,7 @@ if (require.main === module) (async () => {
         {
           const { context, page } = await otworz({ width: 1280, height: 800 }, '/finanse.html', { extra: { forcedColors: 'active', reducedMotion: 'reduce' } });
           await page.click('.nav-item >> nth=0 >> .nav-link');
-          await page.waitForTimeout(200);
+          await poKlatkach(page);
           const fc = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('#panel-rozwiazania')); return { ramka: cs.borderBottomStyle, czas: cs.transitionDuration }; });
           check('nawigacja: forced-colors — panel z widoczną ramką; ograniczony ruch — bez animacji panelu', fc.ramka !== 'none' && fc.czas.split(',').every((x) => parseFloat(x) <= 0.01), JSON.stringify(fc));
           await context.close();
