@@ -11,6 +11,7 @@ import Stopka from '../components/Stopka.astro';
 import Okruszki from '../components/Okruszki.astro';
 import { sciezkaZAdresu } from '../config/nawigacja.mjs';
 import { zasob } from '../config/zasoby.mjs';
+import PreloadKrojow from '../components/PreloadKrojow.astro';
 
 // Nagłówek, stopka i okruszki (T-053, D-064): wspólne komponenty Naglowek, Stopka i Okruszki z jednego źródła
 // src/config/nawigacja.mjs, takie same na wszystkich 17 stronach (strona główna, kontakt, polityka, 404 i podstrony
@@ -29,7 +30,9 @@ import { zasob } from '../config/zasoby.mjs';
 interface Props {
   title: string;
   description?: string;
-  canonical?: string;
+  // Nazwa pliku wynikowego, np. 'kontakt.html' (jak `plik` w PodstronaLayout, #109); z niej powstaje adres kanoniczny.
+  // 'index.html' = adres główny marki. Strona błędu (404) nie ma pliku ani adresu kanonicznego.
+  plik?: string;
   robots?: string;
   variant: 'home' | 'subpage' | '404';
   hasForm?: boolean;
@@ -42,8 +45,9 @@ interface Props {
   typStrony?: 'WebPage' | 'ContactPage';
 }
 
-const { title, description, canonical, robots, variant, hasForm = false, graf, okruszek, aktualizacja, typStrony = 'WebPage' } = Astro.props;
+const { title, description, plik, robots, variant, hasForm = false, graf, okruszek, aktualizacja, typStrony = 'WebPage' } = Astro.props;
 const isHome = variant === 'home';
+const canonical = plik ? new URL(plik === 'index.html' ? '' : plik, MARKA.url).href : undefined;
 const is404 = variant === '404';
 // Adresy zasobów od katalogu głównego na wszystkich stronach poza główną (#110); główna bez zmian bajtów (D-015).
 const base = isHome ? '' : '/';
@@ -118,8 +122,8 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
     <link rel="preload" href={zasob('assets/video/agent-demo.jpg')} as="image" fetchpriority="low">
   </>
 )}
-{/* Strona kontaktu i polityka: kroje tytułów i tekstu z wyprzedzeniem, jak na podstronach (T-039). Wyrażenie stoi w jednej linii
-    z arkuszem stylów, żeby strona główna nie dostała nawet pustej linii (dist/index.html bez zmian poza skrótami). */}{variant === 'subpage' && (<><link rel="preload" href="/assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/onest-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin></>)}<link rel="stylesheet" href={`${base}${zasob('assets/css/styles.css')}`}>
+{/* Strona kontaktu i polityka: kroje z wyprzedzeniem z PreloadKrojow, jak na podstronach (T-039, #109). Wyrażenie stoi w jednej
+    linii z arkuszem stylów, żeby strona główna nie dostała nawet pustej linii (dist/index.html bez zmian, D-015). */}{isSubpage && <PreloadKrojow />}<link rel="stylesheet" href={`${base}${zasob('assets/css/styles.css')}`}>
 {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd}></script>}
 </head>
 <body>

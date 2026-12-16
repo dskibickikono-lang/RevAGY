@@ -19,6 +19,7 @@ import MetaUdostepnien from '../components/MetaUdostepnien.astro';
 import { sciezkaZAdresu } from '../config/nawigacja.mjs';
 import { zasob } from '../config/zasoby.mjs';
 import { grafStronyWiedzy } from '../lib/wiedza/schema.mjs';
+import PreloadKrojow from '../components/PreloadKrojow.astro';
 
 interface Pytanie {
   pytanie: string;
@@ -83,10 +84,7 @@ const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie,
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/onest-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<PreloadKrojow />
 <link rel="stylesheet" href={'/' + zasob('assets/css/styles.css')}>
 <link rel="stylesheet" href={'/' + zasob('assets/css/podstrony.css')}>
 <link rel="stylesheet" href={'/' + zasob('assets/css/wiedza.css')}>
