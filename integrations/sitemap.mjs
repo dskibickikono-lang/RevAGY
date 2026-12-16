@@ -4,6 +4,7 @@
 // - Strona trafia do mapy, gdy nie ma meta robots „noindex”. Adres to <link rel="canonical">.
 // - <lastmod> to dateModified węzła strony (WebPage, ContactPage albo Article) z danych strukturalnych strony,
 //   czyli jawna stała `aktualizacja` w pliku strony. Bez bieżącej daty: dwa buildy dają identyczny plik.
+// - Plik .html skopiowany bez zmian z public/ (np. weryfikacja Google) pomijany (#114).
 // - Strona bez noindex, bez adresu kanonicznego albo bez poprawnej daty (RRRR-MM-DD istniejącej w kalendarzu)
 //   zatrzymuje build. Adres spoza MARKA.url też.
 // - Kolejność: strona główna, podstrony w kolejności tools/podstrony.json, pozostałe strony alfabetycznie, na końcu
@@ -103,9 +104,20 @@ function kolejnoscZRepo() {
   return JSON.parse(fs.readFileSync(p, 'utf8')).strony.map((s) => s.plik);
 }
 
-export function sitemapZKatalogu(distDir, kolejnosc = kolejnoscZRepo()) {
+/**
+ * Plik .html skopiowany bez zmian z public/ (np. plik weryfikacyjny Google Search Console google….html) nie jest
+ * stroną serwisu: nie trafia do mapy i nie zatrzymuje builda brakiem adresu kanonicznego (#114).
+ */
+export function zPublic(distDir, plik, publicDir) {
+  const zrodlo = path.join(publicDir, plik);
+  if (!fs.existsSync(zrodlo)) return false;
+  return fs.readFileSync(zrodlo).equals(fs.readFileSync(path.join(distDir, plik)));
+}
+
+export function sitemapZKatalogu(distDir, kolejnosc = kolejnoscZRepo(), publicDir = path.join(process.cwd(), 'public')) {
   const wpisy = [];
   for (const plik of plikiHtml(distDir)) {
+    if (zPublic(distDir, plik, publicDir)) continue;
     const w = wpisStrony(plik, fs.readFileSync(path.join(distDir, plik), 'utf8'));
     if (w) wpisy.push({ plik, ...w });
   }

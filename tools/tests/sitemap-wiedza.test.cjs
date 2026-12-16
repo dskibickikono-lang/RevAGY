@@ -64,3 +64,16 @@ test('uporzadkuj: bez stron bloga kolejność jak dotąd; KOLEJNOSC_BLOGA z klas
   assert.deepEqual(uporzadkuj(wpisy, ['z.html']).map((w) => w.plik), ['index.html', 'z.html', 'a.html', 'kontakt.html']);
   assert.deepEqual(KOLEJNOSC_BLOGA, ['wiedza.html', ...SLUGI_KLASTROW.map((k) => `wiedza/${k}.html`), 'wiedza/jak-powstaja-materialy.html']);
 });
+
+test('sitemap: plik .html skopiowany bez zmian z public/ (weryfikacja Google) pomijany, strona z tą samą nazwą nie (#114)', async () => {
+  const { sitemapZKatalogu } = await imp('integrations/sitemap.mjs');
+  const dir = tmp('revagy-sitemap-public-');
+  const pub = tmp('revagy-sitemap-public-src-');
+  zapisz(dir, 'index.html', strona({ adres: 'https://revagy.pl/', data: '2026-11-30' }));
+  const weryfikacja = 'google-site-verification: google0123abcd.html';
+  zapisz(dir, 'google0123abcd.html', weryfikacja);
+  zapisz(pub, 'google0123abcd.html', weryfikacja);
+  assert.deepEqual(loc(sitemapZKatalogu(dir, [], pub)), ['/ 2026-11-30']);
+  // Bez kopii w public/ ten sam plik nadal zatrzymuje build (strona bez adresu kanonicznego).
+  assert.throws(() => sitemapZKatalogu(dir, [], tmp('revagy-sitemap-public-pusty-')), /nie ma noindex ani adresu kanonicznego/);
+});
