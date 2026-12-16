@@ -6,6 +6,8 @@
 // (stała `aktualizacja` w src/pages/dane-i-bezpieczenstwo.astro).
 // Każda liczba wpisana w pole wymaga wiersza w tools/rejestr-twierdzen.json.
 
+import { sprawdzPolaWlasciciela } from './kontrola.mjs';
+
 export const BEZPIECZENSTWO = {
   // Odpowiedź w pytaniach na stronie: „Czy integracje i agenci korzystają z modeli AI na naszych danych?” (D-035, D-063).
   // Wpisz pełną odpowiedź: czy integracje i automatyzacje
@@ -27,3 +29,6 @@ export const BEZPIECZENSTWO = {
   // w tabeli „Co obowiązuje dziś”. null: ani zdania, ani wiersza.
   wdrozenieUKlienta: 'W pakiecie Enterprise wdrażamy rozwiązanie w Waszej chmurze albo na Waszych serwerach.',
 };
+
+// Kontrola przy imporcie (#116), jak w src/data/oferta.mjs.
+sprawdzPolaWlasciciela('src/data/bezpieczenstwo.mjs', BEZPIECZENSTWO);

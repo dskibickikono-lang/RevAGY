@@ -93,9 +93,9 @@ const graf = grafStronyGlownej({
   <section class="hero-outer">
     <div class="hero" data-hero>
       <div class="hero-media" data-parallax>
-        <video class="hero-video" id="hero-video" aria-label={FILMY_GLOWNEJ['hero-flow'].etykieta} data-autoplay muted loop playsinline preload="metadata" poster={zasob('assets/video/hero-flow.jpg')}>
-          <source src={zasob('assets/video/hero-flow.webm')} type="video/webm">
-          <source src={zasob('assets/video/hero-flow.mp4')} type="video/mp4">
+        <video class="hero-video" id="hero-video" aria-label={FILMY_GLOWNEJ['hero-flow'].etykieta} data-autoplay muted loop playsinline preload="metadata" poster={zasob(FILMY_GLOWNEJ['hero-flow'].poster)}>
+          <source src={zasob(FILMY_GLOWNEJ['hero-flow'].webm)} type="video/webm">
+          <source src={zasob(FILMY_GLOWNEJ['hero-flow'].mp4)} type="video/mp4">
         </video>
       </div>
       <div class="hero-shade" aria-hidden="true"></div>
@@ -213,9 +213,9 @@ const graf = grafStronyGlownej({
       </article>
 
       <article class="card card-video span-7 reveal" style="--d:80ms">
-        <video id="dashboard-video" aria-label={FILMY_GLOWNEJ.dashboard.etykieta} data-autoplay muted loop playsinline preload="none" poster={zasob('assets/video/dashboard.jpg')}>
-          <source src={zasob('assets/video/dashboard.webm')} type="video/webm">
-          <source src={zasob('assets/video/dashboard.mp4')} type="video/mp4">
+        <video id="dashboard-video" aria-label={FILMY_GLOWNEJ.dashboard.etykieta} data-autoplay muted loop playsinline preload="none" poster={zasob(FILMY_GLOWNEJ.dashboard.poster)}>
+          <source src={zasob(FILMY_GLOWNEJ.dashboard.webm)} type="video/webm">
+          <source src={zasob(FILMY_GLOWNEJ.dashboard.mp4)} type="video/mp4">
         </video>
         <button class="film-toggle card-toggle" type="button" data-video-pause="dashboard-video" aria-label="Wstrzymaj film pulpitu" aria-pressed="false">
           <svg class="ic-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>
