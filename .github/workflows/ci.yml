@@ -132,8 +132,10 @@ jobs:
       - name: Walidacja dist i manifest SHA-256
         run: npm run check:dist -- --manifest-out="$RUNNER_TEMP/revagy-dist.sha256"
 
+      # #97: sekcja z błędem uruchamia się drugi raz; jeśli wtedy przejdzie, log pokazuje ją jako „NIESTABILNA”
+      # (do naprawy, nie do ignorowania). Kontrola produkcji (kontrola-produkcji.yml) działa bez ponowień.
       - name: Test dymny (lokalny TLS, atrapa Matomo)
-        run: npm run test:smoke -- --serve=dist --zrzuty="$RUNNER_TEMP/podglad"
+        run: npm run test:smoke -- --serve=dist --zrzuty="$RUNNER_TEMP/podglad" --powtorz-bledy
 
       # D-068: wygląd strony głównej względem bazy (zrzuty 320/390/844/1280 px). Różnica blokuje, chyba że PR
       # deklaruje zmianę wyglądu w tools/etapy/strona-glowna.json (pole "wyglad"); wtedy tylko raport.

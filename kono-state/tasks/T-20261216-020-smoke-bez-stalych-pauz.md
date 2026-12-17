@@ -3,7 +3,7 @@ id: T-20261216-020
 title: Smoke bez stałych pauz (#97, etap 2, kroki 1 i 2)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (krok 1 zmergowany e7edf13, krok 2 w PR)
 created: 2026-12-16
 updated: 2026-12-16
 branch: claude/project-thread-6vhou3
@@ -44,3 +44,8 @@ Zgoda właściciela 16.12.2026 19:56 CET: „Tak na 1 i 2” (plan etapu 2 #97; 
 
 Pominięty: geometria strony głównej (baza identyczna z bieżącą stroną). Zysk −28…30%: reszta czasu sekcji 8 i 9 to
 otwieranie stron i akcje Playwright, nie pauzy.
+
+## Postęp
+
+- Krok 1: PR 289 scalony przez właściciela 16.12 (main e7edf13); CI na 38e4945 zielone, smoke w CI 533/534.
+- Krok 2: `--powtorz-bledy` w kroku „Test dymny” w `.github/workflows/ci.yml`, osobny PR.
