@@ -3,7 +3,7 @@ id: T-20261217-021
 title: Maskowanie formularza kontaktowego dla Microsoft Clarity w kodzie strony (#86, pkt 1 i 3)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (a560d5e)
 created: 2026-12-17
 updated: 2026-12-17
 branch: agent/noc-clarity-maska
@@ -50,3 +50,10 @@ Pkt 2 z #86: sprawdzić w panelu Clarity, czy Settings → Masking jest ustawion
 ## Wynik
 
 PR [#302](https://github.com/dskibickikono-lang/RevAGY/pull/302): przegląd niezależny (subagent) APPROVE; scalony nocą z decyzji koordynatora (patrz wyżej).
+
+## Akceptacja właściciela (17.12.2026)
+
+Właściciel 17.12.2026 zatwierdził wszystkie ustalenia i decyzje tej nocy, w tym PR #302 (`data-clarity-mask`
+na formularzu kontaktowym, także w `#kontakt` strony głównej). Ustawił też Microsoft Clarity w panelu na tryb
+maskowania „Strict” (#86, pkt 2) i zatwierdził przejście #102 na tryb blokujący (`astro check` i ESLint blokują PR)
+w karcie T-20261217-030. Karta zamknięta.

@@ -10,6 +10,7 @@ npm ci
 npm run build          # Astro buduje stronę do dist/
 npm run check:dist     # kontrole zbudowanej strony (kilka sekund)
 npm run test:tools     # testy narzędzi (ok. 30 s)
+npm run typecheck && npm run lint   # astro check i ESLint (w CI blokują PR, #102)
 ```
 
 Potem PR do `main`. CI powtarza to samo na Linuksie i dodaje test przeglądarkowy, test formularza i Lighthouse.
@@ -42,16 +43,19 @@ Parametr `?v=` przy stylach i skryptach liczy build. Nie wpisuj go ręcznie.
 Nie trzeba: aktualizować kontraktu, sum plików, migawek ani listy plików. Tych mechanizmów już nie ma.
 Opcjonalnie: dopisz stronę do `tools/lighthouse.json`, jeśli ma być mierzona w CI.
 
-## Strona główna (D-068)
+## Strona główna (D-068, D-089)
 
-Strona główna jest chroniona zrzutami ekranu, nie zamrożeniem bajtów.
+Strona główna jest chroniona zrzutami ekranu, nie zamrożeniem bajtów. Obecne elementy zostają.
 
 - CI buduje gałąź bazową i robi zrzuty obu wersji w 4 szerokościach (320, 390, 844, 1280).
 - Zrzuty równe: przechodzi. Zrzuty różne bez deklaracji: PR się zatrzymuje, a obrazy „baza”, „teraz” i „różnica” są w artefakcie podglądu.
 - Zamierzona zmiana wyglądu: wpisz jedno zdanie w `tools/etapy/strona-glowna.json` w polu `wyglad`
   (oraz sekcje, których wysokość się zmienia, w `sekcje`). Recenzent ogląda zrzuty i akceptuje PR.
 - Tabela zmian HTML strony głównej w podsumowaniu PR jest informacją, nie blokadą.
-- `<main>` w `src/pages/index.astro` zmieniamy tylko za zgodą właściciela (D-015, D-021).
+- Drobne, techniczne poprawki w `<main>` (błąd, atrybut, dostępność, wydajność, literówka), które nie zmieniają
+  istotnie wyglądu ani treści: od razu w PR, bez pytania (D-089).
+- Większe zmiany (przebudowa układu, dodanie albo usunięcie dużej sekcji, oferta, teksty sprzedażowe, media,
+  stylistyka): najpierw krótka informacja i zgoda właściciela (D-089).
 
 Lokalnie:
 
@@ -75,6 +79,7 @@ Po uruchomieniu na serwerze (osobna zgoda właściciela): nadaj PR-owi etykietę
 | treść: liczba bez źródła, nazwa własna systemu spoza białej listy (D-033, D-070), zakazane frazy | zatrzymuje | wiarygodność oferty |
 | strona bez trybu kontroli treści albo podstrona bez wiersza na liście | zatrzymuje | żadna strona nie omija kontroli |
 | zrzuty strony głównej różne bez deklaracji | zatrzymuje | ochrona strony głównej |
+| błąd typów (`astro check`) albo ESLint, job `Typy i lint` | zatrzymuje | jakość kodu (#102) |
 | test przeglądarkowy (menu, formularz, klawiatura, telefon) | zatrzymuje | strona działa u użytkownika |
 | Lighthouse poniżej progów | zatrzymuje | szybkość, dostępność, SEO |
 | tabela zmian HTML strony głównej | informuje | szybki przegląd dla recenzenta |
@@ -84,7 +89,7 @@ Każdy komunikat błędu mówi, który plik poprawić. Jeśli nie mówi, to bł�
 ## Zasady
 
 - Praca na własnej gałęzi, PR do `main`, bez `--force`.
-- Małe poprawki (literówka, zdanie, odnośnik) nie wymagają osobnego planu. Nowa strona, zmiana menu albo strony głównej: najpierw krótki plan i zgoda właściciela (szczegóły w macierzy niżej).
+- Małe poprawki (literówka, zdanie, odnośnik) nie wymagają osobnego planu. Nowa strona, zmiana menu albo większa zmiana strony głównej (D-089): najpierw krótki plan i zgoda właściciela (szczegóły w macierzy niżej).
 - Rejestr decyzji zawiera decyzje biznesowe (D-069). Szczegóły techniczne opisujemy tutaj i w README.
 - Wdrożenie na serwer robi się osobno, wyłącznie za zgodą właściciela (`deploy/`).
 - Bez sekretów w kodzie, logach i opisach PR.
@@ -99,7 +104,8 @@ Jedno miejsce dla ludzi i agentów (CLAUDE.md i PRODUCT.md tu odsyłają). Rejes
 | Testy, narzędzia `tools/`, CI, dokumentacja w `docs/` (D-069) | ✓ | | |
 | Przegląd, audyt, raport, karta w `kono-state/tasks/` | ✓ | | |
 | Nowa podstrona, zmiana menu albo stopki | | ✓ | |
-| Wygląd strony głównej, `<main>` w `index.astro` (D-015, D-021, D-068) | | ✓ | |
+| Drobna, techniczna poprawka na stronie głównej bez istotnej zmiany wyglądu i treści (D-089) | ✓ | | |
+| Większa zmiana strony głównej: układ, duże sekcje, oferta, teksty sprzedażowe, media, stylistyka (D-089) | | ✓ | |
 | Nowy styl, paleta, krój, układ podstron poza kierunkiem A (D-048) | | ✓ | |
 | Nowy wpis na blogu (publikacja = merge, D-065) | ✓ (PR) | | merge |
 | Treść oferty, ceny, kwoty, segment, warunki umowy (`src/data/oferta.mjs`, D-029, D-030, D-044) | | | ✓ |
