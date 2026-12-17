@@ -64,7 +64,7 @@ if (isSubpage) {
   grafPodstrony = {
     '@context': 'https://schema.org',
     '@graph': wezlyStrony({
-      typ: typStrony, adres: canonical, okruszek, tytul: title, opis: description, aktualizacja,
+      typ: typStrony, adres: canonical!, okruszek: okruszek!, tytul: title, opis: description!, aktualizacja: aktualizacja!,
       przedData: typStrony === 'ContactPage' ? { about: { '@id': `${MARKA.url}#organizacja` } } : {},
     }),
   };
@@ -103,7 +103,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
   </>
 )}{/* blok „subpage” w tej samej linii: strona 404 bez dodatkowej pustej linii */}{isSubpage && (
   <>
-    <MetaUdostepnien adres={canonical} tytul={title} opis={description} />
+    <MetaUdostepnien adres={canonical!} tytul={title} opis={description!} />
     <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">
   </>
 )}
@@ -130,7 +130,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
 <a class="skip" href="#start">Przejdź do treści</a>
 
 <Naglowek biezaca={biezaca} />
-{isSubpage && <Okruszki nazwa={okruszek} adres={canonical} />}
+{isSubpage && <Okruszki nazwa={okruszek!} adres={canonical!} />}
 
 <slot />
 

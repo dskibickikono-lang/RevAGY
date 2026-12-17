@@ -23,7 +23,7 @@ const aktualizacja = sprawdzDate('2026-12-01', 'aktualizacja');
 const STRONA_REZERWACJI = 'https://calendar.app.google/E5uMoi8Bxre3qy8Y6';
 const tytul = 'Automatyzacja procesów i agenci AI dla firm B2B | REVAGY';
 // Cena „od” opieki miesięcznej w kaflu (D-072, D-076); bez kwoty ten sam napis co dziś.
-const cenaOpieki = (kwota) => (maWartosc(kwota) ? `od ${kwota.trim()}/mies.` : 'Wycena po audycie');
+const cenaOpieki = (kwota: string | null) => (maWartosc(kwota) ? `od ${kwota.trim()}/mies.` : 'Wycena po audycie');
 const opis = `Łączymy Wasz CRM i ERP, wdrażamy agentów AI z kontrolą człowieka. Pierwsza automatyzacja w ${OFERTA.dniPierwszejAutomatyzacji} od dostępu do systemów. Bezpłatna konsultacja.`;
 
 // Sekcja „Z bloga” (karta 014, D-074; style: #z-bloga w styles.css). Karta bez linii „min czytania” i daty: liczby na
@@ -75,7 +75,7 @@ const graf = grafStronyGlownej({
   opis,
   aktualizacja,
   pytania,
-  uslugi: KATALOG_OFERT.map((plik) => ({ plik, ...USLUGI[plik] })),
+  uslugi: KATALOG_OFERT.map((plik) => ({ plik, ...USLUGI[plik as keyof typeof USLUGI] })),
   wideo: videoObject(filmDemo, MARKA.url, MARKA.url, { id: `${MARKA.url}#film-agent-demo`, idStrony: `${MARKA.url}#glowna` }),
 });
 ---

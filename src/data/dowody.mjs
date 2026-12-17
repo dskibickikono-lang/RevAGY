@@ -314,4 +314,10 @@ export function pokazUjawnienie(ids, dane = DOWODY) {
 }
 
 // Pomocnik: czy pole ma wartość, którą wolno pokazać.
+/**
+ * Czy pole właściciela ma wartość (nie null, undefined, false ani pusty tekst).
+ * @template T
+ * @param {T} v
+ * @returns {v is Exclude<T, null | undefined | false>}
+ */
 export const maWartosc = (v) => v !== null && v !== undefined && v !== false && !(typeof v === 'string' && !v.trim());

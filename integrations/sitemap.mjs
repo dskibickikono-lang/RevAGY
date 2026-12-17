@@ -154,7 +154,10 @@ export function dataRss(data) {
  * Kanał RSS 2.0 bloga. Wpisy w kolejności od najnowszego (datePublished, potem dateModified, potem adres), najwyżej
  * MAKS_WPISOW_RSS. lastBuildDate = najpóźniejsza dateModified z kanału, więc plik zmienia się tylko przy zmianie wpisów.
  * @param {object} k
- * @param {string} k.tytul, k.opis, k.adres (pełny adres listingu), k.adresKanalu (pełny adres pliku RSS)
+ * @param {string} k.tytul
+ * @param {string} k.opis
+ * @param {string} k.adres pełny adres listingu
+ * @param {string} k.adresKanalu pełny adres pliku RSS
  * @param {{ tytul: string, opis: string, adres: string, klaster: string, opublikowano: string, zmieniono: string }[]} k.wpisy
  */
 export function zbudujRss({ tytul, opis, adres, adresKanalu, wpisy, m = MARKA }) {
