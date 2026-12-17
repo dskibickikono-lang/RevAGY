@@ -33,8 +33,8 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 | `astro.config.mjs` | konfiguracja Astro (`static`, `format: 'file'`, `trailingSlash: 'never'`, `compressHTML: false`) |
 | `src/layouts/BaseLayout.astro` | wspólny szkielet HTML bez dodatkowych wrapperów DOM |
 | `src/config/marka.mjs` | jedno źródło danych marki (nazwa, opis, dane rejestrowe, profil LinkedIn) dla JSON-LD i `llms.txt` |
-| `integrations/sitemap.mjs` | integracja Astro: po buildzie generuje `dist/sitemap.xml` ze zbudowanych stron (adres kanoniczny, `dateModified`) i kanał RSS bloga |
-| `integrations/llms-txt.mjs` | integracja Astro: po buildzie generuje `dist/llms.txt`, `dist/llms-full.txt` i lustra Markdown stron (`<strona>.md`) ze stron z `sitemap.xml` |
+| `integrations/sitemap.mjs` | integracja Astro: po buildzie generuje `dist/sitemap.xml` ze zbudowanych stron (adres kanoniczny, `dateModified`) oraz `zbudujRss()` dla kanału RSS bloga (plik `/wiedza/rss.xml` wystawia trasa `src/pages/wiedza/[rss].xml.ts`) |
+| `integrations/llms-txt.mjs` | integracja Astro: po buildzie generuje `dist/llms.txt`, `dist/llms-full.txt` i lustra Markdown stron (`<plik>.md`, np. `index.html.md`) ze stron z `sitemap.xml` |
 | `integrations/agentic-web.mjs`, `tools/mcp-revagy/` | pliki dla agentów (`/.well-known/…`, `api-static/*.json`, OpenAPI, manifest MCP) z danych strony oraz serwer MCP z definicjami narzędzi |
 | `src/config/kontakt.ts` | konfiguracja klucza witryny Turnstile (`PUBLIC_TURNSTILE_SITEKEY`) i klauzuli RODO formularza |
 | `src/pages/index.astro` | strona główna; jej wygląd chronią zrzuty porównywane z buildem gałęzi bazowej (`tools/zrzuty-glownej.cjs`, D-068) |
@@ -122,7 +122,7 @@ Dodatkowe tryby `tools/smoke-test.cjs`:
 
 `.github/workflows/ci.yml` przy każdym PR i pushu na `main` uruchamia build, `test:tools`, `check:dist`, test dymny (z `--powtorz-bledy`), zrzuty strony głównej względem bazy, `test:form`, testy `wydanie.sh`, `test:nginx` i `test:kopia`, a potem publikuje artefakt `revagy-dist-<sha>` (`.tar.gz` z `dist/`, manifest SHA-256, `SHA256SUMS`; po pushu na `main` z atestacją pochodzenia). To jedyne źródło plików do wdrożenia: VPS nie buduje strony i nie potrzebuje Node. PR zmieniający tylko `kono-state/` albo `README.md` pomija pełne kroki (job „Zakres zmian”).
 
-W tym samym workflow job `Lighthouse podstron` (tylko w PR) mierzy podstrony z paczki wydania (`npm run test:lighthouse`, progi w `tools/lighthouse.json`, ok. 20–30 min). Próg niespełniony zatrzymuje zmianę, ale nie blokuje artefaktu. Raporty trafiają do artefaktu `lighthouse-<sha>` (14 dni).
+W tym samym workflow job `Lighthouse podstron` (w PR i przy uruchomieniu ręcznym, nie po pushu) mierzy podstrony z paczki wydania (`npm run test:lighthouse`, progi w `tools/lighthouse.json`, ok. 20–30 min). Próg niespełniony zatrzymuje zmianę, ale nie blokuje artefaktu. Raporty trafiają do artefaktu `lighthouse-<sha>` (14 dni).
 
 Pozostałe workflow:
 - `.github/workflows/jakosc-kodu.yml` — `astro check` i ESLint w PR, na razie tylko raport (bez blokady, #102).
