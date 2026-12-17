@@ -4,18 +4,17 @@
    2. Build ze szkicami (REVAGY_SZKICE=1, katalog tymczasowy): wpis ma WebPage + BlogPosting (+ FAQPage przy pytaniach),
       listing i huby CollectionPage + ItemList zgodny z kartami na stronie, strona o redakcji AboutPage; każde @id
       wewnątrz grafu rozwiązuje się, BreadcrumbList = widoczne okruszki, `about` wskazuje Service istniejący na stronie usługi. */
-const { pominBezBuildu } = require('./pomoc.cjs');
+const { pominBezBuildu, importuj } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { pathToFileURL } = require('node:url');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DIST = path.join(ROOT, 'dist');
-const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
+const imp = importuj;
 const ORG = 'https://revagy.pl/#organizacja';
 const wezel = (g, typ) => g['@graph'].find((n) => n['@type'] === typ);
 

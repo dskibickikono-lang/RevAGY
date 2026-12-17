@@ -1124,7 +1124,7 @@ function main() {
   // Nowe podstrony: lista skryptów z tools/podstrony.json (ma pierwszeństwo przed tablicą poniżej).
   // Listy skryptów bez parametru wersji; oczekiwany ?v= to pierwsze 8 znaków SHA-256 pliku (src/config/zasoby.mjs).
   // wejscie.js (S-04, T-047): zapis pierwszego wejścia na stronach z BaseLayout poza stroną główną (kontakt, polityka, 404).
-  // nav.js (T-053, D-064): wspólna nawigacja na wszystkich 17 stronach, zaraz po kontakt.js (gdy jest formularz).
+  // nav.js (T-053, D-064): wspólna nawigacja na wszystkich stronach, zaraz po kontakt.js (gdy jest formularz).
   const defaultPageScripts = ['/assets/js/nav.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
   const zWersja = (src) => {
     const entry = actualMap.get(src.replace(/^\//, ''));

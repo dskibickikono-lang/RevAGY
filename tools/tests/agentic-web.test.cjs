@@ -15,11 +15,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { importuj } = require('./pomoc.cjs');
 const { pathToFileURL } = require('node:url');
 const { sprawdzLiczby, frazaRe, spacje } = require('../lib/tresc.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
-const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
+const imp = importuj;
 const wczytaj = () => imp('integrations/agentic-web.mjs');
 const czytaj = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const json = (rel) => JSON.parse(czytaj(rel));

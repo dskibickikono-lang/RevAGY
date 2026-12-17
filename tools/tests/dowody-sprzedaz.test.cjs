@@ -6,15 +6,14 @@
    4. Liczby agenta zakupowego (klient spoza Grupy KONO) nie występują w plikach publicznych do zgody klienta (D-034, D-063).
    5. Oświadczenie o modelach AI (D-063) i deklaracja braku RPA (D-062) w brzmieniu zatwierdzonym przez właściciela.
    6. Strona /sprzedaz.html pokazuje opis Lead Engine i zdanie ujawnienia z wszystkimi czterema wdrożeniami. */
-const { pominBezBuildu } = require('./pomoc.cjs');
+const { pominBezBuildu, importuj } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
 
 const ROOT = path.join(__dirname, '..', '..');
-const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
+const imp = importuj;
 const czytaj = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const OCZEKIWANE = {

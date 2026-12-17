@@ -1,10 +1,12 @@
 'use strict';
-// Wspólne pomocniki narzędzi (#119): tools/lib/argv.cjs i tools/lib/serwer-tls.cjs.
+// Wspólne pomocniki narzędzi (#119): tools/lib/argv.cjs, tools/lib/serwer-tls.cjs i importuj z tools/tests/pomoc.cjs.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const { opcja } = require('../lib/argv.cjs');
+const path = require('node:path');
+const { opcja, opcjaSciezki } = require('../lib/argv.cjs');
+const { importuj } = require('./pomoc.cjs');
 const { MIME, utworzCertyfikat } = require('../lib/serwer-tls.cjs');
 const lighthouse = require('../lighthouse.cjs');
 
@@ -17,6 +19,20 @@ test('argv: opcja zwraca wartość po „=”, pusty tekst albo null', () => {
   assert.equal(opcja(argv, 'flaga'), null);
   assert.equal(opcja(argv, 'brak'), null);
   assert.equal(opcja(['--distx=1'], 'dist'), null);
+});
+
+test('argv: opcjaSciezki daje ścieżkę bezwzględną, katalog bieżący dla pustej wartości albo domyślną', () => {
+  const argv = ['--dist=wyniki/dist', '--abs=/tmp/x', '--puste='];
+  assert.equal(opcjaSciezki(argv, 'dist'), path.resolve('wyniki/dist'));
+  assert.equal(opcjaSciezki(argv, 'abs', '/inna'), '/tmp/x');
+  assert.equal(opcjaSciezki(argv, 'puste', '/inna'), process.cwd());
+  assert.equal(opcjaSciezki(argv, 'brak'), null);
+  assert.equal(opcjaSciezki(argv, 'brak', '/domyslna'), '/domyslna');
+});
+
+test('pomoc: importuj wczytuje moduł ESM po ścieżce względem katalogu głównego repo', async () => {
+  const m = await importuj('integrations/llms-txt.mjs');
+  assert.equal(typeof m.default, 'function');
 });
 
 test('serwer-tls: jedna tabela MIME dla testu dymnego i Lighthouse', () => {

@@ -4,7 +4,7 @@
    public/assets/video/<nazwa>-kadr.jpg w wymiarach window.SIZE (1600×900).
    Użycie:  node tools/render-kadr.cjs <nazwa>      Wymaga: playwright (Chromium) i ffmpeg. */
 const { chromium } = require('playwright');
-const { execFileSync } = require('node:child_process');
+const { ffmpeg } = require('./lib/ffmpeg.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -15,7 +15,6 @@ const SCENES = path.join(__dirname, 'scenes');
 const OUT = path.join(ROOT, 'public', 'assets', 'video');
 const SIZE = [1600, 900];
 const LIMIT = 150000; // plan 3.5: limit kadru .jpg w bajtach
-const ffmpeg = (args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 
 (async () => {
   const name = process.argv[2];

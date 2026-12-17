@@ -3,11 +3,9 @@
    i wpisy; szkic i hub poniżej progu (noindex) poza mapą; lastmod = dateModified; kolejność bloga na końcu mapy. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const { pathToFileURL } = require('node:url');
-const { tmp, zapisz, REPO } = require('./pomoc.cjs');
+const { tmp, zapisz, importuj } = require('./pomoc.cjs');
 
-const imp = (rel) => import(pathToFileURL(path.join(REPO, rel)).href);
+const imp = importuj;
 
 const strona = ({ adres, data, typ = 'WebPage', noindex = false, dodatkowe = [] }) => `<!doctype html><html><head><title>T</title>`
   + (noindex ? '<meta name="robots" content="noindex">' : '')

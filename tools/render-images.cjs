@@ -8,7 +8,7 @@
    Tekst przycięty w obrazie = błąd. --szkice renderuje także szkice do katalogu tymczasowego (podgląd; nie do public/).
    Bez ffmpeg (JPEG z Chromium). Chromium spoza Playwright: zmienna CHROMIUM_PATH (np. /opt/pw-browsers/chromium). */
 const { chromium } = require('playwright');
-const { execFileSync } = require('node:child_process');
+const { ffmpeg } = require('./lib/ffmpeg.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -16,7 +16,6 @@ const { pathToFileURL } = require('node:url');
 
 const ROOT = path.resolve(__dirname, '..');
 const IMG = path.join(ROOT, 'public', 'assets', 'img');
-const ffmpeg = (args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 
 const ARGS = process.argv.slice(2);
 const uruchom = (opcje = {}) => chromium.launch(process.env.CHROMIUM_PATH ? { ...opcje, executablePath: process.env.CHROMIUM_PATH } : opcje);

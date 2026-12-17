@@ -6,20 +6,19 @@
       progu), okruszki 2–4-poziomowe 1:1 z BreadcrumbList, adresy od /, jeden blok JSON-LD.
    3. Produkcyjny dist/ (jeśli zbudowany): żadnej strony /wiedza* i żadnego szkicu, dopóki wszystkie wpisy są szkicami.
    Kontrole szczegółowe treści i wyglądu (strażnicy) dokłada karta 009. */
-const { pominBezBuildu } = require('./pomoc.cjs');
+const { pominBezBuildu, importuj } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { pathToFileURL } = require('node:url');
 const { sprawdzOkruszkiSsr } = require('../lib/smoke.cjs');
 const { adresyWzgledne } = require('../validate-dist.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DIST = path.join(ROOT, 'dist');
-const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
+const imp = importuj;
 
 const wpis = (id, d = {}) => ({
   id,

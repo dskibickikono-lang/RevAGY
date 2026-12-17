@@ -6,9 +6,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { tmp, zapisz, REPO } = require('./pomoc.cjs');
+const { tmp, zapisz, importuj } = require('./pomoc.cjs');
 
-const imp = (rel) => import(pathToFileURL(path.join(REPO, rel)).href);
+const imp = importuj;
 const llms = () => imp('integrations/llms-txt.mjs');
 
 const S = (plik, tytul, reszta = {}) => ({ adres: `https://revagy.pl/${plik === 'index.html' ? '' : plik}`, plik, tytul, opis: `Opis ${tytul}`, opcjonalna: false, wiedza: plik === 'wiedza.html' || plik.startsWith('wiedza/'), ...reszta });

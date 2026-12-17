@@ -5,11 +5,9 @@
    - integrations/agentic-web.mjs: <lastmod> i data modyfikacji muszą istnieć w kalendarzu. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const { pathToFileURL } = require('node:url');
-const { REPO } = require('./pomoc.cjs');
+const { importuj } = require('./pomoc.cjs');
 
-const imp = (rel) => import(pathToFileURL(path.join(REPO, rel)).href);
+const imp = importuj;
 
 const ADRES = 'https://revagy.pl/finanse.html';
 const ld = (data) => JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', url: ADRES, dateModified: data }] });

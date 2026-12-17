@@ -5,12 +5,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
-const { tmp, zapisz, REPO, TOOLS } = require('./pomoc.cjs');
+const { tmp, zapisz, TOOLS, importuj } = require('./pomoc.cjs');
 const { sprawdzMarkdownTresc, sprawdzJsonTresc, segmentyMarkdown } = require('../lib/tresc-maszynowe.cjs');
 const { wszystkieNazwy } = require('../lib/tresc.cjs');
 
-const imp = (rel) => import(pathToFileURL(path.join(REPO, rel)).href);
+const imp = importuj;
 const LISTA = JSON.parse(fs.readFileSync(path.join(TOOLS, 'nazwy-systemow.json'), 'utf8'));
 const NAZWY = wszystkieNazwy(LISTA);
 const FRAZY = JSON.parse(fs.readFileSync(path.join(TOOLS, 'zakazane-frazy.json'), 'utf8')).frazy;
