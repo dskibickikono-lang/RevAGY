@@ -1,5 +1,5 @@
 ---
-id: T-20261217-040
+id: T-20261217-041
 title: Jedno źródło treści oferty dla stron i plików agentów (#108)
 channel: pm-local
 requested_by: owner
@@ -11,7 +11,7 @@ base: main (42a1b3b)
 issue: "#108"
 ---
 
-# T-20261217-040
+# T-20261217-041
 
 Zlecenie właściciela 17.12.2026 (głosowo, „Dokładnie tak”): refaktor #108 bez zmiany wyniku builda. Wyjątkowo dla
 tego PR scala wątek po niezależnym przeglądzie, zielonym „Typy i lint” na tym samym SHA i symulacji merge z main.
@@ -46,4 +46,5 @@ tylko w `<main>`) była już na main.
 
 ## Wynik
 
-- PR: (uzupełniane)
+- PR: https://github.com/dskibickikono-lang/RevAGY/pull/307 (przegląd subagenta: APPROVE; CI zielone na d04202b; merge z main 5a60510: dist bajt w bajt = main)
+- Numer karty zmieniony z T-20261217-040 na -041: ten sam numer dostała równolegle karta #95 (PR 305).
