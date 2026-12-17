@@ -47,4 +47,4 @@ Nie ruszane: `tools/smoke-test.cjs` (jedyne „17 stron” zostaje w komentarzu)
 
 ## Wynik
 
-PR: (uzupełniany)
+PR: https://github.com/dskibickikono-lang/RevAGY/pull/306 (kod 0942417). Merge: właściciel.
