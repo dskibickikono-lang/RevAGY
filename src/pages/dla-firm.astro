@@ -9,9 +9,22 @@ import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import { OFERTA, maWartosc, zKropka, cenaPakietu } from '../data/oferta.mjs';
+import { SEGMENT, SCIEZKA_WSPOLPRACY, pakiet, wdrozenieDlaFirm } from '../data/tresc-oferty.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 
 const aktualizacja = '2026-12-01';
+
+// Treść oferty z jednego źródła (src/data/tresc-oferty.mjs, #108): te same stałe czytają strona główna i pliki dla agentów.
+// Cztery kroki: nagłówek sekcji mówi o czterech, a każdy krok stoi w osobnym wierszu HTML (jak przed #108).
+const kroki = SCIEZKA_WSPOLPRACY.kroki;
+if (kroki.length !== 4) throw new Error('dla-firm.astro: ścieżka współpracy musi mieć 4 kroki (src/data/tresc-oferty.mjs)');
+const start = pakiet('Start');
+const scale = pakiet('Scale');
+// Punkt listy, którego końcowa fraza ma odnośnik na tej stronie (np. „agent AI” → /agenci-ai.html).
+const punkt = (t: string, odnosniki: { fraza: string; adres: string }[] = []) => {
+  const o = odnosniki.find((x) => t.endsWith(x.fraza));
+  return o ? { przed: t.slice(0, -o.fraza.length), fraza: o.fraza, adres: o.adres } : { przed: t };
+};
 
 const jestStart = maWartosc(OFERTA.cenaStartOd);
 const jestScale = maWartosc(OFERTA.cenaScaleOd);
@@ -86,7 +99,7 @@ const pytania = [
       Przyciski jak w hero strony głównej: jasny i szklany. */}
   <section class="hero-outer" id="wstep">
     <ScenaPodstrony film="dla-firm">
-      <h1 class="display-2 load-in">Automatyzacja dla firmy od 50 do 250 osób. Zaczynasz od jednego procesu.</h1>
+      <h1 class="display-2 load-in">{SEGMENT.firmy.tekst}</h1>
       <p class="lead load-in" style="--d:80ms">Łączymy systemy, na których już pracujesz, i oddajemy automatom powtarzalną pracę w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pierwszy krok to bezpłatna, 25-minutowa konsultacja jednego procesu.</p>
       <p class="load-in" style="--d:160ms">REVAGY to firma, która automatyzuje procesy i wdraża AI w firmach B2B, łącząc systemy, na których te firmy już pracują.</p>
       <div class="hero-cta load-in" style="--d:240ms">
@@ -123,14 +136,14 @@ const pytania = [
   <section class="section" id="jak-zaczac">
     <div class="wrap">
     <header class="section-head reveal">
-      <h2 class="h2">Cztery kroki od rozmowy do działającej automatyzacji</h2>
+      <h2 class="h2">{SCIEZKA_WSPOLPRACY.naglowek}</h2>
       <p class="lead">Każdy krok kończy się czymś, co możesz zobaczyć i sprawdzić, zanim zdecydujesz o następnym.</p>
     </header>
     <ol class="ticks kroki reveal">
-      <li><strong>Konsultacja.</strong> Bezpłatna konsultacja jednego procesu trwa 25 minut, a po niej dostajesz jednostronicową kartę procesu, która zostaje u Ciebie.</li>
-      <li><strong>Audyt.</strong> Audyt procesu: 3–5 dni roboczych, 1 990 zł w całości wliczone w cenę wdrożenia, pełny zwrot przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty. Rezultat: raport z zakresem i ceną wdrożenia.</li>
-      <li><strong>Wdrożenie.</strong> Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do Twoich systemów. Rezultat: działający przepływ między systemami.</li>
-      <li><strong>Opieka.</strong> Monitorujemy przepływy po wdrożeniu, a zakres monitoringu i czas reakcji zapisujemy w umowie. Rezultat: stały monitoring i raport z jego działania.</li>
+      <li><strong>{kroki[0].nazwa}.</strong> {kroki[0].tekst}</li>
+      <li><strong>{kroki[1].nazwa}.</strong> {kroki[1].tekst}</li>
+      <li><strong>{kroki[2].nazwa}.</strong> {kroki[2].tekst}</li>
+      <li><strong>{kroki[3].nazwa}.</strong> {kroki[3].tekst}</li>
     </ol>
     </div>
     <div id="film">
@@ -153,25 +166,25 @@ const pytania = [
         obie listy, wdrożenie i stała opieka, są widoczne jedna pod drugą. Dwa kafle: siatka dwukolumnowa (plans-dwa). */}
     <div class="plans plans-dwa">
       <article class="plan reveal">
-        <h3 class="h3">Start</h3>
-        <p class="plan-for">Dla firm, które chcą sprawdzić automatyzację na jednym procesie.</p>
+        <h3 class="h3">{start.nazwa}</h3>
+        <p class="plan-for">{start.dlaKogo}</p>
         <p class="plan-price">{cenaPakietu(OFERTA.cenaStartOd)}</p>
         <p><strong>Wdrożenie</strong></p>
-        <ul class="ticks m-projekt"><li>Audyt jednego obszaru</li><li>1 proces zautomatyzowany od początku do końca</li><li>Do 3 integracji</li><li>Szkolenie zespołu</li><li>Dokumentacja i testy</li></ul>
+        <ul class="ticks m-projekt">{wdrozenieDlaFirm(start).map((t) => <li>{t}</li>)}</ul>
         <p><strong>Stała opieka</strong></p>
-        <ul class="ticks m-opieka"><li>Monitoring przepływów w dni robocze</li><li>Poprawki i drobne zmiany</li><li>Raport kwartalny</li><li>Czas reakcji zapisany w umowie</li></ul>
+        <ul class="ticks m-opieka">{start.stalaOpieka.map((t) => <li>{t}</li>)}</ul>
         {opiekaStart && <p>{opiekaStart}</p>}
         <a class="btn btn-outline" href="/kontakt.html">Zapytaj o Start</a>
       </article>
       <article class="plan plan-featured reveal" style="--d:80ms">
         <span class="plan-flag">Najczęściej wybierany</span>
-        <h3 class="h3">Scale</h3>
-        <p class="plan-for">Dla zespołów, które chcą zautomatyzować cały dział.</p>
+        <h3 class="h3">{scale.nazwa}</h3>
+        <p class="plan-for">{scale.dlaKogo}</p>
         <p class="plan-price">{cenaPakietu(OFERTA.cenaScaleOd)}</p>
         <p><strong>Wdrożenie</strong></p>
-        <ul class="ticks m-projekt"><li>Audyt działu z mapą procesów</li><li>Do 5 procesów i <a class="link-btn" href="/agenci-ai.html">agent AI</a></li><li>Integracje CRM, ERP i poczty</li><li>Pulpit zarządczy</li><li>Sprinty co 2 tygodnie</li></ul>
+        <ul class="ticks m-projekt">{wdrozenieDlaFirm(scale).map((t) => punkt(t, scale.odnosnikiDlaFirm)).map((p) => <li>{p.przed}{p.fraza && <a class="link-btn" href={p.adres}>{p.fraza}</a>}</li>)}</ul>
         <p><strong>Stała opieka</strong></p>
-        <ul class="ticks m-opieka"><li>Monitoring przepływów z alertami</li><li>Rozwój: nowe przepływy co miesiąc</li><li>Raport miesięczny z liczbami</li><li>Krótszy czas reakcji, zapisany w umowie</li><li>Stały opiekun</li></ul>
+        <ul class="ticks m-opieka">{scale.stalaOpieka.map((t) => <li>{t}</li>)}</ul>
         {opiekaScale && <p>{opiekaScale}</p>}
         <a class="btn btn-accent" href="/kontakt.html">Zapytaj o Scale</a>
       </article>
@@ -181,7 +194,7 @@ const pytania = [
   <section class="section wrap" id="enterprise">
     <header class="section-head reveal">
       <h2 class="h2">Produkcja, magazyn albo wiele spółek?</h2>
-      <p class="lead">Dla zakładów produkcyjnych i firm logistycznych mamy osobny tor. Zaczyna się od płatnego pilota z kryterium sukcesu ustalonym przed startem, a cenę pakietu podajemy po pilocie. Szczegóły na stronie <a class="link-btn" href="/produkcja-i-logistyka.html">produkcja i logistyka</a>.</p>
+      <p class="lead">{SEGMENT.produkcjaILogistyka.tekst} Szczegóły na stronie <a class="link-btn" href="/produkcja-i-logistyka.html">produkcja i logistyka</a>.</p>
     </header>
   </section>
 
