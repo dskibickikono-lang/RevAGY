@@ -86,6 +86,8 @@ sha256sum "revagy-dist-$NEW_SHA.manifest.sha256"   # musi się zgadzać z zatwie
 
 `deploy/wydanie.sh` w Fazie 3 sprawdza ponownie każdy plik `dist/` względem manifestu.
 
+Artefakt zawiera też kopię skryptu wydania z tego commita (`wydanie-$NEW_SHA.sh`, suma w `SHA256SUMS` i w atestacji); w Fazie 3 pierwsza linia wyjścia `deploy/wydanie.sh` („Skrypt wydania: SHA-256 …”) musi mieć tę samą sumę, inaczej przerwij wydanie.
+
 ---
 
 ## Faza 2. Inicjalizacja manifestu bazowego (jednorazowo dla starego wydania)

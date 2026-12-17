@@ -556,6 +556,16 @@ esac
     const r = runScript(base, ['--nieznana']);
     assert.ok(r.stdout.includes(`Skrypt wydania: SHA-256 ${sha256Buf(fs.readFileSync(SCRIPT))}`), r.stdout);
   });
+  await test('skrypt wydania w paczce CI i SHA256SUMS (#95)', () => {
+    const ci = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
+    const start = ci.indexOf('- name: Paczka wydania\n');
+    assert.ok(start >= 0, 'brak kroku „Paczka wydania” w ci.yml');
+    const krok = ci.slice(start, ci.indexOf('\n      - ', start + 1));
+    const kopia = krok.indexOf('deploy/wydanie.sh "$out/wydanie-$GITHUB_SHA.sh"');
+    const sumy = krok.indexOf('sha256sum -- * > SHA256SUMS');
+    assert.ok(kopia >= 0, 'krok paczki nie kopiuje deploy/wydanie.sh');
+    assert.ok(sumy > kopia, 'kopia skryptu musi powstać przed liczeniem SHA256SUMS');
+  });
   const failed = results.filter((r) => !r.ok);
   console.log(`\nTesty deploy/wydanie.sh: ${results.length - failed.length} z ${results.length} przeszło, ${failed.length} błędów.`);
   process.exit(failed.length ? 1 : 0);
