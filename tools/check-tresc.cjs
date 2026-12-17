@@ -51,7 +51,7 @@ function wczytajOferte(root) {
 
 function czytajJson(p, opis) {
   if (!fs.existsSync(p)) throw new Error(`brak pliku ${opis}: ${p}`);
-  try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { throw new Error(`${opis}: niepoprawny JSON (${e.message})`); }
+  try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { throw new Error(`${opis}: niepoprawny JSON (${e.message})`, { cause: e }); }
 }
 
 function main(argv = process.argv.slice(2)) {
@@ -65,7 +65,7 @@ function main(argv = process.argv.slice(2)) {
   let strony;
   let nazwy;
   let frazy;
-  let dopuszczone = [];
+  let dopuszczone;
   let rejestr;
   const bledyRejestru = [];
   const ostrzezenia = [];

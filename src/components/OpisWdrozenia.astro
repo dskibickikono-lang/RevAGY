@@ -13,6 +13,9 @@
 // Bez propu `liczby` opis wygląda jak dotąd. Każda liczba wymaga wiersza w tools/rejestr-twierdzen.json.
 import { wdrozenie, maWartosc } from '../data/dowody.mjs';
 
+// Wiersz tabeli „Szczegóły techniczne” z src/data/dowody.mjs.
+type WierszTechniczny = { kategoria: string; droga: string; kierunek: string };
+
 interface Props {
   // Klucz w DOWODY.wdrozenia, np. 'agencja-pracy-umowy'.
   id: string;
@@ -29,7 +32,7 @@ const w = wdrozenie(id);
 const podpis = [w.nazwaSpolki, w.etykietaPowiazania, w.skala].filter(maWartosc).join(' · ');
 const cytat = maWartosc(w.cytat) && maWartosc(w.cytat.tresc) && maWartosc(w.cytat.osoba) ? w.cytat : null;
 const szczegoly = Array.isArray(w.szczegolyTechniczne) && w.szczegolyTechniczne.length > 0
-  && w.szczegolyTechniczne.every((r) => maWartosc(r.kategoria) && maWartosc(r.droga) && maWartosc(r.kierunek))
+  && w.szczegolyTechniczne.every((r: WierszTechniczny) => maWartosc(r.kategoria) && maWartosc(r.droga) && maWartosc(r.kierunek))
   ? w.szczegolyTechniczne
   : null;
 ---
@@ -61,7 +64,7 @@ const szczegoly = Array.isArray(w.szczegolyTechniczne) && w.szczegolyTechniczne.
         <table>
           <thead><tr><th scope="col">Kategoria systemu</th><th scope="col">Droga łączenia</th><th scope="col">Kierunek danych</th></tr></thead>
           <tbody>
-            {szczegoly.map((r) => (<tr><td>{r.kategoria}</td><td>{r.droga}</td><td>{r.kierunek}</td></tr>))}
+            {szczegoly.map((r: WierszTechniczny) => (<tr><td>{r.kategoria}</td><td>{r.droga}</td><td>{r.kierunek}</td></tr>))}
           </tbody>
         </table>
       </div>
@@ -87,7 +90,7 @@ const szczegoly = Array.isArray(w.szczegolyTechniczne) && w.szczegolyTechniczne.
         <table>
           <thead><tr><th scope="col">Kategoria systemu</th><th scope="col">Droga łączenia</th><th scope="col">Kierunek danych</th></tr></thead>
           <tbody>
-            {szczegoly.map((r) => (<tr><td>{r.kategoria}</td><td>{r.droga}</td><td>{r.kierunek}</td></tr>))}
+            {szczegoly.map((r: WierszTechniczny) => (<tr><td>{r.kategoria}</td><td>{r.droga}</td><td>{r.kierunek}</td></tr>))}
           </tbody>
         </table>
       </div>

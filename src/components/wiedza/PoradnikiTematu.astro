@@ -25,7 +25,7 @@ const wpisy = blog.wlaczony ? poradnikiUslugi(blog.wpisy, usluga) : [];
       <p class="lead">Teksty, które pomagają przygotować się do rozmowy. Więcej w dziale <a class="link-btn" href={ADRES_LISTINGU}>Wiedza</a>.</p>
     </header>
     <div class="trio">
-      {wpisy.map((w, i) => (
+      {wpisy.map((w: (typeof blog.wpisy)[number], i: number) => (
         <article class="trust reveal" style={i ? `--d:${i * 80}ms` : undefined}>
           <p>{klasterPoSlugu(w.data.klaster).nazwa}</p>
           <h3 class="h4"><a href={adresWpisu(w.id)}>{w.data.tytul}</a></h3>
