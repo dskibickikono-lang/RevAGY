@@ -26,7 +26,7 @@ const opisy = [umowy, raport, zezwolenia, kandydaci];
 
 // Nagłówek sekcji dowodów mówi, gdzie wdrożenia były sprawdzone, czyli o powiązaniu firm.
 // Jego tekst wpisuje właściciel (D-034). Bez wartości strona pokazuje nagłówek neutralny.
-const naglowekDowodow = maWartosc(DOWODY.naglowekDowodow) ? DOWODY.naglowekDowodow.trim() : null;
+const naglowekDowodow = maWartosc(DOWODY.naglowekDowodow) ? String(DOWODY.naglowekDowodow).trim() : null;
 // „Wdrażamy także poza nią.” tylko z nagłówkiem właściciela i tylko, gdy ustawi takzePozaGrupa na true.
 const takzePozaGrupa = naglowekDowodow !== null && DOWODY.takzePozaGrupa === true;
 // Zdania o anonimowości mają sens tylko, dopóki przy opisach nie ma nazw spółek.

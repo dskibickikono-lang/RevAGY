@@ -26,7 +26,7 @@ const film = nazwa ? stanFilmu(nazwa) : null;
 const obraz = film ? (film.stan === 'film' ? film.poster : film.kadr) : null;
 // Lżejsze wersje obrazu (AVIF, WebP; paczka C, #127): <nazwa>.avif i <nazwa>.webp obok JPG, jeśli istnieją w public/.
 // Przeglądarka bierze pierwszy obsługiwany format, JPG zostaje zapasem i źródłem wymiarów.
-const warianty = (rel) => [['avif', 'image/avif'], ['webp', 'image/webp']]
+const warianty = (rel: string) => [['avif', 'image/avif'], ['webp', 'image/webp']]
   .map(([roz, typ]) => ({ rel: rel.replace(/\.jpg$/, `.${roz}`), typ }))
   .filter((w) => w.rel !== rel && fs.existsSync(path.join(process.cwd(), 'public', w.rel)));
 ---

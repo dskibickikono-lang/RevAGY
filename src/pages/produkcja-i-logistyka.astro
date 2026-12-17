@@ -25,7 +25,7 @@ const pytania = [
   {
     pytanie: 'Ile kosztuje pilot?',
     odpowiedz: jestCenaPilota
-      ? `Stałą kwotę: ${OFERTA.cenaPilota.trim()}. Ustalamy ją przed startem.`
+      ? `Stałą kwotę: ${String(OFERTA.cenaPilota).trim()}. Ustalamy ją przed startem.`
       : `${BEZ_CENY_PILOTA}. Jest stała i ustalamy ją przed startem.`,
   },
   {
@@ -45,7 +45,7 @@ const pytania = [
     odpowiedz: 'Jeden pilotaż w zakładzie produkcyjnym. Opisujemy go wyżej.',
   },
   ...(maWartosc(OFERTA.zastepstwoWPilocie)
-    ? [{ pytanie: 'Co, jeśli osoba prowadząca pilot będzie niedostępna?', odpowiedz: OFERTA.zastepstwoWPilocie.trim() }]
+    ? [{ pytanie: 'Co, jeśli osoba prowadząca pilot będzie niedostępna?', odpowiedz: String(OFERTA.zastepstwoWPilocie).trim() }]
     : []),
   {
     pytanie: 'Gdzie będą przetwarzane dane zakładu?',

@@ -25,7 +25,7 @@ const { biezaca = null } = Astro.props;
       {STOPKA.map((k) => (
         <nav aria-label={k.naglowek}>
           <h4 aria-level="2">{k.naglowek}</h4>
-          {k.linki.map((l) => (<a href={l.href} rel={l.rel} aria-current={l.href === biezaca ? 'page' : undefined}>{l.etykieta}</a>))}
+          {k.linki.map((l) => (<a href={l.href} rel={'rel' in l ? String(l.rel) : undefined} aria-current={l.href === biezaca ? 'page' : undefined}>{l.etykieta}</a>))}
         </nav>
       ))}
     </div>

@@ -6,13 +6,15 @@ import { okruszkiStrony } from './nawigacja.mjs';
 
 /**
  * @param {object} s
- * @param {string} s.typ typ węzła strony (WebPage, ContactPage, CollectionPage, AboutPage)
+ * @param {string} [s.typ] typ węzła strony (WebPage, ContactPage, CollectionPage, AboutPage)
  * @param {string} s.adres adres kanoniczny strony
  * @param {string} s.okruszek nazwa strony w okruszkach (name)
  * @param {string} s.tytul tytuł strony (headline)
  * @param {string} s.opis opis strony (description)
  * @param {string} s.aktualizacja data ostatniej zmiany treści RRRR-MM-DD
  * @param {{nazwa: string, adres: string}[]} [s.posrednie] okruszki między stroną główną a stroną
+ * @param {Record<string, unknown>} [s.przedData] pola węzła strony przed dateModified (np. about)
+ * @param {Record<string, unknown>} [s.poOkruszkach] pola węzła strony po breadcrumb (np. about, mainEntity)
  * @returns {[Record<string, unknown>, Record<string, unknown>]} węzeł strony i BreadcrumbList
  */
 export function wezlyStrony({ typ = 'WebPage', adres, okruszek, tytul, opis, aktualizacja, posrednie = [], przedData = {}, poOkruszkach = {} }) {

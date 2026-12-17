@@ -30,29 +30,31 @@ export async function getStaticPaths() {
     ...blog.klastry.filter((k) => k.wpisy.length).map((k) => ({ params: { strona: k.slug }, props: { rodzaj: 'hub', klaster: k, blog } })),
     ...blog.wpisy.map((w) => ({
       params: { strona: w.id },
-      props: { rodzaj: 'wpis', wpis: w, powiazane: w.data.powiazane.map((p) => poSlugu.get(p)).filter(Boolean), blog },
+      props: { rodzaj: 'wpis', wpis: w, powiazane: w.data.powiazane.map((p: string) => poSlugu.get(p)).filter(Boolean), blog },
     })),
     { params: { strona: REDAKCJA }, props: { rodzaj: 'redakcja', blog } },
   ];
 }
 
-const { rodzaj, klaster, wpis, powiazane = [], blog } = Astro.props;
-const etykietaUslugi = (href) => GRUPY.flatMap((g) => g.linki).find((l) => l.href === href)?.etykieta ?? href;
+const { rodzaj, wpis, powiazane = [], blog } = Astro.props;
+// Klaster jest w props tylko dla huba (getStaticPaths) i tylko gałąź huba szablonu go czyta.
+const klaster = Astro.props.klaster as NonNullable<typeof Astro.props.klaster>;
+const etykietaUslugi = (href: string) => GRUPY.flatMap((g) => g.linki).find((l) => l.href === href)?.etykieta ?? href;
 const KONSULTACJA = '/kontakt.html';
 // Strona o redakcji: data ostatniej zmiany jej treści (stała w pliku, jak `aktualizacja` podstron).
 const AKTUALIZACJA_REDAKCJI = '2026-12-05';
 
-let tresc = null;
-if (rodzaj === 'wpis') {
-  const { Content, headings } = await render(wpis);
-  const k = klasterPoSlugu(wpis.data.klaster);
-  tresc = {
+async function trescWpisu(w: NonNullable<typeof wpis>) {
+  const { Content, headings } = await render(w);
+  return {
     Content,
-    k,
-    spis: liczbaSlow(wpis.body) > PROG_SPISU_SLOW ? headings.filter((h) => h.depth === 2) : [],
-    minuty: czasCzytania(wpis.body),
+    k: klasterPoSlugu(w.data.klaster),
+    spis: liczbaSlow(w.body) > PROG_SPISU_SLOW ? headings.filter((h) => h.depth === 2) : [],
+    minuty: czasCzytania(w.body),
   };
 }
+// Treść tylko dla wpisu; gałęzie huba i redakcji jej nie czytają.
+const tresc = (rodzaj === 'wpis' && wpis ? await trescWpisu(wpis) : null)!;
 ---
 {rodzaj === 'hub' && (
 <WiedzaLayout
@@ -110,7 +112,7 @@ if (rodzaj === 'wpis') {
       <p class="etykieta">Usługa</p>
       <h2 class="h3">{klaster.uslugi.map(etykietaUslugi).join(' i ')}</h2>
       <p>Opis usługi, zakres i sposób wdrożenia znajdziesz na {klaster.uslugi.length > 1 ? 'stronach usług' : 'stronie usługi'}.</p>
-      <p>{klaster.uslugi.map((u) => (<a class="btn btn-light" href={u}>Przejdź do strony „{etykietaUslugi(u)}”</a>))}</p>
+      <p>{klaster.uslugi.map((u: string) => (<a class="btn btn-light" href={u}>Przejdź do strony „{etykietaUslugi(u)}”</a>))}</p>
     </div>
   </section>
 
@@ -181,7 +183,7 @@ if (rodzaj === 'wpis') {
           <section class="zrodla" aria-labelledby="zrodla">
             <h2 id="zrodla">Źródła</h2>
             <ul>
-              {wpis.data.zrodla.map((z) => (<li><a href={z.adres} rel="noopener">{z.nazwa}</a>, stan na <time datetime={z.stan}>{dataSlownie(z.stan)}</time></li>))}
+              {wpis.data.zrodla.map((z: { adres: string; nazwa: string; stan: string }) => (<li><a href={z.adres} rel="noopener">{z.nazwa}</a>, stan na <time datetime={z.stan}>{dataSlownie(z.stan)}</time></li>))}
             </ul>
           </section>
         )}
@@ -199,7 +201,7 @@ if (rodzaj === 'wpis') {
   <section class="section-tight wrap" id="czytaj-dalej">
     <header class="section-head left"><h2 class="h2">Czytaj dalej</h2></header>
     <ul class="wpisy-siatka">
-      {powiazane.map((w) => (<li><KartaWpisu wpis={w} /></li>))}
+      {powiazane.map((w: NonNullable<typeof wpis>) => (<li><KartaWpisu wpis={w} /></li>))}
     </ul>
   </section>
 

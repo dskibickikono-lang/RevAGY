@@ -29,7 +29,9 @@ const pelny = (sciezka) => {
  * @param {'WebPage'|'CollectionPage'|'AboutPage'} s.typ
  * @param {string} s.okruszek nazwa w okruszkach i WebPage.name
  * @param {{nazwa: string, href: string}[]} [s.posrednie] poziomy pośrednie okruszków
- * @param {string} s.tytul <title>; s.opis meta description; s.aktualizacja RRRR-MM-DD
+ * @param {string} s.tytul <title>
+ * @param {string} s.opis meta description
+ * @param {string} s.aktualizacja RRRR-MM-DD
  * @param {string} [s.opublikowano] RRRR-MM-DD (wpis)
  * @param {{pytanie: string, odpowiedz: string}[]} [s.pytania]
  * @param {{naglowek: string, sekcja: string, usluga: string, slowa: number, redakcja: string, obraz?: string}} [s.artykul]
