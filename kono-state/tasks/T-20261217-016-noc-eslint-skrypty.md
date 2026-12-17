@@ -3,7 +3,7 @@ id: T-20261217-016
 title: ESLint dla skryptów strony: ES2018 i nazwy w catch dozwolone (część #102)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (9725d33)
 created: 2026-12-17
 updated: 2026-12-17
 branch: agent/noc-eslint-skrypty
@@ -27,8 +27,8 @@ koordynatora 17.12 00:05 UTC (osobny PR). Karta zbiorcza nocy: T-20261217-010.
 
 ESLint `public/assets/js`: 23 → 0 błędów. Build OK; różni się tylko `analytics.js` i jego skrót w HTML.
 `check:dist` 4/4, `js-zgoda.test.cjs` 14/14 (Chromium z `/opt/pw-browsers`), `test:form` 25/25 grup, `test:tools`
-zob. PR.
+348/353.
 
 ## Wynik
 
-PR: (uzupełnia się po otwarciu)
+PR [#296](https://github.com/dskibickikono-lang/RevAGY/pull/296), scalony nocą 17.12 po niezależnym przeglądzie (subagent) i zielonym CI na tym samym SHA; zmergowane (9725d33).

@@ -3,7 +3,7 @@ id: T-20261217-011
 title: Ścieżki filmów głównej z jednego źródła i kontrola plików danych (reszta #116)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (fc91ddd)
 created: 2026-12-17
 updated: 2026-12-17
 branch: agent/noc-filmy-dane
@@ -43,4 +43,4 @@ testy js-* bez przeglądarki headless w kontenerze, w CI się wykonują), `npm r
 
 ## Wynik
 
-PR: (uzupełnia się po otwarciu)
+PR [#291](https://github.com/dskibickikono-lang/RevAGY/pull/291), scalony nocą 17.12 po niezależnym przeglądzie (subagent) i zielonym CI na tym samym SHA; zmergowane (fc91ddd).
