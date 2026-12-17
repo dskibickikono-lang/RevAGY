@@ -3,7 +3,7 @@ id: T-20261217-060
 title: Utwardzenie hosta (#89), Matomo i MariaDB (#88), Caddy (#84)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie
 created: 2026-12-17
 updated: 2026-12-17
 branch: agent/utwardzenie-hosta-88-89
@@ -39,7 +39,13 @@ w porządku. Braki:
 
 ## Zmiany na hoście (każda po „tak” właściciela)
 
-- [ ] A. Matomo: przypięty `docker-compose.yml` na host (te same obrazy, krótki restart kontenerów).
-- [ ] B. fail2ban: jail `revagy-nginx-auth`.
-- [ ] C. Caddy: `header -Server` w blokach REVAGY.
+Zgoda właściciela w wątku 17.12.2026 17:04: „Robi a b i C”. Wykonane 17.12.2026 ok. 17:06 czasu lokalnego:
+
+- [x] A. Matomo: przypięty `docker-compose.yml` na hoście. Kopia `docker-compose.yml.przed-20261217T160546Z`.
+  Wynik: db `healthy`, Matomo 5.14.2, MariaDB 11.4.13, `matomo.js` 200.
+- [x] B. fail2ban: jail `revagy-nginx-auth` (`/etc/fail2ban/jail.d/revagy-nginx-auth.local`), aktywny, czyta
+  `stats.error.log` i `podglad-error.log`. Wycofanie: usunąć plik, `systemctl reload fail2ban`.
+- [x] C. Caddy: `header -Server` i `header_down -Server` w dwóch blokach REVAGY. Kopia
+  `Caddyfile.przed-header-server-20261217T160635Z`, `caddy validate` OK. Wynik: `revagy.pl` 200,
+  `stats/matomo.js` 200, `podglad` 401 (hasło), zero nagłówków `server:`, CSP i HSTS są; inne strony na hoście 200.
 - [ ] D. Łatki bezpieczeństwa i restart serwera (dotyka innych usług na hoście; termin właściciela).
