@@ -3,7 +3,7 @@ id: T-20261217-012
 title: Plik .html z public/ (weryfikacja Google) nie zatrzymuje builda ani kontroli (reszta #114)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (3b99b22)
 created: 2026-12-17
 updated: 2026-12-17
 branch: agent/noc-sitemap-public
@@ -44,4 +44,4 @@ to dane, nie narzędzia; przeniesienie nie daje korzyści.
 
 ## Wynik
 
-PR: (uzupełnia się po otwarciu)
+PR [#292](https://github.com/dskibickikono-lang/RevAGY/pull/292), scalony nocą 17.12 po niezależnym przeglądzie (subagent) i zielonym CI na tym samym SHA; zmergowane (3b99b22).

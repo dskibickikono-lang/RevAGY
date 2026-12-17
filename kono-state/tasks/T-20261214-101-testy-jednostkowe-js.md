@@ -3,7 +3,7 @@ id: T-20261214-101
 title: Testy jednostkowe skryptów public/assets/js (część #101)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #285)
+status: zmergowane (6dc3ed2)
 created: 2026-12-14
 updated: 2026-12-14
 branch: agent/testy-js-101

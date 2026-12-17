@@ -3,7 +3,7 @@ id: T-20261217-013
 title: Zgodność pól pierwszego wejścia kontakt.js i wejscie.js pod testem (reszta #115)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (29257b3)
 created: 2026-12-17
 updated: 2026-12-17
 branch: agent/noc-js-utm
@@ -38,4 +38,4 @@ Build: strona główna bajt w bajt jak main; na pozostałych stronach różni si
 
 ## Wynik
 
-PR: (uzupełnia się po otwarciu)
+PR [#293](https://github.com/dskibickikono-lang/RevAGY/pull/293), scalony nocą 17.12 po niezależnym przeglądzie (subagent) i zielonym CI na tym samym SHA; zmergowane (29257b3).
