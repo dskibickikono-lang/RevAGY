@@ -1,12 +1,14 @@
 # Matomo (własna analityka) dla stats.revagy.pl.
 # Instalacja: /opt/revagy/matomo/docker-compose.yml + plik .env obok (hasła generowane na hoście, nigdy w repo).
 # Kontener aplikacji nasłuchuje tylko na 127.0.0.1:8090; na zewnątrz wystawia go nginx.
+# Obrazy przypięte do skrótu (#88): wersję zmienia się wyłącznie PR-em według README.md („Aktualizacja”).
+# Znacznik przed @ jest opisem; Docker pobiera obraz po skrócie sha256. Limity pamięci i logów: docker-compose.override.yml.
 
 name: revagy-matomo
 
 services:
   db:
-    image: mariadb:11.4
+    image: mariadb:11.4.13@sha256:5e73baf8179b29f115101bb102763a47a017361f3e9792daccba6646c3ab1532
     restart: unless-stopped
     command: --max-allowed-packet=64MB
     environment:
@@ -14,6 +16,7 @@ services:
       MARIADB_USER: matomo
       MARIADB_PASSWORD: ${MATOMO_DB_PASSWORD:?brak MATOMO_DB_PASSWORD w .env}
       MARIADB_ROOT_PASSWORD: ${MATOMO_DB_ROOT_PASSWORD:?brak MATOMO_DB_ROOT_PASSWORD w .env}
+      # Przy przypiętym obrazie uruchamia mariadb-upgrade tylko po świadomej zmianie skrótu (po kopii z README.md).
       MARIADB_AUTO_UPGRADE: "1"
     volumes:
       - db:/var/lib/mysql
@@ -24,7 +27,7 @@ services:
       retries: 12
 
   app:
-    image: matomo:5-apache
+    image: matomo:5.14.2-apache@sha256:db40a508196ba5327a53dcae07d12835e50c7764bdaae3ea7822c35d432e64dc
     restart: unless-stopped
     depends_on:
       db:

@@ -6,6 +6,10 @@
 # Test: sh tools/test-nginx.sh (gdy jest caddy: caddy validate + żądania przez Caddy do nginx).
 
 (revagy_proxy) {
+	# Jak na hoście (odczyt 17.12.2026): Caddy nie zapisuje logów dostępu tych domen, robi to nginx (rotacja 90 dni).
+	log {
+		output discard
+	}
 	# Bez nagłówka Server (#84). Usuwanie w `header` jest odroczone do zapisu odpowiedzi, więc zdejmuje też
 	# nagłówek nginx; `header_down` niżej to zapas. Test sprawdza wynik, nie konfigurację.
 	header -Server
