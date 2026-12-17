@@ -5,7 +5,7 @@ channel: pm-local
 requested_by: owner
 status: zmergowane (6dc3ed2)
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-17
 branch: agent/testy-js-101
 base: main (7b92834)
 issue: "#101"

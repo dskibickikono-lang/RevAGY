@@ -3,9 +3,9 @@ id: T-20261216-020
 title: Smoke bez stałych pauz (#97, etap 2, kroki 1 i 2)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (krok 1 zmergowany e7edf13, krok 2 w PR)
+status: zmergowane (ea96620)
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17
 branch: claude/project-thread-6vhou3
 base: main (593fdf2)
 ---
