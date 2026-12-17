@@ -11,6 +11,7 @@ import Stopka from '../components/Stopka.astro';
 import Okruszki from '../components/Okruszki.astro';
 import { sciezkaZAdresu } from '../config/nawigacja.mjs';
 import { zasob } from '../config/zasoby.mjs';
+import { FILMY_GLOWNEJ } from '../config/filmy.mjs';
 import PreloadKrojow from '../components/PreloadKrojow.astro';
 
 // Nagłówek, stopka i okruszki (T-053, D-064): wspólne komponenty Naglowek, Stopka i Okruszki z jednego źródła
@@ -117,9 +118,9 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
     <link rel="preload" href="assets/fonts/onest-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/instrument-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href={zasob('assets/video/hero-flow.jpg')} as="image" fetchpriority="high">
-    <link rel="preload" href={zasob('assets/video/dashboard.jpg')} as="image" fetchpriority="low">
-    <link rel="preload" href={zasob('assets/video/agent-demo.jpg')} as="image" fetchpriority="low">
+    <link rel="preload" href={zasob(FILMY_GLOWNEJ['hero-flow'].poster)} as="image" fetchpriority="high">
+    <link rel="preload" href={zasob(FILMY_GLOWNEJ.dashboard.poster)} as="image" fetchpriority="low">
+    <link rel="preload" href={zasob(FILMY_GLOWNEJ['agent-demo'].poster)} as="image" fetchpriority="low">
   </>
 )}
 {/* Strona kontaktu i polityka: kroje z wyprzedzeniem z PreloadKrojow, jak na podstronach (T-039, #109). Wyrażenie stoi w jednej

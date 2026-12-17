@@ -35,6 +35,8 @@ test('filmy strony głównej: ścieżki plików tylko w src/config/filmy.mjs (#1
   for (const [nazwa, f] of Object.entries(FILMY_GLOWNEJ)) {
     for (const p of ['poster', 'webm', 'mp4']) assert.equal(f[p], `assets/video/${nazwa}.${p === 'poster' ? 'jpg' : p}`, `${nazwa}.${p}`);
   }
-  const strona = fs.readFileSync(path.join(__dirname, '../../src/pages/index.astro'), 'utf8');
-  assert.doesNotMatch(strona, /assets\/video\//, 'index.astro nie wpisuje ścieżek filmów ręcznie');
+  for (const plik of ['pages/index.astro', 'layouts/BaseLayout.astro']) {
+    const zrodlo = fs.readFileSync(path.join(__dirname, '../../src', plik), 'utf8');
+    assert.doesNotMatch(zrodlo, /assets\/video\//, `${plik} nie wpisuje ścieżek filmów ręcznie (#116)`);
+  }
 });
