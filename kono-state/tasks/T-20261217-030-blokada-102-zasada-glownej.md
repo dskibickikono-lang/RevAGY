@@ -52,4 +52,4 @@ właściciela (17.12.2026)”: wszystkie nocne ustalenia z PR #302, Clarity „S
 
 ## Wynik
 
-PR: do uzupełnienia po otwarciu.
+PR [#303](https://github.com/dskibickikono-lang/RevAGY/pull/303) (commit z kodem 2a6a58f). Komentarze: #86, #102. Merge: właściciel.
