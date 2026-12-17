@@ -23,11 +23,16 @@ Zlecenie właściciela 17.12.2026 (rozmowa głosowa, przekazane przez koordynato
    `aria-labelledby` (aktywna zakładka). Klasy, tekst i kolejność bez zmian.
 2. `public/assets/js/app.js`, sekcja „pakiety”: wspólna funkcja wyboru zakładki (aria-selected, roving tabindex,
    `data-mode`, `aria-labelledby` panelu); strzałki lewo/prawo (z zawijaniem), Home, End przełączają i przenoszą
-   fokus (aktywacja automatyczna). Klik działa jak wcześniej.
+   fokus (aktywacja automatyczna); skróty z Alt/Ctrl/Meta przechodzą do przeglądarki. Klik działa jak wcześniej.
 3. `tools/tests/js-app.test.cjs`: fikstura w układzie sekcji z głównej; testy kliku oraz klawiatury
    (strzałki, Home, End, Tab z aktywnej zakładki do panelu). Na starym `app.js` nowe asercje padają (3 błędy).
 
 Nie ruszane: CSS, treść, inne sekcje, `package.json`, konfiguracja CI.
+
+## Przegląd
+
+Niezależny przegląd subagenta: APPROVE, bez blokerów. Uwaga 1 (Alt+strzałka połykana) poprawiona z testem;
+uwagi 2–3 (brak strzałek góra/dół, `tabindex="-1"` w HTML bez JS) świadomie bez zmian.
 
 ## Weryfikacja (Linux, kontener chmurowy, build z kluczem Turnstile z produkcji)
 
@@ -38,4 +43,4 @@ Nie ruszane: CSS, treść, inne sekcje, `package.json`, konfiguracja CI.
 
 ## Wynik
 
-PR: https://github.com/dskibickikono-lang/RevAGY/pull/310 (kod ce4bcbd). Merge: wg zgody właściciela przekazanej w wątku.
+PR: https://github.com/dskibickikono-lang/RevAGY/pull/310 (kod ce4bcbd). Merge: agent, za zgodą właściciela z 17.12 18:03 UTC (odpowiedź na „Robię ją i scalam sam?”).

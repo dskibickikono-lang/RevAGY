@@ -348,6 +348,7 @@
       tabs.forEach((tab, i) => {
         tab.addEventListener('click', () => wybierz(tab, false));
         tab.addEventListener('keydown', (e) => {
+          if (e.altKey || e.ctrlKey || e.metaKey) return; // np. Alt+strzałka = wstecz w przeglądarce
           const cel = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
           if (cel === undefined) return;
           e.preventDefault();

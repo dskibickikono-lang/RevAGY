@@ -176,6 +176,8 @@ test('app.js: kalkulator, sekcje, FAQ, pakiety, proces, taśma, kopiowanie', OPC
     assert.deepEqual(await stanPakietow(page), {
       tryb: 'projekt', etykieta: 'pakiety-tab-projekt', wybrane: ['true', 'false'], tabindex: ['0', '-1'], fokus: 'pakiety-tab-projekt',
     });
+    await page.keyboard.press('Alt+ArrowLeft'); // skrót przeglądarki, zakładki go nie przechwytują
+    assert.equal((await stanPakietow(page)).tryb, 'projekt');
     await page.keyboard.press('End');
     assert.equal((await stanPakietow(page)).tryb, 'opieka');
     // Tab z aktywnej zakładki przechodzi do panelu (link), a nie do drugiej zakładki.
