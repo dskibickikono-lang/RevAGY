@@ -12,6 +12,13 @@ export default [
     languageOptions: { ecmaVersion: 2023, sourceType: 'script', globals: { ...globals.browser } },
   },
   {
+    // Skrypty strony zostają w ES2018 (Safari 13; składnię AST sprawdza tools/test-formularz.cjs), więc nie mogą
+    // użyć `catch {}` bez nazwy (ES2019). Nieużyta nazwa w `catch (_)` jest tu konieczna, nie jest błędem (#102).
+    files: ['public/assets/js/**/*.js'],
+    languageOptions: { ecmaVersion: 2018 },
+    rules: { 'no-unused-vars': ['error', { caughtErrors: 'none' }] },
+  },
+  {
     files: ['tools/**/*.cjs', 'tools/tests/**/*.js'],
     // Narzędzia przekazują funkcje do page.evaluate() Playwrighta, więc znają też obiekty przeglądarki.
     languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser } },
