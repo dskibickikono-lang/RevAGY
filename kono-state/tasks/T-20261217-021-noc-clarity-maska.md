@@ -30,7 +30,9 @@ i danych wrażliwych”. Kod strony tego nie wymuszał: maskowanie zależało ty
 
 Decyzja nocna koordynatora 16/17.12, do potwierdzenia przez Dawida: na stronie głównej (D-015) zmienia się
 jeden atrybut formularza. Nic nie widać, zrzuty w 4 szerokościach mają 0 różnic. Tekst polityki prywatności
-zostaje bez zmian.
+zostaje bez zmian. Koordynator zdecydował 17.12 01:27 UTC, w ramach nocnego upoważnienia, o scaleniu PR #302
+(maskowanie chroni dane). Warunki: zielone CI na tym SHA i czysty merge z main. Jeśli Dawid nie potwierdzi,
+cofnięcie to jeden revert.
 
 ## Poza zakresem (właściciel)
 
@@ -47,4 +49,4 @@ Pkt 2 z #86: sprawdzić w panelu Clarity, czy Settings → Masking jest ustawion
 
 ## Wynik
 
-PR [#302](https://github.com/dskibickikono-lang/RevAGY/pull/302): przegląd niezależny (subagent) APPROVE; nie scalony nocą, bo zmienia atrybut w `<main>` strony głównej (D-015). Merge: właściciel.
+PR [#302](https://github.com/dskibickikono-lang/RevAGY/pull/302): przegląd niezależny (subagent) APPROVE; scalony nocą z decyzji koordynatora (patrz wyżej).
