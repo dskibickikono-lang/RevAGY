@@ -47,4 +47,4 @@ Pkt 2 z #86: sprawdzić w panelu Clarity, czy Settings → Masking jest ustawion
 
 ## Wynik
 
-PR: (uzupełnia się po otwarciu)
+PR [#302](https://github.com/dskibickikono-lang/RevAGY/pull/302): przegląd niezależny (subagent) APPROVE; nie scalony nocą, bo zmienia atrybut w `<main>` strony głównej (D-015). Merge: właściciel.
