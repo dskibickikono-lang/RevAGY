@@ -21,7 +21,7 @@ function podstronyWZrodlach(repoRoot) {
 function wczytajPodstrony(plikJson) {
   if (!fs.existsSync(plikJson)) return [];
   let d;
-  try { d = JSON.parse(fs.readFileSync(plikJson, 'utf8')); } catch (e) { throw new Error(`${plikJson}: niepoprawny JSON (${e.message})`); }
+  try { d = JSON.parse(fs.readFileSync(plikJson, 'utf8')); } catch (e) { throw new Error(`${plikJson}: niepoprawny JSON (${e.message})`, { cause: e }); }
   if (!d || !Array.isArray(d.strony)) throw new Error(`${plikJson}: brak tablicy "strony"`);
   const widziane = new Set();
   d.strony.forEach((s, i) => {

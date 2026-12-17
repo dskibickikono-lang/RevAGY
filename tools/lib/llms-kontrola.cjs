@@ -10,6 +10,7 @@
 
 const ORIGIN = 'https://revagy.pl';
 const norm = (s) => String(s ?? '').replace(/\s+/gu, ' ').trim();
+// eslint-disable-next-line no-control-regex -- celowo: znaki sterujące
 const STERUJACE = /[\u0000-\u0008\u000b-\u001f\u007f]/;
 const ZNACZNIK = /(?<!\\)<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>/;
 const SEPARATOR = /^\|(?: *:?-{3,}:? *\|)+$/;

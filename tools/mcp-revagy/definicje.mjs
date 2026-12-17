@@ -191,6 +191,7 @@ export function usunNazwySystemow(tekst, nazwy) {
 
 // Znaki sterujące poza nową linią i tabulatorem są usuwane; CRLF → LF.
 const oczysc = (s, { wiersze = false } = {}) => {
+  // eslint-disable-next-line no-control-regex -- celowo: znaki sterujące
   const t = s.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').trim();
   return wiersze ? t : t.replace(/\s*\n\s*/g, ' ');
 };

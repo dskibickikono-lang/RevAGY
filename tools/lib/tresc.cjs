@@ -29,7 +29,7 @@ const ZASLEPKA = /(?<![\p{L}\p{N}_])(TODO|FIXME|undefined|null|NaN)(?![\p{L}\p{N
 const POMIJANE = ['script', 'style', 'template', 'noscript'];
 
 /** Twarde i wąskie spacje traktujemy jak zwykłą spację przy wyszukiwaniu fraz i liczb. */
-const spacje = (s) => String(s).replace(/[      ]/g, ' ');
+const spacje = (s) => String(s).replace(/[\u00a0\u202f\u2009\u2007\u2002\u2003]/g, ' ');
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const frazaRe = (fraza, { slowo = false } = {}) => {
   const body = collapse(spacje(fraza)).split(' ').map(escapeRe).join(' +');

@@ -312,7 +312,7 @@ export function zbierzPodstrony(distDir, pliki = znanePodstronyZRepo()) {
     const wezly = [];
     for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
       let dane;
-      try { dane = JSON.parse(m[1]); } catch (e) { throw new Error(`agentic-web: ${plik}: niepoprawny JSON-LD (${e.message})`); }
+      try { dane = JSON.parse(m[1]); } catch (e) { throw new Error(`agentic-web: ${plik}: niepoprawny JSON-LD (${e.message})`, { cause: e }); }
       wezly.push(...(Array.isArray(dane['@graph']) ? dane['@graph'] : [dane]));
     }
     const strona = wezly.find((w) => w['@type'] === 'WebPage');
@@ -341,7 +341,7 @@ function wezlyJsonLd(html, plik) {
   const wezly = [];
   for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     let dane;
-    try { dane = JSON.parse(m[1]); } catch (e) { throw new Error(`agentic-web: ${plik}: niepoprawny JSON-LD (${e.message})`); }
+    try { dane = JSON.parse(m[1]); } catch (e) { throw new Error(`agentic-web: ${plik}: niepoprawny JSON-LD (${e.message})`, { cause: e }); }
     wezly.push(...(Array.isArray(dane['@graph']) ? dane['@graph'] : [dane]));
   }
   return wezly;

@@ -43,7 +43,7 @@ test('zbudujLlmsTxt: bez stron bloga plik jest taki jak przed blogiem (brak sekc
   const t = zbudujLlmsTxt(strony, undefined, [], { rss: true });
   assert.ok(!t.includes('## Wiedza'));
   assert.ok(!t.includes('rss.xml'));
-  assert.equal(t, zbudujLlmsTxt(strony.map(({ wiedza, ...r }) => r)), 'pole wiedza nie zmienia wyniku bez bloga');
+  assert.equal(t, zbudujLlmsTxt(strony.map((s) => { const r = { ...s }; delete r.wiedza; return r; })), 'pole wiedza nie zmienia wyniku bez bloga');
 });
 
 const html = ({ adres, tytul, noindex = false, tresc }) => `<!doctype html><html lang="pl"><head><title>${tytul}</title>`
