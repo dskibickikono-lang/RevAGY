@@ -38,4 +38,4 @@ Nie ruszane: CSS, treść, inne sekcje, `package.json`, konfiguracja CI.
 
 ## Wynik
 
-PR: (uzupełnić)
+PR: https://github.com/dskibickikono-lang/RevAGY/pull/310 (kod ce4bcbd). Merge: wg zgody właściciela przekazanej w wątku.
