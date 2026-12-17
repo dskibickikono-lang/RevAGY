@@ -2,6 +2,7 @@
 // Formularz kontaktowy lead.v2 (#106, #124: pole company_size): jedna kopia dla strony głównej (#kontakt) i strony kontaktu.
 // Identyfikatory pól (kontakt-<pole>, kontakt-<pole>-error, kontakt-challenge) czyta public/assets/js/kontakt.js.
 // Listy tematów i skali z src/config/kontakt.ts; skrypt sprawdza wybraną wartość z opcjami tego <select>.
+// data-clarity-mask (#86): Clarity maskuje cały formularz niezależnie od ustawień panelu (polityka prywatności obiecuje maskowanie).
 // Wcięcia wierszy odpowiadają miejscu wstawienia (10 spacji), żeby HTML strony głównej się nie zmienił (D-015).
 import { TURNSTILE_SITEKEY, KONTAKT_NOTICE, TEMATY_KONTAKTU, SKALE_KONTAKTU } from '../config/kontakt';
 import { MARKA } from '../config/marka.mjs';
@@ -9,7 +10,7 @@ import { MARKA } from '../config/marka.mjs';
 // Każda opcja w osobnym wierszu, jak w HTML przed wydzieleniem komponentu.
 const WCIECIE_OPCJI = '\n' + ' '.repeat(18);
 ---
-<form id="kontakt-form" class="kontakt-form" action="/api/kontakt" method="post" novalidate data-notice-version={KONTAKT_NOTICE.version} data-sitekey={TURNSTILE_SITEKEY}>
+<form id="kontakt-form" class="kontakt-form" action="/api/kontakt" method="post" novalidate data-clarity-mask="true" data-notice-version={KONTAKT_NOTICE.version} data-sitekey={TURNSTILE_SITEKEY}>
             <p class="kontakt-help">Pola oznaczone „wymagane” trzeba uzupełnić.</p>
             <div class="kontakt-grid">
               <div class="kontakt-field">
