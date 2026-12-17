@@ -18,10 +18,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { opcja } = require('./lib/argv.cjs');
 
 function main(argv = process.argv.slice(2), repoRoot = path.join(__dirname, '..')) {
   const ref = argv.find((a) => !a.startsWith('--'));
-  const wy = (argv.find((a) => a.startsWith('--wyjscie=')) || '').slice('--wyjscie='.length);
+  const wy = opcja(argv, 'wyjscie') || '';
   if (!ref || !wy) { console.error('Użycie: node tools/zbuduj-baze.cjs <ref> --wyjscie=<katalog>'); return 2; }
   const cel = path.resolve(wy);
   const drzewo = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-baza-'));

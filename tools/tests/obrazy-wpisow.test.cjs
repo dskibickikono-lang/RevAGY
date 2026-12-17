@@ -3,7 +3,7 @@
    1. src/lib/wiedza/obrazy.mjs: szkic → og.jpg, opublikowany wpis bez pliku → błąd builda, z plikiem → pełny adres.
    2. Scena tools/scenes/og-wpis.html (Chromium, pomijane bez przeglądarki): dane trafiają jako tekst, kontrola wierszy
       tytułu (≤ 3) i tezy (≤ 2) działa. Chromium spoza Playwright: CHROMIUM_PATH. */
-const { pominBezBuildu, WYMAGAJ_BUILDU } = require('./pomoc.cjs');
+const { pominBezBuildu, WYMAGAJ_BUILDU, importuj } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,7 +12,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const ROOT = path.join(__dirname, '..', '..');
-const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
+const imp = importuj;
 
 test('obrazWpisu: szkic → og.jpg, brak pliku → błąd z poleceniem, plik → adres /assets/img/wiedza/<slug>.jpg', async () => {
   const { obrazWpisu, sciezkaObrazuWpisu } = await imp('src/lib/wiedza/obrazy.mjs');

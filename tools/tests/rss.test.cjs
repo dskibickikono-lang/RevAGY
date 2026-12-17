@@ -5,10 +5,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
-const { REPO } = require('./pomoc.cjs');
+const { REPO, importuj } = require('./pomoc.cjs');
 
-const imp = (rel) => import(pathToFileURL(path.join(REPO, rel)).href);
+const imp = importuj;
 const mapa = () => imp('integrations/sitemap.mjs');
 
 const wpis = (slug, opublikowano, zmieniono = opublikowano, reszta = {}) => ({

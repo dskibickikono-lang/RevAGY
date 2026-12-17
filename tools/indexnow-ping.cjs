@@ -14,6 +14,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { opcjaSciezki } = require('./lib/argv.cjs');
 
 const HOST = 'revagy.pl';
 const ORIGIN = `https://${HOST}`;
@@ -56,9 +57,8 @@ async function main(argv = process.argv.slice(2)) {
     return 2;
   }
   const dryRun = argv.includes('--dry-run');
-  const sitemapArg = argv.find((a) => a.startsWith('--sitemap='));
   // Mapa witryny powstaje przy buildzie (integrations/sitemap.mjs, T-048), więc domyślnie dist/sitemap.xml.
-  const sitemap = sitemapArg ? path.resolve(sitemapArg.slice('--sitemap='.length)) : path.join(ROOT, 'dist', 'sitemap.xml');
+  const sitemap = opcjaSciezki(argv, 'sitemap', path.join(ROOT, 'dist', 'sitemap.xml'));
   if (!fs.existsSync(sitemap)) throw new Error(`brak mapy witryny ${sitemap} (uruchom build albo podaj --sitemap=<plik>)`);
 
   const klucz = znajdzKlucz(path.join(ROOT, 'public'));

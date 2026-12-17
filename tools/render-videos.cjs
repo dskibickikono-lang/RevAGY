@@ -6,7 +6,7 @@
    Użycie:  node tools/render-videos.cjs [nazwa-sceny ...]
    Wymaga:  playwright (z Chromium) oraz ffmpeg w PATH. */
 const { chromium } = require('playwright');
-const { execFileSync } = require('node:child_process');
+const { ffmpeg } = require('./lib/ffmpeg.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -17,8 +17,6 @@ const SCENES = path.join(__dirname, 'scenes');
 const OUT = path.join(ROOT, 'public', 'assets', 'video');
 const FPS = 30;
 const ALL = ['hero-flow', 'agent-demo', 'dashboard'];
-
-const ffmpeg = (args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 
 (async () => {
   const names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;

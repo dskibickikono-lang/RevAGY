@@ -4,6 +4,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 
 const TOOLS = path.join(__dirname, '..');
 const REPO = path.join(TOOLS, '..');
@@ -17,6 +18,11 @@ function zapisz(dir, rel, tresc) {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, typeof tresc === 'string' || Buffer.isBuffer(tresc) ? tresc : JSON.stringify(tresc, null, 2));
   return p;
+}
+
+/** Dynamiczny import modułu ESM repozytorium (integrations/, src/) po ścieżce względem katalogu głównego. */
+function importuj(rel) {
+  return import(pathToFileURL(path.join(REPO, rel)).href);
 }
 
 /** W CI (CI=true) albo z REVAGY_WYMAGAJ_DIST=1 brak builda, przeglądarki lub zależności nie jest pominięciem:
@@ -49,4 +55,4 @@ function indexBazowy() {
   return p ? { sciezka: p, html: fs.readFileSync(p, 'utf8') } : null;
 }
 
-module.exports = { WYMAGAJ_BUILDU, pominBezBuildu, TOOLS, REPO, tmp, zapisz, uruchom, indexBazowy };
+module.exports = { WYMAGAJ_BUILDU, pominBezBuildu, TOOLS, REPO, tmp, zapisz, uruchom, indexBazowy, importuj };

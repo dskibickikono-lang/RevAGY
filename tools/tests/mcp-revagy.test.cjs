@@ -7,19 +7,18 @@
    3. resources/list i resources/read.
    4. Błędy JSON-RPC: -32700, -32600, -32601, -32602; powiadomienia bez odpowiedzi.
    5. Brak katalogu dist: błąd narzędzia z instrukcją, bez awarii procesu. */
-const { pominBezBuildu } = require('./pomoc.cjs');
+const { pominBezBuildu, importuj } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { pathToFileURL } = require('node:url');
 const { frazaRe, spacje } = require('../lib/tresc.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SERWER = path.join(ROOT, 'tools', 'mcp-revagy', 'server.mjs');
-const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
+const imp = importuj;
 const NAZWY = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'nazwy-systemow.json'), 'utf8')).nazwy;
 
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
