@@ -317,7 +317,7 @@
   const dzis = () => new Date().toISOString().slice(0, 10);
   const zapiszMeta = () => { try { localStorage.setItem(ZGODA_META, JSON.stringify({ wersja: ZGODA_WERSJA, data: dzis() })); } catch (err) { /* tryb prywatny */ } };
   function zgodaWazna() {
-    let raw = null;
+    let raw;
     try { raw = localStorage.getItem(ZGODA_META); } catch (err) { return true; }
     if (!raw) {
       // Decyzja sprzed panelu (bez daty): uznajemy ją i zaczynamy liczyć 12 miesięcy od dziś.
