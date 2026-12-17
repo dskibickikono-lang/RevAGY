@@ -7,9 +7,15 @@ Analityka (własne Matomo na `stats.revagy.pl` oraz Microsoft Clarity) włącza 
 
 ## Wymagania
 
-- Node.js 22 (`.nvmrc` / `.node-version`: `22`; Astro wymaga `>=22.23.4`)
+- Node.js 22 (wersja w `.nvmrc`; Astro wymaga `>=22.23.4`)
 - Astro `^7.4.12` (dokładna wersja w `package-lock.json`)
 - Playwright `1.65.1` (devDependency dla testu dymnego, testu formularza oraz skryptów renderujących media)
+
+## Zanim zaczniesz
+
+- `CLAUDE.md` — zasady dla agentów i skille projektowe; `docs/jak-pracujemy.md` — jak zmieniać stronę i co wymaga
+  zgody właściciela; `kono-state/decisions/REJESTR_DECYZJI_BIZNESOWYCH.md` — decyzje, które wygrywają z każdą instrukcją.
+- Każda praca ma kartę w `kono-state/tasks/`. Strona główna jest zamrożona (D-015, D-021); jej wygląd chronią zrzuty w CI (D-068).
 
 ## Uruchomienie i build
 
@@ -27,33 +33,38 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 | `astro.config.mjs` | konfiguracja Astro (`static`, `format: 'file'`, `trailingSlash: 'never'`, `compressHTML: false`) |
 | `src/layouts/BaseLayout.astro` | wspólny szkielet HTML bez dodatkowych wrapperów DOM |
 | `src/config/marka.mjs` | jedno źródło danych marki (nazwa, opis, dane rejestrowe, profil LinkedIn) dla JSON-LD i `llms.txt` |
-| `integrations/llms-txt.mjs` | integracja Astro: po buildzie generuje `dist/llms.txt` i `dist/llms-full.txt` ze stron z `sitemap.xml` |
+| `integrations/sitemap.mjs` | integracja Astro: po buildzie generuje `dist/sitemap.xml` ze zbudowanych stron (adres kanoniczny, `dateModified`) oraz `zbudujRss()` dla kanału RSS bloga (plik `/wiedza/rss.xml` wystawia trasa `src/pages/wiedza/[rss].xml.ts`) |
+| `integrations/llms-txt.mjs` | integracja Astro: po buildzie generuje `dist/llms.txt`, `dist/llms-full.txt` i lustra Markdown stron (`<plik>.md`, np. `index.html.md`) ze stron z `sitemap.xml` |
+| `integrations/agentic-web.mjs`, `tools/mcp-revagy/` | pliki dla agentów (`/.well-known/…`, `api-static/*.json`, OpenAPI, manifest MCP) z danych strony oraz serwer MCP z definicjami narzędzi |
 | `src/config/kontakt.ts` | konfiguracja klucza witryny Turnstile (`PUBLIC_TURNSTILE_SITEKEY`) i klauzuli RODO formularza |
 | `src/pages/index.astro` | strona główna; jej wygląd chronią zrzuty porównywane z buildem gałęzi bazowej (`tools/zrzuty-glownej.cjs`, D-068) |
 | `src/pages/kontakt.astro`, `src/pages/polityka-prywatnosci.astro` | strona kontaktu z formularzem i polityka prywatności (`kontakt.html`, `polityka-prywatnosci.html`) |
-| `src/pages/integracja-systemow.astro`, `src/pages/wdrozenia.astro`, `src/pages/dla-firm.astro`, `src/pages/dane-i-bezpieczenstwo.astro`, `src/pages/produkcja-i-logistyka.astro` | podstrony sprzedażowe, każda z miejscem na film (kadr albo film) |
+| `src/pages/integracja-systemow.astro`, `src/pages/wdrozenia.astro`, `src/pages/dla-firm.astro`, `src/pages/dane-i-bezpieczenstwo.astro`, `src/pages/produkcja-i-logistyka.astro`, `src/pages/kadry-i-place.astro` | podstrony sprzedażowe, każda z miejscem na film (kadr albo film); lista w `tools/podstrony.json` |
+| `src/pages/wiedza/`, `src/pages/[wiedza].astro`, `src/layouts/WiedzaLayout.astro`, `src/components/wiedza/`, `src/lib/wiedza/` | blog /wiedza/: listing, huby tematyczne, wpisy, strona o redakcji i kanał RSS |
 | `src/content/wiedza/*.md` | wpisy bloga /wiedza/ (kolekcja `wiedza`, schemat w `src/content.config.ts`); od karty T-20261204-012 także 4 dawne poradniki (`/wiedza/porownanie-rozwiazan.html`, `/wiedza/jak-wybrac-pierwszy-proces.html`, `/wiedza/koszt-recznego-przepisywania-danych.html`, `/wiedza/ile-kosztuje-audyt-automatyzacji.html`; stare adresy: 301 w `deploy/nginx/revagy.pl.conf`) |
 | `src/pages/agenci-ai.astro` | podstrona ofertowa „REVAGY Agent AI” (`agenci-ai.html`: moduły Agent CRM i Agent Ofert, zabezpieczenia, co trafia do modelu AI, dowody z Grupy KONO) z miejscem na film F9; jedyny odnośnik ze strony głównej w FAQ (D-060, T-052) |
 | `src/pages/finanse.astro` | podstrona działowa „Finanse” (`finanse.html`: faktury kosztowe, windykacja, uzgodnienia) z miejscem na film; prowadzą do niej pozycje „Finanse” w menu i stopce podstron |
 | `src/pages/sprzedaz.astro` | podstrona działowa „Sprzedaż” (`sprzedaz.html`: kwalifikacja leadów, oferty, follow-upy) z miejscem na film i czterema opisami wdrożeń (w tym Agent Ofert, Agent CRM i Lead Engine z Grupy KONO, T-051); prowadzą do niej pozycje „Sprzedaż” w menu i stopce strony głównej i podstron |
-| `src/layouts/PodstronaLayout.astro`, `src/components/` | układ podstron (nagłówek, stopka, adres kanoniczny, dane strukturalne) i komponenty: `MiejsceNaFilm`, `Pytania`, `OpisWdrozenia`, `Autor`, `Ujawnienie` |
-| `src/config/filmy.mjs`, `src/config/podstrony.mjs` | opisy miejsc na film (tekst zastępczy, tytuł, czas, data) i wspólne ustawienia podstron |
-| `src/data/dowody.mjs`, `src/data/oferta.mjs`, `src/data/bezpieczenstwo.mjs`, `src/data/poradniki.mjs` | wartości, które wpisuje wyłącznie właściciel (nazwy firm, „jak mierzone”, cytaty, ceny, zgody); puste pole to `null` i wtedy zależny od niego element nie pokazuje się na stronie |
+| `src/layouts/PodstronaLayout.astro`, `src/components/` | układ podstron (adres kanoniczny, dane strukturalne) i komponenty: `Naglowek`, `Stopka`, `Okruszki` (wspólne dla wszystkich stron, D-064), `MetaUdostepnien`, `ScenaPodstrony`, `MiejsceNaFilm`, `Pytania`, `OpisWdrozenia`, `Ujawnienie`, `BlokKonwersji`, `FormularzKontaktowy`, `Clarity` |
+| `src/config/nawigacja.mjs` | jedno źródło menu, stopki i okruszków |
+| `src/config/filmy.mjs`, `src/config/podstrony.mjs`, `src/config/graf-strony.mjs`, `src/config/zasoby.mjs`, `src/config/daty.mjs` | filmy i miejsca na film, wspólne ustawienia podstron, węzły JSON-LD strony, skrót `?v=` zasobów, kontrola dat |
+| `src/data/dowody.mjs`, `src/data/oferta.mjs`, `src/data/bezpieczenstwo.mjs`, `src/data/uslugi.mjs` | wartości, które wpisuje wyłącznie właściciel (nazwy firm, „jak mierzone”, cytaty, ceny, zgody) i opisy usług; puste pole to `null` i wtedy zależny od niego element nie pokazuje się na stronie |
 | `public/assets/css/podstrony.css`, `public/assets/js/wejscie.js` | style podstron (tylko wartości ze `styles.css`) i zapis pierwszego wejścia na podstronie dla formularza kontaktowego |
 | `src/pages/404.astro` | strona błędu (`404.html`) |
 | `public/assets/css/styles.css` | style, tokeny kolorów i typografii |
-| `public/assets/js/nav.js` | nawigacja wspólna dla 17 stron (T-053, D-064): panele grup na komputerze, nakładka modalna na telefonie, focus trap, Escape; bez JS działa wariant awaryjny (popover, `:hover`/`:focus-within`) |
+| `public/assets/js/nav.js` | nawigacja wspólna dla wszystkich stron (T-053, D-064): panele grup na komputerze, nakładka modalna na telefonie, focus trap, Escape; bez JS działa wariant awaryjny (popover, `:hover`/`:focus-within`) |
 | `public/assets/js/app.js` | animacje i interakcje (liczniki, kalkulator, sticky scroll, karuzela, marquee, taby, filtry, FAQ, Journey Rail) |
 | `public/assets/js/analytics.js` | baner zgody i zdarzenia dla Matomo (`stats.revagy.pl`, `siteId = 1`, w tym `lead:accepted`) |
 | `public/assets/js/clarity.js`, `src/components/Clarity.astro` | Microsoft Clarity (projekt `zhlvuu1fed`) ładowany wyłącznie po zgodzie analitycznej z banera; znacznik wspólny dla `BaseLayout` i `PodstronaLayout` |
 | `public/assets/js/kontakt.js` | obsługa formularza kontaktowego, Cloudflare Turnstile i wysyłki do `POST /api/kontakt` (`forms-gateway`) |
 | `public/assets/video/` | 3 filmy strony głównej (`.webm` + `.mp4`) z plakatami `.jpg` oraz media miejsc na film podstron: kadr `<nazwa>-kadr.jpg` albo film `<nazwa>.webm`, `.mp4` i kadr startowy `.jpg` |
 | `public/assets/fonts/` | Onest, Instrument Sans, JetBrains Mono (SIL OFL 1.1, licencje obok) |
-| `public/favicon.ico`, `public/robots.txt`, `public/sitemap.xml`, `public/site.webmanifest` | pliki główne kopiowane bezpośrednio do `dist/` |
+| `public/favicon.ico`, `public/robots.txt`, `public/site.webmanifest` | pliki główne kopiowane bezpośrednio do `dist/` (`sitemap.xml` powstaje przy buildzie) |
 | `public/BingSiteAuth.xml`, `public/<klucz>.txt` | weryfikacja Bing Webmaster Tools i publiczny klucz IndexNow |
-| `tools/indexnow-ping.cjs` | ręczne zgłoszenie adresów z `public/sitemap.xml` do IndexNow po wydaniu (nie jest częścią CI) |
+| `tools/indexnow-ping.cjs` | ręczne zgłoszenie adresów z `dist/sitemap.xml` do IndexNow po wydaniu (nie jest częścią CI) |
 | `tools/dom-contract.json`, `tools/validate-dist.cjs` | reguły plików generowanych, danych strukturalnych i formularza oraz walidator kompletności (oczekiwane pliki liczone z `public/` i `src/pages/`), podstaw SEO każdej strony, braku inline JS/`/_astro/`, JSON-LD i plików `llms*.txt` |
-| `tools/smoke-test.cjs` | rozszerzony test dymny w Chromium (Playwright) z wbudowanym serwerem TLS (`--serve=dist`) i atrapą Matomo |
+| `tools/smoke-test.cjs`, `tools/lib/` | rozszerzony test dymny w Chromium (Playwright) z wbudowanym serwerem TLS (domyślnie `--serve=dist`) i atrapą Matomo; wspólne moduły narzędzi |
+| `tools/tests/` | testy narzędzi i skryptów strony (`npm run test:tools`, `node --test`), w tym testy `public/assets/js` w Chromium (`js-*.test.cjs`) |
 | `tools/test-formularz.cjs` | test formularza kontaktowego (osobny build z kluczem testowym Turnstile, atrapa `forms-gateway` i Matomo) |
 | `tools/test-wydanie.cjs` | izolowane testy skryptu publikacji i rollbacku `deploy/wydanie.sh` |
 | `tools/podstrony.json`, `tools/rejestr-twierdzen.json` | lista podstron ofertowych (jeden wiersz na stronę: plik i film; strona z układem `PodstronaLayout` bez wiersza zatrzymuje `check:dist` z podpowiedzią) oraz rejestr liczb i twierdzeń: każda liczba na podstronie musi mieć tu wiersz ze źródłem |
@@ -74,9 +85,21 @@ npm run check:dist                           # waliduje dist/ (komplet plików, 
 npm run test:smoke -- --serve=dist           # pełny test dymny na lokalnym TLS z atrapą Matomo (strona główna + podstrony z tools/podstrony.json)
 npm run test:form                            # test formularza kontaktowego (Turnstile + forms-gateway + CSP + Matomo)
 npm run test:deploy                          # izolowane testy deploy/wydanie.sh (POSIX sh/dash, flock, staging, rollback)
+npm run test:tools                           # testy narzędzi i skryptów strony (tools/tests/*.test.cjs)
+npm run test:nginx                           # wzorce nginx: składnia i żądania kontrolne
+npm run test:kopia                           # skrypt kopii Matomo na atrapie Dockera
+npm run check:prod                           # nagłówki i kody odpowiedzi produkcji zgodne z repozytorium
+npm run typecheck && npm run lint            # astro check i ESLint (w CI na razie tylko raport)
 ```
 
-`npm run test:tools` uruchamia testy narzędzi (`tools/tests/`). `check:dist` woła `tools/check-all.cjs`, który uruchamia po kolei walidator, `compare-home.cjs`, `check-podstrony-css.cjs` i `check-tresc.cjs`. Walidator nie porównuje bajtów stron ani plików: oczekiwane pliki liczy z `public/` i `src/pages/`, więc nowa podstrona, zmiana stylu czy obrazu nie wymaga aktualizacji kontraktu. Build możesz robić z dowolnym kluczem Turnstile (albo bez niego).
+Pułapki w kontenerze i lokalnie:
+- Build do `check:dist` i porównań wymaga `PUBLIC_TURNSTILE_SITEKEY` takiego jak na produkcji (`data-sitekey` z `kontakt.html`);
+  bez klucza baza powstaje bez formularza i zrzuty strony głównej pokazują fałszywe różnice.
+- Po zmianie gałęzi przebuduj `dist/` (test dymny czyta `dist/`). Przy kilku drzewach roboczych z jednym `node_modules`
+  buduj po kolei i usuwaj wcześniej `node_modules/.astro` (wspólny zapis kolekcji bloga).
+- Test dymny: `--sekcje=1,9` uruchamia wybrane sekcje, `--powtorz-bledy` powtarza sekcję z błędem i raportuje niestabilne.
+
+`check:dist` woła `tools/check-all.cjs`, który uruchamia po kolei walidator, `compare-home.cjs`, `check-podstrony-css.cjs` i `check-tresc.cjs`. Walidator nie porównuje bajtów stron ani plików: oczekiwane pliki liczy z `public/` i `src/pages/`, więc nowa podstrona, zmiana stylu czy obrazu nie wymaga aktualizacji kontraktu. Build możesz robić z dowolnym kluczem Turnstile (albo bez niego).
 
 Zmiana strony głównej (D-068):
 1. Zbuduj bazę: `node tools/zbuduj-baze.cjs origin/main --wyjscie=/tmp/baza-dist` (CI robi to sam dla gałęzi docelowej PR).
@@ -97,9 +120,14 @@ Dodatkowe tryby `tools/smoke-test.cjs`:
 
 ## CI i artefakt wydania
 
-`.github/workflows/ci.yml` przy każdym PR i pushu na `main` uruchamia build, `check:dist`, test dymny i testy `wydanie.sh`, a potem publikuje artefakt `revagy-dist-<sha>` (`.tar.gz` z `dist/`, manifest SHA-256, `SHA256SUMS`). To jedyne źródło plików do wdrożenia: VPS nie buduje strony i nie potrzebuje Node.
+`.github/workflows/ci.yml` przy każdym PR i pushu na `main` uruchamia build, `test:tools`, `check:dist`, test dymny (z `--powtorz-bledy`), zrzuty strony głównej względem bazy, `test:form`, testy `wydanie.sh`, `test:nginx` i `test:kopia`, a potem publikuje artefakt `revagy-dist-<sha>` (`.tar.gz` z `dist/`, manifest SHA-256, `SHA256SUMS`; po pushu na `main` z atestacją pochodzenia). To jedyne źródło plików do wdrożenia: VPS nie buduje strony i nie potrzebuje Node. PR zmieniający tylko `kono-state/` albo `README.md` pomija pełne kroki (job „Zakres zmian”).
 
-Osobny workflow `.github/workflows/lighthouse.yml` (status `Lighthouse podstron`, do ustawienia jako wymagany w ochronie `main`) uruchamia się w każdym PR i na żądanie. Gdy PR zmienia tylko `kono-state/` albo `README.md`, kończy się sukcesem bez pomiaru; w pozostałych przypadkach buduje stronę, instaluje Chromium Playwrighta i uruchamia `npm run test:lighthouse` z progami z `tools/lighthouse.json`. Próg niespełniony kończy ten job błędem i zatrzymuje zmianę, ale nie blokuje artefaktu wydania z `ci.yml`. Raporty trafiają do artefaktu `lighthouse-<sha>` (14 dni). Na VPS tego pomiaru się nie uruchamia.
+W tym samym workflow job `Lighthouse podstron` (w PR i przy uruchomieniu ręcznym, nie po pushu) mierzy podstrony z paczki wydania (`npm run test:lighthouse`, progi w `tools/lighthouse.json`, ok. 20–30 min). Próg niespełniony zatrzymuje zmianę, ale nie blokuje artefaktu. Raporty trafiają do artefaktu `lighthouse-<sha>` (14 dni).
+
+Pozostałe workflow:
+- `.github/workflows/jakosc-kodu.yml` — `astro check` i ESLint w PR, na razie tylko raport (bez blokady, #102).
+- `.github/workflows/kontrola-produkcji.yml` — uruchamiany ręcznie po wydaniu: nagłówki produkcji i opcjonalnie test dymny przeciwko `https://revagy.pl`.
+- `.github/workflows/render-media.yml` — render kadrów i filmów ze scen `tools/scenes/` (w PR zmieniających sceny i na żądanie).
 
 ## Wdrożenie i rollback
 
@@ -125,7 +153,7 @@ node tools/indexnow-ping.cjs --dry-run   # podgląd listy adresów i zgłoszenia
 node tools/indexnow-ping.cjs             # sprawdza https://revagy.pl/<klucz>.txt i wysyła listę do api.indexnow.org
 ```
 
-Skrypt nie ma zależności (Node 22, wbudowany `fetch`), czyta klucz z jedynego pliku `public/<32 znaki hex>.txt` i adresy z `public/sitemap.xml`. Odpowiedź 200 albo 202 oznacza przyjęcie. Nie jest wpięty w CI: zgłoszenie ma sens dopiero wtedy, gdy nowe strony są już na produkcji. Klucz jest publiczny z definicji.
+Skrypt nie ma zależności (Node 22, wbudowany `fetch`), czyta klucz z jedynego pliku `public/<32 znaki hex>.txt` i adresy z `dist/sitemap.xml` (inny plik: `--sitemap=<plik>`). Odpowiedź 200 albo 202 oznacza przyjęcie. Nie jest wpięty w CI: zgłoszenie ma sens dopiero wtedy, gdy nowe strony są już na produkcji. Klucz jest publiczny z definicji.
 
 Szczegółowa procedura operacyjna dla obecnej architektury serwera (Caddy `:80/:443` → lokalny nginx `127.0.0.1:8092`) znajduje się w `deploy/PROMPT-AGENT-VPS.md`.
 Parametr `?v=` w adresach stylów, skryptów i filmów to skrót treści pliku liczony przy buildzie (`src/config/zasoby.mjs`); nie zmienia się go ręcznie. Walidator sprawdza zgodność skrótu z plikiem.
