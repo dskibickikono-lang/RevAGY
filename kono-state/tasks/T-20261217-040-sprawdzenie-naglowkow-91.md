@@ -75,5 +75,5 @@ serwera przechodzą bez zmian; TLS widziany przez proxy, certyfikatów nie oceni
 
 ## Wynik
 
-Gałąź `agent/sprawdzenie-naglowkow-91`, PR: (uzupełnić). Komentarze w issues: nie dodane (czekają na decyzję
+Gałąź `agent/sprawdzenie-naglowkow-91`, PR [#304](https://github.com/dskibickikono-lang/RevAGY/pull/304). Komentarze w issues: nie dodane (czekają na decyzję
 właściciela, czy zawęzić #91 komentarzem).
