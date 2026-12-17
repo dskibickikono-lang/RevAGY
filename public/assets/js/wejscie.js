@@ -1,5 +1,6 @@
 /* REVAGY — zapis pierwszego wejścia na podstronie (plan 6.2). Bez zależności.
-   Ten sam klucz, te same pola i to samo czyszczenie co public/assets/js/kontakt.js:66-76,
+   Ten sam klucz, te same pola i to samo czyszczenie co public/assets/js/kontakt.js (touchNames, singleLine, cleanTouch;
+   zgodność pilnuje tools/tests/utm-wspolne.test.cjs, #115),
    więc formularz kontaktowy odczyta ten zapis bez zmian w swoim skrypcie.
    Istniejącego zapisu nie nadpisuje. Przy zablokowanej pamięci nic nie robi. */
 (() => {
