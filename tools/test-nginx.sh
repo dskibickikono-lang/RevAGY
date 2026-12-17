@@ -47,6 +47,8 @@ printf 'window.prawdziwa_analityka=1;\n' > "$T/podglad/assets/js/clarity.js"
 printf '<!doctype html><title>t</title>ok\n' > "$T/www/index.html"
 printf '<!doctype html><title>404</title>nie ma\n' > "$T/www/404.html"
 printf 'body{}\n' > "$T/www/assets/css/styles.css"
+# #121: prawdziwy arkusz z repo do pomiaru poziomu kompresji gzip (plik ~70 KB, różnica poziomu 1 i 5 ~20%)
+cp "$ROOT/public/assets/css/styles.css" "$T/www/assets/css/duzy.css"
 printf 'void 0;\n' > "$T/www/assets/js/nav.js"
 printf '<!doctype html><title>p</title>podstrona\n' > "$T/www/agenci-ai.html"
 printf '<!doctype html><title>w</title>wpis\n' > "$T/www/wiedza/ai-a-rodo.html"
@@ -124,6 +126,11 @@ for U in /assets/css/styles.css /assets/js/nav.js; do
 done
 ma "skrypt bez ?v=: pamięć podręczna 1 dzień" "$(naglowki revagy.pl /assets/js/nav.js)" "^cache-control: public, max-age=86400\\s*$"
 ma "pusty ?v=: pamięć podręczna 1 dzień" "$(naglowki revagy.pl '/assets/css/styles.css?v=')" "^cache-control: public, max-age=86400\\s*$"
+# #121: gzip_comp_level 5 zamiast domyślnego 1. Odpowiedź gzip ma być wyraźnie mniejsza niż `gzip -1` tego pliku.
+GZ_SERWER="$(curl -s -m 10 -H 'Host: revagy.pl' -H 'Accept-Encoding: gzip' -o - "http://127.0.0.1:$PORT/assets/css/duzy.css?v=1a2b3c4d" | wc -c | tr -d ' ')"
+GZ_POZ1="$(gzip -1c "$ROOT/public/assets/css/styles.css" | wc -c | tr -d ' ')"
+ma "kompresja: arkusz wysłany gzipem" "$(curl -s -o /dev/null -m 10 -D - -H 'Host: revagy.pl' -H 'Accept-Encoding: gzip' "http://127.0.0.1:$PORT/assets/css/duzy.css?v=1a2b3c4d")" "^content-encoding: gzip"
+[ "$GZ_SERWER" -gt 0 ] && [ $((GZ_SERWER * 100)) -lt $((GZ_POZ1 * 92)) ] && ok "kompresja: gzip mocniejszy niż poziom 1 ($GZ_SERWER B < 92% z $GZ_POZ1 B)" || zle "kompresja: gzip na poziomie 1 albo brak ($GZ_SERWER B, poziom 1 = $GZ_POZ1 B)"
 # #122: podstrona wpisana bez .html → 301 na adres z .html; brak strony → 404 jak dotąd
 oczekuj "bez .html: /agenci-ai" 301 "$(kod revagy.pl GET /agenci-ai)"
 H="$(naglowki revagy.pl '/agenci-ai?utm_source=wizytowka')"
@@ -235,6 +242,10 @@ for U in /matomo.js /matomo.php; do
     ma "statystyki: $U z noindex" "$H" "^x-robots-tag: noindex"
     [ "$(printf '%s' "$H" | grep -ci '^strict-transport-security')" = "1" ] && ok "statystyki: $U HSTS dokładnie raz" || zle "statystyki: $U HSTS brak albo powtórzony"
 done
+# #91 pkt 3: tracker z Cache-Control (1 dzień), jeden nagłówek
+H="$(naglowki stats.revagy.pl /matomo.js)"
+ma "statystyki: /matomo.js z Cache-Control 1 dzień" "$H" "^cache-control: public, max-age=86400\\s*$"
+[ "$(printf '%s' "$H" | grep -ci '^cache-control')" = "1" ] && ok "statystyki: /matomo.js Cache-Control dokładnie raz" || zle "statystyki: /matomo.js Cache-Control brak albo powtórzony"
 ma "statystyki: noindex" "$(naglowki stats.revagy.pl /)" "^x-robots-tag: noindex"
 
 echo "== Caddy przed nginx (deploy/caddy/revagy.caddy)"

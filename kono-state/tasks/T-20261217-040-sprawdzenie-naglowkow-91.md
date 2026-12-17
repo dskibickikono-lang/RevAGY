@@ -68,12 +68,22 @@ z `deploy/caddy/revagy.caddy` (zdejmuje `Server`) nadal nie jest zainstalowany.
      usługa zewnętrzna = decyzja właściciela).
   Wgranie na serwer każdej z nich = zlecenie wydania + dosłowna zgoda na SSH.
 
+## 4. Wykonane po zgodzie właściciela (17.12.2026, 16:19 czasu lokalnego: „wszystko robimy, wszystko zgody”)
+
+- Propozycja 1: `gzip_comp_level 5;` w `deploy/nginx/revagy.pl.conf` (#121).
+- Propozycja 2: `Cache-Control: public, max-age=86400` w `location = /matomo.js` (#91 pkt 3).
+- `tools/test-nginx.sh`: +4 sprawdzenia (arkusz z repo wysłany gzipem i mniejszy niż 92% rozmiaru `gzip -1`;
+  `matomo.js` z Cache-Control 1 dzień, dokładnie raz).
+- Propozycja 3 (CSP Report-Only) odłożona: brak decyzji, dokąd trafiają raporty.
+- Nic nie wgrane na serwer: wgranie pliku nginx = zlecenie wydania + dosłowna zgoda na SSH.
+
 ## Testy
 
-Brak zmian w kodzie (tylko ta karta). Pomiar: `curl` GET/HEAD z kontenera przez proxy (nagłówki odpowiedzi
+- `sh tools/test-nginx.sh` (Linux, kontener, nginx 1.24.0 jak na hoście): przed zmianą konfiguracji nowe
+  sprawdzenia czerwone (3 z 166; serwer testowy dał 21 042 B, tyle co produkcja), po zmianie 166/166.
+- Pomiar produkcji: `curl` GET/HEAD z kontenera przez proxy (nagłówki odpowiedzi
 serwera przechodzą bez zmian; TLS widziany przez proxy, certyfikatów nie oceniano).
 
 ## Wynik
 
-Gałąź `agent/sprawdzenie-naglowkow-91`, PR [#304](https://github.com/dskibickikono-lang/RevAGY/pull/304). Komentarze w issues: nie dodane (czekają na decyzję
-właściciela, czy zawęzić #91 komentarzem).
+Gałąź `agent/sprawdzenie-naglowkow-91`, PR [#304](https://github.com/dskibickikono-lang/RevAGY/pull/304). Komentarze w issues: nie dodane. Merge: właściciel.
