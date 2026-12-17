@@ -1,0 +1,13 @@
+---
+// Kroje tytułów (Onest) i tekstu (Instrument Sans) z wyprzedzeniem, latin i latin-ext z polskimi literami (ą, ę, ł…):
+// bez tego scena najpierw maluje się krojem zastępczym i zmienia wysokość (T-033, T-039). Oba kroje naraz: sam Onest
+// dzielił przesunięcie na dwa, bo Instrument Sans dochodził później i przesuwał przyciski.
+// Adresy jak w @font-face w styles.css (bez skrótu treści), żeby przeglądarka użyła pobranego pliku.
+// Jedno źródło dla PodstronaLayout, WiedzaLayout i stron „subpage” BaseLayout (#109). Strona główna ma te same
+// cztery adresy wpisane w BaseLayout (względne, z wcięciem), żeby dist/index.html został bez zmian (D-015);
+// zgodność listy pilnuje tools/tests/uklady.test.cjs.
+---
+<link rel="preload" href="/assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/onest-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
