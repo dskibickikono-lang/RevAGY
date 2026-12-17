@@ -36,4 +36,4 @@ SHA i symulacji merge z aktualnym `main`. Bez wdrożeń na serwer.
 
 ## Wynik
 
-(uzupełniane po PR)
+PR [#305](https://github.com/dskibickikono-lang/RevAGY/pull/305) (commit z kodem 43d1f9e). Merge: agent (wyjątek właściciela 17.12).
