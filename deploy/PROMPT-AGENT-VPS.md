@@ -64,11 +64,12 @@ Lista zmienionych, dodanych i usuniętych plików musi być taka sama jak lista 
 
 ## Faza 1. Artefakt z CI i weryfikacja sum
 
-Artefakt powstaje w GitHub Actions dla zatwierdzonego commita (`NEW_SHA`): job `Build, testy i artefakt wydania` wykonuje `npm ci`, `build`, `check:dist` (manifest SHA-256), `test:smoke --serve=dist` i `test:deploy`, a następnie publikuje artefakt `revagy-dist-<NEW_SHA>` z trzema plikami:
+Artefakt powstaje w GitHub Actions dla zatwierdzonego commita (`NEW_SHA`): job `Build, testy i artefakt wydania` wykonuje `npm ci`, `build`, `check:dist` (manifest SHA-256), `test:smoke --serve=dist` i `test:deploy`, a następnie publikuje artefakt `revagy-dist-<NEW_SHA>` z czterema plikami:
 
 - `revagy-dist-<NEW_SHA>.tar.gz` — zawartość `dist/`,
 - `revagy-dist-<NEW_SHA>.manifest.sha256` — manifest plików dla `deploy/wydanie.sh`,
-- `SHA256SUMS` — sumy obu plików (widoczne też w podsumowaniu joba).
+- `wydanie-<NEW_SHA>.sh` — kopia `deploy/wydanie.sh` z tego commita (#95),
+- `SHA256SUMS` — sumy trzech powyższych plików (widoczne też w podsumowaniu joba).
 
 Właściciel zatwierdza wydanie dla konkretnego `NEW_SHA` i sumy SHA-256 manifestu z `SHA256SUMS`. Operator pobiera artefakt (np. z zakładki Actions) do katalogu operatora na VPS i rozpakowuje go bez przebudowy:
 
@@ -77,7 +78,7 @@ umask 022
 NEW_SHA="<PELNY_SHA_ZATWIERDZONEGO_COMMITA>"
 WORK="$HOME/revagy-release/$NEW_SHA"
 mkdir -p "$WORK/dist" && cd "$WORK"
-# tu: revagy-dist-$NEW_SHA.tar.gz, revagy-dist-$NEW_SHA.manifest.sha256, SHA256SUMS
+# tu: revagy-dist-$NEW_SHA.tar.gz, revagy-dist-$NEW_SHA.manifest.sha256, wydanie-$NEW_SHA.sh, SHA256SUMS
 sha256sum -c SHA256SUMS
 tar -xzf "revagy-dist-$NEW_SHA.tar.gz" -C dist
 chmod -R go-w "$WORK"

@@ -23,7 +23,7 @@ SHA i symulacji merge z aktualnym `main`. Bez wdrożeń na serwer.
   `wydanie-<SHA>.sh` w artefakcie `revagy-dist-<SHA>`, przed liczeniem `SHA256SUMS` (suma skryptu jest w pliku).
 - `ci.yml`, krok „Atestacja pochodzenia”: `wydanie-<SHA>.sh` dodany do `subject-path` (zakres rozszerzony przez
   koordynatora 17.12 15:23 UTC).
-- `deploy/PROMPT-AGENT-VPS.md`, Faza 1: jedno zdanie, że suma z pierwszej linii wyjścia `wydanie.sh`
+- `deploy/PROMPT-AGENT-VPS.md`, Faza 1: lista plików artefaktu (4 pliki) i jedno zdanie, że suma z pierwszej linii wyjścia `wydanie.sh`
   („Skrypt wydania: SHA-256 …”, istnieje od PR 189/#177) musi się zgadzać z `SHA256SUMS`, inaczej przerwać.
 - `tools/test-wydanie.cjs`: test, że krok paczki kopiuje skrypt przed `sha256sum -- * > SHA256SUMS`.
 - Bez zmian: `deploy/wydanie.sh`, `deploy/podglad.py` (bierze tylko `revagy-dist-*.tar.gz`, dodatkowy plik nie
