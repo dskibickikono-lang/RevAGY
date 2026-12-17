@@ -13,6 +13,7 @@ import { FILMY_GLOWNEJ, videoObject } from '../config/filmy.mjs';
 import { USLUGI, KATALOG_OFERT } from '../data/uslugi.mjs';
 import { sprawdzDate } from '../config/podstrony.mjs';
 import { OFERTA, cenaPakietu, maWartosc } from '../data/oferta.mjs';
+import { PAKIETY, ZASADY, KALKULATOR_STRONY, pakiet, warunek } from '../data/tresc-oferty.mjs';
 import { wczytajBlog } from '../lib/wiedza/blog';
 import { klasterPoSlugu } from '../lib/wiedza/klastry.mjs';
 import { adresWpisu } from '../lib/wiedza/kolekcja.mjs';
@@ -35,6 +36,17 @@ const zBloga = WPISY_Z_BLOGA.map((slug) => blog.wpisy.find((w) => w.id === slug)
 
 // Jedno źródło pytań: sekcja #faq (<Pytania>) i FAQPage w danych strukturalnych.
 // Odnośnik pod odpowiedzią nie trafia do FAQPage (tylko tekst odpowiedzi).
+// Treść oferty z jednego źródła (src/data/tresc-oferty.mjs, #108): te same stałe czytają pliki dla agentów.
+const kalk = KALKULATOR_STRONY.parametry;
+const [start, scale, enterprise] = ['Start', 'Scale', 'Enterprise'].map((n) => pakiet(n));
+const odnosnikEnterprise = enterprise.odnosnik;
+if (!odnosnikEnterprise) throw new Error('index.astro: pakiet Enterprise bez odnośnika do pilota (src/data/tresc-oferty.mjs)');
+const [zasadaWyjatki, zasadaDziennik] = ['czlowiek-zatwierdza-wyjatki', 'dziennik-dzialan'].map((id) => {
+  const z = ZASADY.find((x) => x.id === id);
+  if (!z) throw new Error(`index.astro: nie ma zasady „${id}” w src/data/tresc-oferty.mjs`);
+  return z;
+});
+
 const pytania = [
   {
     pytanie: 'Od czego zacząć, jeśli nigdy nie automatyzowaliśmy?',
@@ -62,7 +74,7 @@ const pytania = [
   },
   {
     pytanie: 'Ile kosztuje audyt?',
-    odpowiedz: `Konsultacja jednego procesu trwa 25 minut i jest bezpłatna. Dostajecie po niej jednostronicową kartę procesu. Audyt kosztuje ${OFERTA.kwotaAudytu} i jest w całości wliczany we wdrożenie. Z audytu zrezygnujesz z pełnym zwrotem do dnia wizyty roboczej, najpóźniej w ciągu 14 dni od zapłaty.`,
+    odpowiedz: `${warunek('konsultacja').tekst} Audyt kosztuje ${OFERTA.kwotaAudytu} i jest w całości wliczany we wdrożenie. Z audytu zrezygnujesz z pełnym zwrotem do dnia wizyty roboczej, najpóźniej w ciągu 14 dni od zapłaty.`,
     // Blog /wiedza/ (T-20261204-011, D-058, D-067): poradnik o audycie, który wypadł z menu „Wiedza”.
     odnosnik: { href: '/wiedza/ile-kosztuje-audyt-automatyzacji.html', tekst: 'Zobacz, co dostajesz w audycie' },
   },
@@ -234,23 +246,23 @@ const graf = grafStronyGlownej({
     <div class="calc reveal">
       <div class="calc-form">
         <h2 class="h2">Policz, ile godzin odzyska Twój zespół</h2>
-        <p class="lead">Przesuń suwaki. Wynik to szacunek, dokładne liczby ustalamy w audycie.</p>
+        <p class="lead">Przesuń suwaki. {KALKULATOR_STRONY.nota}</p>
 
         <div class="field">
-          <label for="calc-people">Osoby wykonujące powtarzalne zadania <output id="out-people" for="calc-people">8</output></label>
-          <input type="range" id="calc-people" min="1" max="60" step="1" value="8">
+          <label for="calc-people">{kalk.osoby.etykieta} <output id="out-people" for="calc-people">{kalk.osoby.domyslnie}</output></label>
+          <input type="range" id="calc-people" min={kalk.osoby.min} max={kalk.osoby.max} step={kalk.osoby.krok} value={kalk.osoby.domyslnie}>
         </div>
         <div class="field">
-          <label for="calc-hours">Godziny tygodniowo na osobę <output id="out-hours" for="calc-hours">6 h</output></label>
-          <input type="range" id="calc-hours" min="1" max="30" step="1" value="6">
+          <label for="calc-hours">{kalk.godziny.etykieta} <output id="out-hours" for="calc-hours">{kalk.godziny.domyslnie} h</output></label>
+          <input type="range" id="calc-hours" min={kalk.godziny.min} max={kalk.godziny.max} step={kalk.godziny.krok} value={kalk.godziny.domyslnie}>
         </div>
         <div class="field">
-          <label for="calc-rate">Koszt godziny pracy <output id="out-rate" for="calc-rate">65 zł</output></label>
-          <input type="range" id="calc-rate" min="40" max="250" step="5" value="65">
+          <label for="calc-rate">{kalk.stawka.etykieta} <output id="out-rate" for="calc-rate">{kalk.stawka.domyslnie} zł</output></label>
+          <input type="range" id="calc-rate" min={kalk.stawka.min} max={kalk.stawka.max} step={kalk.stawka.krok} value={kalk.stawka.domyslnie}>
         </div>
 
         <fieldset class="seg" aria-label="Zakres automatyzacji">
-          <legend>Jaką część tej pracy automatyzujemy</legend>
+          <legend>{kalk.udzial.etykieta}</legend>
           <input type="radio" name="share" id="share-40" value="0.4"><label for="share-40">40%</label>
           <input type="radio" name="share" id="share-60" value="0.6" checked><label for="share-60">60%</label>
           <input type="radio" name="share" id="share-80" value="0.8"><label for="share-80">80%</label>
@@ -269,7 +281,7 @@ const graf = grafStronyGlownej({
           <div><p class="calc-kicker">To tyle, co</p><p class="calc-mid"><span id="res-fte">0,8</span> etatu</p></div>
         </div>
         <a class="btn btn-light btn-lg" href="#kontakt">Sprawdź to na konsultacji</a>
-        <p class="fineprint">Wzór: osoby × godziny × 4,33 tygodnia × udział automatyzacji. Etat liczony jako 160 h miesięcznie.</p>
+        <p class="fineprint">{KALKULATOR_STRONY.wzorNaStronie}</p>
       </div>
     </div>
   </section>
@@ -472,7 +484,7 @@ const graf = grafStronyGlownej({
   <section class="section wrap" id="pakiety">
     <header class="section-head reveal">
       <h2 class="h2">Pakiet dopasowany do etapu firmy</h2>
-      <p class="lead">Ceny „od”, wszystkie netto. Stałą cenę wdrożenia podajemy po audycie, bo zależy od liczby procesów i systemów. <a class="link-btn" href="dla-firm.html">Zobacz pakiety dla firm</a></p>
+      <p class="lead">{PAKIETY.tekst} <a class="link-btn" href="dla-firm.html">Zobacz pakiety dla firm</a></p>
       <div class="seg seg-center" role="tablist" aria-label="Model współpracy">
         <button type="button" role="tab" aria-selected="true" data-mode="projekt">Wdrożenie</button>
         <button type="button" role="tab" aria-selected="false" data-mode="opieka">Stała opieka</button>
@@ -481,30 +493,30 @@ const graf = grafStronyGlownej({
 
     <div class="plans" data-plans data-mode="projekt">
       <article class="plan reveal">
-        <h3 class="h3">Start</h3>
-        <p class="plan-for">Dla firm, które chcą sprawdzić automatyzację na jednym procesie.</p>
+        <h3 class="h3">{start.nazwa}</h3>
+        <p class="plan-for">{start.dlaKogo}</p>
         <p class="plan-price m-projekt">{cenaPakietu(OFERTA.cenaStartOd)}</p>
         <p class="plan-price m-opieka">{cenaOpieki(OFERTA.cenaOpiekiStartOd)}</p>
-        <ul class="ticks m-projekt"><li>Audyt jednego obszaru</li><li>1 proces zautomatyzowany od początku do końca</li><li>Do 3 integracji</li><li>Szkolenie zespołu</li></ul>
-        <ul class="ticks m-opieka"><li>Monitoring przepływów w dni robocze</li><li>Poprawki i drobne zmiany</li><li>Raport kwartalny</li><li>Czas reakcji zapisany w umowie</li></ul>
+        <ul class="ticks m-projekt">{start.wdrozenie.map((t) => <li>{t}</li>)}</ul>
+        <ul class="ticks m-opieka">{start.stalaOpieka.map((t) => <li>{t}</li>)}</ul>
         <a class="btn btn-outline" href="#kontakt">Zapytaj o Start</a>
       </article>
       <article class="plan plan-featured reveal" style="--d:80ms">
         <span class="plan-flag">Najczęściej wybierany</span>
-        <h3 class="h3">Scale</h3>
-        <p class="plan-for">Dla zespołów, które chcą zautomatyzować cały dział.</p>
+        <h3 class="h3">{scale.nazwa}</h3>
+        <p class="plan-for">{scale.dlaKogo}</p>
         <p class="plan-price m-projekt">{cenaPakietu(OFERTA.cenaScaleOd)}</p>
         <p class="plan-price m-opieka">{cenaOpieki(OFERTA.cenaOpiekiScaleOd)}</p>
-        <ul class="ticks m-projekt"><li>Audyt działu z mapą procesów</li><li>Do 5 procesów i agent AI</li><li>Integracje CRM, ERP i poczty</li><li>Pulpit zarządczy</li><li>Sprinty co 2 tygodnie</li></ul>
-        <ul class="ticks m-opieka"><li>Monitoring przepływów z alertami</li><li>Rozwój: nowe przepływy co miesiąc</li><li>Raport miesięczny z liczbami</li><li>Krótszy czas reakcji, zapisany w umowie</li><li>Stały opiekun</li></ul>
+        <ul class="ticks m-projekt">{scale.wdrozenie.map((t) => <li>{t}</li>)}</ul>
+        <ul class="ticks m-opieka">{scale.stalaOpieka.map((t) => <li>{t}</li>)}</ul>
         <a class="btn btn-accent" href="#kontakt">Zapytaj o Scale</a>
       </article>
       <article class="plan reveal" style="--d:160ms">
-        <h3 class="h3">Enterprise</h3>
-        <p class="plan-for">Dla organizacji z wieloma spółkami, działami i systemami. <a class="link-btn" href="produkcja-i-logistyka.html">Pilot dla produkcji i logistyki</a></p>
-        <p class="plan-price">Wycena indywidualna</p>
-        <ul class="ticks m-projekt"><li>Audyt całej organizacji</li><li>Program wdrożeń z kamieniami milowymi</li><li>Agenci AI na własnych danych</li><li>Wdrożenie w Waszej chmurze</li><li>Przegląd bezpieczeństwa</li></ul>
-        <ul class="ticks m-opieka"><li>Monitoring w zakresie ustalonym w umowie</li><li>Dedykowany zespół</li><li>Gwarantowane czasy reakcji w umowie</li><li>Kwartalny przegląd z zarządem</li><li>Testy po każdej zmianie systemów</li></ul>
+        <h3 class="h3">{enterprise.nazwa}</h3>
+        <p class="plan-for">{enterprise.dlaKogo} <a class="link-btn" href={odnosnikEnterprise.strona}>{odnosnikEnterprise.tekst}</a></p>
+        <p class="plan-price">{enterprise.cena}</p>
+        <ul class="ticks m-projekt">{enterprise.wdrozenie.map((t) => <li>{t}</li>)}</ul>
+        <ul class="ticks m-opieka">{enterprise.stalaOpieka.map((t) => <li>{t}</li>)}</ul>
         <a class="btn btn-outline" href="#kontakt">Porozmawiajmy</a>
       </article>
     </div>
@@ -524,13 +536,13 @@ const graf = grafStronyGlownej({
       </article>
       <article class="trust reveal" style="--d:80ms">
         <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M6 35a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-        <h3 class="h4">Człowiek zatwierdza wyjątki</h3>
-        <p>Ustalacie progi, powyżej których agent prosi o decyzję: kwota, rabat, nowy kontrahent, nietypowa treść.</p>
+        <h3 class="h4">{zasadaWyjatki.nazwa}</h3>
+        <p>{zasadaWyjatki.tekst}</p>
       </article>
       <article class="trust reveal" style="--d:160ms">
         <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="5" width="26" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M13 14h14M13 20h14M13 26h8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-        <h3 class="h4">Pełny dziennik działań</h3>
-        <p>Każde działanie automatu ma wpis: co zrobił, na jakich danych i kiedy. Przydaje się przy audycie i reklamacji.</p>
+        <h3 class="h4">{zasadaDziennik.nazwa}</h3>
+        <p>{zasadaDziennik.tekst}</p>
       </article>
     </div>
   </section>

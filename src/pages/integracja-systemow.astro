@@ -13,8 +13,12 @@ import Ujawnienie from '../components/Ujawnienie.astro';
 import { wdrozenie, maWartosc } from '../data/dowody.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 import { OFERTA } from '../data/oferta.mjs';
+import { DROGI_LACZENIA } from '../data/tresc-oferty.mjs';
 
 const aktualizacja = '2026-12-01';
+// Trzy drogi łączenia z jednego źródła (src/data/tresc-oferty.mjs, #108); każdy wiersz tabeli w osobnej linii HTML.
+const drogi = DROGI_LACZENIA.drogi;
+if (drogi.length !== 3) throw new Error('integracja-systemow.astro: tabela dróg łączenia ma 3 wiersze (src/data/tresc-oferty.mjs)');
 
 const stanZalogi = wdrozenie('stan-zalogi');
 const pilotaz = wdrozenie('pilotaz-produkcja');
@@ -93,7 +97,7 @@ const pytania = [
   <section class="section wrap" id="odpowiedz">
     <header class="section-head reveal">
       <h2 class="h2">Jak połączyć system HR z programem kadrowo-płacowym bez przepisywania?</h2>
-      <p class="lead">Są trzy drogi: interfejs API, wymiana plików albo dostęp do bazy danych za zgodą dostawcy. Którą da się zastosować, zależy od obu systemów i od ich licencji. Dane przechodzą kontrolę przed zapisem, a każdy zapis trafia do dziennika.</p>
+      <p class="lead">{DROGI_LACZENIA.tekst} Którą da się zastosować, zależy od obu systemów i od ich licencji. Dane przechodzą kontrolę przed zapisem, a każdy zapis trafia do dziennika.</p>
       <p>REVAGY to automatyzacja procesów i wdrożenia AI dla firm B2B. Łączymy systemy, na których firma już pracuje, zamiast je wymieniać.</p>
     </header>
   </section>
@@ -129,9 +133,9 @@ const pytania = [
           <tr><th scope="col">Droga</th><th scope="col">Kiedy</th><th scope="col">Warunek</th><th scope="col">Ograniczenie</th></tr>
         </thead>
         <tbody>
-          <tr><td>Interfejs API</td><td>System udostępnia interfejs dla innych programów</td><td>Dostęp nadany przez administratora albo dostawcę</td><td>Limity zapytań i zmiany wersji po stronie dostawcy</td></tr>
-          <tr><td>Wymiana plików</td><td>System eksportuje i importuje pliki</td><td>Stały format i harmonogram</td><td>Dane docierają przy kolejnym przebiegu, nie natychmiast</td></tr>
-          <tr><td>Dostęp do bazy danych</td><td>Nie ma interfejsu ani eksportu</td><td>Pisemna zgoda dostawcy i licencja, która na to pozwala</td><td>Tylko odczyt. Zapis wyłącznie drogą wspieraną przez dostawcę</td></tr>
+          <tr><td>{drogi[0].nazwa}</td><td>{drogi[0].kiedy}</td><td>{drogi[0].warunek}</td><td>{drogi[0].ograniczenie}</td></tr>
+          <tr><td>{drogi[1].nazwa}</td><td>{drogi[1].kiedy}</td><td>{drogi[1].warunek}</td><td>{drogi[1].ograniczenie}</td></tr>
+          <tr><td>{drogi[2].nazwa}</td><td>{drogi[2].kiedy}</td><td>{drogi[2].warunek}</td><td>{drogi[2].ograniczenie}</td></tr>
         </tbody>
       </table>
     </div>

@@ -2,6 +2,8 @@
 /* Pliki dla agentów AI i narzędzi (T-048): integrations/agentic-web.mjs.
    Testy działają bez builda: buildery dostają dane testowe, a zgodność ze stronami sprawdzamy na źródłach
    (src/pages/*.astro, public/assets/js/app.js, src/data/*.mjs, tools/rejestr-twierdzen.json).
+   Zdania oferty mają jedno źródło, src/data/tresc-oferty.mjs (#108): strony renderują z niego HTML, a test
+   na gotowym dist/ (punkt 9; lokalnie bez builda pominięty, w CI wymagany) sprawdza wyrenderowane znaczniki.
    1. Sitemapa: najnowszy <lastmod>, adresy luster Markdown.
    2. Podstrony z gotowego HTML (dane strukturalne WebPage i Service).
    3. Fakty: dane firmy z MARKA, warunki oferty z pokryciem w rejestrze twierdzeń, kalkulator jak na stronie.
@@ -9,7 +11,8 @@
    5. Wdrożenia: wyłącznie src/data/dowody.mjs, ujawnienie D-055.
    6. Karta agenta, manifest MCP, OpenAPI 3.1 (schematy zgodne z wygenerowanymi plikami).
    7. Cały zestaw: determinizm, brak nazw własnych systemów i zakazanych fraz, każda liczba z pokryciem.
-   8. Integracja Astro na katalogu-fiksturze: zapis plików, tryb 0644, kontrola cytatów. */
+   8. Integracja Astro na katalogu-fiksturze: zapis plików, tryb 0644, kontrola cytatów.
+   9. Jedno źródło treści (#108): brak kopii zdań w integracji i stronach, zgodność wyrenderowanego dist/. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -18,6 +21,7 @@ const path = require('node:path');
 const { importuj } = require('./pomoc.cjs');
 const { pathToFileURL } = require('node:url');
 const { sprawdzLiczby, frazaRe, spacje } = require('../lib/tresc.cjs');
+const { pominBezBuildu } = require('./pomoc.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
 const imp = importuj;
@@ -226,8 +230,12 @@ test('agentic-web: fakty — warunki oferty dosłownie ze stron, z pokryciem lic
   const zRejestru = new Map(REJESTR.twierdzenia.map((t) => [t.id, t]));
   for (const w of f.warunkiOferty) {
     const plik = new URL(w.zrodlo).pathname.replace(/^\//, '') || 'index.html';
-    // Zdanie występuje dosłownie w źródle strony, na którą wskazuje.
-    assert.ok(zrodloStrony(plik).includes(norm(w.tekst)), `${w.id}: zdanie nie występuje w src/pages dla ${plik}: ${w.tekst}`);
+    // Wpis bloga (Markdown) ma zdanie dosłownie; podstrona wstawia je z src/data/tresc-oferty.mjs (#108).
+    if (plik.startsWith('wiedza/')) {
+      assert.ok(zrodloStrony(plik).includes(norm(w.tekst)), `${w.id}: zdanie nie występuje w źródle ${plik}: ${w.tekst}`);
+    } else {
+      assert.ok(zrodloStrony(plik).includes(`warunek('${w.id}')`), `${w.id}: ${plik} nie wstawia warunku z src/data/tresc-oferty.mjs`);
+    }
     // Każda liczba pokryta potwierdzoną frazą z rejestru dla tej strony.
     assert.deepEqual(sprawdzLiczby([w.tekst], REJESTR.twierdzenia, plik), [], `${w.id}: liczby bez pokrycia`);
     // Wskazane wpisy rejestru istnieją, są potwierdzone, a ich fraza jest w zdaniu.
@@ -248,18 +256,13 @@ test('agentic-web: fakty — segment jak na stronach (50–250 osób, D-071), za
   assert.equal(f.segment.kadryIPlace.zakres, '50–250 osób');
   for (const s of Object.values(f.segment)) {
     const plik = new URL(s.zrodlo).pathname.replace(/^\//, '') || 'index.html';
-    assert.ok(zrodloStrony(plik).includes(norm(s.tekst)), `segment: zdanie nie występuje na ${plik}: ${s.tekst}`);
     assert.deepEqual(sprawdzLiczby([s.tekst, s.zakres || ''], REJESTR.twierdzenia, plik), []);
   }
   const zasady = f.zasady.map((z) => z.id);
   assert.deepEqual(zasady, ['czlowiek-zatwierdza-wyjatki', 'dziennik-dzialan']);
-  for (const z of f.zasady) assert.ok(zrodloStrony('index.html').includes(norm(z.tekst)) && zrodloStrony('index.html').includes(norm(z.nazwa)));
+  for (const z of f.zasady) assert.ok(zrodloStrony('index.html').includes(`'${z.id}'`), `zasada ${z.id}: strona główna jej nie wstawia`);
   assert.deepEqual(f.drogiLaczenia.drogi.map((d) => d.nazwa), ['Interfejs API', 'Wymiana plików', 'Dostęp do bazy danych']);
-  const is = zrodloStrony('integracja-systemow.html');
-  assert.ok(is.includes(norm(f.drogiLaczenia.tekst)));
-  for (const d of f.drogiLaczenia.drogi) {
-    assert.ok(is.includes(norm(`<tr><td>${d.nazwa}</td><td>${d.kiedy}</td><td>${d.warunek}</td><td>${d.ograniczenie}</td></tr>`)), `droga ${d.nazwa} niezgodna z tabelą`);
-  }
+  // Zdania segmentu, zasad i dróg na stronach: test na gotowym dist/ (punkt 9).
 });
 
 test('agentic-web: fakty — kalkulator ROI: wzór jak w app.js, suwaki i wartości domyślne jak w index.astro', async () => {
@@ -272,22 +275,16 @@ test('agentic-web: fakty — kalkulator ROI: wzór jak w app.js, suwaki i warto�
   assert.deepEqual(k.stale, { tygodniWMiesiacu: 4.33, godzinEtatu: 160, miesiecyWRoku: 12 });
 
   const idx = czytaj('src/pages/index.astro');
-  const suwak = (id) => {
-    const m = idx.match(new RegExp(`<input type="range" id="${id}" min="(\\d+)" max="(\\d+)" step="(\\d+)" value="(\\d+)">`));
-    assert.ok(m, `brak suwaka ${id}`);
-    return { min: +m[1], max: +m[2], krok: +m[3], domyslnie: +m[4] };
-  };
-  const pick = (p) => ({ min: p.min, max: p.max, krok: p.krok, domyslnie: p.domyslnie });
-  assert.deepEqual(pick(k.parametry.osoby), suwak('calc-people'));
-  assert.deepEqual(pick(k.parametry.godziny), suwak('calc-hours'));
-  assert.deepEqual(pick(k.parametry.stawka), suwak('calc-rate'));
+  // Suwaki, etykiety, nota i wzór renderuje strona z src/data/tresc-oferty.mjs (#108); wynik w dist/: punkt 9.
+  const { KALKULATOR_STRONY } = await imp('src/data/tresc-oferty.mjs');
+  assert.deepEqual(k.parametry, KALKULATOR_STRONY.parametry);
+  for (const [id, p] of [['calc-people', 'osoby'], ['calc-hours', 'godziny'], ['calc-rate', 'stawka']]) {
+    assert.ok(idx.includes(`<input type="range" id="${id}" min={kalk.${p}.min} max={kalk.${p}.max} step={kalk.${p}.krok} value={kalk.${p}.domyslnie}>`), `suwak ${id} nie z danych`);
+  }
   assert.equal(k.parametry.stawka.domyslnie, 65); // D-024
   const udzialy = [...idx.matchAll(/<input type="radio" name="share" id="share-\d+" value="([\d.]+)"( checked)?>/g)];
   assert.deepEqual(k.parametry.udzial.dozwolone, udzialy.map((x) => Number(x[1])));
   assert.equal(k.parametry.udzial.domyslnie, Number(udzialy.find((x) => x[2])[1]));
-  for (const p of ['osoby', 'godziny', 'stawka', 'udzial']) assert.ok(norm(idx).includes(norm(k.parametry[p].etykieta)), `etykieta ${p}`);
-  assert.ok(norm(idx).includes(norm(k.nota)));
-  assert.ok(norm(idx).includes(norm(k.wzorNaStronie)));
   // Wynik dla wartości domyślnych taki jak statyczny tekst na stronie: 125 h, 97 000 zł, 0,8 etatu, 208 h → 83 h.
   assert.deepEqual(k.przykladDomyslny.wynik, { godzinyDzis: 208, godzinyOdzyskane: 125, godzinyPoWdrozeniu: 83, wartoscRoczna: 97000, etaty: 0.8 });
   assert.match(idx, /<span id="res-hours">125<\/span>/);
@@ -318,27 +315,23 @@ test('agentic-web: oferta — usługi z podstron, z kanonicznym adresem i lustre
   assert.throws(() => m.zbudujOferte({ zmodyfikowano: ZMODYFIKOWANO }), /podstrony/);
 });
 
-test('agentic-web: oferta — pakiety Start, Scale i Enterprise dokładnie jak na stronie głównej, bez cen i bez „najczęściej wybierany”', async () => {
+test('agentic-web: oferta — pakiety Start, Scale i Enterprise z danych strony głównej, bez cen i bez „najczęściej wybierany”', async () => {
   const { pliki } = await zestaw();
   const { OFERTA, cenaPakietu } = await imp('src/data/oferta.mjs');
+  const { PAKIETY } = await imp('src/data/tresc-oferty.mjs');
   const p = pliki['api-static/offerings.json'].pakiety;
   assert.deepEqual(p.lista.map((x) => x.nazwa), ['Start', 'Scale', 'Enterprise']);
-  const idx = czytaj('src/pages/index.astro');
-  const sekcja = idx.slice(idx.indexOf('<!-- PAKIETY -->'), idx.indexOf('<!-- BEZPIECZEŃSTWO -->'));
-  const kafle = sekcja.split('<article').slice(1);
+  // Te same listy, które renderuje strona główna (kafle w dist/: punkt 9).
   p.lista.forEach((pakiet, i) => {
-    const kafel = kafle[i];
-    assert.match(kafel, new RegExp(`<h3 class="h3">${pakiet.nazwa}</h3>`));
-    assert.ok(norm(kafel).includes(norm(pakiet.dlaKogo)), `${pakiet.nazwa}: dla kogo`);
-    const lista = (klasa) => [...kafel.match(new RegExp(`<ul class="ticks ${klasa}">(.*?)</ul>`))[1].matchAll(/<li>(.*?)<\/li>/g)].map((x) => x[1]);
-    assert.deepEqual(pakiet.wdrozenie, lista('m-projekt'), `${pakiet.nazwa}: wdrożenie`);
-    assert.deepEqual(pakiet.stalaOpieka, lista('m-opieka'), `${pakiet.nazwa}: stała opieka`);
+    assert.deepEqual(pakiet.wdrozenie, PAKIETY.lista[i].wdrozenie, `${pakiet.nazwa}: wdrożenie`);
+    assert.deepEqual(pakiet.stalaOpieka, PAKIETY.lista[i].stalaOpieka, `${pakiet.nazwa}: stała opieka`);
+    assert.equal(pakiet.dlaKogo, PAKIETY.lista[i].dlaKogo);
   });
   assert.equal(p.lista[0].cena, cenaPakietu(OFERTA.cenaStartOd));
   assert.equal(p.lista[1].cena, cenaPakietu(OFERTA.cenaScaleOd));
   assert.equal(p.lista[2].cena, 'Wycena indywidualna');
-  assert.ok(norm(sekcja).includes(norm(p.tekst)));
-  assert.doesNotMatch(JSON.stringify(p), /[Nn]ajczęściej/);
+  assert.equal(p.tekst, PAKIETY.tekst);
+  assert.doesNotMatch(JSON.stringify(p), /[Nn]ajczęściej|Dokumentacja i testy|dodatki|odnosnikiDlaFirm/);
   for (const pakiet of p.lista) {
     assert.deepEqual(sprawdzLiczby([...pakiet.wdrozenie, ...pakiet.stalaOpieka, pakiet.dlaKogo], POTWIERDZONE_WSZEDZIE, 'index.html'), [], pakiet.nazwa);
   }
@@ -350,15 +343,12 @@ test('agentic-web: oferta — ścieżka współpracy i tor produkcja i logistyka
   const o = pliki['api-static/offerings.json'];
   assert.deepEqual(o.sciezkaWspolpracy.kroki.map((k) => k.nazwa), ['Konsultacja', 'Audyt', 'Wdrożenie', 'Opieka']);
   for (const k of o.sciezkaWspolpracy.kroki) {
-    assert.ok(zrodloStrony('dla-firm.html').includes(norm(`<li><strong>${k.nazwa}.</strong> ${k.tekst}</li>`)), `krok ${k.nazwa}`);
     assert.deepEqual(sprawdzLiczby([k.tekst], REJESTR.twierdzenia, 'dla-firm.html'), []);
   }
   const t = o.torProdukcjaILogistyka;
   assert.equal(t.adres, 'https://revagy.pl/produkcja-i-logistyka.html');
   assert.equal(t.nazwaUslugi, PODSTRONY[1].usluga.nazwa);
   assert.equal(t.opisUslugi, PODSTRONY[1].usluga.opis);
-  const pl = zrodloStrony('produkcja-i-logistyka.html');
-  assert.ok(pl.includes(norm(t.tekst)));
   const czas = t.pilot.find((x) => x.parametr === 'Czas');
   assert.equal(czas.ustalenie, '14 dni');
   assert.ok(t.pilot.some((x) => x.parametr === 'Kryterium sukcesu'));
@@ -367,10 +357,8 @@ test('agentic-web: oferta — ścieżka współpracy i tor produkcja i logistyka
       assert.equal(w.ustalenie, maWartosc(OFERTA.cenaPilota) ? `Stała: ${zKropka(OFERTA.cenaPilota)}` : `${BEZ_CENY_PILOTA}.`);
       continue;
     }
-    assert.ok(pl.includes(norm(`<tr><th scope="row">${w.parametr}</th><td>${w.ustalenie}</td></tr>`)), `pilot: ${w.parametr}`);
     assert.deepEqual(sprawdzLiczby([w.ustalenie], REJESTR.twierdzenia, 'produkcja-i-logistyka.html'), []);
   }
-  assert.ok(pl.includes(norm(t.nieObejmuje)));
   const m = await wczytaj();
   assert.throws(() => m.zbudujOferte({ zmodyfikowano: ZMODYFIKOWANO, podstrony: [PODSTRONY[0]] }), /produkcja-i-logistyka\.html/);
 });
@@ -625,7 +613,7 @@ test('agentic-web: brak nazw własnych systemów (D-033) i zakazanych fraz w ca�
 test('agentic-web: każda liczba w faktach i ofercie ma pokrycie w rejestrze twierdzeń albo w źródłach prawdy', async () => {
   const { pliki } = await zestaw();
   const zrodla = [
-    'src/config/marka.mjs', 'src/data/dowody.mjs', 'src/data/oferta.mjs', 'src/data/bezpieczenstwo.mjs',
+    'src/config/marka.mjs', 'src/data/dowody.mjs', 'src/data/oferta.mjs', 'src/data/bezpieczenstwo.mjs', 'src/data/tresc-oferty.mjs',
     'src/pages/index.astro', 'public/assets/js/app.js',
   ].map(czytaj).join('\n');
   const zeZrodel = new Set([...spacje(zrodla).matchAll(LICZBA_RE)].map((x) => naLiczbe(x[0])));
@@ -705,11 +693,16 @@ test('agentic-web: integracja zatrzymuje build, gdy cytowanego zdania nie ma ju�
   }
 });
 
-test('agentic-web: cytowane zdania występują w źródłach stron (src/pages)', async () => {
+test('agentic-web: cytowane zdania spoza src/data/tresc-oferty.mjs występują w źródłach stron (src/pages)', async () => {
   const m = await wczytaj();
   const cytaty = m.wymaganeCytaty();
   assert.ok(cytaty.length >= 20);
-  for (const c of cytaty) assert.ok(zrodloStrony(c.plik).includes(norm(c.tekst)), `${c.plik}: ${c.tekst}`);
+  // Zdania z tresc-oferty.mjs strony renderują z danych (#108): ich obecność w <main> sprawdza punkt 9 na dist/.
+  const zDanych = new Set(teksty(await imp('src/data/tresc-oferty.mjs')).map(norm));
+  for (const c of cytaty) {
+    if (zDanych.has(norm(c.tekst)) && !c.plik.startsWith('wiedza/')) continue;
+    assert.ok(zrodloStrony(c.plik).includes(norm(c.tekst)), `${c.plik}: ${c.tekst}`);
+  }
 });
 
 test('agentic-web: integracja podpięta w astro.config.mjs po llmsTxt()', () => {
@@ -745,4 +738,118 @@ test('robots.txt: jawne grupy z Allow: / dla botów wyszukiwania, cytowania i tr
   for (const u of ['/llms.txt', '/llms-full.txt', '/.well-known/agent.json', '/.well-known/mcp.json']) {
     assert.match(r, new RegExp(`^#.*https://revagy\\.pl${u.replace(/\./g, '\\.')}`, 'm'), u);
   }
+});
+
+// ——— 9. Jedno źródło treści (#108) ———
+
+/** Wszystkie napisy z wartości modułu (rekurencyjnie, bez funkcji). */
+function teksty(modul) {
+  const wynik = [];
+  const zbierz = (v) => {
+    if (typeof v === 'string') wynik.push(v);
+    else if (Array.isArray(v)) v.forEach(zbierz);
+    else if (v && typeof v === 'object') Object.values(v).forEach(zbierz);
+  };
+  Object.values(modul).forEach(zbierz);
+  return wynik;
+}
+
+// Zdania z tresc-oferty.mjs (pomijamy krótkie nazwy i adresy, które mogą stać na stronie w innym kontekście).
+const zdaniaOferty = async () => teksty(await imp('src/data/tresc-oferty.mjs')).filter((t) => t.length >= 40 && !/\.html|^\//.test(t));
+
+const STRONY_Z_DANYCH = ['index', 'dla-firm', 'kadry-i-place', 'integracja-systemow', 'sprzedaz', 'produkcja-i-logistyka'];
+
+test('agentic-web: jedno źródło — zdań oferty nie ma w integracji ani dosłownie w stronach, które je renderują (#108)', async () => {
+  const zdania = await zdaniaOferty();
+  assert.ok(zdania.length >= 30, `za mało zdań w tresc-oferty.mjs: ${zdania.length}`);
+  const integracja = norm(czytaj('integrations/agentic-web.mjs'));
+  for (const z of zdania) assert.ok(!integracja.includes(norm(z)), `kopia zdania w integrations/agentic-web.mjs: ${z}`);
+  const { WARUNKI_OFERTY, SEGMENT, ZASADY, DROGI_LACZENIA, KALKULATOR_STRONY, PAKIETY, SCIEZKA_WSPOLPRACY, PILOT } = await imp('src/data/tresc-oferty.mjs');
+  // Zdanie przypisane stronie (pole „strona”) nie może stać w niej dosłownie: strona ma je wstawiać z danych.
+  const naStronie = new Map();
+  const dodaj = (strona, ...t) => { for (const x of t.flat()) if (typeof x === 'string' && x.length >= 40) naStronie.set(strona, [...(naStronie.get(strona) || []), x]); };
+  for (const w of WARUNKI_OFERTY) if (!w.strona.startsWith('wiedza/')) dodaj(w.strona, w.tekst);
+  for (const x of Object.values(SEGMENT)) dodaj(x.strona, x.tekst);
+  for (const z of ZASADY) dodaj(z.strona, z.tekst);
+  dodaj(DROGI_LACZENIA.strona, DROGI_LACZENIA.tekst, DROGI_LACZENIA.drogi.map((d) => [d.kiedy, d.warunek, d.ograniczenie]));
+  dodaj(KALKULATOR_STRONY.strona, KALKULATOR_STRONY.nota, KALKULATOR_STRONY.wzorNaStronie);
+  for (const p of PAKIETY.lista) dodaj(PAKIETY.strona, p.dlaKogo, p.wdrozenie, p.stalaOpieka);
+  dodaj(PAKIETY.strona, PAKIETY.tekst);
+  dodaj(SCIEZKA_WSPOLPRACY.strona, SCIEZKA_WSPOLPRACY.kroki.map((k) => k.tekst));
+  dodaj(PILOT.strona, PILOT.tekst, PILOT.nieObejmuje, PILOT.poPilocie, PILOT.pilot.map((w) => w.ustalenie || ''));
+  for (const [strona, lista] of naStronie) {
+    const src = zrodloStrony(strona);
+    assert.ok(STRONY_Z_DANYCH.includes(strona.replace(/\.html$/, '')), `${strona}: strona spoza listy renderujących z danych`);
+    for (const t of lista) assert.ok(!src.includes(norm(t)), `${strona}: zdanie wpisane ręcznie zamiast z src/data/tresc-oferty.mjs: ${t}`);
+  }
+  for (const s of STRONY_Z_DANYCH) {
+    assert.match(czytaj(`src/pages/${s}.astro`), /from '\.\.\/data\/tresc-oferty\.mjs';/, `${s}.astro: brak importu tresc-oferty.mjs`);
+  }
+});
+
+const DIST = path.join(ROOT, 'dist');
+const brakDist = !fs.existsSync(path.join(DIST, 'index.html'));
+
+test('agentic-web: jedno źródło — gotowe strony w dist/ mają treść oferty z danych (#108)', { skip: pominBezBuildu(brakDist, 'brak dist/: uruchom npm run build') }, async () => {
+  const m = await wczytaj();
+  const { SEGMENT, ZASADY, DROGI_LACZENIA, KALKULATOR_STRONY, PAKIETY, SCIEZKA_WSPOLPRACY, PILOT, wdrozenieDlaFirm } = await imp('src/data/tresc-oferty.mjs');
+  assert.deepEqual(m.sprawdzCytaty(DIST), [], 'kontrola cytatów na dist/');
+  // HTML elementu <main> z jedną spacją w miejsce każdego ciągu białych znaków.
+  const main = (plik) => {
+    const html = fs.readFileSync(path.join(DIST, plik), 'utf8').replace(/<!--[\s\S]*?-->/g, ' ');
+    const x = html.match(/<main\b[^>]*>([\s\S]*)<\/main>/i);
+    assert.ok(x, `${plik}: brak <main>`);
+    return norm(x[1]);
+  };
+  const ma = (plik, html, opis) => assert.ok(main(plik).includes(norm(html)), `${plik}: ${opis}`);
+  const li = (lista) => lista.map((t) => `<li>${t}</li>`).join('');
+
+  // Strona główna: pakiety, zasady, kalkulator.
+  ma('index.html', `<p class="lead">${PAKIETY.tekst} <a`, 'opis pakietów');
+  for (const p of PAKIETY.lista) {
+    ma('index.html', `<h3 class="h3">${p.nazwa}</h3> <p class="plan-for">${p.dlaKogo}`, `${p.nazwa}: nazwa i dla kogo`);
+    ma('index.html', `<ul class="ticks m-projekt">${li(p.wdrozenie)}</ul>`, `${p.nazwa}: wdrożenie`);
+    ma('index.html', `<ul class="ticks m-opieka">${li(p.stalaOpieka)}</ul>`, `${p.nazwa}: stała opieka`);
+    if (p.odnosnik) ma('index.html', `<a class="link-btn" href="${p.odnosnik.strona}">${p.odnosnik.tekst}</a>`, `${p.nazwa}: odnośnik`);
+    if (p.cena) ma('index.html', `<p class="plan-price">${p.cena}</p>`, `${p.nazwa}: cena`);
+  }
+  for (const z of ZASADY) ma('index.html', `<h3 class="h4">${z.nazwa}</h3> <p>${z.tekst}</p>`, `zasada ${z.id}`);
+  const k = KALKULATOR_STRONY.parametry;
+  const jedn = { osoby: '', godziny: ' h', stawka: ' zł' };
+  for (const [id, p] of [['people', 'osoby'], ['hours', 'godziny'], ['rate', 'stawka']]) {
+    ma('index.html', `<label for="calc-${id}">${k[p].etykieta} <output id="out-${id}" for="calc-${id}">${k[p].domyslnie}${jedn[p]}</output></label>`, `etykieta ${p}`);
+    ma('index.html', `<input type="range" id="calc-${id}" min="${k[p].min}" max="${k[p].max}" step="${k[p].krok}" value="${k[p].domyslnie}">`, `suwak ${p}`);
+  }
+  ma('index.html', `<legend>${k.udzial.etykieta}</legend>`, 'legenda udziału');
+  const radia = [...main('index.html').matchAll(/<input type="radio" name="share" id="share-\d+" value="([\d.]+)"( checked)?>/g)];
+  assert.deepEqual(radia.map((x) => Number(x[1])), k.udzial.dozwolone, 'przyciski udziału');
+  assert.equal(Number(radia.find((x) => x[2])[1]), k.udzial.domyslnie, 'domyślny udział');
+  ma('index.html', `Przesuń suwaki. ${KALKULATOR_STRONY.nota}</p>`, 'nota kalkulatora');
+  ma('index.html', `<p class="fineprint">${KALKULATOR_STRONY.wzorNaStronie}</p>`, 'wzór kalkulatora');
+
+  // Dla firm: segment, kroki, pakiety z dodatkami i odnośnikiem, tor produkcji.
+  ma('dla-firm.html', `<h1 class="display-2 load-in">${SEGMENT.firmy.tekst}</h1>`, 'segment');
+  ma('dla-firm.html', `<h2 class="h2">${SCIEZKA_WSPOLPRACY.naglowek}</h2>`, 'nagłówek kroków');
+  ma('dla-firm.html', SCIEZKA_WSPOLPRACY.kroki.map((x) => `<li><strong>${x.nazwa}.</strong> ${x.tekst}</li>`).join(' '), 'kroki współpracy');
+  for (const p of PAKIETY.lista.filter((x) => x.cenaZOferty)) {
+    const punkty = wdrozenieDlaFirm(p).map((t) => {
+      const o = (p.odnosnikiDlaFirm || []).find((x) => t.endsWith(x.fraza));
+      return o ? `<li>${t.slice(0, -o.fraza.length)}<a class="link-btn" href="${o.adres}">${o.fraza}</a></li>` : `<li>${t}</li>`;
+    });
+    ma('dla-firm.html', `<ul class="ticks m-projekt">${punkty.join('')}</ul>`, `${p.nazwa}: wdrożenie`);
+    ma('dla-firm.html', `<ul class="ticks m-opieka">${li(p.stalaOpieka)}</ul>`, `${p.nazwa}: stała opieka`);
+  }
+  ma('dla-firm.html', `<p class="lead">${SEGMENT.produkcjaILogistyka.tekst} Szczegóły`, 'tor produkcji');
+
+  // Kadry i płace, integracja systemów, sprzedaż, produkcja i logistyka.
+  ma('kadry-i-place.html', `${SEGMENT.kadryIPlace.tekst}</p>`, 'segment');
+  ma('integracja-systemow.html', `<p class="lead">${DROGI_LACZENIA.tekst} Którą`, 'drogi łączenia');
+  ma('integracja-systemow.html', DROGI_LACZENIA.drogi.map((d) => `<tr><td>${d.nazwa}</td><td>${d.kiedy}</td><td>${d.warunek}</td><td>${d.ograniczenie}</td></tr>`).join(' '), 'tabela dróg');
+  ma('sprzedaz.html', `${DROGI_LACZENIA.tekst} Którą`, 'drogi łączenia w pytaniach');
+  ma('produkcja-i-logistyka.html', `${PILOT.tekst}</p>`, 'opis pilota');
+  for (const w of PILOT.pilot.filter((x) => !x.zOferty)) {
+    ma('produkcja-i-logistyka.html', `<tr><th scope="row">${w.parametr}</th><td>${w.ustalenie}</td></tr>`, `pilot: ${w.parametr}`);
+  }
+  ma('produkcja-i-logistyka.html', `<strong>Pilot nie obejmuje:</strong> ${PILOT.nieObejmuje}</p>`, 'czego pilot nie obejmuje');
+  ma('produkcja-i-logistyka.html', PILOT.poPilocie, 'po pilocie');
 });

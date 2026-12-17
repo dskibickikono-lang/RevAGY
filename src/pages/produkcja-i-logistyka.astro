@@ -10,6 +10,7 @@ import OpisWdrozenia from '../components/OpisWdrozenia.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import { OFERTA, maWartosc, zKropka, BEZ_CENY_PILOTA } from '../data/oferta.mjs';
+import { PILOT } from '../data/tresc-oferty.mjs';
 import { wdrozenie } from '../data/dowody.mjs';
 import { BEZPIECZENSTWO } from '../data/bezpieczenstwo.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
@@ -18,6 +19,11 @@ const aktualizacja = '2026-11-21';
 
 const pilotaz = wdrozenie('pilotaz-produkcja');
 const jestCenaPilota = maWartosc(OFERTA.cenaPilota);
+// Tabela pilota z jednego źródła (src/data/tresc-oferty.mjs, #108); wiersz „Cena” powstaje z src/data/oferta.mjs.
+const wiersze = PILOT.pilot;
+if (wiersze.length !== 6 || !wiersze[3].zOferty) {
+  throw new Error('produkcja-i-logistyka.astro: tabela pilota ma 6 wierszy, czwarty to cena z oferty (src/data/tresc-oferty.mjs)');
+}
 // Liczba z pilotażu tylko po zgodzie na jej publikację (D-034): przy innej wartości niż true nie zostaje po niej ślad.
 const pokazWynikPilotazu = pilotaz.zgodaNaWynik === true;
 
@@ -30,7 +36,7 @@ const pytania = [
   },
   {
     pytanie: 'Ile kosztuje pakiet po pilocie?',
-    odpowiedz: 'Cenę pakietu podajemy po pilocie, gdy znamy wynik i zakres dalszej pracy.',
+    odpowiedz: PILOT.poPilocie,
   },
   {
     pytanie: 'Czy musimy wymieniać system ERP albo system magazynowy?',
@@ -76,7 +82,7 @@ const pytania = [
   <section class="hero-outer" id="wstep">
     <ScenaPodstrony film="produkcja-i-logistyka">
       <h1 class="display-2 load-in">Najpierw 14 dni na jednej linii. Potem decyzja.</h1>
-      <p class="lead load-in" style="--d:80ms">W zakładzie produkcyjnym albo magazynie zaczynamy od płatnego pilota na jednej linii albo jednej zmianie. Kryterium sukcesu zapisujemy przed startem, a cena pilota jest stała.</p>
+      <p class="lead load-in" style="--d:80ms">{PILOT.tekst}</p>
       <p class="load-in" style="--d:160ms">REVAGY to firma, która automatyzuje procesy i wdraża AI w firmach B2B, łącząc systemy, na których już pracują.</p>
       <div class="hero-cta load-in" style="--d:240ms">
         <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
@@ -116,16 +122,16 @@ const pytania = [
           <tr><th scope="col">Parametr</th><th scope="col">Ustalenie</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Czas</th><td>14 dni</td></tr>
-          <tr><th scope="row">Zakres</th><td>Jedna linia albo jedna zmiana. Jeden proces, na przykład raport zmianowy albo przepływ danych z hali do systemu ERP.</td></tr>
-          <tr><th scope="row">Kryterium sukcesu</th><td>Ustalone z Wami i zapisane w umowie przed startem.</td></tr>
-          <tr><th scope="row">Cena</th><td>{jestCenaPilota ? `Stała: ${zKropka(OFERTA.cenaPilota)}` : `${BEZ_CENY_PILOTA}.`}</td></tr>
-          <tr><th scope="row">Dane</th><td>Umowę powierzenia podpisujemy przed startem prac. Integracja dostaje minimalny zakres dostępu.</td></tr>
-          <tr><th scope="row">Po pilocie</th><td>Oceniamy wynik według kryterium. Jeśli chcecie iść dalej, podajemy cenę pakietu.</td></tr>
+          <tr><th scope="row">{wiersze[0].parametr}</th><td>{wiersze[0].ustalenie}</td></tr>
+          <tr><th scope="row">{wiersze[1].parametr}</th><td>{wiersze[1].ustalenie}</td></tr>
+          <tr><th scope="row">{wiersze[2].parametr}</th><td>{wiersze[2].ustalenie}</td></tr>
+          <tr><th scope="row">{wiersze[3].parametr}</th><td>{jestCenaPilota ? `Stała: ${zKropka(OFERTA.cenaPilota)}` : `${BEZ_CENY_PILOTA}.`}</td></tr>
+          <tr><th scope="row">{wiersze[4].parametr}</th><td>{wiersze[4].ustalenie}</td></tr>
+          <tr><th scope="row">{wiersze[5].parametr}</th><td>{wiersze[5].ustalenie}</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="lead uwaga reveal"><strong>Pilot nie obejmuje:</strong> więcej niż jednej linii albo zmiany, wymiany systemów, pracy bez dostępu do systemów, których dotyczy proces.</p>
+    <p class="lead uwaga reveal"><strong>Pilot nie obejmuje:</strong> {PILOT.nieObejmuje}</p>
   </section>
 
   <section class="section" id="film">

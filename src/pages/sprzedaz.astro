@@ -23,6 +23,7 @@ import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import { wdrozenie, maWartosc } from '../data/dowody.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 import { OFERTA } from '../data/oferta.mjs';
+import { DROGI_LACZENIA } from '../data/tresc-oferty.mjs';
 
 const aktualizacja = '2026-12-01';
 const zapytania = wdrozenie('sprzedaz-zapytania');
@@ -37,7 +38,7 @@ const pytania = [
   },
   {
     pytanie: 'Jakie systemy CRM obsługujecie?',
-    odpowiedz: 'Są trzy drogi: interfejs API, wymiana plików albo dostęp do bazy danych za zgodą dostawcy. Którą da się zastosować, zależy od tego, co udostępnia Wasz CRM, i od jego licencji. Jeśli CRM nie ma interfejsu API ani eksportu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.',
+    odpowiedz: `${DROGI_LACZENIA.tekst} Którą da się zastosować, zależy od tego, co udostępnia Wasz CRM, i od jego licencji. Jeśli CRM nie ma interfejsu API ani eksportu, a dostawca nie zgadza się na dostęp do danych, połączenia nie da się zrobić. Mówimy to na konsultacji, przed audytem.`,
     odnosnik: { href: '/wiedza/porownanie-rozwiazan.html', tekst: 'Porównanie rozwiązań' },
   },
   {
