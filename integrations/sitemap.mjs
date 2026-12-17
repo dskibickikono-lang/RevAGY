@@ -46,7 +46,7 @@ export function wpisStrony(plik, html, m = MARKA) {
   // Blok JSON-LD rozpoznawany po atrybucie type, także z innymi atrybutami (id, nonce) w dowolnej kolejności (#114).
   for (const blok of html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     let dane;
-    try { dane = JSON.parse(blok[1]); } catch (e) { throw new Error(`sitemap: ${plik}: niepoprawny JSON-LD (${e.message})`); }
+    try { dane = JSON.parse(blok[1]); } catch (e) { throw new Error(`sitemap: ${plik}: niepoprawny JSON-LD (${e.message})`, { cause: e }); }
     const graf = Array.isArray(dane['@graph']) ? dane['@graph'] : [dane];
     for (const n of graf) {
       if (n && [].concat(n['@type']).some((t) => TYPY_STRONY.has(t)) && n.dateModified && (n.url === adres || n.url === undefined)) daty.add(n.dateModified);
