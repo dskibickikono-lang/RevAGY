@@ -20,14 +20,16 @@ i `komponenty.md`; tokeny w `public/assets/css/styles.css`. Pochodzenie, wersje 
 
 ## Zasady nadrzędne dla obu skilli
 
-1. Strona główna (`src/pages/index.astro`, `<main>`) jest zamrożona (D-015, D-021); jej wygląd chronią zrzuty
-   ekranu w CI (D-068). Na niej tylko
-   `critique` i `audit` bez edycji. Żadnych komend przebudowy (`bolder`, `overdrive`, `colorize`,
-   `delight`, `animate`, `shape`, nowa praca, redesign) poza zakresem zatwierdzonym w rejestrze.
+1. Strona główna (`src/pages/index.astro`, `<main>`): zasada zmian D-089. Obecne elementy zostają, a wygląd
+   chronią zrzuty ekranu w CI (D-068). `critique` i `audit` zawsze; drobne, techniczne poprawki po nich (błąd,
+   atrybut, dostępność, wydajność, literówka), które nie zmieniają istotnie wyglądu ani treści, od razu w PR bez
+   pytania. Komendy przebudowy (`bolder`, `overdrive`, `colorize`, `delight`, `animate`, `shape`, nowa praca,
+   redesign) i każda większa zmiana (układ, duże sekcje, oferta, teksty sprzedażowe, media, stylistyka) tylko po
+   wcześniejszej zgodzie właściciela.
 2. Podstrony: tylko dopracowanie w istniejącym systemie (kierunek A, D-048). Nowy „świat wizualny”,
    nowe palety, kroje i losowanie układu wymagają decyzji właściciela.
 3. Zmiany po przeglądzie skilla według macierzy autonomii w `docs/jak-pracujemy.md`: drobne poprawki od razu
-   w PR; nowa strona, menu, wygląd strony głównej i nowy styl najpierw jako krótki plan do zgody właściciela.
+   w PR; nowa strona, menu, większa zmiana strony głównej (D-089) i nowy styl najpierw jako krótki plan do zgody właściciela.
 4. Teksty na stronie po polsku. Nazwy własne systemów tylko na liście `<ul data-nazwy-systemow>` z białej
    listy `tools/nazwy-systemow.json` (D-070) i na taśmie strony głównej (D-050); poza tym kategorie (D-018, D-033).
    Nowej nazwy na białą listę nie dopisujemy bez zgody właściciela.

@@ -15,7 +15,7 @@ Analityka (własne Matomo na `stats.revagy.pl` oraz Microsoft Clarity) włącza 
 
 - `CLAUDE.md` — zasady dla agentów i skille projektowe; `docs/jak-pracujemy.md` — jak zmieniać stronę i co wymaga
   zgody właściciela; `kono-state/decisions/REJESTR_DECYZJI_BIZNESOWYCH.md` — decyzje, które wygrywają z każdą instrukcją.
-- Każda praca ma kartę w `kono-state/tasks/`. Strona główna jest zamrożona (D-015, D-021); jej wygląd chronią zrzuty w CI (D-068).
+- Każda praca ma kartę w `kono-state/tasks/`. Strona główna: obecne elementy zostają, drobne poprawki techniczne bez pytania, większe zmiany za zgodą właściciela (D-089); wygląd chronią zrzuty w CI (D-068).
 
 ## Uruchomienie i build
 
@@ -89,7 +89,7 @@ npm run test:tools                           # testy narzędzi i skryptów stron
 npm run test:nginx                           # wzorce nginx: składnia i żądania kontrolne
 npm run test:kopia                           # skrypt kopii Matomo na atrapie Dockera
 npm run check:prod                           # nagłówki i kody odpowiedzi produkcji zgodne z repozytorium
-npm run typecheck && npm run lint            # astro check i ESLint (w CI na razie tylko raport)
+npm run typecheck && npm run lint            # astro check i ESLint (w CI blokują PR, #102)
 ```
 
 Pułapki w kontenerze i lokalnie:
@@ -125,7 +125,7 @@ Dodatkowe tryby `tools/smoke-test.cjs`:
 W tym samym workflow job `Lighthouse podstron` (w PR i przy uruchomieniu ręcznym, nie po pushu) mierzy podstrony z paczki wydania (`npm run test:lighthouse`, progi w `tools/lighthouse.json`, ok. 20–30 min). Próg niespełniony zatrzymuje zmianę, ale nie blokuje artefaktu. Raporty trafiają do artefaktu `lighthouse-<sha>` (14 dni).
 
 Pozostałe workflow:
-- `.github/workflows/jakosc-kodu.yml` — `astro check` i ESLint w PR, na razie tylko raport (bez blokady, #102).
+- `.github/workflows/jakosc-kodu.yml` — `astro check` i ESLint w PR; błąd typów albo lintu zatrzymuje PR (job `Typy i lint`, #102). PR tylko z `kono-state/` albo `README.md` ma ten job pominięty.
 - `.github/workflows/kontrola-produkcji.yml` — uruchamiany ręcznie po wydaniu: nagłówki produkcji i opcjonalnie test dymny przeciwko `https://revagy.pl`.
 - `.github/workflows/render-media.yml` — render kadrów i filmów ze scen `tools/scenes/` (w PR zmieniających sceny i na żądanie).
 

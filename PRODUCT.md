@@ -42,9 +42,10 @@ dowody z produkcji z ujawnieniem powiązań z Grupą KONO (D-054, D-055).
 
 ## Capabilities and Constraints
 
-- **Strona główna jest zamrożona.** `<main>` strony głównej, jej wygląd, animacje, wideo, motyw, kolory,
-  krój i odstępy zostają bez zmian (D-005, D-015, D-021); chronią je zrzuty ekranu w 4 szerokościach w CI
-  (D-068). Wyjątki tylko te zapisane w rejestrze (D-046, D-049, D-056, D-057, D-058, D-060, D-064, D-067, D-074, D-076).
+- **Strona główna: obecne elementy zostają, zmiany według D-089.** Jej wygląd, animacje, wideo, motyw, kolory,
+  krój i odstępy chronią zrzuty ekranu w 4 szerokościach w CI (D-005, D-021, D-068). Drobne, techniczne poprawki
+  bez istotnej zmiany wyglądu i treści agent robi sam w PR. Przebudowa układu, dodanie albo usunięcie dużej sekcji,
+  zmiana oferty, tekstów sprzedażowych, mediów lub stylistyki wymaga wcześniejszej zgody właściciela (D-089).
 - Podstrony: kierunek A „Scena wszędzie” (D-048), własny plik układu (D-031), miejsce na film (D-022).
 - Nazwy własne systemów: w treści stron, nagłówkach i opisach wdrożeń tylko kategorie (D-018, D-033).
   Wyjątki: taśma logotypów na stronie głównej (D-050) oraz jedna lista „Przykładowe systemy, z którymi

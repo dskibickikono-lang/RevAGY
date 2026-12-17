@@ -1,12 +1,13 @@
-name: Jakość kodu (raport)
+name: Jakość kodu
 
-# #102: kontrola typów (`astro check`, tsconfig.json) i ESLint (eslint.config.mjs). Na start TYLKO RAPORT:
-# kroki mają continue-on-error, więc status jest zielony także przy błędach, a liczby trafiają
-# do podsumowania joba. Przejście na blokadę = usunięcie continue-on-error po wyzerowaniu błędów.
+# #102: kontrola typów (`astro check`, tsconfig.json) i ESLint (eslint.config.mjs) BLOKUJĄ PR.
+# Błąd typów albo błąd ESLint = czerwony job „Typy i lint”. Ostrzeżenia nie blokują.
+# Tryb blokujący od 17.12.2026 (zgoda właściciela, karta T-20261217-030); wcześniej tylko raport.
 # Osobny workflow: nie wydłuża joba artefaktu wydania i daje się wyłączyć jednym revertem.
+# Bez filtra ścieżek, żeby wymagany check zawsze dostał status: PR tylko z kono-state/ albo README.md
+# przechodzi przez lekki job „Zakres zmian”, a „Typy i lint” ma wtedy status „skipped” (to nie blokuje).
 on:
   pull_request:
-    paths-ignore: ['kono-state/**', 'README.md']
   workflow_dispatch:
 
 concurrency:
@@ -20,8 +21,40 @@ env:
   ASTRO_TELEMETRY_DISABLED: '1'
 
 jobs:
-  raport:
-    name: Typy i lint (raport)
+  zakres:
+    name: Zakres zmian (jakość kodu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      pelne: ${{ steps.zakres.outputs.pelne }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Zakres zmian
+        id: zakres
+        env:
+          ZDARZENIE: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -eu
+          if [ "$ZDARZENIE" != "pull_request" ]; then
+            echo "pelne=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git diff --name-only "$BASE_SHA" HEAD > "$RUNNER_TEMP/zmienione.txt"
+          if grep -v -E '^(kono-state/|README\.md$)' "$RUNNER_TEMP/zmienione.txt" > /dev/null; then
+            echo "pelne=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "### Zmiana tylko w kono-state/ albo README.md: typy i lint pominięte" >> "$GITHUB_STEP_SUMMARY"
+            echo "pelne=" >> "$GITHUB_OUTPUT"
+          fi
+
+  jakosc:
+    name: Typy i lint
+    needs: zakres
+    if: needs.zakres.outputs.pelne == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,19 +69,19 @@ jobs:
 
       - run: npm ci
 
-      - name: astro check (raport)
+      # Oba kroki biegną zawsze (drugi także po błędzie pierwszego), żeby PR pokazał komplet błędów naraz.
+      - name: astro check
         id: typy
-        continue-on-error: true
         run: |
           set -o pipefail
           npm run typecheck 2>&1 | tee "$RUNNER_TEMP/typy.txt"
 
-      - name: ESLint (raport)
+      - name: ESLint
         id: lint
-        continue-on-error: true
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
-          npx eslint . 2>&1 | tee "$RUNNER_TEMP/lint.txt"
+          npm run lint 2>&1 | tee "$RUNNER_TEMP/lint.txt"
 
       - name: Podsumowanie
         if: always()
@@ -56,8 +89,9 @@ jobs:
           TYPY: ${{ steps.typy.outcome }}
           LINT: ${{ steps.lint.outcome }}
         run: |
+          touch "$RUNNER_TEMP/typy.txt" "$RUNNER_TEMP/lint.txt"
           {
-            echo "### Jakość kodu (raport, nie blokuje)"
+            echo "### Jakość kodu (blokuje PR przy błędach)"
             echo "| Kontrola | Wynik | Podsumowanie |"
             echo "|---|---|---|"
             echo "| astro check | $TYPY | $(grep -E '^- [0-9]+ (errors|warnings)' "$RUNNER_TEMP/typy.txt" | sed 's/\x1b\[[0-9;]*m//g' | tr '\n' ' ') |"
