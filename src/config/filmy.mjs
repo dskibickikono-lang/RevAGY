@@ -136,11 +136,18 @@ export const FILMY_GLOWNEJ = {
     mp4: 'assets/video/agent-demo.mp4',
     stan: 'film',
   },
+  // hero-flow i dashboard: bez VideoObject (tło i ilustracja), ale ścieżki też tylko tutaj (#116).
   'hero-flow': {
     etykieta: 'Animacja w tle: formularz, e-mail i zamówienie PDF przechodzą przez agenta AI do CRM, oferty, ERP i magazynu',
+    poster: 'assets/video/hero-flow.jpg',
+    webm: 'assets/video/hero-flow.webm',
+    mp4: 'assets/video/hero-flow.mp4',
   },
   'dashboard': {
     etykieta: 'Animacja: pulpit zarządczy z odzyskanymi godzinami i wykonanymi zadaniami, dane poglądowe',
+    poster: 'assets/video/dashboard.jpg',
+    webm: 'assets/video/dashboard.webm',
+    mp4: 'assets/video/dashboard.mp4',
   },
 };
 

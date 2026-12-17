@@ -8,6 +8,7 @@
 // z frazą dokładnie tak, jak stanie na stronie (np. „od X XXX zł”), inaczej CI zatrzyma wydanie.
 // Plik .mjs bez zależności spoza repozytorium, żeby dało się go sprawdzić zwykłym `node`.
 
+import { sprawdzPolaWlasciciela } from './kontrola.mjs';
 import { maWartosc } from './dowody.mjs';
 
 // Kwota audytu i liczba dni do pierwszej automatyzacji w postaci, w jakiej stoją w zdaniach stron (#107).
@@ -87,12 +88,4 @@ export const cenaPakietu = (kwota) => (maWartosc(kwota) ? `od ${kwota.trim()}` :
 export const BEZ_CENY_PILOTA = 'Cena pilota po rozmowie';
 
 // Kontrola przy imporcie (build zatrzyma się na błędzie): każde pole to null albo niepusty tekst bez {{…}}.
-for (const [pole, wartosc] of Object.entries(OFERTA)) {
-  if (wartosc === null) continue;
-  if (typeof wartosc !== 'string' || !wartosc.trim()) {
-    throw new Error(`src/data/oferta.mjs: pole „${pole}” musi być null albo niepustym tekstem.`);
-  }
-  if (/\{\{|\}\}/.test(wartosc)) {
-    throw new Error(`src/data/oferta.mjs: pole „${pole}” zawiera miejsce {{…}}. Wpisz wartość albo zostaw null.`);
-  }
-}
+sprawdzPolaWlasciciela('src/data/oferta.mjs', OFERTA);
