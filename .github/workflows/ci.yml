@@ -176,6 +176,9 @@ jobs:
               --mtime="@$(git log -1 --format=%ct)" \
               -czf "$out/revagy-dist-$GITHUB_SHA.tar.gz" -C dist .
           cp "$RUNNER_TEMP/revagy-dist.sha256" "$out/revagy-dist-$GITHUB_SHA.manifest.sha256"
+          # Pochodzenie skryptu wydania (#95 pkt 2): kopia deploy/wydanie.sh z tego commita w paczce
+          # i w SHA256SUMS; na hoście porównać z sumą, którą skrypt wypisuje w pierwszej linii.
+          install -m 644 deploy/wydanie.sh "$out/wydanie-$GITHUB_SHA.sh"
           cd "$out"
           sha256sum -- * > SHA256SUMS
           cat SHA256SUMS
@@ -314,3 +317,4 @@ jobs:
           subject-path: |
             ${{ runner.temp }}/release/revagy-dist-${{ github.sha }}.tar.gz
             ${{ runner.temp }}/release/revagy-dist-${{ github.sha }}.manifest.sha256
+            ${{ runner.temp }}/release/wydanie-${{ github.sha }}.sh
