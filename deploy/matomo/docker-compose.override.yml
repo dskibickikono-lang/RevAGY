@@ -1,0 +1,15 @@
+# Limity dla współdzielonego VPS (bez swapu): pamięć i logi kontenerów. Wariant A, 2026-11-14.
+# Kopia pliku z hosta (/opt/revagy/matomo/docker-compose.override.yml), dodana do repo 17.12.2026 (#88).
+x-logi: &logi
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    mem_limit: 768m
+    logging: *logi
+  app:
+    mem_limit: 768m
+    logging: *logi

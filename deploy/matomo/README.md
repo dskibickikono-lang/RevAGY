@@ -48,3 +48,27 @@ Hasło `proba` dotyczy wyłącznie kontenera tymczasowego, który po próbie zni
 
 - Danych bramki formularza (osobna usługa, poza tym repozytorium).
 - Logów nginx (rotacja 90 dni, bez kopii).
+
+## Aktualizacja Matomo i MariaDB (#88)
+
+Obrazy w `docker-compose.yml` są przypięte do skrótu `sha256`, więc `docker compose pull` przy innej pracy niczego
+nie podnosi. Limity pamięci i logów kontenerów (`json-file`, 10 MB × 3) są w `docker-compose.override.yml`.
+
+**Kiedy:** raz w miesiącu oraz w ciągu tygodnia po biuletynie bezpieczeństwa Matomo
+(https://matomo.org/changelog/) albo MariaDB. MariaDB zostaje w gałęzi 11.4 (LTS); zmiana gałęzi to osobne zadanie.
+
+**Jak** (krok na serwerze za zgodą właściciela w wątku):
+1. Skrót nowej wersji: `docker pull matomo:5.X.Y-apache` i `docker image inspect -f '{{.RepoDigests}}' matomo:5.X.Y-apache`
+   (analogicznie `mariadb:11.4.Z`).
+2. PR ze zmianą wiersza `image:` (znacznik i skrót). Po scaleniu plik trafia do `/opt/revagy/matomo/`
+   (wcześniej kopia starego: `docker-compose.yml.przed-<data>`).
+3. Kopia bazy przed zmianą: `/usr/local/bin/revagy-matomo-kopia.sh` i sprawdzenie, że plik z dzisiejszą datą powstał.
+4. `cd /opt/revagy/matomo && docker compose config -q && docker compose pull && docker compose up -d`.
+5. Kontrola: `docker compose ps` (db `healthy`), `docker compose exec -T app php /var/www/html/console core:version`,
+   `curl -s -o /dev/null -w '%{http_code}' https://stats.revagy.pl/matomo.js` = `200`, a po wejściu na stronę
+   wizyta widoczna w panelu (Odwiedzający → Na żywo).
+6. Wynik (wersje przed i po, kody, data) w karcie zadania.
+
+**Wycofanie:** przywrócić poprzedni `docker-compose.yml`, `docker compose up -d`. Jeśli nowa MariaDB zdążyła
+uruchomić `mariadb-upgrade`, powrót na starszy obraz może nie wstać: wtedy odtworzenie z kopii z pkt 3
+(„Odtworzenie po awarii” wyżej).
