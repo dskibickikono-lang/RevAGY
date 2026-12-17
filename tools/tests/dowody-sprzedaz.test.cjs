@@ -95,7 +95,7 @@ test('oświadczenie o modelach AI (D-063) i brak RPA (D-062)', async () => {
   assert.equal(BEZPIECZENSTWO.wdrozenieUKlienta, 'W pakiecie Enterprise wdrażamy rozwiązanie w Waszej chmurze albo na Waszych serwerach.');
   // Od karty T-20261204-012 odpowiedź jest w pytaniach wpisu /wiedza/porownanie-rozwiazan.html (wcześniej src/data/poradniki.mjs).
   const porownanie = fs.readFileSync(path.join(ROOT, 'src', 'content', 'wiedza', 'porownanie-rozwiazan.md'), 'utf8');
-  assert.match(porownanie, /pytanie: "Czy budujecie automaty klikające po ekranie\?"\n    odpowiedz: "Nie\. REVAGY nie dostarcza rozwiązań typu RPA/);
+  assert.match(porownanie, /pytanie: "Czy budujecie automaty klikające po ekranie\?"\n {4}odpowiedz: "Nie\. REVAGY nie dostarcza rozwiązań typu RPA/);
 });
 
 const SPRZEDAZ = path.join(ROOT, 'dist', 'sprzedaz.html');

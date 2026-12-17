@@ -13,7 +13,6 @@
 
 const { frazaRe, spacje, sprawdzLiczby, dozwoloneNaStronie } = require('./tresc.cjs');
 
-const BLOK = '\u2029';
 const ZASLEPKA = /(?<![\p{L}\p{N}_])(TODO|FIXME|undefined|null|NaN)(?![\p{L}\p{N}_])|\{\{|\$\{/u;
 const NAGLOWEK_LUSTRA = /^(?:- (?:Adres|Lustro Markdown|Identyfikator encji|Aktualizacja|Pełna treść witryny)|Adres|Aktualizacja): .*$/gm;
 // Pola JSON bez twierdzeń liczbowych: dane rejestrowe i kontaktowe, adresy, daty, wersje, identyfikatory.

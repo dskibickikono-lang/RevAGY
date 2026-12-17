@@ -146,6 +146,7 @@ test('tekstZHtml: <code> jako kod w linii, <blockquote> z prefiksem „> ”', a
 test('tekstZHtml: wynik bez znaków sterujących i bez znaczników HTML', async () => {
   const { tekstZHtml } = await llms();
   const t = tekstZHtml(strona('<h2>A&nbsp;B</h2><p>x<span>\u0001</span>y</p><p>Zdanie o znaczniku &lt;form&gt; w tekście.</p>'));
+  // eslint-disable-next-line no-control-regex -- celowo: znaki sterujące
   assert.doesNotMatch(t, /[\u0000-\u0008\u000b-\u001f\u007f]/);
   assert.match(t, /^### A B$/m);
   // Tekst o znaczniku nie może wyglądać jak surowy HTML w Markdownie (I-06): „<” przed literą jest poprzedzone „\”.
@@ -208,6 +209,7 @@ test('dist/llms-full.txt: 0 pustych nagłówków, 0 nagłówków #{7,}, bez znak
   const t = fs.readFileSync(path.join(DIST, 'llms-full.txt'), 'utf8');
   assert.equal((t.match(/^#+\s*$/gm) || []).length, 0, 'puste nagłówki');
   assert.equal((t.match(/^#{7,}/gm) || []).length, 0, 'nagłówki głębsze niż 6');
+  // eslint-disable-next-line no-control-regex -- celowo: znaki sterujące
   assert.doesNotMatch(t, /[\u0000-\u0008\u000b-\u001f\u007f]/);
   for (const nie of ['FV/11/0412', 'Zamówienie 58 213', '4 812', '99,9%', 'zwrot po 4 mies.']) assert.ok(!t.includes(nie), `makieta w llms-full.txt: „${nie}”`);
 });

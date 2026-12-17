@@ -44,7 +44,7 @@ function czytajMp4(buf) {
     });
   } catch (e) {
     if (/^MP4:/.test(e.message)) throw e;
-    throw new Error(`MP4: nie da się odczytać nagłówka (${e.message})`);
+    throw new Error(`MP4: nie da się odczytać nagłówka (${e.message})`, { cause: e });
   }
   if (wynik === null || szerokosc === null) throw new Error('MP4: brak pudełek moov/mvhd/tkhd (to nie jest plik MP4?)');
   return { sekundy: wynik, szerokosc, wysokosc };

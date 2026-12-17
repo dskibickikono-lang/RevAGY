@@ -5,7 +5,6 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
-const { execFileSync } = require('node:child_process');
 const { tmp, zapisz, TOOLS, indexBazowy } = require('./pomoc.cjs');
 const {
   porownajWysokosci, roznicaStylow, sprawdzMenuHref, proporcje16x9, ocenRamkeFilmu, nazwaZrzutu, adresKanoniczny,

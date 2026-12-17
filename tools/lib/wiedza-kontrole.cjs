@@ -52,13 +52,13 @@ function frazyOferty(oferta) {
   for (const [pole, v] of Object.entries(oferta || {})) {
     if (typeof v !== 'string' || !v.trim()) continue;
     out.push({ pole, fraza: v.trim() });
-    const m = /^\d[\d\s  ]*(?:[.,]\d+)?[\s  ]+\p{L}+/u.exec(v.trim());
+    const m = /^\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?[\s\u00a0\u202f]+\p{L}+/u.exec(v.trim());
     if (m) out.push({ pole, fraza: m[0] });
   }
   return out;
 }
 
-const normSpacje = (s) => String(s).replace(/[    ]/g, ' ');
+const normSpacje = (s) => String(s).replace(/[\u00a0\u2007\u202f\u2009]/g, ' ');
 
 /** Treść bez bloków kodu (```…``` i `…`), żeby przykłady kodu nie dawały fałszywych alarmów. */
 const bezKodu = (s) => s.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`\n]*`/g, ' ');

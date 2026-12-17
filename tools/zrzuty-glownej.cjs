@@ -59,7 +59,7 @@ async function zrzut(browser, url, { viewport, mobile }) {
     for (let y = 0; y < document.documentElement.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); }
     window.scrollTo(0, 0);
     await document.fonts.ready;
-    document.querySelectorAll('video').forEach((v) => { try { v.pause(); } catch {} });
+    document.querySelectorAll('video').forEach((v) => { try { v.pause(); } catch { /* film bez źródła */ } });
     await Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))));
   });
   // Baner zgody i kursor tekstu nie są częścią porównania wyglądu.

@@ -42,8 +42,9 @@ export const jestWiedza = (plik) => plik === 'wiedza.html' || plik.startsWith('w
 // DWUKROPEK — miejsce przed <output> (etykieta suwaka kalkulatora: „… zadania: 8”).
 const MIEKKA = '\u0000';
 const DWUKROPEK = '\uE000';
+// eslint-disable-next-line no-control-regex -- celowo: znaki sterujące do usunięcia z tekstu
 const STERUJACE = /[\u0000-\u0008\u000b-\u001f\u007f\uE000]/g;
-const OTWIERAJACE = /[(\[„«"'‘“/–-]/;
+const OTWIERAJACE = /[([„«"'‘“/–-]/;
 const ZAMYKAJACE = /[.,;:!?)\]%»”"'’/…–-]/;
 
 const ENCJE = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", shy: '', ndash: '–', mdash: '—', hellip: '…', bdquo: '„', rdquo: '”', ldquo: '“', rarr: '→', larr: '←', middot: '·', times: '×',
@@ -108,7 +109,9 @@ const klasy = (attrs) => (attrs.get('class') || '').split(/\s+/).filter(Boolean)
 // Granice elementów liniowych: patrz MIEKKA.
 function miekkieGranice(s) {
   return s
+    // eslint-disable-next-line no-control-regex -- celowo: znaki sterujące do usunięcia z tekstu
     .replace(/[ \t\u00a0\n\u0000]*\uE000[ \t\u00a0\n\u0000]*/g, ': ')
+    // eslint-disable-next-line no-control-regex -- celowo: znaki sterujące do usunięcia z tekstu
     .replace(/[ \t\u00a0]*\u0000[\u0000 \t\u00a0]*/g, (m, od, cale) => {
       const przed = cale[od - 1];
       const po = cale[od + m.length];
@@ -399,7 +402,7 @@ export function zbierzStrony(distDir, m = MARKA) {
     const html = fs.readFileSync(pelna, 'utf8');
     const robots = (metaZawartosc(html, 'robots') || '').toLowerCase();
     if (robots.includes('noindex')) continue;
-    const tytul = dekoduj((html.match(/<title>([\s\S]*?)<\/title>/i) || [, ''])[1]).replace(/\s+/g, ' ').trim();
+    const tytul = dekoduj((html.match(/<title>([\s\S]*?)<\/title>/i) || [null, ''])[1]).replace(/\s+/g, ' ').trim();
     const opis = (metaZawartosc(html, 'description') || '').trim();
     const tekst = tekstZHtml(html, adres);
     if (!tytul || !tekst) throw new Error(`llms-txt: strona ${plik} nie ma tytułu albo treści <main>`);
