@@ -136,13 +136,53 @@ test('app.js: kalkulator, sekcje, FAQ, pakiety, proces, taśma, kopiowanie', OPC
     await page.context().close();
   });
 
-  await t.test('pakiety: przełącznik ustawia aria-selected i tryb listy', async () => {
-    const body = `<div><button type="button" data-mode="start" aria-selected="true">Start</button>
-      <button type="button" data-mode="scale" aria-selected="false">Scale</button><div data-plans data-mode="start"></div></div>`;
-    const { page } = await otworz(browser, { body, skrypty: ['app.js'], kontekst });
-    await page.click('button[data-mode="scale"]');
-    assert.equal(await page.getAttribute('[data-plans]', 'data-mode'), 'scale');
-    assert.deepEqual(await page.$$eval('button[data-mode]', (b) => b.map((x) => x.getAttribute('aria-selected'))), ['false', 'true']);
+  // Ten sam układ co sekcja #pakiety w src/pages/index.astro (zakładki w nagłówku, panel obok).
+  const PAKIETY = `<section><header><div role="tablist" aria-label="Model współpracy">
+    <button type="button" role="tab" id="pakiety-tab-projekt" aria-selected="true" aria-controls="pakiety-panel" data-mode="projekt">Wdrożenie</button>
+    <button type="button" role="tab" id="pakiety-tab-opieka" aria-selected="false" aria-controls="pakiety-panel" tabindex="-1" data-mode="opieka">Stała opieka</button>
+  </div></header>
+  <div id="pakiety-panel" role="tabpanel" aria-labelledby="pakiety-tab-projekt" data-plans data-mode="projekt"><a href="#k">Zapytaj</a></div></section>`;
+  const stanPakietow = (page) => page.evaluate(() => ({
+    tryb: document.querySelector('[data-plans]').dataset.mode,
+    etykieta: document.querySelector('[data-plans]').getAttribute('aria-labelledby'),
+    wybrane: [...document.querySelectorAll('[role="tab"]')].map((b) => b.getAttribute('aria-selected')),
+    tabindex: [...document.querySelectorAll('[role="tab"]')].map((b) => b.getAttribute('tabindex')),
+    fokus: document.activeElement && document.activeElement.id,
+  }));
+
+  await t.test('pakiety: klik ustawia aria-selected, tabindex, tryb listy i etykietę panelu', async () => {
+    const { page } = await otworz(browser, { body: PAKIETY, skrypty: ['app.js'], kontekst });
+    await page.click('#pakiety-tab-opieka');
+    assert.deepEqual(await stanPakietow(page), {
+      tryb: 'opieka', etykieta: 'pakiety-tab-opieka', wybrane: ['false', 'true'], tabindex: ['-1', '0'], fokus: 'pakiety-tab-opieka',
+    });
+    await page.click('#pakiety-tab-projekt');
+    assert.equal((await stanPakietow(page)).tryb, 'projekt');
+    await page.context().close();
+  });
+
+  await t.test('pakiety: strzałki, Home i End przełączają zakładki z fokusem (roving tabindex)', async () => {
+    const { page } = await otworz(browser, { body: PAKIETY, skrypty: ['app.js'], kontekst });
+    await page.focus('#pakiety-tab-projekt');
+    await page.keyboard.press('ArrowRight');
+    assert.deepEqual(await stanPakietow(page), {
+      tryb: 'opieka', etykieta: 'pakiety-tab-opieka', wybrane: ['false', 'true'], tabindex: ['-1', '0'], fokus: 'pakiety-tab-opieka',
+    });
+    await page.keyboard.press('ArrowRight'); // zawija do pierwszej
+    assert.deepEqual((await stanPakietow(page)).wybrane, ['true', 'false']);
+    await page.keyboard.press('ArrowLeft'); // zawija do ostatniej
+    assert.equal((await stanPakietow(page)).fokus, 'pakiety-tab-opieka');
+    await page.keyboard.press('Home');
+    assert.deepEqual(await stanPakietow(page), {
+      tryb: 'projekt', etykieta: 'pakiety-tab-projekt', wybrane: ['true', 'false'], tabindex: ['0', '-1'], fokus: 'pakiety-tab-projekt',
+    });
+    await page.keyboard.press('Alt+ArrowLeft'); // skrót przeglądarki, zakładki go nie przechwytują
+    assert.equal((await stanPakietow(page)).tryb, 'projekt');
+    await page.keyboard.press('End');
+    assert.equal((await stanPakietow(page)).tryb, 'opieka');
+    // Tab z aktywnej zakładki przechodzi do panelu (link), a nie do drugiej zakładki.
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Zapytaj');
     await page.context().close();
   });
 

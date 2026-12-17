@@ -333,10 +333,28 @@
     const plans = $('[data-plans]');
     if (plans) {
       const tabs = $$('[data-mode]', plans.parentElement).filter((el) => el.matches('button'));
-      tabs.forEach((tab) => tab.addEventListener('click', () => {
-        tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      // Wzorzec ARIA tabs (#125): jedna zakładka w kolejności Tab (roving tabindex), strzałki, Home i End
+      // przełączają i przenoszą fokus; panel wskazuje aktywną zakładkę przez aria-labelledby.
+      const wybierz = (tab, fokus) => {
+        tabs.forEach((t) => {
+          const aktywna = t === tab;
+          t.setAttribute('aria-selected', String(aktywna));
+          t.tabIndex = aktywna ? 0 : -1;
+        });
         plans.dataset.mode = tab.dataset.mode;
-      }));
+        if (tab.id) plans.setAttribute('aria-labelledby', tab.id);
+        if (fokus) tab.focus();
+      };
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => wybierz(tab, false));
+        tab.addEventListener('keydown', (e) => {
+          if (e.altKey || e.ctrlKey || e.metaKey) return; // np. Alt+strzałka = wstecz w przeglądarce
+          const cel = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+          if (cel === undefined) return;
+          e.preventDefault();
+          wybierz(tabs[(cel + tabs.length) % tabs.length], true);
+        });
+      });
     }
   });
 

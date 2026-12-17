@@ -486,12 +486,12 @@ const graf = grafStronyGlownej({
       <h2 class="h2">Pakiet dopasowany do etapu firmy</h2>
       <p class="lead">{PAKIETY.tekst} <a class="link-btn" href="dla-firm.html">Zobacz pakiety dla firm</a></p>
       <div class="seg seg-center" role="tablist" aria-label="Model współpracy">
-        <button type="button" role="tab" aria-selected="true" data-mode="projekt">Wdrożenie</button>
-        <button type="button" role="tab" aria-selected="false" data-mode="opieka">Stała opieka</button>
+        <button type="button" role="tab" id="pakiety-tab-projekt" aria-selected="true" aria-controls="pakiety-panel" data-mode="projekt">Wdrożenie</button>
+        <button type="button" role="tab" id="pakiety-tab-opieka" aria-selected="false" aria-controls="pakiety-panel" tabindex="-1" data-mode="opieka">Stała opieka</button>
       </div>
     </header>
 
-    <div class="plans" data-plans data-mode="projekt">
+    <div class="plans" id="pakiety-panel" role="tabpanel" aria-labelledby="pakiety-tab-projekt" data-plans data-mode="projekt">
       <article class="plan reveal">
         <h3 class="h3">{start.nazwa}</h3>
         <p class="plan-for">{start.dlaKogo}</p>
