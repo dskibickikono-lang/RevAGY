@@ -283,7 +283,7 @@ async function newPage(browser, viewport, extra = {}, { enforceIsolation = false
   // Zgoda marketingowa (piksel Meta, T-20261208-001): domyślnie „nie”, żeby baner marketingowy i piksel nie wchodziły
   // w scenariusze statystyk (także na produkcji z PUBLIC_META_PIXEL_ID). Piksel testuje tools/test-formularz.cjs.
   await context.addInitScript(() => {
-    try { if (!localStorage.getItem('revagy-zgoda-marketing')) localStorage.setItem('revagy-zgoda-marketing', 'nie'); } catch (e) { /* brak pamięci */ }
+    try { if (!localStorage.getItem('revagy-zgoda-marketing')) localStorage.setItem('revagy-zgoda-marketing', 'nie'); } catch { /* brak pamięci */ }
   });
   const page = await context.newPage();
   const log = { errors: [], failed: [], stats: [], clarity: [], blockedExternal: [] };
@@ -1502,10 +1502,9 @@ if (require.main === module) (async () => {
       {
         const STRONY = ['index.html', 'kontakt.html', 'polityka-prywatnosci.html', '404.html', ...podstrony.map((x) => x.plik)];
         const naStrone = (plik) => (plik === 'index.html' ? '/' : `/${plik}`);
-        const BEZ_BANERA = { reducedMotion: 'reduce' };
         const otworz = async (viewport, adres, { extra = {}, zgoda = 'nie', js = true } = {}) => {
           const o = await newPage(browser, viewport, { ...extra, javaScriptEnabled: js }, { enforceIsolation });
-          if (zgoda) await o.context.addInitScript((z) => { try { localStorage.setItem('revagy-zgoda-analityka', z); } catch (e) { /* brak pamięci */ } }, zgoda);
+          if (zgoda) await o.context.addInitScript((z) => { try { localStorage.setItem('revagy-zgoda-analityka', z); } catch { /* brak pamięci */ } }, zgoda);
           o.res = await o.page.goto(`${base}${adres}`, { waitUntil: 'load' });
           if (js) await poZaladowaniu(o.page);
           return o;
@@ -1925,7 +1924,7 @@ if (require.main === module) (async () => {
           const k = await page.evaluate(() => {
             const f = document.getElementById('kontakt-form');
             const cel = f || document.querySelector('.cta-mail');
-            let ft = null;
+            let ft;
             try { ft = JSON.parse(sessionStorage.getItem('fg_first_touch')); } catch (e) { ft = String(e); }
             cel.scrollIntoView({ block: 'center' });
             const r = cel.getBoundingClientRect();
@@ -2034,7 +2033,7 @@ if (require.main === module) (async () => {
           for (const adres of ['/', '/finanse.html', '/kontakt.html']) {
             const { context, page } = await newPage(browser, { width: w, height: h }, extra, { enforceIsolation });
             await context.addInitScript(() => {
-              try { localStorage.setItem('revagy-zgoda-analityka', 'nie'); } catch (e) { /* brak pamięci */ }
+              try { localStorage.setItem('revagy-zgoda-analityka', 'nie'); } catch { /* brak pamięci */ }
               window.__revagyCzcionki = 0;
               document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(() => requestAnimationFrame(() => {
                 window.__revagyCzcionki = Math.max(window.__revagyCzcionki, performance.now());

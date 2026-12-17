@@ -902,7 +902,6 @@ function sprawdzBlog(targetDir, actualMap) {
   return errs;
 }
 
-const ROOT = path.join(__dirname, '..');
 const PODSTRONY_PATH = path.join(__dirname, 'podstrony.json');
 
 // Formularz kontaktowy: jedna wspólna suma HTML (klucz witryny zastąpiony stałą), a kontrakt DOM
