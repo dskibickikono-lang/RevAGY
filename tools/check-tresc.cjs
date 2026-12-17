@@ -77,7 +77,9 @@ function main(argv = process.argv.slice(2)) {
     // tools/podstrony.json i spoza profili stałych nie przejdzie niezauważona.
     if (!tylkoWiedza && !argv.includes('--tylko-podstrony') && fs.existsSync(dist)) {
       const znane = new Set([...strony.map((s) => s.plik), ...BEZ_PROFILU]);
-      for (const f of fs.readdirSync(dist).filter((x) => x.endsWith('.html')).sort()) {
+      // Plik .html skopiowany z public/ (np. weryfikacja Google Search Console) nie jest stroną serwisu (#114).
+      const zPublic = (f) => fs.existsSync(path.join(tools, '..', 'public', f));
+      for (const f of fs.readdirSync(dist).filter((x) => x.endsWith('.html') && !zPublic(x)).sort()) {
         if (!znane.has(f)) bledyRejestru.push(`${f}: strona bez kontroli treści. Podstrona ofertowa: dopisz wiersz w tools/podstrony.json; inny rodzaj strony: dopisz profil w tools/check-tresc.cjs (PROFILE_STALE)`);
       }
     }

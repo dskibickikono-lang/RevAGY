@@ -975,8 +975,10 @@ function sprawdzSeoStrony(rel, parsed) {
   return errs;
 }
 
-// Mapa witryny = adresy kanoniczne stron bez noindex, w obie strony
-function checkSitemap(targetDir, actualMap) {
+// Mapa witryny = adresy kanoniczne stron bez noindex, w obie strony. Plik .html z public/ (np. weryfikacja Google)
+// nie jest stroną serwisu: jego zgodność z repozytorium sprawdza osobna kontrola plików publicznych (#114).
+function checkSitemap(targetDir, actualMap, publiczne = []) {
+  const zPublic = new Set(publiczne);
   const errs = [];
   const sitemapPath = path.join(targetDir, 'sitemap.xml');
   if (!fs.existsSync(sitemapPath)) return ['sitemap.xml: brak pliku'];
@@ -985,7 +987,7 @@ function checkSitemap(targetDir, actualMap) {
   if (inSitemap.size !== locs.length) errs.push('sitemap.xml: zdublowane adresy');
   const canonicals = new Map();
   for (const [rel, entry] of actualMap) {
-    if (!rel.endsWith('.html')) continue;
+    if (!rel.endsWith('.html') || zPublic.has(rel)) continue;
     const parsed = extractHtmlContract(fs.readFileSync(entry.full, 'utf8'));
     const robots = parsed.meta.find((m) => (m.name || '').toLowerCase() === 'robots');
     if (robots && /noindex/i.test(robots.content || '')) continue;
@@ -1079,7 +1081,7 @@ function main() {
   errors.push(...sprawdzPoradnikiUslug(targetDir, actualMap));
 
   // Mapa witryny i limity wagi mediów
-  errors.push(...checkSitemap(targetDir, actualMap));
+  errors.push(...checkSitemap(targetDir, actualMap, publiczne));
   errors.push(...checkMediaBudget(contract, actualMap));
 
   // Sprawdź niezmienniki analytics.js
