@@ -1,0 +1,11 @@
+# Gitleaks: wykrywanie sekretów w CI (job „Sekrety (Gitleaks)” w ci.yml, #337).
+# Domyślne reguły Gitleaks + wyjątki dla znanych, celowo jawnych wartości testowych.
+# Nowy wyjątek: tylko dla wartości, która na pewno nie jest sekretem, z komentarzem dlaczego.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Testowe hasło podglądu PR w atrapie nginx (tools/test-nginx.sh), nie działa nigdzie poza testem"
+regexTarget = "match"
+regexes = ['''test:haslo-testowe''']
