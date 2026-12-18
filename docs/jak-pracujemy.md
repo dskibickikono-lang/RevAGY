@@ -80,11 +80,12 @@ Po uruchomieniu na serwerze (osobna zgoda właściciela): nadaj PR-owi etykietę
 | strona bez trybu kontroli treści albo podstrona bez wiersza na liście | zatrzymuje | żadna strona nie omija kontroli |
 | zrzuty strony głównej różne bez deklaracji | zatrzymuje | ochrona strony głównej |
 | błąd typów (`astro check`) albo ESLint, job `Typy i lint` | zatrzymuje | jakość kodu (#102) |
+| sekret w zmianach (Gitleaks, job `Sekrety (Gitleaks)`) | zatrzymuje | bezpieczeństwo (#337) |
 | test przeglądarkowy (menu, formularz, klawiatura, telefon) | zatrzymuje | strona działa u użytkownika |
 | Lighthouse poniżej progów | zatrzymuje | szybkość, dostępność, SEO |
 | tabela zmian HTML strony głównej | informuje | szybki przegląd dla recenzenta |
 
-Scalenie do `main` blokuje ruleset „main” z dwoma wymaganymi checkami: `Typy i lint` oraz `CI gotowe` (#336). `CI gotowe` jest zielony tylko wtedy, gdy build, testy i Lighthouse nie skończyły się błędem; pominięcie (np. PR tylko z `kono-state/`) go nie blokuje. Nowy job blokujący dopisuje się w `needs` tego joba w `ci.yml`, bez zmian w rulesecie.
+Scalenie do `main` blokuje ruleset „main” z dwoma wymaganymi checkami: `Typy i lint` oraz `CI gotowe` (#336). `CI gotowe` jest zielony tylko wtedy, gdy zakres zmian, skan sekretów (Gitleaks), build, testy i Lighthouse nie skończyły się błędem; pominięcie (np. PR tylko z `kono-state/`) go nie blokuje. Nowy job blokujący dopisuje się w `needs` tego joba w `ci.yml`, bez zmian w rulesecie.
 
 Każdy komunikat błędu mówi, który plik poprawić. Jeśli nie mówi, to błąd narzędzia: zgłoś go.
 

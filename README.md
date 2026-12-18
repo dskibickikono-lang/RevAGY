@@ -124,7 +124,9 @@ Dodatkowe tryby `tools/smoke-test.cjs`:
 
 W tym samym workflow job `Lighthouse podstron` (w PR i przy uruchomieniu ręcznym, nie po pushu) mierzy podstrony z paczki wydania (`npm run test:lighthouse`, progi w `tools/lighthouse.json`, ok. 20–30 min). Próg niespełniony zatrzymuje zmianę, ale nie blokuje artefaktu. Raporty trafiają do artefaktu `lighthouse-<sha>` (14 dni).
 
-Job `CI gotowe` zbiera wynik pozostałych jobów: jest czerwony, gdy którykolwiek skończył się błędem albo anulowaniem, a zielony, gdy wszystkie przeszły albo zostały pominięte. To on jest wymaganym checkiem w rulesecie „main” (obok `Typy i lint`, #336).
+Job `CI gotowe` zbiera wynik jobów z `needs` (zakres zmian, sekrety, build i testy, Lighthouse; bez atestacji): jest czerwony, gdy którykolwiek skończył się błędem albo anulowaniem, a zielony, gdy wszystkie przeszły albo zostały pominięte. To on jest wymaganym checkiem w rulesecie „main” (obok `Typy i lint`, #336).
+
+Job `Sekrety (Gitleaks)` skanuje commity PR-a i pusha na `main` w poszukiwaniu sekretów (reguły domyślne Gitleaks, wyjątki w `.gitleaks.toml`); znalezisko czerwieni `CI gotowe`. Ręczne uruchomienie workflow skanuje całą historię. Lokalnie przed commitem (opcjonalnie, narzędzie poza `package.json`): `gitleaks git --staged --config .gitleaks.toml` albo `gitleaks git --config .gitleaks.toml` dla całej historii.
 
 Pozostałe workflow:
 - `.github/workflows/jakosc-kodu.yml` — `astro check` i ESLint w PR; błąd typów albo lintu zatrzymuje PR (job `Typy i lint`, #102). PR tylko z `kono-state/` albo `README.md` ma ten job pominięty.

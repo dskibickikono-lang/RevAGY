@@ -319,12 +319,35 @@ jobs:
             ${{ runner.temp }}/release/revagy-dist-${{ github.sha }}.manifest.sha256
             ${{ runner.temp }}/release/wydanie-${{ github.sha }}.sh
 
+  # #337: sekrety w zmianach (Gitleaks). PR: commity PR-a, push na main: commity pusha, uruchomienie ręczne: cała
+  # historia. Konfiguracja i wyjątki: .gitleaks.toml. Konto osobiste: licencja GITLEAKS_LICENSE niepotrzebna.
+  # Bez komentarzy w PR i bez artefaktu SARIF (repo publiczne: wynik tylko w logu joba, wartości zredagowane).
+  sekrety:
+    name: Sekrety (Gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: '8.30.1'
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
+
   # #336: jeden check do wymagania w rulesecie „main”. Zielony, gdy żaden job, od którego zależy, nie
   # skończył się błędem ani anulowaniem; „skipped” jest w porządku (PR tylko z kono-state/ albo README.md,
   # Lighthouse po pushu). Nowy job blokujący dopisujemy tutaj w `needs`, nie w rulesecie.
   ci-gotowe:
     name: CI gotowe
-    needs: [zakres, build-test-package, lighthouse]
+    needs: [zakres, sekrety, build-test-package, lighthouse]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
