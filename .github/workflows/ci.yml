@@ -318,3 +318,27 @@ jobs:
             ${{ runner.temp }}/release/revagy-dist-${{ github.sha }}.tar.gz
             ${{ runner.temp }}/release/revagy-dist-${{ github.sha }}.manifest.sha256
             ${{ runner.temp }}/release/wydanie-${{ github.sha }}.sh
+
+  # #336: jeden check do wymagania w rulesecie „main”. Zielony, gdy żaden job, od którego zależy, nie
+  # skończył się błędem ani anulowaniem; „skipped” jest w porządku (PR tylko z kono-state/ albo README.md,
+  # Lighthouse po pushu). Nowy job blokujący dopisujemy tutaj w `needs`, nie w rulesecie.
+  ci-gotowe:
+    name: CI gotowe
+    needs: [zakres, build-test-package, lighthouse]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Wynik jobów CI
+        env:
+          WYNIKI: ${{ toJSON(needs) }}
+        run: |
+          set -eu
+          echo "$WYNIKI" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          zle=$(echo "$WYNIKI" | jq -r '[to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key] | join(", ")')
+          if [ -n "$zle" ]; then
+            echo "::error::Nieudane albo anulowane joby: $zle"
+            exit 1
+          fi
+          echo "Wszystkie joby zielone albo pominięte."

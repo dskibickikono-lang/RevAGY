@@ -84,6 +84,8 @@ Po uruchomieniu na serwerze (osobna zgoda właściciela): nadaj PR-owi etykietę
 | Lighthouse poniżej progów | zatrzymuje | szybkość, dostępność, SEO |
 | tabela zmian HTML strony głównej | informuje | szybki przegląd dla recenzenta |
 
+Scalenie do `main` blokuje ruleset „main” z dwoma wymaganymi checkami: `Typy i lint` oraz `CI gotowe` (#336). `CI gotowe` jest zielony tylko wtedy, gdy build, testy i Lighthouse nie skończyły się błędem; pominięcie (np. PR tylko z `kono-state/`) go nie blokuje. Nowy job blokujący dopisuje się w `needs` tego joba w `ci.yml`, bez zmian w rulesecie.
+
 Każdy komunikat błędu mówi, który plik poprawić. Jeśli nie mówi, to błąd narzędzia: zgłoś go.
 
 ## Zasady
