@@ -3,7 +3,7 @@ id: T-20261218-010
 title: Wydanie main 8f3cbda na revagy.pl (nginx gzip i cache matomo.js, zakładki na głównej, porządki), paczka + revagy.pl.conf
 channel: pm-local
 requested_by: owner
-status: plan-do-akceptacji
+status: wdrozone
 created: 2026-12-18
 updated: 2026-12-18
 branch: agent/wydanie-main-8f3cbda
@@ -14,8 +14,8 @@ sha: 8f3cbda
 
 # T-20261218-010 — plan wydania `main` 8f3cbda na produkcję
 
-**Stan: plan do akceptacji. Bez SSH (także Fazy 0) i bez zmian na hoście** do pisemnej zgody właściciela w wątku
-wydania (sekcja 7). Zlecenie właściciela 18.12.2026 00:49 CET: „Tak” (przygotować wydanie main). Procedura jak
+**Stan: wdrożone 18.12.2026, 00:58:32 CET.** Zgoda właściciela w wątku wydania 18.12.2026 00:57 CET (zdanie z sekcji 7).
+Przebieg i wyniki: sekcja 8. Zlecenie właściciela 18.12.2026 00:49 CET: „Tak” (przygotować wydanie main). Procedura jak
 T-20261206-070: paczka przez `wydanie.sh` **oraz podmiana `revagy.pl.conf`** z `nginx -t` i reloadem jednym łańcuchem.
 
 ## 1. Co wydajemy
@@ -99,3 +99,33 @@ W pełni odwracalne.
 ## 7. Zgoda właściciela (do napisania w wątku wydania)
 
 „Zgoda na wydanie main 8f3cbda na skibiai: paczka strony przez wydanie.sh oraz podmiana revagy.pl.conf z nginx -t i reloadem.”
+
+## 8. Wykonanie (17.12.2026, czasy UTC)
+
+**Faza 0 (23:58):** `/var/www/revagy.pl`, `releases/`, `manifests/` `root:root 755`; `current` → `releases/fcdc052…`,
+manifest bieżący `3639b562…` zgodny; `revagy.pl.conf` `dca64ef1…` i `revagy-naglowki.conf` `0e527c32…` zgodne;
+Caddyfile `7f07b5e9…` (inny niż `945e3365…` z 16.12 — zmiana Caddy z 17.12, T-20261217-060; tylko zapis, Caddy nie
+zmieniany); `nginx -t`, `caddy validate` OK; `caddy`, `nginx`, `docker`, `forms-gateway` `active`; wolne 9,9 GB (87%);
+bramka 200. Przed: gzip `/` 19 047 B, `styles.css` 21 042 B; `stats.revagy.pl/matomo.js` bez `Cache-Control`.
+
+**Faza 1–3:** `SHA256SUMS` i `gh attestation verify` na Windows OK; `scp`; `chmod go-w`; na hoście sumy paczki, manifestu
+(`bcac1e02…`), `wydanie-<SHA>.sh` (`b64675a9…`) i bloba vhosta (`e0a267b8…`) OK; `dist` 216 plików = manifest; diff:
+55 zmienionych, 0 dodanych/usuniętych, bez CSS, luster, `llms`, `sitemap`, obrazów. Backupy
+`/etc/nginx/sites-available/revagy.pl.conf.bak-20261217T235830Z` i
+`~/revagy-backup/release-fcdc052…-20261217T235830Z.tar.gz`. Nowy vhost (root:root 644, suma OK), `nginx -t` OK;
+`wydanie-<SHA>.sh` + `nginx -t` + reload jednym łańcuchem **23:58:32**: `current` →
+`releases/8f3cbda87db1c7cd2894b115cb8cec4d50073e47`; `diff -qr dist current`: 0 różnic.
+
+**Kontrole (observed_at 2026-12-18T00:58:53+01:00):**
+- Gzip po: `/` 16 378 B (−14%), `styles.css?v=…` 16 744 B (−20%), zgodnie z pomiarem z #304.
+- `stats.revagy.pl/matomo.js`: `200`, `Cache-Control: public, max-age=86400`, HSTS i `noindex` bez zmian.
+- `/`: 2× `role="tab"`, `role="tabpanel"`, `aria-controls`; `app.js?v=6518ec51` i `analytics.js?v=20a50eff` `200`;
+  piksel i `revagy-2026-11-v1` bez zmian.
+- Sitemap 51/51 `200`; 301 jednym skokiem bez zmian; nagłówki `/` identyczne jak przed wydaniem, 1× HSTS;
+  bramka 200; skibilabs.pl, skoben.pl, www.skoben.pl bez zmian; usługi `active`.
+- „Kontrola produkcji” z testem dymnym: [run 50188094995](https://github.com/dskibickikono-lang/RevAGY/actions/runs/50188094995)
+  `success`, nagłówki 33/33, test dymny 526/527, 0 błędów, 1 pominięty (submit `kontakt.js` z atrapą bramki, tylko
+  lokalnie). Formularza nie wysyłano.
+- Do obserwacji: wolne miejsce na `/` 9,9 GB (87%), mniej niż przy poprzednich wydaniach (19–23 GB).
+
+Wycofanie: sekcja 6 z `<UTC>` = `20261217T235830Z`.
