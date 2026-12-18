@@ -45,12 +45,12 @@ monitoring dostępności (#82), kopie zapasowe (#83), gradient, dostępność i 
 | #330 | P3 | Słownik pojęć automatyzacji i AI (krótkie definicje do cytowania) |
 | #331 | P3 | Lista wpisów /wiedza.html: 30 wpisów bez filtra po dziale i bez wyszukiwania |
 | #332 | P3 | Cele konwersji w Matomo: formularz, „Wybierz termin”, telefon i e-mail jako jeden lejek |
-| #333 | P3 | Adres strony rezerwacji terminu wpisany w dwóch miejscach |
+| #333 | P3 | Adres strony rezerwacji terminu wpisany w trzech miejscach |
 | #334 | P2 | Lighthouse w CI mierzy 9 z 51 stron: bez dla-firm, wdrożeń, produkcji, listy wpisów i wpisów bloga |
 | #335 | P3 | Lighthouse w CI pada sporadycznie na awarii Chrome bez automatycznego ponowienia |
 | #336 | P2 | Ruleset gałęzi main wymaga tylko joba „Typy i lint”: build, testy i Lighthouse nie blokują scalenia |
 | #337 | P3 | Skanowanie kodu w GitHub wyłączone: brak CodeQL i wzorców sekretów spoza dostawców |
-| #338 | P2 | Karty zadań kono-state: statusy „w-przeglądzie” po scaleniu i zdublowane identyfikatory |
+| #338 | P2 | Karty zadań kono-state: status `w-przegladzie` po scaleniu i zdublowany identyfikator |
 | #339 | P3 | CLAUDE.md opisuje się jako „minimalny” i odsyła do zamkniętego #117 |
 | #340 | P3 | Brak notatek wydania: co weszło na produkcję między wydaniami |
 | #341 | P3 | security.txt: data Expires bez przypomnienia w kontrolach |
@@ -74,3 +74,10 @@ kontrole, szacunek, ryzyko).
 
 #324, #326, #327, #328, #331, #333, #334, #335, #338, #339, #340, #341, #342, #343 (narzędzia, CI, dokumentacja,
 drobne techniczne poprawki; główna tylko bez zmiany wyglądu, D-089).
+
+## Przegląd
+
+Niezależny przegląd (subagent, tylko odczyt) 18.12: APPROVE, bez ustaleń blokujących. Poprawione w treści issues:
+odwołania do D-020/D-083 (#314), D-086/D-042 (#322), D-022 (#312, #323), D-064/D-067 (#312), #81 (#336), #118 (#338),
+fakty w #320 (kontakt bez zdjęcia), #331 (źródło serii wpisów), #333 (trzy kopie adresu), #338 (lista kart i duplikat),
+skrócony opis źródła projektu RevOps (#312, #313, #315, #316).
