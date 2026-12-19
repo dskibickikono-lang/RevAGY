@@ -42,4 +42,7 @@ src/components/wiedza/tresc.mjs, oraz odrzucenie w GitHubie nr 11, 13, 17, 19, 2
 - npm run check:dist: 4/4 OK.
 
 ## Status
-PR: #383. SHA kodu: d71d008. Odrzucenie 6 alertów: po zielonym CI.
+PR: #383. SHA kodu: d71d008 + d539b8b (dwa nowe alerty CodeQL nr 22, nr 23 na PR: koniec `</script\t\n bar>`;
+poprawione wyrażeniem `<\/script\b[^>]*>`, test dopisany). CI na d539b8b: wszystkie joby zielone, CodeQL bez nowych alertów.
+Odrzucenie nr 11, 13, 17 („used in tests”) i nr 19, 20, 21 („false positive”): proxy sesji blokuje zapis do
+`code-scanning/alerts` (HTTP 403), więc odrzuca właściciel w GitHubie. Po merge alerty nr 1–10, 12, 14–16, 18 zamkną się same.
