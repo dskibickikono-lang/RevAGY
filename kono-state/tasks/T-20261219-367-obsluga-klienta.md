@@ -47,4 +47,4 @@ film zamiast kadru (etap filmowy).
 - `smoke-test --serve=dist`: 557 z 558, 0 błędów (1 pominięty = geometria bez bazy); geometria głównej z bazą `origin/main`: 2/2 OK (1280, 390).
 - Pełne CI na PR.
 
-PR: PR_LINK
+PR: https://github.com/dskibickikono-lang/RevAGY/pull/389 (commit kodu 3980322)
