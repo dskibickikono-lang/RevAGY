@@ -42,4 +42,4 @@ src/components/wiedza/tresc.mjs, oraz odrzucenie w GitHubie nr 11, 13, 17, 19, 2
 - npm run check:dist: 4/4 OK.
 
 ## Status
-PR: (uzupełnione niżej). Odrzucenie 6 alertów: po zielonym CI.
+PR: #383. SHA kodu: d71d008. Odrzucenie 6 alertów: po zielonym CI.
