@@ -35,5 +35,5 @@ Zgoda: właściciel 19.12.2026 08:54 UTC, karta decyzji w wątku projektu („Ta
 - Build z testowym kluczem `1x00000000000000000000AA`: `test:tools` 365 ok / 0 błędów / 5 pominiętych, `check:dist` 4/4 OK
   (kontener Linux; bez klucza 1 test formularza pada, bo `/kontakt` nie ma formularza — to samo na main).
 - Pełny przebieg: CI tego PR.
-- PR: —
-- SHA: —
+- PR: #380 https://github.com/dskibickikono-lang/RevAGY/pull/380
+- SHA: 902292d (zmiana)
