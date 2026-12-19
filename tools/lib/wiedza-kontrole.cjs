@@ -18,7 +18,7 @@
       src/content/wiedza) nazwa z białej listy tools/nazwy-systemow.json („dopuszczone” z wypełnioną drogą połączenia,
       razem z odmianami) wolno w treści: akapity, listy, tabele, ramki i odpowiedzi FAQ (także Answer.text w JSON-LD).
       Nigdy w tytule, opisie, OG/Twitter, nagłówkach h1–h6 ani w pozostałych polach JSON-LD (headline, name, description,
-      pytania FAQ). Listing, huby i strona redakcji: bez nazw jak dotąd (D-033). Nazwy spoza „dopuszczone” (np. n8n, Make)
+      pytania FAQ). Listing, huby i strona redakcji: bez nazw jak dotąd (D-033). Nazwy spoza „dopuszczone” (np. Zapier, Airtable)
       zostają zakazane wszędzie. */
 
 const fs = require('node:fs');
