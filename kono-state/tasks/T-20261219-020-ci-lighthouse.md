@@ -45,7 +45,13 @@ Zmienione pliki: `.github/workflows/ci.yml`, `tools/lighthouse.cjs`, `tools/ligh
 Testy lokalne (Linux, kontener): `node --test tools/tests/lighthouse.test.cjs` 26/26; `npm run test:tools` 375 testów,
 308 zaliczonych, 0 błędów, 67 pominiętych (bez dist/ w kontenerze); ESLint na zmienionych plikach czysto; YAML poprawny.
 Na paczce dist z PR #347: zestaw próbki = 14 stron (7 + 7 w grupach), pełny = 48 (24 na grupę).
-Czas CI na PR: po przebiegu na PR (uzupełnione niżej).
+PR: https://github.com/dskibickikono-lang/RevAGY/pull/382 (kod: 500d282).
+
+CI na PR 382 @ 500d282 (19.12.2026, Linux, GitHub Actions): wszystko zielone, „CI gotowe” success.
+- Cały CI 12,0 min (09:19:11–09:31:14 UTC) zamiast 35,6 min (PR #347).
+- „Lighthouse podstron (1/2)” 4,6 min, „(2/2)” 4,7 min (równolegle) zamiast 28,3 min; po 7 stron.
+- Wyniki jak przed zmianą: index.html wydajność 93 (próg 80), pozostałe 13 stron 100; wszystkie progi spełnione.
+- Pełny zestaw (nocny/ręczny) jeszcze nieuruchomiony na tej gałęzi: pierwszy przebieg po merge (02:30 UTC).
 
 ## Zależności poza zakresem
 
