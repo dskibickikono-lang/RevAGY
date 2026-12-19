@@ -3,7 +3,7 @@ id: T-20261219-020
 title: Krótszy Lighthouse w CI na PR (#356)
 channel: pm-local
 requested_by: owner
-status: plan-do-akceptacji
+status: w-przegladzie (PR, merge właściciel)
 created: 2026-12-19
 updated: 2026-12-19
 branch: agent/ci-lighthouse-356
@@ -24,10 +24,31 @@ Zakres zapisu: `.github/workflows/`, `tools/lighthouse.cjs`, `tools/lighthouse.j
 - 48 stron × 3 przebiegi = 144 przebiegi, ok. 11,5 s na przebieg; 39 z 48 stron to blog (`wiedza`).
 - Wydajność: 47 stron 100, 1 strona 93. Blog: 1 szablon wpisu, 1 hubu, lista, strona redakcji.
 
-## Plan
+## Plan i zgoda
 
-Do akceptacji właściciela (wątek projektu). Szczegóły w sekcji „Plan” wiadomości w wątku.
+Plan pkt 1–4 zaakceptowany przez właściciela 19.12.2026 09:16 UTC (karta decyzji w wątku, opcja „Cały plan (pkt 1–4)”).
+
+1. Próbka bloga w PR: `wiedza.probka` w `tools/lighthouse.json` (lista, hub `finanse`, najdłuższy wpis z 2 tabelami
+   `ai-act-w-firmie`, wpis bez tabeli `ile-kosztuje-audyt-automatyzacji`, redakcja `jak-powstaja-materialy`) + wpisy
+   zmienione w PR (`src/content/wiedza/<id>.md(x)` → `wiedza/<id>.html`). Progi i liczba przebiegów bez zmian.
+2. Macierz 2 jobów „Lighthouse podstron (1/2)” i „(2/2)”, każdy co drugą stronę listy (`--grupa=N/2`); „CI gotowe”
+   czeka na oba (needs: lighthouse = cała macierz).
+3. Pełny zestaw: `workflow_dispatch` i harmonogram nocny `30 2 * * *` (03:30 czasu polskiego) na `main`.
+4. `tools/lighthouse.cjs`: `--zestaw=pelny|probka`, `--zmienione=<plik>`, `--grupa=N/M`; strona próbki, której nie ma
+   wśród indeksowanych stron bloga w dist/, to błąd uruchomienia (kod 2). Domyślnie zestaw pełny (lokalnie bez zmian).
 
 ## Wynik
 
-(po wykonaniu)
+Zmienione pliki: `.github/workflows/ci.yml`, `tools/lighthouse.cjs`, `tools/lighthouse.json`,
+`tools/tests/lighthouse.test.cjs`, ta karta.
+
+Testy lokalne (Linux, kontener): `node --test tools/tests/lighthouse.test.cjs` 26/26; `npm run test:tools` 375 testów,
+308 zaliczonych, 0 błędów, 67 pominiętych (bez dist/ w kontenerze); ESLint na zmienionych plikach czysto; YAML poprawny.
+Na paczce dist z PR #347: zestaw próbki = 14 stron (7 + 7 w grupach), pełny = 48 (24 na grupę).
+Czas CI na PR: po przebiegu na PR (uzupełnione niżej).
+
+## Zależności poza zakresem
+
+- `README.md:125` opisuje jeden job Lighthouse „ok. 20–30 min” i artefakt `lighthouse-<sha>`: do aktualizacji
+  (teraz 2 joby, artefakty `lighthouse-<sha>-1` i `-2`, próbka w PR, pełny zestaw nocą).
+- Nocny przebieg uruchamia cały workflow CI (build, testy, Gitleaks); błąd przychodzi mailem z GitHuba.

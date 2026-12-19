@@ -16,6 +16,7 @@
 
    Użycie:
      node tools/lighthouse.cjs <katalog dist> [--wyniki=<katalog>] [--konfig=<plik>] [--polecenie=<polecenie>]
+                               [--zestaw=pelny|probka] [--zmienione=<plik>] [--grupa=<N>/<M>]
 
    --wyniki     katalog na raporty przebiegów (HTML i JSON), wynik.json i wynik.md
                 (domyślnie nowy katalog tymczasowy, ścieżka jest wypisywana)
@@ -24,6 +25,11 @@
                 to samo daje zmienna
                 LIGHTHOUSE_POLECENIE. Słowa rozdzielone spacjami albo tablica JSON, np. ["node","atrapa.cjs"].
                 Do polecenia są dopisywane: adres strony i opcje Lighthouse.
+   --zestaw     pelny (domyślnie): strony z konfiguracji i wszystkie indeksowane strony bloga z dist/;
+                probka (PR, #356): strony z konfiguracji i z bloga tylko „wiedza.probka” oraz wpisy zmienione w PR
+   --zmienione  plik z listą zmienionych plików repozytorium (jeden na linię, np. z `git diff --name-only`);
+                przy zestawie probka zmieniony src/content/wiedza/<id>.md(x) dokłada stronę wiedza/<id>.html
+   --grupa      N/M: mierzy tylko co M-tą stronę listy, zaczynając od N-tej (równoległe joby CI, #356)
 
    Gdy jest zmienna GITHUB_STEP_SUMMARY, tabela wyników jest dopisywana do podsumowania joba.
    Ścieżkę Chrome Lighthouse bierze ze zmiennej CHROME_PATH (w CI: Chromium Playwrighta).
@@ -99,11 +105,27 @@ function sprawdzKonfiguracje(k) {
     bledy.push(...sprawdzProgi(s.progi, gdzie));
   });
   // Blog /wiedza/ (plan 004: Lighthouse dla listingu, hubów i każdego wpisu): strony wykrywane w dist/, progi wspólne.
+  // „probka” (#356): strony bloga mierzone w PR (zestaw probka); pełny zestaw nocą i przy uruchomieniu ręcznym.
   if (k.wiedza !== undefined) {
     if (!k.wiedza || typeof k.wiedza !== 'object' || Array.isArray(k.wiedza)) bledy.push('„wiedza” musi być obiektem z polem progi');
     else {
-      for (const pole of Object.keys(k.wiedza)) if (pole !== 'progi') bledy.push(`wiedza: nieznane pole „${pole}” (dozwolone: progi)`);
+      for (const pole of Object.keys(k.wiedza)) {
+        if (pole !== 'progi' && pole !== 'probka') bledy.push(`wiedza: nieznane pole „${pole}” (dozwolone: progi, probka)`);
+      }
       bledy.push(...sprawdzProgi(k.wiedza.progi, 'wiedza'));
+      if (k.wiedza.probka !== undefined) {
+        const p = k.wiedza.probka;
+        if (!Array.isArray(p) || p.length === 0) bledy.push('wiedza.probka musi być niepustą listą plików bloga');
+        else {
+          const w = new Set();
+          p.forEach((plik, i) => {
+            if (typeof plik !== 'string' || !/^wiedza(\/[a-z0-9][a-z0-9._-]*)?\.html$/i.test(plik)) {
+              bledy.push(`wiedza.probka[${i}] musi być stroną bloga: "wiedza.html" albo "wiedza/<nazwa>.html"`);
+            } else if (w.has(plik)) bledy.push(`wiedza.probka[${i}] „${plik}” jest na liście drugi raz`);
+            else w.add(plik);
+          });
+        }
+      }
     }
   }
   return bledy;
@@ -136,12 +158,52 @@ function stronyBloga(dist) {
   return kandydaci.filter((plik) => !/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(fs.readFileSync(path.join(dist, plik), 'utf8')));
 }
 
-/** Lista stron do pomiaru: strony z konfiguracji + strony bloga z dist/ (gdy jest pole „wiedza”). */
-function stronyDoPomiaru(konfig, dist) {
+/** Strony bloga ze zmienionych plików repozytorium: src/content/wiedza/<id>.md(x) -> wiedza/<id>.html. */
+function wpisyZmienione(pliki) {
+  const out = [];
+  for (const linia of pliki) {
+    const m = /^src\/content\/wiedza\/([a-z0-9][a-z0-9._-]*)\.mdx?$/i.exec(String(linia).trim());
+    if (m && !out.includes(`wiedza/${m[1]}.html`)) out.push(`wiedza/${m[1]}.html`);
+  }
+  return out;
+}
+
+/**
+ * Lista stron do pomiaru: strony z konfiguracji + strony bloga z dist/ (gdy jest pole „wiedza”).
+ * Zestaw „probka” (#356): z bloga tylko wiedza.probka i wpisy zmienione w PR (`zmienione`: lista plików repo).
+ * Strona próbki, której nie ma wśród indeksowanych stron bloga w dist/, to błąd uruchomienia (próbka do poprawy).
+ */
+function stronyDoPomiaru(konfig, dist, { zestaw = 'pelny', zmienione = [] } = {}) {
   if (!konfig.wiedza) return konfig.strony;
   const znane = new Set(konfig.strony.map((s) => s.plik));
-  const blog = stronyBloga(dist).filter((p) => !znane.has(p)).map((plik) => ({ plik, progi: konfig.wiedza.progi }));
-  return [...konfig.strony, ...blog];
+  let blog = stronyBloga(dist);
+  if (zestaw === 'probka') {
+    const probka = konfig.wiedza.probka;
+    if (!probka) throw new BladUruchomienia('zestaw „probka” wymaga pola wiedza.probka w konfiguracji');
+    const braki = probka.filter((p) => !blog.includes(p));
+    if (braki.length) {
+      throw new BladUruchomienia(`strony z wiedza.probka nie ma wśród indeksowanych stron bloga w dist/: ${braki.join(', ')} `
+        + '(usunięta albo noindex: popraw listę w tools/lighthouse.json)');
+    }
+    const wybrane = new Set([...probka, ...wpisyZmienione(zmienione)]);
+    blog = blog.filter((p) => wybrane.has(p));
+  } else if (zestaw !== 'pelny') {
+    throw new BladUruchomienia(`nieznany zestaw „${zestaw}” (dozwolone: pelny, probka)`);
+  }
+  return [...konfig.strony, ...blog.filter((p) => !znane.has(p)).map((plik) => ({ plik, progi: konfig.wiedza.progi }))];
+}
+
+/** Opcja --grupa=N/M jako {n, m}; brak opcji = jedna grupa. */
+function parsujGrupe(tekst) {
+  if (tekst === undefined) return { n: 1, m: 1 };
+  const g = /^(\d+)\/(\d+)$/.exec(tekst);
+  if (!g || +g[2] < 1 || +g[1] < 1 || +g[1] > +g[2]) throw new BladUruchomienia(`zła grupa „${tekst}” (oczekiwane N/M, 1 ≤ N ≤ M, np. 1/2)`);
+  return { n: +g[1], m: +g[2] };
+}
+
+/** Strony grupy N z M: co M-ta strona listy od N-tej (sąsiednie strony listy trafiają do różnych grup). */
+function stronyGrupy(strony, { n, m }) {
+  return strony.filter((_, i) => i % m === n - 1);
 }
 
 function wczytajKonfiguracje(plik) {
@@ -418,7 +480,7 @@ function tabelaMarkdown(wynik) {
   w.push(`### Lighthouse ${wynik.wersja}: ${wynik.ok ? 'progi spełnione' : wynik.blad ? 'błąd uruchomienia' : 'próg niespełniony'}`);
   w.push('');
   w.push(`Build z CI podawany lokalnie pod nazwą hosta produkcji${wynik.host ? ` (\`${wynik.host}\`)` : ''}: TLS z certyfikatem samopodpisanym, gzip; telefon, symulowane łącze. Nie jest to pomiar produkcji.`);
-  w.push(`Mediana z ${wynik.przebiegi} przebiegów / próg.`);
+  w.push(`Mediana z ${wynik.przebiegi} przebiegów / próg.${wynik.zestaw ? ` Zestaw stron: ${wynik.zestaw === 'probka' ? 'próbka bloga (PR)' : 'pełny'}` : ''}${wynik.grupa && wynik.grupa !== '1/1' ? `, grupa ${wynik.grupa}` : ''}${wynik.zestaw ? '.' : ''}`);
   w.push('');
   if (wynik.strony.length) {
     w.push(`| Strona | ${KATEGORIE.map((k) => NAZWY_KATEGORII[k]).join(' | ')} | Wynik |`);
@@ -486,13 +548,14 @@ async function main(args = process.argv.slice(2), env = process.env) {
   };
   const distArg = args.find((a) => !a.startsWith('--'));
   if (!distArg) {
-    console.error('Użycie: node tools/lighthouse.cjs <katalog dist> [--wyniki=<katalog>] [--konfig=<plik>] [--polecenie=<polecenie>]');
+    console.error('Użycie: node tools/lighthouse.cjs <katalog dist> [--wyniki=<katalog>] [--konfig=<plik>] [--polecenie=<polecenie>] '
+      + '[--zestaw=pelny|probka] [--zmienione=<plik>] [--grupa=<N>/<M>]');
     return 2;
   }
 
   let katalogWynikow = null;
   let serwer = null;
-  const wynik = { wersja: null, host: null, przebiegi: null, adres: null, strony: [], ok: false, kod: 2, blad: null };
+  const wynik = { wersja: null, host: null, przebiegi: null, zestaw: null, grupa: null, adres: null, strony: [], ok: false, kod: 2, blad: null };
   try {
     katalogWynikow = opcja('wyniki')
       ? path.resolve(opcja('wyniki'))
@@ -509,8 +572,20 @@ async function main(args = process.argv.slice(2), env = process.env) {
     if (!fs.existsSync(dist) || !fs.statSync(dist).isDirectory()) throw new BladUruchomienia(`brak katalogu ${dist}`);
     const braki = konfig.strony.map((s) => s.plik).filter((p) => !fs.existsSync(path.join(dist, p)));
     if (braki.length) throw new BladUruchomienia(`brak plików w ${dist}: ${braki.join(', ')}`);
-    const strony = stronyDoPomiaru(konfig, dist);
-    if (konfig.wiedza) console.log(`[lighthouse] strony bloga z dist/: ${strony.length - konfig.strony.length}${strony.length > konfig.strony.length ? ` (${strony.slice(konfig.strony.length).map((s) => s.plik).join(', ')})` : ''}`);
+    const zestaw = opcja('zestaw') || 'pelny';
+    const grupa = parsujGrupe(opcja('grupa'));
+    let zmienione = [];
+    if (opcja('zmienione')) {
+      try { zmienione = fs.readFileSync(path.resolve(opcja('zmienione')), 'utf8').split('\n').filter(Boolean); } catch (e) {
+        throw new BladUruchomienia(`nie da się przeczytać listy zmienionych plików: ${e.message}`);
+      }
+    }
+    wynik.zestaw = zestaw;
+    wynik.grupa = `${grupa.n}/${grupa.m}`;
+    const wszystkie = stronyDoPomiaru(konfig, dist, { zestaw, zmienione });
+    if (konfig.wiedza) console.log(`[lighthouse] zestaw ${zestaw}, strony bloga z dist/: ${wszystkie.length - konfig.strony.length}${wszystkie.length > konfig.strony.length ? ` (${wszystkie.slice(konfig.strony.length).map((s) => s.plik).join(', ')})` : ''}`);
+    const strony = stronyGrupy(wszystkie, grupa);
+    if (grupa.m > 1) console.log(`[lighthouse] grupa ${grupa.n}/${grupa.m}: ${strony.length} z ${wszystkie.length} stron (${strony.map((s) => s.plik).join(', ')})`);
 
     const polecenie = polecenieLighthouse(konfig.wersja, { opcja: opcja('polecenie'), env });
 
@@ -568,5 +643,5 @@ if (require.main === module) {
 
 module.exports = {
   KATEGORIE, MIME, sprawdzKonfiguracje, wczytajKonfiguracje, mediana, wynikiKategorii, niezaliczoneAudyty,
-  ocenStrone, stronyBloga, stronyDoPomiaru, startSerwer, utworzCertyfikat, polecenieLighthouse, flagiChrome, argumentyLighthouse, main,
+  ocenStrone, stronyBloga, stronyDoPomiaru, wpisyZmienione, parsujGrupe, stronyGrupy, startSerwer, utworzCertyfikat, polecenieLighthouse, flagiChrome, argumentyLighthouse, main,
 };
