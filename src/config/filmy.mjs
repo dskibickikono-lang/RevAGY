@@ -117,6 +117,16 @@ export const FILMY = {
     tytul: 'Wiadomość handlowca zamieniona we wpis w CRM',
     opis: 'Handlowiec pisze w komunikatorze zespołu, że firma prosi o ofertę. Agent sprawdza firmę po numerze NIP, uzupełnia w CRM tylko puste pola, zakłada zadanie z terminem i odpowiada numerem wpisu. Każda operacja trafia do dziennika. Dane na ekranach są poglądowe.',
   },
+  // Lead Engine (D-053, #366): kadr poglądowy z tools/scenes/lead-engine.html, film powstanie później (D-022).
+  'lead-engine': {
+    // Tekst zastępczy obrazu w stanie „kadr”.
+    alt: 'Poglądowy ekran: nowe ogłoszenie o pracę, obok sprawdzenie firmy po numerze NIP w rejestrach publicznych, reguły kwalifikacji i lead w CRM z przypisanym handlowcem według regionu oraz poranne podsumowanie w komunikatorze. Dane poglądowe.',
+    // aria-label znacznika wideo w stanie „film”.
+    etykieta: 'Animacja: Lead Engine zamienia ogłoszenie w zweryfikowanego leada w CRM',
+    // VideoObject.name i VideoObject.description.
+    tytul: 'Ogłoszenie o pracę zamienione w zweryfikowanego leada w CRM',
+    opis: 'Nowe ogłoszenie trafia do silnika leadów. System ustala NIP firmy, uzupełnia dane z rejestrów publicznych, odrzuca powtórzenia i konkurencję, wyznacza region i przypisuje handlowca, a lead trafia do CRM i porannego podsumowania w komunikatorze. Dane na ekranach są poglądowe.',
+  },
 };
 
 // Filmy strony głównej (T-047). Nie są miejscami na film podstron (D-022), więc nie ma ich w FILMY:

@@ -1621,9 +1621,9 @@ if (require.main === module) (async () => {
                 l: Math.round(r.left), w: Math.round(r.width), klient: document.documentElement.clientWidth, gora: Math.round(r.top), dolNaglowka: Math.round(h.bottom), tlo: cs.backgroundColor, krycie: cs.opacity,
                 linki: p.querySelectorAll('a').length, nakladka: Boolean(pod && pod.closest('header')) };
             }, i);
-            check(`nawigacja ${szer}: panel ${i + 1} — podgląd po ~100 ms, pełna szerokość, jasne tło, 4 odnośniki, bez nakładki`,
+            check(`nawigacja ${szer}: panel ${i + 1} — podgląd po ~100 ms, pełna szerokość, jasne tło, ${NAWIGACJA_D064.grupy[i].linki.length} odnośniki, bez nakładki`,
               !odRazu && panel.otwarty && panel.aria === 'true' && panel.l === 0 && panel.w === panel.klient && Math.abs(panel.gora - panel.dolNaglowka) <= 1
-              && panel.tlo === 'rgb(255, 255, 255)' && panel.krycie === '1' && panel.linki === 4 && !panel.nakladka, JSON.stringify({ odRazu, ...panel }));
+              && panel.tlo === 'rgb(255, 255, 255)' && panel.krycie === '1' && panel.linki === NAWIGACJA_D064.grupy[i].linki.length && !panel.nakladka, JSON.stringify({ odRazu, ...panel }));
             if (szer === 1280 && zrzutyDir) await page.screenshot({ path: path.join(zrzutyDir, `nawigacja-${szer}-panel-${i + 1}.png`) });
           }
           // przełączenie między grupami bez pustej klatki (z otwartego podglądem panelu 3 na grupę 1)
