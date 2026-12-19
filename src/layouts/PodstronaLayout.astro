@@ -30,6 +30,8 @@ interface Usluga {
   nazwa: string;
   opis: string;
   rodzaj?: string;
+  // Service.offers z cenami (src/data/oferta.mjs, #362); tylko /dla-firm.html.
+  oferty?: Record<string, unknown>[];
 }
 
 interface Artykul {
@@ -93,6 +95,7 @@ if (usluga) {
     url: adres,
     provider: organizacja,
     areaServed: { '@type': 'Country', name: 'Polska' },
+    ...(usluga.oferty?.length ? { offers: usluga.oferty } : {}),
   });
 }
 if (artykul) {
