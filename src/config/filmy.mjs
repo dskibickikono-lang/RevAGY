@@ -138,6 +138,17 @@ export const FILMY = {
     tytul: 'Reklamacja z kompletem danych u osoby z zespołu obsługi',
     opis: 'Wiadomość klienta trafia do jednej kolejki, jej pola są odczytane i sprawdzone, a status dostawy dopisany z systemu zamówień. Zgłoszenie z kompletem danych trafia do osoby z zespołu obsługi, klient dostaje potwierdzenie przyjęcia, a decyzja o reklamacji zostaje u człowieka. Dane na ekranach są poglądowe.',
   },
+  // #312 (T-20261219-312): miejsce na film strony /marketing-revops.html; stan „kadr” (scena tools/scenes/marketing-revops.html).
+  // Film z lektorem robi osobno #319 (T-20261219-319): przełącza ten wpis na stan „film”. Bez nazw systemów (D-033), bez liczb.
+  'marketing-revops': {
+    // Tekst zastępczy obrazu w stanie „kadr”.
+    alt: 'Poglądowy ekran: lead z reklamy z formularzem trafia do jednego wlotu, jego pola są odczytane i sprawdzone, kanał i kampania zapisane, duplikat połączony; lead w CRM przypisany osobie z kolejki po kolei, z przypomnieniem przy braku kontaktu w ustalonym czasie. Dane poglądowe.',
+    // aria-label znacznika wideo w stanie „film”.
+    etykieta: 'Animacja: lead z reklamy od jednego wlotu do osoby z kolejki w CRM',
+    // VideoObject.name i VideoObject.description.
+    tytul: 'Lead z reklamy w CRM z kanałem i kampanią',
+    opis: 'Lead z reklamy z formularzem trafia do jednego wlotu razem z zapytaniami ze strony. Jego pola są odczytane i sprawdzone, kanał i kampania zapisane, a duplikat połączony z wcześniejszym zapytaniem. Lead trafia do CRM i do osoby z kolejki, a brak kontaktu w ustalonym czasie wywołuje przypomnienie. Dane na ekranach są poglądowe.',
+  },
 };
 
 // Filmy strony głównej (T-047). Nie są miejscami na film podstron (D-022), więc nie ma ich w FILMY:
