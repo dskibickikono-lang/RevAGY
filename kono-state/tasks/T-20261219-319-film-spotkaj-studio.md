@@ -27,6 +27,9 @@ Nowe pliki filmu w `public/assets/video/`, nowa scena w `tools/scenes/`, wpis w 
 - `tools/render-videos.cjs`: obecnie `-an` (bez ścieżki dźwięku).
 - Miejsce osadzenia na podstronie #312 (sesja `agent/marketing-revops-312`).
 
+## Ustalenia z koordynatorem
+Sesja strony (`agent/marketing-revops-312`) zakłada wpis `marketing-revops` w `filmy.mjs` w stanie „kadr” oraz scenę `tools/scenes/marketing-revops.html` z kadrem. Ten PR przełącza wpis na stan „film” i podmienia scenę, na bazie jej gałęzi albo `main` po jej scaleniu.
+
 ## Warunki studia
 Umowa, warunki, prawa do głosu i wizerunku: tylko właściciel, poza repo.
 
