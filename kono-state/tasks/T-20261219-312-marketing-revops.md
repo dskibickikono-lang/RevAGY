@@ -34,9 +34,16 @@ Bez wydania na serwer. Film #319 robi osobna sesja (`T-20261219-319`, PR 396).
 - `kono-state/notes/2026-12-19-brief-awatara.md` (#320): zatwierdzony brief syntetycznego awatara.
 - Rejestr decyzji: wiersz `D-097`.
 
+## Menu (drugi PR)
+
+Właściciel 19.12.2026 23:26 UTC (głosowo): „miałeś zrobić wszystko … ja to widzę zaraz na produkcji”; koordynator
+rozszerzył zakres o menu i stopkę (tylko wpisy dwóch stron) i wiersz rejestru. Wiersz `D-098` (zmiana `D-064`):
+„Dla działów” = Sprzedaż, Marketing i RevOps, Finanse, Kadry i płace, Obsługa klienta, Produkcja i logistyka.
+Pliki: `src/config/nawigacja.mjs`, `public/assets/css/styles.css` (panel 6 linków w jednym rzędzie ≥1021 px),
+`tools/etapy/strona-glowna.json` (stopka wyższa). Zrzuty: `/mnt/project-files/marketing-revops-312/menu-*.png`.
+
 ## Poza zakresem
 
-- Menu „Dla działów” i stopka (zmiana D-064, razem z /obsluga-klienta.html; osobna decyzja właściciela).
 - Film z lektorem i awatar w filmie (#319).
 
 ## Testy (kontener Linux, Node 22.23.5)
