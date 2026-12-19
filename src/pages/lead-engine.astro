@@ -1,0 +1,182 @@
+---
+// #366 (D-053, D-063, D-091): podstrona produktu Lead Engine, jednego z dwóch głównych produktów REVAGY obok
+// REVAGY Agent AI. Kierunek A (D-048): scena tytułowa jak na /agenci-ai.html, miejsce na film (D-022).
+// Treść tylko z discovery produkcyjnego z 01.12.2026 (kono-state/notes/2026-12-01-discovery-lead-engine-i-sprzedaz.md).
+// Bez nazw własnych systemów, portali i dostawców (D-033, D-059): tylko kategorie. Rejestry państwowe (REGON, KRS)
+// to nie nazwy dostawców komercyjnych.
+// Liczby: tylko te, które właściciel zatwierdził 01.12.2026 dla /sprzedaz.html (rejestr twierdzeń le-*), bez nowych.
+// Nazwa spółki i zdanie ujawnienia (D-055) zostają przy pełnym opisie wdrożenia na /sprzedaz.html#wdrozenie-lead-engine;
+// tutaj tylko odnośnik do niego. Pilot bez kwot i terminów: warunki są w ofercie (/dla-firm.html) i od właściciela.
+import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import BlokKonwersji from '../components/BlokKonwersji.astro';
+import { usluga } from '../data/uslugi.mjs';
+import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
+import Pytania from '../components/Pytania.astro';
+import ScenaPodstrony from '../components/ScenaPodstrony.astro';
+import { BEZPIECZENSTWO } from '../data/bezpieczenstwo.mjs';
+
+const aktualizacja = '2026-12-19';
+
+const pytania = [
+  {
+    pytanie: 'Czym Lead Engine różni się od kupionej bazy kontaktów?',
+    odpowiedz: 'Baza kontaktów to lista firm z jednego dnia. Lead Engine co noc szuka świeżych sygnałów, że firma czegoś potrzebuje, na przykład nowego ogłoszenia o pracę. Każdą firmę weryfikuje numerem NIP w rejestrach publicznych i przekazuje do CRM razem z sygnałem, który ją wskazał, oraz z handlowcem przypisanym według regionu.',
+  },
+  {
+    pytanie: 'Czy Lead Engine korzysta z modeli AI?',
+    odpowiedz: 'Nie. To potok stałych reguł: dopasowanie nazwy firmy, kody PKD, kody terytorialne i okna czasowe. Każdą decyzję, od dopasowania nazwy po przypisanie handlowca, da się odtworzyć z zapisanej reguły. Gdy kolejne kroki wymagają rozumienia zwykłych wiadomości, na przykład wpisu w CRM z notatki handlowca, wdrażamy REVAGY Agent AI.',
+    odnosnik: { href: '/agenci-ai.html', tekst: 'REVAGY Agent AI' },
+  },
+  {
+    pytanie: 'Czy musimy zmienić CRM albo komunikator?',
+    odpowiedz: 'Nie. Lead Engine zapisuje leady w Waszym CRM i wysyła podsumowanie do komunikatora, na którym pracuje zespół. CRM musi mieć interfejs integracji (API), żeby system mógł sprawdzić duplikaty i zapisać zweryfikowanego leada.',
+    odnosnik: { href: '/integracja-systemow.html', tekst: 'Integracja systemów' },
+  },
+  {
+    pytanie: 'Skąd Lead Engine bierze sygnały?',
+    odpowiedz: 'W sprawdzonym wdrożeniu z publicznego portalu ofert pracy i z portalu ogłoszeń. Każde źródło to osobny moduł, który oddaje dane we wspólnym formacie, więc nowe źródło dopinamy bez przebudowy całego systemu. Źródła dobieramy w audycie do tego, po czym rozpoznajecie, że firma potrzebuje Waszej usługi.',
+  },
+  {
+    pytanie: 'Co się dzieje z firmą, której system nie rozpozna?',
+    odpowiedz: 'Firma bez potwierdzonego numeru NIP nie trafia do CRM. Trafia do sekcji ręcznej weryfikacji w porannym podsumowaniu, a decyzję podejmuje handlowiec.',
+  },
+];
+---
+<PodstronaLayout
+  plik="lead-engine.html"
+  tytul="Lead Engine: leady B2B z ogłoszeń i rejestrów publicznych | REVAGY"
+  opis="Lead Engine co noc wyłapuje świeże sygnały zakupowe w ogłoszeniach, weryfikuje firmę numerem NIP w rejestrach publicznych i przekazuje leada do CRM z przypisanym handlowcem. Umów konsultację."
+  okruszek="Lead Engine"
+  aktualizacja={aktualizacja}
+  usluga={usluga('lead-engine.html')}
+  pytania={pytania}
+  film="lead-engine"
+>
+<main id="start">
+
+  {/* Pierwszy ekran jak na /agenci-ai.html (scena tytułowa A3, D-048): bez plakatu, film jest w sekcji #film.
+      Sekcja bez <header>: analityka przypisuje kliknięcie do najbliższego <header>, a przyciski mają należeć do sekcji „wstep”. */}
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Lead Engine: leady B2B z ogłoszeń i rejestrów publicznych</h1>
+      <p class="lead load-in" style="--d:80ms">Każdej nocy system pobiera nowe ogłoszenia, ustala NIP firmy, uzupełnia dane z rejestrów publicznych i przypisuje handlowca według regionu. Rano zweryfikowane leady czekają w Waszym CRM, a zespół dostaje podsumowanie w komunikatorze.</p>
+      <div class="hero-cta load-in" style="--d:160ms">
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-glass btn-lg" href="#jak-dziala">Zobacz, jak działa</a>
+      </div>
+      <p class="load-in" style="--d:240ms">Lead Engine to, obok REVAGY Agent AI, jeden z dwóch głównych produktów REVAGY. REVAGY to firma, która automatyzuje procesy i wdraża AI w firmach B2B, łącząc systemy, na których już pracują.</p>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section wrap" id="jak-dziala">
+    <header class="section-head reveal">
+      <h2 class="h2">Od ogłoszenia do leada w CRM w sześciu krokach</h2>
+      <p class="lead">Lead Engine to potok stałych reguł, bez modeli AI. Każdy krok zostawia ślad, więc wiadomo, dlaczego firma trafiła do handlowca albo dlaczego nie trafiła.</p>
+    </header>
+    <div class="doc-table doc-table-kv reveal" tabindex="0" role="region" aria-label="Tabela: Od ogłoszenia do leada w CRM w sześciu krokach">
+      <table>
+        <thead>
+          <tr><th scope="col">Krok</th><th scope="col">Co robi system</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Sygnał</th><td>Pobiera nowe ogłoszenia z publicznego portalu ofert pracy i z portalu ogłoszeń. Każde źródło to osobny moduł, więc kolejne dopinamy bez przebudowy całości.</td></tr>
+          <tr><th scope="row">Identyfikacja firmy</th><td>Ustala NIP firmy. Nazwę z ogłoszenia dopasowuje z uwzględnieniem polskiej odmiany i form prawnych. Rozstrzygnięcia zapisuje, żeby tej samej firmy nie sprawdzać drugi raz.</td></tr>
+          <tr><th scope="row">Dane z rejestrów</th><td>Uzupełnia dane z rejestrów publicznych (REGON, KRS): adres, kontakt, formę prawną, kody PKD i kapitał.</td></tr>
+          <tr><th scope="row">Kwalifikacja</th><td>Odrzuca wykluczone stanowiska, konkurencję według kodów PKD i firmy, które niedawno już trafiły do handlowców.</td></tr>
+          <tr><th scope="row">Region i handlowiec</th><td>Wyznacza region z kodu terytorialnego i według mapy regionów przypisuje handlowca.</td></tr>
+          <tr><th scope="row">Dostawa</th><td>Zapisuje firmę, osobę kontaktową i leada w CRM, z opiekunem i źródłem pozyskania. Rano wysyła do komunikatora zespołu podsumowanie pogrupowane według handlowców.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap" id="dla-kogo">
+    <header class="section-head reveal">
+      <h2 class="h2">Dla kogo jest Lead Engine</h2>
+      <p class="lead">Dla firm B2B, których klienci zdradzają potrzebę publicznym sygnałem, zanim sami zaczną szukać dostawcy. Ogłoszenie o pracę mówi, że firma rośnie, otwiera zmianę albo brakuje jej ludzi.</p>
+      <ul class="ticks">
+        <li>Zespół handlowy pracuje w regionach i każdy handlowiec ma swój obszar.</li>
+        <li>Handlowcy dziś sami przeglądają portale i sprawdzają firmy w rejestrach, więc nie są w stanie codziennie obejrzeć całego rynku.</li>
+        <li>CRM ma interfejs integracji (API), a zespół korzysta z komunikatora.</li>
+        <li>Źródła sygnałów dobieramy do Waszej oferty. W sprawdzonym wdrożeniu to ogłoszenia o pracę.</li>
+      </ul>
+    </header>
+  </section>
+
+  <section class="section" id="film">
+    <header class="section-head wrap reveal">
+      <h2 class="h2">Film: ogłoszenie zamienione w zweryfikowanego leada</h2>
+      <p class="lead">Nowe ogłoszenie trafia do systemu w nocy. Lead Engine ustala NIP firmy, uzupełnia dane z rejestrów, sprawdza reguły i przypisuje handlowca według regionu. Rano lead jest w CRM, a handlowiec ma go w podsumowaniu.</p>
+      <ul class="ticks">
+        <li>Firma jest weryfikowana numerem NIP, zanim cokolwiek trafi do CRM.</li>
+        <li>Dane uzupełnia z rejestrów publicznych, nie z domysłów.</li>
+        <li>Powtórzenia i konkurencja odpadają według stałych reguł.</li>
+        <li>Handlowiec jest przypisany według regionu, a podsumowanie trafia do komunikatora.</li>
+      </ul>
+    </header>
+    <MiejsceNaFilm nazwa="lead-engine" />
+  </section>
+
+  <section class="section wrap" id="dane">
+    <header class="section-head reveal">
+      <h2 class="h2">Dane, RODO i kontrola nad CRM</h2>
+      <p class="lead">{BEZPIECZENSTWO.aiNaDanychKlienta}</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Dane wejściowe są publiczne</h3>
+        <p>System pracuje na publicznych ogłoszeniach i rejestrach publicznych. Dane z Waszego CRM odczytuje tylko po to, żeby nie tworzyć duplikatów.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Bez nadpisywania pracy handlowców</h3>
+        <p>Istniejącej firmy w CRM nie dubluje: uzupełnia tylko puste pola i nie nadpisuje ręcznych poprawek handlowca. Przy otwartym leadzie dopisuje notatkę z nowym sygnałem.</p>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Zatrzymanie zamiast zgadywania</h3>
+        <p>Firma bez potwierdzonego numeru NIP nie trafia do CRM, tylko do ręcznej weryfikacji. Przy błędnej mapie regionów system się nie uruchamia.</p>
+      </article>
+    </div>
+    <div class="section-head reveal">
+      <p>Zakres danych, okres przechowywania i role ustalamy przed startem i zapisujemy w umowie powierzenia. Odpowiedzi dla działu IT: <a class="link-btn" href="/dane-i-bezpieczenstwo.html">Dane i bezpieczeństwo</a>.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="wdrozenie">
+    <header class="section-head reveal">
+      <h2 class="h2">Lead Engine na produkcji</h2>
+      <p class="lead">Lead Engine pracuje codziennie na produkcji. Co robi w sprawdzonym wdrożeniu:</p>
+      <ul class="ticks">
+        <li>każdej nocy system pobiera nowe ogłoszenia, ustala NIP firmy i uzupełnia dane z rejestrów publicznych, a handlowiec przed 7:00 ma gotowe leady w CRM i poranne podsumowanie w komunikatorze</li>
+        <li>154 z 159 nocnych uruchomień od 29 czerwca 2026 zakończyło się sukcesem, a w listopadzie 30 na 30 dni</li>
+        <li>nazwę firmy z ogłoszenia dopasowuje z uwzględnieniem polskiej odmiany i form prawnych, z progiem pewności 0,85; firma bez potwierdzonego NIP-u nie trafia do CRM, tylko do sekcji ręcznej weryfikacji w podsumowaniu</li>
+        <li>tej samej firmy nie wysyła ponownie przez 30 dni, odrzuca konkurencję według kodów PKD, a istniejącej firmy w CRM nie dubluje: uzupełnia tylko puste pola i nie nadpisuje ręcznych poprawek handlowca</li>
+      </ul>
+      <p>Pełny opis wdrożenia, skala i sposób pomiaru: <a class="link-btn" href="/sprzedaz.html#wdrozenie-lead-engine">Opis wdrożenia Lead Engine</a>.</p>
+    </header>
+  </section>
+
+  <section class="section wrap" id="pilot">
+    <header class="section-head reveal">
+      <h2 class="h2">Jak wygląda pilot</h2>
+    </header>
+    <ol class="ticks kroki reveal">
+      <li>Bezpłatna konsultacja. Sprawdzamy, po jakich sygnałach rozpoznajecie firmę, która potrzebuje Waszej usługi, i czy da się je wyłapać w publicznych źródłach.</li>
+      <li>Audyt. Ustalamy źródła sygnałów, reguły kwalifikacji, wykluczenia, mapę regionów i handlowców oraz sposób zapisu w Waszym CRM. Rezultat: zakres i stała cena wdrożenia.</li>
+      <li>Uruchomienie na Waszym CRM i komunikatorze. Pierwsze dostawy przeglądamy razem z handlowcami.</li>
+      <li>Korekta reguł po pierwszych tygodniach, a potem opieka: monitoring uruchomień i czas reakcji zapisane w umowie.</li>
+    </ol>
+    <p class="lead uwaga reveal">Koszt audytu i pakiety: <a class="link-btn" href="/dla-firm.html">Dla firm</a>. Co dzieje się z leadem po wejściu do CRM: <a class="link-btn" href="/sprzedaz.html">Automatyzacja w sprzedaży</a>.</p>
+  </section>
+
+  <section class="section wrap faq-section" id="pytania">
+    <header class="section-head left reveal">
+      <h2 class="h2">Pytania o Lead Engine</h2>
+      <p class="lead">Nie ma tu Waszego? Zadajcie je na konsultacji, jest bezpłatna.</p>
+    </header>
+    <Pytania pytania={pytania} />
+  </section>
+
+  <BlokKonwersji opis="Opowiedzcie, po jakich sygnałach rozpoznajecie dobrego klienta. Podczas bezpłatnej konsultacji sprawdzimy, czy Lead Engine może je wyłapywać co noc." />
+
+</main>
+</PodstronaLayout>
