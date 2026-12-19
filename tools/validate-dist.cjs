@@ -775,8 +775,15 @@ function sprawdzLustro(rel, txt, targetDir) {
 // (np. /wiedza/…) dostałaby złe style, skrypty i odnośniki. Dozwolone: /…, #…, schemat (https:, mailto:, tel:, data:).
 const ATRYBUT_ADRESU = /\s(href|src|poster|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 const ADRES_DOZWOLONY = /^(?:\/|#|[a-z][a-z0-9+.-]*:)/i;
+// Komentarze HTML kończą się też na „--!>” (WHATWG); usuwane do stabilnego wyniku, żeby zagnieżdżenie nie zostawiło „<!--” (CodeQL nr 14, nr 18).
+function bezKomentarzy(html) {
+  let s = html;
+  let poprzedni;
+  do { poprzedni = s; s = s.replace(/<!--[\s\S]*?--!?>/g, ''); } while (s !== poprzedni);
+  return s;
+}
 function adresyWzgledne(html) {
-  const bez = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => m.slice(0, m.indexOf('>') + 1));
+  const bez = bezKomentarzy(html).replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, (m) => m.slice(0, m.indexOf('>') + 1));
   const wynik = [];
   for (const m of bez.matchAll(ATRYBUT_ADRESU)) {
     const attr = m[1].toLowerCase();

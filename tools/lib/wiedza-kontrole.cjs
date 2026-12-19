@@ -222,7 +222,7 @@ function sprawdzStroneWiedzy({ plik, html, nazwy = [], frazy = [], rejestr = { t
   bledy.push(...sprawdzObrazy(html));
   if (/href="\/kontakt\.html\?/.test(html)) bledy.push('odnośnik do /kontakt.html z parametrem — formularz nie czyta parametrów');
   if (!/<link rel="stylesheet" href="\/assets\/css\/wiedza\.css(?:\?v=[0-9a-f]{8})?">/.test(html)) bledy.push('brak stylu bloga /assets/css/wiedza.css w <head>');
-  const tekst = html.replace(/<script\b[\s\S]*?<\/script>/g, ' ');
+  const tekst = html.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, ' ');
   const m = ZNACZNIKI_SZKICU.exec(tekst);
   if (m) bledy.push(`znacznik szkicu „${m[0]}” na stronie`);
   return bledy;

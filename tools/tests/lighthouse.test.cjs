@@ -363,7 +363,8 @@ test('lighthouse: serwer HTTPS pod nazwą hosta z certyfikatem samopodpisanym dl
     assert.match(s.adres, /^https:\/\/revagy\.pl:\d+$/);
     const r = await new Promise((resolve, reject) => {
       https.get({
-        host: '127.0.0.1', port: s.port, path: '/finanse.html', servername: 'revagy.pl', rejectUnauthorized: false,
+        host: '127.0.0.1', port: s.port, path: '/finanse.html', servername: 'revagy.pl', ca: tls.cert, // weryfikacja względem własnego certyfikatu testowego, nie wyłączona (CodeQL nr 2)
+       
         headers: { Host: `revagy.pl:${s.port}`, 'Accept-Encoding': 'gzip' },
       }, (res) => {
         const san = res.socket.getPeerCertificate().subjectaltname || '';

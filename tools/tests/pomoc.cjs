@@ -55,4 +55,7 @@ function indexBazowy() {
   return p ? { sciezka: p, html: fs.readFileSync(p, 'utf8') } : null;
 }
 
-module.exports = { WYMAGAJ_BUILDU, pominBezBuildu, TOOLS, REPO, tmp, zapisz, uruchom, indexBazowy, importuj };
+// Tekst dosłownie w new RegExp(): ucieczka wszystkich znaków specjalnych, także „\” (CodeQL nr 7–nr 10).
+const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+
+module.exports = { escRe, WYMAGAJ_BUILDU, pominBezBuildu, TOOLS, REPO, tmp, zapisz, uruchom, indexBazowy, importuj };

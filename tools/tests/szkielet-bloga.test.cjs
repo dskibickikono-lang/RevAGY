@@ -6,7 +6,7 @@
       progu), okruszki 2–4-poziomowe 1:1 z BreadcrumbList, adresy od /, jeden blok JSON-LD.
    3. Produkcyjny dist/ (jeśli zbudowany): żadnej strony /wiedza* i żadnego szkicu, dopóki wszystkie wpisy są szkicami.
    Kontrole szczegółowe treści i wyglądu (strażnicy) dokłada karta 009. */
-const { pominBezBuildu, importuj } = require('./pomoc.cjs');
+const { pominBezBuildu, importuj, escRe } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -180,7 +180,7 @@ test('build ze szkicami: strony bloga z noindex wg stanu kolekcji, okruszki 1:1 
       const html = fs.readFileSync(path.join(out, plik), 'utf8');
       if (noindex.has(plik)) assert.match(html, /<meta name="robots" content="noindex">/, `${plik}: strona bez noindex, a powinna go mieć`);
       else assert.doesNotMatch(html, /<meta name="robots"/, `${plik}: noindex na stronie, która powinna być indeksowana`);
-      assert.match(html, new RegExp(`<link rel="canonical" href="https://revagy\\.pl/${plik.replace(/[.]/g, '\\.')}">`), `${plik}: adres kanoniczny`);
+      assert.match(html, new RegExp(`<link rel="canonical" href="https://revagy\\.pl/${escRe(plik)}">`), `${plik}: adres kanoniczny`);
       assert.equal((html.match(/<script type="application\/ld\+json">/g) || []).length, 1, `${plik}: jeden blok JSON-LD`);
       assert.equal((html.match(/<h1\b/g) || []).length, 1, `${plik}: jeden h1`);
       assert.deepEqual(adresyWzgledne(html), [], `${plik}: adresy względne`);

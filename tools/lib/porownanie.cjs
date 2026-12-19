@@ -270,7 +270,7 @@ function opisz(z) {
   return `${co} <${z.znacznik}${szcz ? ' ' + szcz : ''}>${z.czesciowy ? ` (${z.czesciowy})` : ''} (${gdzie}): „${skr(z.tekst)}”`;
 }
 
-const md = (s) => skr(s, 300).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+const md = (s) => skr(s, 300).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 
 function raportMarkdown({ zmiany, zrodlo }) {
   const out = ['## Strona główna: zmiany względem bazy', ''];

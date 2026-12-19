@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { importuj } = require('./pomoc.cjs');
+const { importuj, escRe } = require('./pomoc.cjs');
 const { pathToFileURL } = require('node:url');
 const { sprawdzLiczby, frazaRe, spacje } = require('../lib/tresc.cjs');
 const { pominBezBuildu } = require('./pomoc.cjs');
@@ -736,7 +736,7 @@ test('robots.txt: jawne grupy z Allow: / dla botów wyszukiwania, cytowania i tr
   assert.doesNotMatch(r.replace(/#.*/g, ''), /Disallow/i);
   assert.match(r, /^Sitemap: https:\/\/revagy\.pl\/sitemap\.xml$/m);
   for (const u of ['/llms.txt', '/llms-full.txt', '/.well-known/agent.json', '/.well-known/mcp.json']) {
-    assert.match(r, new RegExp(`^#.*https://revagy\\.pl${u.replace(/\./g, '\\.')}`, 'm'), u);
+    assert.match(r, new RegExp(`^#.*https://revagy\\.pl${escRe(u)}`, 'm'), u);
   }
 });
 

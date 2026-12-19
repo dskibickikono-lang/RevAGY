@@ -6,7 +6,12 @@
 
 import { OFERTA } from '../../data/oferta.mjs';
 
-const bezZnacznikow = (s) => s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+// Znaczniki usuwane do stabilnego wyniku: jedno przejście zostawiłoby znacznik z zagnieżdżenia „<scr<x>ipt>” (CodeQL nr 16).
+const bezZnacznikow = (s) => {
+  let poprzedni;
+  do { poprzedni = s; s = s.replace(/<[^>]*>/g, ''); } while (s !== poprzedni);
+  return s.replace(/\s+/g, ' ').trim();
+};
 
 export function przetworzTresc(html) {
   if (typeof html !== 'string') throw new Error('przetworzTresc: oczekiwano tekstu HTML.');

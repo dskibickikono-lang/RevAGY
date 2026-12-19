@@ -22,7 +22,9 @@ function parseCss(src) {
       } else {
         const c = text.indexOf(':');
         if (c > 0) {
-          deklaracje.push({ prop: text.slice(0, c).trim().toLowerCase().replace(/^--/, '--'), rawProp: text.slice(0, c).trim(),
+          // Nazwy własnych zmiennych (--x) rozróżniają wielkość liter, więc zostają bez zmian; zwykłe własności małymi literami (CodeQL nr 1).
+          const surowa = text.slice(0, c).trim();
+          deklaracje.push({ prop: surowa.startsWith('--') ? surowa : surowa.toLowerCase(), rawProp: surowa,
             value: text.slice(c + 1).trim(), line: bufLine, blok: stack.map((s) => s.prelude) });
         }
       }
