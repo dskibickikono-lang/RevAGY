@@ -175,12 +175,12 @@ test('check-tresc --tylko-wiedza: poprawny blog kod 0, zepsuty wpis kod 1, stron
   assert.match(r.out, /OK: wiedza\/a\.html \(wiedza\)/);
   assert.match(r.out, /a\.md \(źródło\)/);
 
-  const zly = katalogi({ zrodla: { 'a.md': md({ tresc: '# H1\n\n[x](porownanie.html)\n' }) }, strony: { 'wiedza/a.html': strona({ tresc: '<p>Dane z n8n, a lead w Salesforce.</p>' }) } });
+  const zly = katalogi({ zrodla: { 'a.md': md({ tresc: '# H1\n\n[x](porownanie.html)\n' }) }, strony: { 'wiedza/a.html': strona({ tresc: '<p>Dane z Zapier, a lead w Salesforce.</p>' }) } });
   const z = uruchom([CHECK, `--dist=${zly.dist}`, `--wiedza=${zly.zr}`, '--tylko-wiedza']);
   assert.equal(z.kod, 1, z.out);
   assert.match(z.err, /nagłówek „# ” w treści/);
   assert.match(z.err, /odnośnik względny/);
-  assert.match(z.err, /wiedza\/a\.html: nazwa własna systemu „n8n”/);
+  assert.match(z.err, /wiedza\/a\.html: nazwa własna systemu „Zapier”/);
   assert.doesNotMatch(z.err, /„Salesforce”/);
 
   const szkic = katalogi({ zrodla: { 'a.md': md({ szkic: true }) }, strony: { 'wiedza/a.html': strona() } });

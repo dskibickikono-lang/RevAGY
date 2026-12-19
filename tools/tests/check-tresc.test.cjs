@@ -396,6 +396,11 @@ test('check-tresc: biała lista w repozytorium zgadza się z listami na stronach
     // D-018: nazw nie ma w nagłówkach
     for (const h of src.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/g)) for (const d of dane.dopuszczone) assert.ok(!h[1].includes(d.nazwa), `${plik}: nazwa ${d.nazwa} w nagłówku`);
   }
-  // n8n i Make zostają wyłącznie na taśmie strony głównej
-  for (const n of ['n8n', 'Make']) assert.ok(!dane.dopuszczone.some((d) => d.nazwa === n), n);
+  // n8n i Make (D-093): lista na /integracja-systemow i /agenci-ai, z drogą połączenia
+  for (const n of ['n8n', 'Make']) {
+    const d = dane.dopuszczone.find((x) => x.nazwa === n);
+    assert.ok(d, n);
+    assert.deepEqual(d.strony, ['integracja-systemow.html', 'agenci-ai.html'], n);
+    assert.ok(d.droga && d.decyzja === 'D-093', n);
+  }
 });
