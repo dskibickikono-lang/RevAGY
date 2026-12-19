@@ -315,6 +315,26 @@
       "dowod": "potwierdzenie właściciela z 06.12.2026; droga połączenia: typowa droga producenta, potwierdzona przez właściciela 10.12.2026",
       "droga": "dostęp do bazy danych",
       "decyzja": "D-070"
+    },
+    {
+      "nazwa": "n8n",
+      "strony": [
+        "integracja-systemow.html",
+        "agenci-ai.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 01.12.2026 (D-059: nazwy z taśmy strony głównej potwierdzone produkcyjnie ze zgodami klientów) i decyzja właściciela z 19.12.2026 (#365)",
+      "droga": "API i webhooki",
+      "decyzja": "D-093"
+    },
+    {
+      "nazwa": "Make",
+      "strony": [
+        "integracja-systemow.html",
+        "agenci-ai.html"
+      ],
+      "dowod": "potwierdzenie właściciela z 01.12.2026 (D-059: nazwy z taśmy strony głównej potwierdzone produkcyjnie ze zgodami klientów) i decyzja właściciela z 19.12.2026 (#365)",
+      "droga": "API i webhooki",
+      "decyzja": "D-093"
     }
   ]
 }
