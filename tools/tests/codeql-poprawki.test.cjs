@@ -27,6 +27,7 @@ test('tresc.mjs: nazwa tabeli z nagłówka bez znaczników także przy zagnieżd
 test('validate-dist: komentarz „--!>” i „</script >” nie ukrywają ani nie zmyślają adresów względnych (nr 14, nr 18)', () => {
   assert.deepEqual(adresyWzgledne('<!-- <a href="a.html"> --!><a href="b.html">'), [{ attr: 'href', val: 'b.html' }]);
   assert.deepEqual(adresyWzgledne('<SCRIPT>var s = \'<img src="x.png">\';</script ><a href="c.html">'), [{ attr: 'href', val: 'c.html' }]);
+  assert.deepEqual(adresyWzgledne('<script>var s = \'<img src="y.png">\';</script\t\n bar><a href="d.html">'), [{ attr: 'href', val: 'd.html' }]);
 });
 
 test('css.cjs: nazwa własnej zmiennej zachowuje wielkość liter, zwykła własność małymi literami (nr 1)', () => {

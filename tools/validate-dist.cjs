@@ -783,7 +783,7 @@ function bezKomentarzy(html) {
   return s;
 }
 function adresyWzgledne(html) {
-  const bez = bezKomentarzy(html).replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, (m) => m.slice(0, m.indexOf('>') + 1));
+  const bez = bezKomentarzy(html).replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, (m) => m.slice(0, m.indexOf('>') + 1));
   const wynik = [];
   for (const m of bez.matchAll(ATRYBUT_ADRESU)) {
     const attr = m[1].toLowerCase();
