@@ -3,7 +3,7 @@ id: T-20261219-351
 title: Triage 21 alertów CodeQL (issues #351, #352)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR, merge właściciel)
+status: zmergowane (ab6a4a9)
 created: 2026-12-19
 updated: 2026-12-19
 branch: agent/codeql-triage-351

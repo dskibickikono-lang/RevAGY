@@ -181,7 +181,8 @@ function sprawdzRejestr(rejestr) {
     if (!RODZAJE.has(t.rodzaj)) bledy.push(`${gdzie}: "rodzaj" musi być jednym z: ${[...RODZAJE].join(', ')}`);
     if (!STATUSY.has(t.status)) bledy.push(`${gdzie}: "status" musi być jednym z: ${[...STATUSY].join(', ')}`);
     if (!('zrodlo' in t)) bledy.push(`${gdzie}: brak pola "zrodlo"`);
-    if (t.rodzaj === 'wynik-wdrozenia' && !t.jakMierzone) ostrzezenia.push(`${gdzie}: wynik wdrożenia bez opisu „jak mierzone” (jakMierzone)`);
+    // #364: od 19.12.2026 błąd, nie ostrzeżenie. Opis działania bez zmierzonej liczby ma rodzaj "fakt".
+    if (t.rodzaj === 'wynik-wdrozenia' && !t.jakMierzone) bledy.push(`${gdzie}: wynik wdrożenia bez opisu „jak mierzone” (jakMierzone)`);
   });
   return { bledy, ostrzezenia };
 }

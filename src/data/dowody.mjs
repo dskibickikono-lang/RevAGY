@@ -127,20 +127,20 @@ export const DOWODY = {
       // Skala firmy. Każda liczba wymaga wiersza w tools/rejestr-twierdzen.json.
       skala: null,
       // Jak mierzone: okres i próba.
-      jakMierzone: null,
+      jakMierzone: 'Czas tej czynności u specjalistki ds. kadr i płac zmierzono w 2 próbach w kolejnych tygodniach, przed wdrożeniem i po nim. Pomiar prowadzili kierownik kadr i zespół REVAGY z pomocą agentów AI; źródło danych: komputer specjalistki.',
       // Cytat: { tresc, osoba, rola } albo null. Tylko prawdziwa wypowiedź z pisemną zgodą.
       cytat: null,
       // Bez tabeli szczegółów technicznych (drogi łączenia do uzupełnienia przez właściciela).
       szczegolyTechniczne: null,
     },
-    // Podstrona /wdrozenia.html, sekcja #kandydaci („Kandydat w systemie w ok. 5 minut”).
+    // Podstrona /wdrozenia.html, sekcja #kandydaci („Kontakt z kandydatem w ok. 5 minut”).
     'kandydaci-zgloszenia': {
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
       strona: 'wdrozenia.html',
       sekcja: 'kandydaci',
-      tytul: 'Kandydat w systemie w ok. 5 minut',
+      tytul: 'Kontakt z kandydatem w ok. 5 minut',
       wynik: [
-        'kandydat w systemie w ok. 5 minut zamiast po ok. 48 godzinach',
+        'rekruter kontaktuje się w ok. 5 minut zamiast po ok. 48 godzinach',
         'ok. 30% więcej kontaktów z kandydatami tego samego dnia',
       ],
       takzeNa: [],
@@ -149,7 +149,7 @@ export const DOWODY = {
       nazwaSpolki: null,
       etykietaPowiazania: null,
       skala: null,
-      jakMierzone: null,
+      jakMierzone: 'Dział marketingu, który odpowiada za leady, niezależnie sprawdzał, po jakim czasie rekruterzy kontaktują się z kandydatem: średnio po 48 godzinach przed wdrożeniem i po 5 minutach po nim. Po wdrożeniu z kandydatami zaczęli się kontaktować także rekruterzy, którzy wcześniej tego nie robili; łącznie dało to ok. 30% więcej kontaktów tego samego dnia (ten sam pomiar działu marketingu). Marketing co tydzień dostaje raport czasu reakcji na lead dla każdego rekrutera. Dodatkowo przeprowadziliśmy wywiad z zespołami rekrutacji i marketingu.',
       cytat: null,
       szczegolyTechniczne: null,
     },

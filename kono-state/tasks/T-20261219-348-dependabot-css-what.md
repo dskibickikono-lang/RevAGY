@@ -3,7 +3,7 @@ id: T-20261219-348
 title: Alerty Dependabota css-what (#348)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (14c8da9)
 created: 2026-12-19
 updated: 2026-12-19
 branch: agent/dependabot-css-what-348
