@@ -505,15 +505,20 @@ test('agentic-web: akcja „przygotuj zgłoszenie” (D-081) — odnośnik do wy
   assert.doesNotMatch(ost.tytul, /[[\]]/, 'tytuł bez nawiasów kwadratowych (tekst odnośnika Markdown)');
 });
 
-test('agentic-web: manifest MCP — serwer stdio z repozytorium publicznego, narzędzia jak w serwerze, zasoby statyczne', async () => {
+test('agentic-web: manifest MCP — serwer zdalny revagy.pl/mcp i serwer stdio z repozytorium publicznego, narzędzia jak w serwerze, zasoby statyczne', async () => {
   const { pliki, lustra } = await zestaw();
   const { definicjeNarzedzi } = await imp('tools/mcp-revagy/definicje.mjs');
   const x = pliki['.well-known/mcp.json'];
   assert.equal(x.zmodyfikowano, ZMODYFIKOWANO);
   assert.equal(x.readOnly, true);
-  const s = x.servers[0];
+  assert.deepEqual(x.servers.map((v) => v.transport), ['streamable-http', 'stdio']);
+  const zdalny = x.servers[0];
+  assert.equal(zdalny.url, 'https://revagy.pl/mcp');
+  assert.equal(zdalny.protocolVersion, '2025-11-25');
+  assert.deepEqual(zdalny.supportedProtocolVersions, ['2025-11-25', '2025-06-18', '2025-03-26']);
+  const s = x.servers[1];
   assert.equal(s.transport, 'stdio');
-  assert.equal(s.protocolVersion, '2025-06-18');
+  assert.equal(s.protocolVersion, '2025-11-25');
   assert.equal(s.command, 'node');
   assert.deepEqual(s.args, ['tools/mcp-revagy/server.mjs', '--dist=dist']);
   assert.equal(s.repository.url, 'https://github.com/dskibickikono-lang/RevAGY');

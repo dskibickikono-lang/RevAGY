@@ -1,6 +1,6 @@
 # Serwer MCP REVAGY (tylko do odczytu)
 
-Lokalny serwer [Model Context Protocol](https://modelcontextprotocol.io) dla narzędzi CLI i IDE. Udostępnia fakty o REVAGY, ofertę, opisy wdrożeń, kalkulator zwrotu i treść stron w Markdown.
+Serwer [Model Context Protocol](https://modelcontextprotocol.io) dla agentów, narzędzi CLI i IDE: zdalny pod `https://revagy.pl/mcp` albo lokalny z tego repozytorium. Udostępnia fakty o REVAGY, ofertę, opisy wdrożeń, kalkulator zwrotu i treść stron w Markdown.
 
 Serwer czyta wyłącznie pliki zbudowanej strony (katalog `dist`):
 
@@ -31,7 +31,34 @@ node tools/mcp-revagy/server.mjs --dist=dist
 
 `--dist=<katalog>` wskazuje katalog zbudowanej strony. Domyślnie serwer używa `dist` w katalogu repozytorium. Bez builda serwer działa, ale narzędzia zwracają błąd z prośbą o `npm run build`.
 
-Transport to stdio: JSON-RPC 2.0, jedna wiadomość w jednym wierszu, protokół MCP `2025-06-18`. Komunikaty diagnostyczne trafiają na stderr.
+Transport to stdio: JSON-RPC 2.0, jedna wiadomość w jednym wierszu. Komunikaty diagnostyczne trafiają na stderr.
+
+## Wersje protokołu
+
+Serwer obsługuje wersje MCP `2025-11-25`, `2025-06-18` i `2025-03-26` (`OBSLUGIWANE_WERSJE` w `definicje.mjs`). W `initialize` odpowiada wersją klienta, jeśli jest na liście, a w przeciwnym razie najnowszą. Od `2025-11-25` błędne argumenty narzędzia wracają jako wynik z `isError: true` (model może się poprawić); w starszych wersjach to błąd JSON-RPC `-32602`.
+
+Wersja `2026-07-28` (bez `initialize`, wersja i tożsamość klienta w `_meta` każdego żądania) wymaga przebudowy transportu i nie jest jeszcze obsługiwana.
+
+## Serwer zdalny (revagy.pl/mcp)
+
+`http.mjs` to ten sam serwer (wspólny `rdzen.mjs`) w transporcie Streamable HTTP, bez sesji:
+
+- tylko `POST /mcp` z jedną wiadomością JSON-RPC i odpowiedzią `application/json` (bez strumienia SSE); `GET` i `DELETE` dają 405,
+- wersja z nagłówka `MCP-Protocol-Version` (bez nagłówka `2025-03-26`, nieobsługiwana wersja to 400),
+- obcy nagłówek `Origin` to 403, treść ponad 64 KB to 413, inny typ niż `application/json` to 415,
+- słucha tylko na `127.0.0.1`; przed nim nginx (`location = /mcp`, limit 30 żądań na minutę z jednego adresu).
+
+```sh
+node tools/mcp-revagy/http.mjs --dist=dist --port=8096
+```
+
+Konfiguracja klienta zdalnego (nazwa klucza zależy od klienta):
+
+```json
+{ "mcpServers": { "revagy": { "type": "http", "url": "https://revagy.pl/mcp" } } }
+```
+
+Instalacja na serwerze, kontrola i wycofanie: `deploy/MCP-ZDALNY.md`. Opis do rejestru serwerów MCP: `server.json` (nazwa `pl.revagy/mcp`).
 
 ## Konfiguracja klienta MCP
 
@@ -62,7 +89,7 @@ Jeśli klient nie obsługuje `cwd`, podaj pełne ścieżki w `args`, np. `/ście
 | `read_page_markdown` | `strona`, np. `integracja-systemow.html` (strona główna: `index.html`) | Lustro Markdown strony. |
 | `prepare_consultation_brief` | `firma`, `proces`, opcjonalnie `systemy` (kategorie) i `wolumen` | Temat, treść i odnośnik `mailto:` wiadomości do REVAGY. Nic nie jest wysyłane. |
 
-Zakresy argumentów kalkulatora i lista stron pochodzą z plików w `dist`, więc zawsze odpowiadają zbudowanej stronie. Argument spoza zakresu albo nieznane pole to błąd JSON-RPC `-32602`.
+Zakresy argumentów kalkulatora i lista stron pochodzą z plików w `dist`, więc zawsze odpowiadają zbudowanej stronie. Argument spoza zakresu albo nieznane pole to błąd: w MCP `2025-11-25` wynik z `isError: true`, w starszych wersjach błąd JSON-RPC `-32602`.
 
 ### Nazwy własne systemów w briefie
 
@@ -79,4 +106,4 @@ Nieznany zasób to błąd `-32002`.
 
 ## Testy
 
-`node --test tools/tests/mcp-revagy.test.cjs` uruchamia serwer na katalogu-fiksturze w katalogu tymczasowym. Build strony nie jest potrzebny.
+`node --test tools/tests/mcp-revagy.test.cjs tools/tests/mcp-http.test.cjs` uruchamia oba serwery (stdio i HTTP) na katalogu-fiksturze w katalogu tymczasowym. Build strony nie jest potrzebny. Konfigurację nginx dla `/mcp` sprawdza `npm run test:nginx`.

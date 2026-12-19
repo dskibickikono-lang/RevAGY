@@ -196,6 +196,16 @@ while [ "$i" -lt 20 ]; do
     i=$((i + 1))
 done
 if [ "$L429" -ge 10 ]; then ok "limit wysyłek formularza: $L429 z 20 żądań dostało 429"; else zle "limit wysyłek formularza: tylko $L429 z 20 żądań dostało 429"; fi
+# Zdalny serwer MCP (#363): POST, GET i DELETE idą do usługi (tu jej nie ma: 502), inne metody 403, limit treści 64 KB.
+oczekuj "POST /mcp bez usługi MCP" 502 "$(kod revagy.pl POST /mcp)"
+for M in GET DELETE; do oczekuj "$M /mcp przekazany do usługi (405 robi serwer MCP)" 502 "$(kod revagy.pl "$M" /mcp)"; done
+oczekuj "PUT /mcp odrzucony" 403 "$(kod revagy.pl PUT /mcp)"
+oczekuj "/mcp/ ze znakiem / to nie serwer MCP" 404 "$(kod revagy.pl POST /mcp/)"
+H="$(curl -s -o /dev/null -m 10 -D - -X POST -H 'Host: revagy.pl' "http://127.0.0.1:$PORT/mcp" || true)"
+ma "/mcp: no-store" "$H" "^cache-control: no-store"
+ma "/mcp: CSP" "$H" "^content-security-policy: default-src 'self'"
+BIG_MCP="$(head -c 70000 /dev/zero | tr '\0' 'x')"
+oczekuj "/mcp: ciało ponad 64 KB" 413 "$(printf '%s' "$BIG_MCP" | curl -s -o /dev/null -m 10 -X POST -H 'Host: revagy.pl' -H 'Content-Type: application/json' --data-binary @- -w '%{http_code}' "http://127.0.0.1:$PORT/mcp" || true)"
 # Pliki dla agentów AI i narzędzi (T-048): typy, CORS tylko do odczytu, nagłówki bezpieczeństwa zachowane
 for U in /api-static/facts.json /.well-known/agent.json /.well-known/mcp.json /openapi.json; do
     oczekuj "agenci: GET $U" 200 "$(kod revagy.pl GET "$U")"
@@ -310,6 +320,7 @@ for S in analytics clarity; do
 done
 oczekuj "podgląd: formularz POST /api/kontakt nie istnieje" 404 "$(kod_p POST /api/kontakt)"
 oczekuj "podgląd: POST /api/capi/pageview nie istnieje (podgląd niczego nie wysyła do Meta)" 404 "$(kod_p POST /api/capi/pageview)"
+oczekuj "podgląd: /mcp nie istnieje (zdalny MCP tylko na produkcji)" 404 "$(kod_p POST /mcp)"
 oczekuj "podgląd: nieistniejący adres" 404 "$(kod_p GET /nie-ma.html)"
 oczekuj "podgląd: plik ukryty" 403 "$(kod_p GET /.git/config)"
 oczekuj "podgląd: stary adres produkcji nie przekierowuje" 404 "$(kod_p GET /oferta.html)"
