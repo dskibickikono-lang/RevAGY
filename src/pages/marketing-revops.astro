@@ -1,0 +1,286 @@
+---
+// #312 (T-20261219-312, D-097): podstrona działu marketingu i RevOps. Szkic treści zatwierdzony przez właściciela
+// 19.12.2026 (kopia w kono-state/notes/2026-12-19-marketing-revops-szkic.md). Kierunek A (D-048): scena tytułowa,
+// miejsce na film w stanie „kadr” (film z lektorem robi #319 i przełącza wpis 'marketing-revops' w src/config/filmy.mjs).
+// Źródło oferty: projekt AI RevOps dla spółki z Grupy KONO; na stronie tylko kategorie systemów (D-033), bez liczb,
+// nazwisk, budżetów i klientów końcowych. SPOTKAJ STUDIO = zespół REVAGY od warstwy wizualnej (słowa właściciela 19.12).
+// Schematy (#321, pilot): public/assets/img/marketing/*.svg, tekst zamieniony na krzywe (krój jak na stronie).
+// Menu i stopka bez zmian: pozycję w „Dla działów” dokłada osobna decyzja (zmiana D-064, razem z /obsluga-klienta.html).
+import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import BlokKonwersji from '../components/BlokKonwersji.astro';
+import { usluga } from '../data/uslugi.mjs';
+import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
+import Pytania from '../components/Pytania.astro';
+import ScenaPodstrony from '../components/ScenaPodstrony.astro';
+import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
+import { OFERTA } from '../data/oferta.mjs';
+import { warunek } from '../data/tresc-oferty.mjs';
+import { BEZPIECZENSTWO } from '../data/bezpieczenstwo.mjs';
+import { zasob } from '../config/zasoby.mjs';
+
+const aktualizacja = '2026-12-19';
+const schemat = (nazwa: string) => ({
+  szeroki: '/' + zasob(`assets/img/marketing/${nazwa}-szeroki.svg`),
+  waski: '/' + zasob(`assets/img/marketing/${nazwa}-waski.svg`),
+});
+const pomiar = schemat('pomiar-kampanii');
+const akceptacja = schemat('akceptacja-tresci');
+
+const pytania = [
+  {
+    pytanie: 'Czy musimy zmieniać CRM albo system reklam?',
+    odpowiedz: 'Nie. Łączymy systemy, na których już pracujecie: formularz na stronie, panele reklam, CRM, arkusze i komunikator zespołu.',
+  },
+  {
+    pytanie: 'Czy agencja reklamowa musi odejść?',
+    odpowiedz: 'Nie. Możecie przejmować kampanie stopniowo albo zostawić je agencji i mieć własny pomiar, który pokazuje, które kampanie dają leady sprzedażowe.',
+  },
+  {
+    pytanie: 'Kto publikuje treści i zmienia kampanie?',
+    odpowiedz: 'Zawsze osoba z Waszego zespołu. Asystent przygotowuje szkic treści albo zmianę w kampanii, ale niczego nie publikuje i nie zmienia budżetu bez zatwierdzenia.',
+  },
+  {
+    pytanie: 'Czy dane leadów trafiają do modelu AI?',
+    odpowiedz: `To zależy od wdrożenia. Przesyłanie leadów do CRM, łączenie duplikatów i przydział do osób działają według stałych reguł. ${BEZPIECZENSTWO.aiNaDanychKlienta}`,
+    odnosnik: { href: '/dane-i-bezpieczenstwo.html', tekst: 'Dane i bezpieczeństwo' },
+  },
+  {
+    pytanie: 'Co z danymi z formularzy i zgodami?',
+    odpowiedz: 'Zgody i cel przetwarzania zostają takie, jak na Waszej stronie. Pomiar reklam działa dopiero po zgodzie odwiedzającego, a umowę powierzenia podpisujemy przed startem prac.',
+  },
+  {
+    pytanie: 'Ile to kosztuje?',
+    odpowiedz: `Konsultacja jest bezpłatna. Audyt kosztuje ${OFERTA.kwotaAudytu} i jest w całości wliczany we wdrożenie. ${warunek('cena-wdrozenia').tekst}`,
+    odnosnik: { href: '/dla-firm.html', tekst: 'Pakiety i ceny' },
+  },
+  {
+    pytanie: 'Od czego najlepiej zacząć?',
+    odpowiedz: 'Od jednego źródła leadów, które dziś najwięcej przepisujecie ręcznie. Na konsultacji sprawdzamy, skąd przychodzą leady, gdzie giną informacje o kampanii i kto pierwszy dzwoni do klienta.',
+  },
+];
+---
+<PodstronaLayout
+  plik="marketing-revops.html"
+  tytul="Marketing i RevOps bez ręcznego przepisywania | REVAGY"
+  opis="Lead z formularza i reklamy w CRM z kanałem i kampanią, pomiar kampanii do leada sprzedażowego, czas reakcji pod kontrolą i treści z akceptacją. Grafiki i filmy robi SPOTKAJ STUDIO, zespół REVAGY."
+  okruszek="Marketing i RevOps"
+  aktualizacja={aktualizacja}
+  usluga={usluga('marketing-revops.html')}
+  pytania={pytania}
+  film="marketing-revops"
+>
+<main id="start">
+  {/* Kierunek A (D-048): pierwszy ekran jako scena tytułowa, jak na /obsluga-klienta.html.
+      Sekcja bez <header>: analityka przypisuje kliknięcie do najbliższego <header>, a przyciski mają należeć do sekcji „wstep”. */}
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Marketing i RevOps bez ręcznego przepisywania</h1>
+      <p class="lead load-in" style="--d:80ms">Lead z formularza, reklamy i ogłoszenia trafia do CRM z kampanią, z której przyszedł, i od razu do osoby, która ma się nim zająć. Widzicie, które kampanie dają leady sprzedażowe, a nie tylko kliknięcia. Treści i materiały wizualne powstają szybciej, a publikuje je zawsze człowiek.</p>
+      <p class="load-in" style="--d:160ms">REVAGY to firma, która automatyzuje procesy i wdraża AI w firmach B2B, łącząc systemy, na których już pracują.</p>
+      <div class="hero-cta load-in" style="--d:240ms">
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-glass btn-lg" href="#leady">Zobacz, co automatyzujemy</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section" id="film">
+    <header class="section-head wrap reveal">
+      <h2 class="h2">Od reklamy do rozmowy handlowca, bez przepisywania</h2>
+      <p class="lead">Lead z każdego źródła trafia do jednego miejsca, a dalej do CRM i do osoby z kolejki. Kampania, z której przyszedł, idzie razem z nim.</p>
+      <ul class="ticks">
+        <li>Formularz na stronie, reklama z formularzem i poczta trafiają do jednego wlotu.</li>
+        <li>Duplikaty są łączone, a lead dostaje kanał i kampanię, z której przyszedł.</li>
+        <li>Lead trafia do CRM i do osoby z kolejki, po kolei.</li>
+        <li>Brak kontaktu w ustalonym czasie wywołuje przypomnienie.</li>
+      </ul>
+    </header>
+    <MiejsceNaFilm nazwa="marketing-revops" />
+  </section>
+
+  <section class="section wrap" id="leady">
+    <header class="section-head reveal">
+      <h2 class="h2">Jeden wlot leadów do CRM</h2>
+      <p class="lead">Każdy lead w jednym miejscu, bez przepisywania i bez dubli.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Dziś</h3>
+        <p>Leady z formularza, reklam i maili lądują w kilku miejscach. Ktoś przepisuje je do CRM, część się dubluje, a część czeka do następnego dnia.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Po wdrożeniu</h3>
+        <ul class="ticks">
+          <li>Jeden wlot ze wszystkich źródeł: formularza, reklam z formularzem i poczty.</li>
+          <li>Duplikaty łączone z wcześniejszymi zapytaniami tej samej osoby albo firmy.</li>
+          <li>Kanał pozyskania w jednym polu, takim samym dla wszystkich źródeł.</li>
+          <li>Przydział do osób po kolei albo według regionu, z potwierdzeniem dla zgłaszającego.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Co zostaje człowiekowi</h3>
+        <p>Rozmowa z leadem i decyzja, czy to szansa sprzedaży. Reguły przydziału ustalacie Wy i możecie je zmienić.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="pomiar">
+    <header class="section-head reveal">
+      <h2 class="h2">Pomiar kampanii do leada sprzedażowego</h2>
+      <p class="lead">Widzicie, które kampanie przynoszą szanse sprzedaży, a nie tylko kliknięcia i formularze.</p>
+    </header>
+    <div class="reveal">
+      <picture>
+        <source media="(min-width: 760px)" srcset={pomiar.szeroki}>
+        <img src={pomiar.waski} loading="lazy" decoding="async" alt="Schemat pomiaru kampanii w pięciu krokach: kampania z oznaczeniem źródła, pierwsza wizyta z zapisanym źródłem i kampanią, lead w CRM z kanałem i kampanią, szansa sprzedaży oceniana przez handlowca, raport zestawiający wydatki kampanii z leadami i szansami.">
+      </picture>
+    </div>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Dziś</h3>
+        <p>Panel reklam liczy kliknięcia i własne konwersje, a CRM nie wie, z której kampanii przyszedł klient. Raport kosztu leada składa się ręcznie z kilku arkuszy.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Po wdrożeniu</h3>
+        <ul class="ticks">
+          <li>Źródło i kampania zapisane przy pierwszej wizycie i przekazane z leadem do CRM.</li>
+          <li>Raport z CRM łączy wydatki kampanii z leadami i szansami sprzedaży.</li>
+          <li>Jeden pulpit dla marketingu i sprzedaży.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Co zostaje człowiekowi</h3>
+        <p>Decyzja o budżecie, wyłączeniu albo skalowaniu kampanii.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="czas-reakcji">
+    <header class="section-head reveal">
+      <h2 class="h2">Czas reakcji na leady</h2>
+      <p class="lead">Wiecie, ile lead czeka na pierwszy kontakt, zanim klient zadzwoni drugi raz.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Dziś</h3>
+        <p>Nikt nie widzi, ile lead czeka na pierwszy kontakt. Problem wychodzi dopiero wtedy, gdy klient sam przypomina o sobie albo wybiera konkurencję.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Po wdrożeniu</h3>
+        <ul class="ticks">
+          <li>Pomiar czasu od zgłoszenia do pierwszego kontaktu dla każdej osoby i kanału.</li>
+          <li>Przypomnienie, gdy lead czeka dłużej, niż ustaliliście.</li>
+          <li>Cotygodniowy raport dla marketingu i sprzedaży.</li>
+        </ul>
+        <p><a class="link-btn" href="/wdrozenia.html#kandydaci">Opis wdrożenia: czas kontaktu z kandydatem</a></p>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Co zostaje człowiekowi</h3>
+        <p>Sam kontakt z leadem i ustalenie progu, po którym przychodzi przypomnienie.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="tresci">
+    <header class="section-head reveal">
+      <h2 class="h2">Treści z akceptacją człowieka</h2>
+      <p class="lead">Szkic powstaje szybko, a publikuje zawsze osoba z Waszego zespołu.</p>
+    </header>
+    <div class="reveal">
+      <picture>
+        <source media="(min-width: 760px)" srcset={akceptacja.szeroki}>
+        <img src={akceptacja.waski} loading="lazy" decoding="async" alt="Schemat przygotowania treści w pięciu krokach: zasady marki zapisane raz, szkic tekstu według zasad marki, grafika lub film od SPOTKAJ STUDIO, akceptacja osoby z marketingu, publikacja dopiero po zatwierdzeniu.">
+      </picture>
+    </div>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Dziś</h3>
+        <p>Posty, ogłoszenia i opisy kampanii pisze się od zera, a zasady marki są w głowach dwóch osób.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Po wdrożeniu</h3>
+        <ul class="ticks">
+          <li>Szkice według zapisanych zasad marki i tonu.</li>
+          <li>Dane klientów końcowych pomijane w treściach publicznych.</li>
+          <li>Każda treść czeka na akceptację osoby z marketingu.</li>
+          <li>Publikacja dopiero po słowie „zatwierdzam”.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Co zostaje człowiekowi</h3>
+        <p>Akceptacja, poprawki i publikacja.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="kampanie">
+    <header class="section-head reveal">
+      <h2 class="h2">Kampanie w Waszym zespole</h2>
+      <p class="lead">Kampanie prowadzi Wasz zespół, a asystent przygotowuje zmiany do zatwierdzenia.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Dziś</h3>
+        <p>Kampanie prowadzi agencja, a zespół widzi raport raz w miesiącu.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Po wdrożeniu</h3>
+        <ul class="ticks">
+          <li>Odczyt kampanii w Waszym panelu reklam.</li>
+          <li>Zmiany budżetu i kreacji przygotowane przez asystenta, a wykonane dopiero po zatwierdzeniu przez osobę z marketingu.</li>
+          <li>Warsztat dla zespołu marketingu.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Co zostaje człowiekowi</h3>
+        <p>Każda zmiana w kampanii i budżecie.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="studio">
+    <header class="section-head reveal">
+      <h2 class="h2">SPOTKAJ STUDIO: grafiki, rolki i filmy do Waszych treści</h2>
+      <p class="lead">SPOTKAJ STUDIO to zespół REVAGY, który odpowiada za warstwę wizualną: filmy generowane przez AI, rolki, grafiki, wizualizacje, motion video i projekt graficzny. Studio robi materiały dla klientów, także jako część wdrożenia marketingowego, i wspiera projekty REVAGY.</p>
+      <ul class="ticks">
+        <li>Materiały wizualne przechodzą tę samą akceptację co tekst: publikuje osoba z Waszego zespołu.</li>
+        <li>Filmy z awatarem albo głosem generowanym przez AI są oznaczone jako treść syntetyczna.</li>
+      </ul>
+      <p><a class="btn btn-dark" href="/kontakt.html">Zapytaj o materiały SPOTKAJ STUDIO</a></p>
+    </header>
+  </section>
+
+  <section class="section wrap" id="kroki">
+    <header class="section-head reveal">
+      <h2 class="h2">Jak zaczynamy</h2>
+      <p class="lead">Zaczynamy od jednego źródła leadów. Zakres i cenę znacie przed podpisaniem umowy.</p>
+    </header>
+    <ol class="ticks kroki reveal">
+      <li>Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajecie jednostronicową kartę procesu, która zostaje u Was.</li>
+      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczane we wdrożenie, pełny zwrot przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty. Rezultat: raport z zakresem i ceną wdrożenia.</li>
+      <li>Wdrożenie w stałej cenie, podanej po audycie. Rezultat: działający przepływ między systemami.</li>
+      <li>Opieka: monitoring i czas reakcji zapisane w umowie. Rezultat: stały monitoring i raport z jego działania.</li>
+    </ol>
+  </section>
+
+  <section class="section wrap" id="dane">
+    <header class="section-head reveal">
+      <h2 class="h2">Dane leadów i umowa powierzenia</h2>
+      <p class="lead">Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane. Każda integracja dostaje minimalny zakres dostępu, a każdy zapis do CRM ma wpis w dzienniku. Odpowiedzi dla działu IT są na stronie <a class="link-btn" href="/dane-i-bezpieczenstwo.html">Dane i bezpieczeństwo</a>.</p>
+    </header>
+  </section>
+
+  <section class="section wrap faq-section" id="pytania">
+    <header class="section-head left reveal">
+      <h2 class="h2">Pytania zespołu marketingu</h2>
+      <p class="lead">Nie ma tu Waszego? Zadajcie je na konsultacji, jest bezpłatna.</p>
+    </header>
+    <Pytania pytania={pytania} />
+  </section>
+
+  <PoradnikiTematu usluga="/marketing-revops.html" />
+
+  <BlokKonwersji naglowek="Pokażcie nam jedno źródło leadów, które dziś przepisujecie ręcznie" opis="Nie musicie od razu wybierać pakietu. Podczas bezpłatnej konsultacji omówimy jedno źródło leadów i ustalimy możliwy kierunek automatyzacji." />
+
+</main>
+</PodstronaLayout>
