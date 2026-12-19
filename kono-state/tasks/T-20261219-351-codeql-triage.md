@@ -1,5 +1,5 @@
 ---
-id: T-20261219-020
+id: T-20261219-351
 title: Triage 21 alertów CodeQL (issues #351, #352)
 channel: pm-local
 requested_by: owner
@@ -10,7 +10,7 @@ branch: agent/codeql-triage-351
 base: main (cb933a4)
 ---
 
-# T-20261219-020 — triage alertów CodeQL
+# T-20261219-351 — triage alertów CodeQL
 
 Zakres zapisu: tools/ (bez konfiguracji Lighthouse), integrations/, ta karta. Bez SSH i wdrożeń. Merge i odrzucanie alertów
 w GitHubie tylko po zgodzie właściciela.
