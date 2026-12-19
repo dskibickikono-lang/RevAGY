@@ -3,7 +3,7 @@ id: T-20261219-364
 title: Opis „jak mierzone” dla wyników wdrożeń; brak metody = błąd check:dist (#364)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (PR #384, merge właściciel)
 created: 2026-12-19
 updated: 2026-12-19
 branch: agent/jak-mierzone-364
@@ -38,4 +38,4 @@ kandydatów na czas kontaktu rekrutera. Merge PR: tylko właściciel. Bez wydani
 - `npm run build` OK (52 strony); `check:dist` 4/4 OK, 0 ostrzeżeń (było 24).
 - `test:tools` 380 testów: 375 zaliczonych, 0 błędów, 5 pominiętych (brak headless shell w kontenerze).
 - `astro check` 0 błędów; `eslint` zmienionych plików czysto.
-- Pełne CI na PR.
+- Pełne CI na PR #384 (kod 0c9b872).
