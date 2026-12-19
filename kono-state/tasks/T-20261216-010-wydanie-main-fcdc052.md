@@ -3,7 +3,7 @@ id: T-20261216-010
 title: Wydanie main fcdc052 na revagy.pl (jeden panel zgód, Lead CAPI tylko po zgodzie marketingowej), tylko paczka strony
 channel: pm-local
 requested_by: owner
-status: plan-do-akceptacji
+status: wdrozone
 created: 2026-12-16
 updated: 2026-12-16
 branch: agent/wydanie-main-fcdc052
@@ -14,8 +14,8 @@ sha: fcdc052
 
 # T-20261216-010 — plan wydania `main` fcdc052 na produkcję
 
-**Stan: plan do akceptacji. Bez SSH (także Fazy 0) i bez zmian na hoście** do pisemnej zgody właściciela w wątku
-wydania (sekcja 7). Zlecenie właściciela 16.12.2026 13:43 CET: „Scalony / Wydawaj”. Procedura jak T-20261213-030:
+**Stan: wdrożone 16.12.2026, 13:57:19 CET.** Zgoda właściciela w wątku wydania 16.12.2026 13:56 CET (zdanie z sekcji 7).
+Przebieg i wyniki: sekcja 8. Zlecenie właściciela 16.12.2026 13:43 CET: „Scalony / Wydawaj”. Procedura jak T-20261213-030:
 **bez zmian nginx**, między `7b92834` a `fcdc052` nic w `deploy/`.
 
 ## 1. Co wydajemy
@@ -97,3 +97,38 @@ panelu (`revagy-zgoda-meta`) zostają w przeglądarkach; stara strona ich nie cz
 „Zgoda na wydanie main fcdc052 na skibiai: tylko paczka strony przez wydanie.sh, bez zmian nginx.”
 
 Faza 0 obejmuje tylko odczyt bramki (wersja i tabela `notice_versions`, bez zmian).
+
+## 8. Wykonanie (16.12.2026, czasy UTC)
+
+**Faza 0 (12:56–12:57):** `/var/www/revagy.pl`, `releases/`, `manifests/` `root:root 755`; `current` → `releases/7b92834…`,
+manifest bieżący `0316c0d4…` zgodny; sumy `revagy.pl.conf`, `revagy-naglowki.conf`, Caddyfile zgodne; `nginx -t`,
+`caddy validate` OK; `caddy`, `nginx`, `docker`, `forms-gateway` `active`; wolne 19 GB; bramka `/v1/health` 200.
+**Bramka (tylko odczyt):** `/opt/forms-gateway` nie jest repozytorium git, więc wersji kodu nie dało się odczytać przez
+`git` (`null`, powód: brak `.git` na hoście; wg T-20261208-030 od 08.12 działa `f02c324` z PR #14). Tabela
+`notice_versions` (`sqlite3 -readonly`): `revagy-2026-11-v1` `withdrawn=0`, bez `accept_until` (aktywna),
+`revagy-2026-12-v1` aktywna, `revagy-2026-11-draft1` wycofana. Bramka przyjmuje wersję po nazwie (`intake.py`,
+`accepted_notice`), a tekst `revagy-2026-11-v1` w `kontakt.ts` jest identyczny jak w wydaniu `61f24f9`, które już go wysyłało.
+
+**Faza 1–2:** `SHA256SUMS` i `gh attestation verify` na Windows OK; `scp`; `chmod go-w`; na hoście sumy paczki, manifestu
+(`3639b562…`) i `wydanie.sh` OK; `dist` 216 plików = manifest; diff: 58 zmienionych, 0 dodanych/usuniętych, bez obrazów,
+wideo, `app.js`/`nav.js`/`wejscie.js` i `sitemap.xml`. Backup `~/revagy-backup/release-7b92834…-20261216T125718Z.tar.gz`.
+`wydanie.sh` **12:57:19**: `current` → `releases/fcdc052dfbf98aa9776961e9182f5e4814d0f9cd`; `diff -qr dist current`:
+0 różnic. Nginx bez zmian i bez reloadu.
+
+**Kontrole (observed_at 2026-12-16T13:57:46+01:00):**
+- `/` i `/kontakt.html`: `revagy-2026-11-v1` przy formularzu, piksel obecny; `styles.css?v=dde03677`,
+  `analytics.js?v=cfe26412`, `clarity.js?v=4893d6fc`, `kontakt.js?v=a72aa4eb` — `200`. `analytics.js` z
+  `revagy-zgoda-meta`; polityka ze zdaniem o 12 miesiącach.
+- Panel zgód (Playwright na Windows, świeży profil, `/` i `/kontakt.html`): bez decyzji i „Odrzucam” — 0 żądań do
+  `facebook.*`, 0 `/api/capi/`, 0 Matomo, 0 Clarity. Tylko „Statystyki odwiedzin” + „Zapisz”: `revagy-zgoda-marketing`
+  = `nie`, `revagy-zgoda-meta` = `{wersja: "2026-12"}`, 0 żądań do Meta i CAPI, Matomo i Clarity działają.
+  (Pierwszy przebieg skryptu kliknął przycisk akceptacji wszystkiego zamiast „Zapisz” i pokazał żądania do Meta —
+  to zgodne z wyborem „wszystko”, nie błąd strony.)
+- Sitemap 51/51 `200`; 301 jednym skokiem bez zmian; nagłówki `/` identyczne jak przed wydaniem, 1× HSTS;
+  bramka `/v1/health` 200; skibilabs.pl, skoben.pl, www.skoben.pl bez zmian.
+- „Kontrola produkcji” z testem dymnym: [run 49802201343](https://github.com/dskibickikono-lang/RevAGY/actions/runs/49802201343)
+  `success`, nagłówki 33/33, test dymny 526/527, 0 błędów, 1 pominięty (submit `kontakt.js` z atrapą bramki, tylko
+  lokalnie). Formularza nie wysyłano, więc przyjęcie `revagy-2026-11-v1` przez bramkę na żywo nie jest sprawdzone
+  zgłoszeniem (tylko odczyt tabeli).
+
+Wycofanie: sekcja 6.

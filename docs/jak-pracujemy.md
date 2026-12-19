@@ -92,6 +92,7 @@ Każdy komunikat błędu mówi, który plik poprawić. Jeśli nie mówi, to bł�
 ## Zasady
 
 - Praca na własnej gałęzi, PR do `main`, bez `--force`.
+- Gałąź scalonego PR usuwa GitHub sam (`delete_branch_on_merge`). Gałąź PR zamkniętego bez scalenia usuwa autor przy zamknięciu (kod zostaje w zamkniętym PR). Gałęzi pomocniczych ze zrzutami do opisu PR nie usuwamy, bo obrazki w opisie wskazują na ich commity.
 - Małe poprawki (literówka, zdanie, odnośnik) nie wymagają osobnego planu. Nowa strona, zmiana menu albo większa zmiana strony głównej (D-089): najpierw krótki plan i zgoda właściciela (szczegóły w macierzy niżej).
 - Rejestr decyzji zawiera decyzje biznesowe (D-069). Szczegóły techniczne opisujemy tutaj i w README.
 - Wdrożenie na serwer robi się osobno, wyłącznie za zgodą właściciela (`deploy/`).
