@@ -16,7 +16,7 @@ const { frazaRe, spacje, sprawdzLiczby, dozwoloneNaStronie } = require('./tresc.
 const ZASLEPKA = /(?<![\p{L}\p{N}_])(TODO|FIXME|undefined|null|NaN)(?![\p{L}\p{N}_])|\{\{|\$\{/u;
 const NAGLOWEK_LUSTRA = /^(?:- (?:Adres|Lustro Markdown|Identyfikator encji|Aktualizacja|Pełna treść witryny)|Adres|Aktualizacja): .*$/gm;
 // Pola JSON bez twierdzeń liczbowych: dane rejestrowe i kontaktowe, adresy, daty, wersje, identyfikatory.
-const POLA_BEZ_LICZB = /^(x-zmodyfikowano|rejestr|decyzje|nip|regon|telefon|telefonCzytelny|telephone|email|kod|ulica|rokZalozenia|zmodyfikowano|aktualizacja|dataPublikacji|version|wersja|openapi|protocolVersion|id|@id|\$ref|mimeType|type|format|pattern|command|args)$|url|adres|zrodlo|href|uri|lustro|sciezka|repo/i;
+const POLA_BEZ_LICZB = /^(x-zmodyfikowano|rejestr|decyzje|nip|regon|telefon|telefonCzytelny|telephone|email|kod|ulica|rokZalozenia|zmodyfikowano|aktualizacja|dataPublikacji|version|wersja|openapi|protocolVersion|supportedProtocolVersions|id|@id|\$ref|mimeType|type|format|pattern|command|args)$|url|adres|zrodlo|href|uri|lustro|sciezka|repo/i;
 
 /** Dwukropek przed liczbą → spacja (w tekście i we frazach rejestru). */
 const bezDwukropka = (s) => String(s).replace(/:\s+(?=\d)/g, ' ');

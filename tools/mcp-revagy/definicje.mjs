@@ -2,7 +2,16 @@
 // (integrations/agentic-web.mjs): wzór kalkulatora, lista narzędzi z inputSchema, walidacja argumentów,
 // brief konsultacji. Czysty Node 22, bez sieci i bez zależności zewnętrznych.
 
-export const WERSJA_PROTOKOLU = '2025-06-18';
+// Wersje protokołu MCP obsługiwane przez serwer, od najnowszej (#363). 2026-07-28 (bez initialize, wersja
+// w _meta każdego żądania) wymaga przebudowy transportu i nie jest jeszcze obsługiwana.
+export const OBSLUGIWANE_WERSJE = ['2025-11-25', '2025-06-18', '2025-03-26'];
+export const WERSJA_PROTOKOLU = OBSLUGIWANE_WERSJE[0];
+
+/** Negocjacja w initialize: wersja klienta, jeśli jest na liście, inaczej najnowsza obsługiwana. */
+export const negocjujWersje = (wersjaKlienta) => (OBSLUGIWANE_WERSJE.includes(wersjaKlienta) ? wersjaKlienta : WERSJA_PROTOKOLU);
+
+/** Od 2025-11-25 (SEP-1303) błąd walidacji argumentów narzędzia to wynik z isError, nie błąd protokołu. */
+export const walidacjaJakoBladNarzedzia = (wersja) => typeof wersja === 'string' && wersja >= '2025-11-25';
 
 // Stałe wzoru kalkulatora ze strony głównej (public/assets/js/app.js: now = n * h * 4.33; year = saved * 12 * r; fte = saved / 160).
 export const STALE_ROI = { tygodniWMiesiacu: 4.33, godzinEtatu: 160, miesiecyWRoku: 12 };

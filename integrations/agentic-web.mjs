@@ -33,7 +33,7 @@ import {
   WARUNKI_OFERTY, SEGMENT, ZASADY, DROGI_LACZENIA, KALKULATOR_STRONY, PAKIETY, SCIEZKA_WSPOLPRACY, PILOT,
 } from '../src/data/tresc-oferty.mjs';
 import { dekoduj, jestWiedza, SCIEZKA_RSS } from './llms-txt.mjs';
-import { STALE_ROI, WERSJA_PROTOKOLU, obliczRoi, definicjeNarzedzi } from '../tools/mcp-revagy/definicje.mjs';
+import { STALE_ROI, WERSJA_PROTOKOLU, OBSLUGIWANE_WERSJE, obliczRoi, definicjeNarzedzi } from '../tools/mcp-revagy/definicje.mjs';
 
 export const REPOZYTORIUM = 'https://github.com/dskibickikono-lang/RevAGY';
 
@@ -71,7 +71,7 @@ export const ZASOBY_AGENTOW = [
   { tytul: 'Opisy wdrożeń z metodą pomiaru (JSON)', sciezka: PLIKI.wdrozenia },
   { tytul: 'Opis statycznych adresów (OpenAPI 3.1)', sciezka: PLIKI.openapi },
   { tytul: 'Karta agenta (katalog tylko do odczytu)', sciezka: PLIKI.agent },
-  { tytul: 'Manifest serwera MCP i zasobów', sciezka: PLIKI.mcp },
+  { tytul: 'Manifest serwera MCP i zasobów (serwer zdalny: POST https://revagy.pl/mcp)', sciezka: PLIKI.mcp },
   // Wiersz akcji wskazuje kartę agenta: llms.txt linkuje tylko strony z mapy witryny i pliki maszynowe (validate-dist).
   { tytul: 'Przygotuj zgłoszenie: odnośnik do formularza kontaktowego z parametrami temat, wielkosc (1-49, 50-250, 251-1000, 1001-plus) i proces (do 500 znaków), np. /kontakt.html?temat=audyt&wielkosc=50-250&proces=…; formularz otwiera się wypełniony, wysyła zawsze człowiek. Opis w karcie agenta', sciezka: PLIKI.agent },
 ];
@@ -512,6 +512,9 @@ export function zbudujKarteAgenta({ zmodyfikowano, lustra = [], marka = MARKA, w
   };
 }
 
+/** Adres zdalnego serwera MCP (#363): https://revagy.pl/mcp. */
+export const adresZdalnegoMcp = (marka = MARKA) => `${marka.url.replace(/\/$/, '')}/mcp`;
+
 export function zbudujManifestMcp({ zmodyfikowano, lustra = [], marka = MARKA, kalkulator = KALKULATOR, rss = false } = {}) {
   sprawdzDate(zmodyfikowano);
   const narzedzia = definicjeNarzedzi(kalkulator.parametry, lustra.map((l) => l.strona));
@@ -524,15 +527,25 @@ export function zbudujManifestMcp({ zmodyfikowano, lustra = [], marka = MARKA, k
     zmodyfikowano,
     name: 'revagy',
     title: 'REVAGY — fakty, oferta i wdrożenia (tylko do odczytu)',
-    description: 'Lokalny serwer MCP tylko do odczytu i statyczne pliki strony revagy.pl dla narzędzi CLI i IDE. Serwer czyta pliki zbudowanej strony (katalog dist), więc mówi to samo co strona; niczego nie wysyła i nie łączy się z siecią.',
+    description: 'Serwer MCP tylko do odczytu (zdalny pod revagy.pl/mcp albo lokalny z repozytorium) i statyczne pliki strony revagy.pl dla agentów, narzędzi CLI i IDE. Serwer czyta pliki zbudowanej strony, więc mówi to samo co strona; niczego nie wysyła.',
     version: zmodyfikowano,
     website: marka.url,
     readOnly: true,
     servers: [
+      // Zdalny serwer (#363, D-096): ten sam rdzeń co serwer stdio, Streamable HTTP bez sesji, tylko POST.
+      {
+        name: 'revagy',
+        transport: 'streamable-http',
+        url: adresZdalnegoMcp(marka),
+        protocolVersion: WERSJA_PROTOKOLU,
+        supportedProtocolVersions: OBSLUGIWANE_WERSJE,
+        documentation: `${REPOZYTORIUM}/blob/main/tools/mcp-revagy/README.md`,
+      },
       {
         name: 'revagy',
         transport: 'stdio',
         protocolVersion: WERSJA_PROTOKOLU,
+        supportedProtocolVersions: OBSLUGIWANE_WERSJE,
         command: 'node',
         args: ['tools/mcp-revagy/server.mjs', '--dist=dist'],
         cwd: 'katalog główny sklonowanego repozytorium',

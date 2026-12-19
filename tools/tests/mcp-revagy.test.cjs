@@ -2,7 +2,7 @@
 /* Lokalny serwer MCP tylko do odczytu (T-048): tools/mcp-revagy/server.mjs.
    Serwer działa jako proces potomny na katalogu-fiksturze w os.tmpdir(), zbudowanym przez buildery
    z integrations/agentic-web.mjs (bez builda Astro). Transport stdio: JSON-RPC 2.0, jedna wiadomość w wierszu.
-   1. Handshake: initialize (2025-06-18), notifications/initialized, ping.
+   1. Handshake: initialize (2025-06-18 i negocjacja wersji: 2025-11-25, 2025-03-26), notifications/initialized, ping.
    2. tools/list i każde narzędzie; błędne argumenty; path traversal w read_page_markdown.
    3. resources/list i resources/read.
    4. Błędy JSON-RPC: -32700, -32600, -32601, -32602; powiadomienia bez odpowiedzi.
@@ -141,13 +141,40 @@ test('mcp: handshake — initialize 2025-06-18, możliwości tools i resources, 
   } finally { k.proc.kill(); }
 });
 
-test('mcp: initialize z inną wersją protokołu — serwer odpowiada swoją (2025-06-18); brak wersji to -32602', async () => {
+test('mcp: initialize z nieobsługiwaną wersją — serwer odpowiada najnowszą (2025-11-25); brak wersji to -32602', async () => {
   const k = klient();
   try {
     const r = await k.zadanie('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 't', version: '0' } });
-    assert.equal(r.result.protocolVersion, '2025-06-18');
+    assert.equal(r.result.protocolVersion, '2025-11-25');
     const z = await k.zadanie('initialize', { capabilities: {} });
     assert.equal(z.error.code, -32602);
+  } finally { k.proc.kill(); }
+});
+
+test('mcp: negocjacja wersji (#363) — obsługiwana wersja klienta wraca bez zmian; serverInfo ma opis', async () => {
+  for (const wersja of ['2025-11-25', '2025-06-18', '2025-03-26']) {
+    const k = klient();
+    try {
+      const r = await k.zadanie('initialize', { protocolVersion: wersja, capabilities: {}, clientInfo: { name: 't', version: '0' } });
+      assert.equal(r.result.protocolVersion, wersja);
+      assert.match(r.result.serverInfo.description, /Tylko do odczytu/);
+    } finally { k.proc.kill(); }
+  }
+});
+
+test('mcp: 2025-11-25 — błędne argumenty narzędzia to wynik z isError (SEP-1303), nieznane narzędzie nadal -32602', async () => {
+  const k = klient();
+  try {
+    await k.zadanie('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 't', version: '0' } });
+    k.powiadomienie('notifications/initialized');
+    const r = await wywolaj(k, 'calculate_roi_estimate', { osoby: -5 });
+    assert.ok(r.result, JSON.stringify(r));
+    assert.equal(r.result.isError, true);
+    assert.match(r.result.content[0].text, /Błędne argumenty narzędzia calculate_roi_estimate/);
+    const s = await wywolaj(k, 'read_page_markdown', { strona: '../package.json' });
+    assert.equal(s.result && s.result.isError, true, JSON.stringify(s));
+    const n = await wywolaj(k, 'nie_ma_takiego', {});
+    assert.equal(n.error.code, -32602);
   } finally { k.proc.kill(); }
 });
 

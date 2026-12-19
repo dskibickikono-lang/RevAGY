@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "pl.revagy/mcp",
+  "title": "REVAGY",
+  "description": "Fakty, oferta, wdrożenia i kalkulator zwrotu REVAGY z revagy.pl. Tylko do odczytu.",
+  "version": "1.1.0",
+  "websiteUrl": "https://revagy.pl/",
+  "repository": {
+    "url": "https://github.com/dskibickikono-lang/RevAGY",
+    "source": "github",
+    "subfolder": "tools/mcp-revagy"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://revagy.pl/mcp"
+    }
+  ]
+}
