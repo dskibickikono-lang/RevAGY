@@ -8,7 +8,8 @@ import { MARKA } from './marka.mjs';
 
 const link = (etykieta, href) => Object.freeze({ etykieta, href });
 
-// Trzy symetryczne grupy 4/4/4 (D-064). Kolejność i etykiety są wspólne dla nagłówka i stopki.
+// Trzy grupy (D-064; „Rozwiązania” 5 linków od D-091, „Dla działów” 6 linków od D-098). Kolejność i etykiety są wspólne
+// dla nagłówka i stopki.
 // Grupa „Wiedza”: „Wszystkie artykuły” (listing bloga) zamiast „Ile kosztuje audyt automatyzacji” (D-067, T-20261204-011).
 export const GRUPY = Object.freeze([
   Object.freeze({ id: 'rozwiazania', etykieta: 'Rozwiązania', linki: Object.freeze([
@@ -20,8 +21,10 @@ export const GRUPY = Object.freeze([
   ]) }),
   Object.freeze({ id: 'dzialy', etykieta: 'Dla działów', linki: Object.freeze([
     link('Sprzedaż', '/sprzedaz.html'),
+    link('Marketing i RevOps', '/marketing-revops.html'),
     link('Finanse', '/finanse.html'),
     link('Kadry i płace', '/kadry-i-place.html'),
+    link('Obsługa klienta', '/obsluga-klienta.html'),
     link('Produkcja i logistyka', '/produkcja-i-logistyka.html'),
   ]) }),
   Object.freeze({ id: 'wiedza', etykieta: 'Wiedza', linki: Object.freeze([
