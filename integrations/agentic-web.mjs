@@ -148,10 +148,17 @@ function znanePodstronyZRepo() {
 
 // Lista „Przykładowe systemy, z którymi integrujemy” (<ul data-nazwy-systemow>, D-070, D-079): pozycje z gotowej strony,
 // więc dane dla agentów podają dokładnie te nazwy, które stoją na stronie. Brak listy = pusta tablica.
+// Usuwa znaczniki do stabilnego wyniku: jedno przejście zostawiłoby znacznik z zagnieżdżenia „<scr<x>ipt>” (CodeQL nr 15).
+function bezZnacznikow(s) {
+  let poprzedni;
+  do { poprzedni = s; s = s.replace(/<[^>]*>/g, ''); } while (s !== poprzedni);
+  return s;
+}
+
 function systemyZListy(html) {
   const lista = html.match(/<ul\b[^>]*\bdata-nazwy-systemow\b[^>]*>([\s\S]*?)<\/ul>/i);
   if (!lista) return [];
-  return [...lista[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => dekoduj(m[1].replace(/<[^>]+>/g, '')).trim()).filter(Boolean);
+  return [...lista[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => dekoduj(bezZnacznikow(m[1])).trim()).filter(Boolean);
 }
 
 /**

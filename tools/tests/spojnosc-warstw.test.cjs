@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
-const { REPO, pominBezBuildu } = require('./pomoc.cjs');
+const { REPO, pominBezBuildu, escRe } = require('./pomoc.cjs');
 
 const DIST = path.join(REPO, 'dist');
 const BRAK = !fs.existsSync(path.join(DIST, 'api-static', 'facts.json'));
@@ -22,7 +22,7 @@ const skip = pominBezBuildu(BRAK, 'brak zbudowanego dist/ (npm run build)');
 // Tekst do porównań: twarde spacje i encje jak zwykłe znaki, białe znaki zwinięte.
 const norm = (t) => String(t)
   .replace(/&nbsp;|&#160;|\u00a0|\u202f/g, ' ')
-  .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&') // &amp; na końcu: „&amp;quot;” zostaje tekstem „&quot;” (CodeQL nr 3)
   .replace(/\s+/g, ' ');
 const czytaj = (rel) => norm(fs.readFileSync(path.join(DIST, rel), 'utf8'));
 const surowy = (rel) => fs.readFileSync(path.join(DIST, rel), 'utf8');
@@ -236,7 +236,7 @@ test('rezerwacja terminu: jeden adres z src/config/kontakt.ts w każdym odnośni
   const adres = stalaKontaktu('REZERWACJA_TERMINU');
   const host = new URL(adres).host;
   // Każdy adres tej usługi w dist/ to ten sam adres (strony, lustra, llms, JSON, skrypt formularza).
-  const re = new RegExp(`https://${host.replace(/\./g, '\\.')}/[^\\s"'<>)\\]]+`, 'g');
+  const re = new RegExp(`https://${escRe(host)}/[^\\s"'<>)\\]]+`, 'g');
   const inne = [];
   for (const rel of plikiTekstowe()) for (const m of czytaj(rel).matchAll(re)) if (m[0] !== adres) inne.push(`${rel}: ${m[0]}`);
   assert.deepEqual(inne, [], 'inny adres rezerwacji');
@@ -247,10 +247,10 @@ test('rezerwacja terminu: jeden adres z src/config/kontakt.ts w każdym odnośni
     const linki = [...html.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)].filter((m) => /Wybierz termin/.test(m[2]));
     assert.ok(linki.length > 0, `${rel}: brak odnośnika „Wybierz termin”`);
     for (const [, atr] of linki) {
-      assert.match(atr, new RegExp(`href="${adres.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"`), `${rel}: „Wybierz termin” prowadzi gdzie indziej`);
+      assert.match(atr, new RegExp(`href="${escRe(adres)}"`), `${rel}: „Wybierz termin” prowadzi gdzie indziej`);
       assert.match(atr, /target="_blank"/, `${rel}: „Wybierz termin” bez nowej karty`);
     }
-    assert.doesNotMatch(html, new RegExp(`<iframe[^>]*${host.replace(/\./g, '\\.')}`), `${rel}: rezerwacja w ramce iframe`);
+    assert.doesNotMatch(html, new RegExp(`<iframe[^>]*${escRe(host)}`), `${rel}: rezerwacja w ramce iframe`);
   }
   // Stare zdanie sprzed D-080/D-082 nie wraca jako samodzielne zdanie w żadnej warstwie.
   const stare = plikiTekstowe().filter((rel) => czytaj(rel).includes('Wrócimy z terminem'));

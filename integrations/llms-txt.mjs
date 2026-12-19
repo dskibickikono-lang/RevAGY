@@ -137,7 +137,8 @@ function wBloku(czesci) {
     .trim();
 }
 
-const komorka = (s) => s.replace(/\|/g, '\\|');
+// Ucieczka Markdown: najpierw ukośnik wsteczny, inaczej tekst kończący się „\” zjadłby ucieczkę następnego znaku (CodeQL nr 4, nr 5).
+const komorka = (s) => s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 
 function tabelaGfm(t) {
   const wiersze = t.wiersze.filter((w) => w.komorki.length);
@@ -345,7 +346,7 @@ export function tekstZHtml(html, adresStrony = MARKA.url) {
         pisz(MIEKKA);
         const href = k.href.trim();
         if (!href || /^(#|mailto:|tel:|javascript:)/i.test(href)) pisz(tekst);
-        else pisz(`[${tekst.replace(/([[\]])/g, '\\$1')}](${new URL(href, adresStrony).href})`);
+        else pisz(`[${tekst.replace(/([\\[\]])/g, '\\$1')}](${new URL(href, adresStrony).href})`);
         pisz(MIEKKA);
         break;
       }
