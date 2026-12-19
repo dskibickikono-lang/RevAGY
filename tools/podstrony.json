@@ -9,6 +9,7 @@
     { "plik": "finanse.html", "film": "finanse" },
     { "plik": "kadry-i-place.html", "film": "kadry-i-place" },
     { "plik": "agenci-ai.html", "film": "agenci-ai" },
-    { "plik": "sprzedaz.html", "film": "sprzedaz" }
+    { "plik": "sprzedaz.html", "film": "sprzedaz" },
+    { "plik": "obsluga-klienta.html", "film": "obsluga-klienta" }
   ]
 }

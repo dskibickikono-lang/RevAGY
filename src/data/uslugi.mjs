@@ -57,6 +57,12 @@ export const USLUGI = {
     opis: 'Agenci AI, którzy na podstawie wiadomości pracowników w komunikatorze zespołu wykonują ustalone kroki w CRM i kalkulatorze ofertowym: moduły Agent CRM i Agent Ofert. Uprawnień, zapisów i cen pilnuje kod, każda operacja trafia do dziennika, a decyzje zostają u ludzi.',
     rodzaj: 'Agenci AI',
   },
+  // #367 (T-20261219-367): dział obsługi klienta. Bez liczb (brak wdrożeń w src/data/dowody.mjs) i bez nazw systemów (D-033).
+  'obsluga-klienta.html': {
+    nazwa: 'Automatyzacja obsługi klienta',
+    opis: 'Automatyzacja odpowiedzi o status zamówień i dostaw, przyjmowania reklamacji z kompletem danych i przekazywania spraw do człowieka z pełnym kontekstem. Dane pochodzą z systemów, na których firma już pracuje, a decyzje w sprawach klientów zostają w zespole obsługi.',
+    rodzaj: 'Automatyzacja procesów',
+  },
 };
 
 // Podstrony ofertowe w katalogu ofert strony głównej (OfferCatalog), w kolejności od usługi wejściowej.
@@ -68,6 +74,7 @@ export const KATALOG_OFERT = [
   'sprzedaz.html',
   'finanse.html',
   'kadry-i-place.html',
+  'obsluga-klienta.html',
   'produkcja-i-logistyka.html',
 ];
 
