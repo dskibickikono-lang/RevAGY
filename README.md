@@ -7,7 +7,7 @@ Analityka (własne Matomo na `stats.revagy.pl` oraz Microsoft Clarity) włącza 
 
 ## Wymagania
 
-- Node.js 22 (wersja w `.nvmrc`; Astro wymaga `>=22.23.4`)
+- Node.js 26 LTS (wersja w `.nvmrc`; `engines` w `package.json` wymaga `>=26.15.0`, D-010)
 - Astro `^7.4.12` (dokładna wersja w `package-lock.json`)
 - Playwright `1.65.1` (devDependency dla testu dymnego, testu formularza oraz skryptów renderujących media)
 
@@ -157,7 +157,7 @@ node tools/indexnow-ping.cjs --dry-run   # podgląd listy adresów i zgłoszenia
 node tools/indexnow-ping.cjs             # sprawdza https://revagy.pl/<klucz>.txt i wysyła listę do api.indexnow.org
 ```
 
-Skrypt nie ma zależności (Node 22, wbudowany `fetch`), czyta klucz z jedynego pliku `public/<32 znaki hex>.txt` i adresy z `dist/sitemap.xml` (inny plik: `--sitemap=<plik>`). Odpowiedź 200 albo 202 oznacza przyjęcie. Nie jest wpięty w CI: zgłoszenie ma sens dopiero wtedy, gdy nowe strony są już na produkcji. Klucz jest publiczny z definicji.
+Skrypt nie ma zależności (Node 26, wbudowany `fetch`), czyta klucz z jedynego pliku `public/<32 znaki hex>.txt` i adresy z `dist/sitemap.xml` (inny plik: `--sitemap=<plik>`). Odpowiedź 200 albo 202 oznacza przyjęcie. Nie jest wpięty w CI: zgłoszenie ma sens dopiero wtedy, gdy nowe strony są już na produkcji. Klucz jest publiczny z definicji.
 
 Szczegółowa procedura operacyjna dla obecnej architektury serwera (Caddy `:80/:443` → lokalny nginx `127.0.0.1:8092`) znajduje się w `deploy/PROMPT-AGENT-VPS.md`.
 Parametr `?v=` w adresach stylów, skryptów i filmów to skrót treści pliku liczony przy buildzie (`src/config/zasoby.mjs`); nie zmienia się go ręcznie. Walidator sprawdza zgodność skrótu z plikiem.
@@ -210,3 +210,6 @@ Rollback: właściciel przywraca poprzednie pliki nginx, wykonuje `nginx -t`, na
 - Zmiana danych firmy lub dodanie profilu (np. profilu firmy w Google): edytuj `src/config/marka.mjs`, a potem `structuredData` w `tools/dom-contract.json`.
 - Uzasadnienie i plan pomiaru: `kono-state/notes/2026-11-20-rozpoznawalnosc-marki.md`.
 
+## Licencja
+
+Wszelkie prawa zastrzeżone (D-094). Repozytorium jest publiczne do przeglądania (D-051), ale kodu, tekstów, filmów, grafik ani znaku REVAGY nie wolno kopiować ani wykorzystywać bez pisemnej zgody właściciela. Czcionki w `public/assets/fonts/` i skille w `.claude/skills/` pozostają na swoich licencjach. Pełna treść: [`LICENSE`](LICENSE).

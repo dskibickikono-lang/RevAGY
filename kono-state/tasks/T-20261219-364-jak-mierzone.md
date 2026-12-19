@@ -3,7 +3,7 @@ id: T-20261219-364
 title: Opis „jak mierzone” dla wyników wdrożeń; brak metody = błąd check:dist (#364)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #384, merge właściciel)
+status: zmergowane (532eda9)
 created: 2026-12-19
 updated: 2026-12-19
 branch: agent/jak-mierzone-364

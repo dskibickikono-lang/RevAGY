@@ -45,6 +45,8 @@ film zamiast kadru (etap filmowy).
   (odnośnik), wymiary strony bez zmian, różnica zadeklarowana.
 - `check:dist` 4/4 OK; `test:tools` 375 zaliczonych, 0 błędów, 5 pominiętych; `astro check` 0 błędów.
 - `smoke-test --serve=dist`: 557 z 558, 0 błędów (1 pominięty = geometria bez bazy); geometria głównej z bazą `origin/main`: 2/2 OK (1280, 390).
-- Pełne CI na PR.
+- Pełne CI na PR (zielone na f54c2f5).
+- Po scaleniu #388 (Lead Engine, main a6a994f) main wciągnięty merge'em; konflikty w rejestrze (D-092 po D-091), `filmy.mjs`, `uslugi.mjs`, `podstrony.json` i `strona-glowna.json` (obie deklaracje połączone). Ponownie: `check:dist` 4/4, `test:tools` 375/0/5, zrzuty z bazą a6a994f (320/390/844 bez różnic, 1280: 955 px w kaflu), smoke z bazą 584/584.
+- Scalanie: wyjątek właściciela 19.12.2026 18:27–18:30 czasu lokalnego (PR-y z dzisiejszej serii decyzji scala agent, po zielonym CI, bez wdrożeń).
 
 PR: https://github.com/dskibickikono-lang/RevAGY/pull/389 (commit kodu 3980322)

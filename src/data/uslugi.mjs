@@ -57,6 +57,12 @@ export const USLUGI = {
     opis: 'Agenci AI, którzy na podstawie wiadomości pracowników w komunikatorze zespołu wykonują ustalone kroki w CRM i kalkulatorze ofertowym: moduły Agent CRM i Agent Ofert. Uprawnień, zapisów i cen pilnuje kod, każda operacja trafia do dziennika, a decyzje zostają u ludzi.',
     rodzaj: 'Agenci AI',
   },
+  // Lead Engine (D-053, D-063, #366): potok stałych reguł bez modeli AI. Bez nazw systemów, tylko kategorie (D-033).
+  'lead-engine.html': {
+    nazwa: 'Lead Engine: leady B2B z ogłoszeń i rejestrów publicznych',
+    opis: 'Nocny potok stałych reguł, bez modeli AI: wyłapuje świeże sygnały zakupowe w ogłoszeniach, ustala NIP firmy, uzupełnia dane z rejestrów publicznych, odrzuca powtórzenia i konkurencję, przypisuje handlowca według regionu i przekazuje zweryfikowanego leada do CRM i komunikatora zespołu.',
+    rodzaj: 'Pozyskiwanie leadów B2B',
+  },
   // #367 (T-20261219-367): dział obsługi klienta. Bez liczb (brak wdrożeń w src/data/dowody.mjs) i bez nazw systemów (D-033).
   'obsluga-klienta.html': {
     nazwa: 'Automatyzacja obsługi klienta',
@@ -71,6 +77,7 @@ export const KATALOG_OFERT = [
   'integracja-systemow.html',
   'dla-firm.html',
   'agenci-ai.html',
+  'lead-engine.html',
   'sprzedaz.html',
   'finanse.html',
   'kadry-i-place.html',

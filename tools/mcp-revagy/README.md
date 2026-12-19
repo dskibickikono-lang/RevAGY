@@ -19,7 +19,7 @@ Te pliki powstają przy `npm run build` z tych samych danych co strona (`integra
 
 ## Uruchomienie
 
-Wymagany Node 22 (wersja z `.nvmrc`). Serwer używa tylko wbudowanych modułów Node.
+Wymagany Node 26 (wersja z `.nvmrc`). Serwer używa tylko wbudowanych modułów Node.
 
 ```sh
 git clone https://github.com/dskibickikono-lang/RevAGY.git

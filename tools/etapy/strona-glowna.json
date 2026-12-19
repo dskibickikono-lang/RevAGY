@@ -1,5 +1,10 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Kafel „Obsługa klienta” w sekcji działów dostaje odnośnik „Zobacz, jak to działa” do nowej strony /obsluga-klienta.html (#367, D-092); reszta strony bez zmian.",
-  "sekcje": []
+  "wyglad": "Nowy link „Lead Engine” w grupie menu „Rozwiązania” (po „Agenci AI”) i w kolumnie „Rozwiązania” stopki (D-091, #366); panel tej grupy na komputerze ma 5 odnośników w jednym rzędzie. Stopka na telefonie wyższa o ok. 32 px (jeden link więcej w kolumnie). <main> bez zmian. Kafel „Obsługa klienta” w sekcji działów dostaje odnośnik „Zobacz, jak to działa” do nowej strony /obsluga-klienta.html (#367, D-092); reszta strony bez zmian.",
+  "sekcje": [
+    {
+      "selektor": "footer",
+      "opis": "kolumna „Rozwiązania” w stopce ma 5 odnośników zamiast 4 (Lead Engine, D-091); na wąskich ekranach stopka wyższa o ok. 32 px"
+    }
+  ]
 }

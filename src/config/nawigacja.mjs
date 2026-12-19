@@ -14,6 +14,7 @@ export const GRUPY = Object.freeze([
   Object.freeze({ id: 'rozwiazania', etykieta: 'Rozwiązania', linki: Object.freeze([
     link('Automatyzacja procesów', '/dla-firm.html'),
     link('Agenci AI', '/agenci-ai.html'),
+    link('Lead Engine', '/lead-engine.html'),
     link('Integracja systemów', '/integracja-systemow.html'),
     link('Dane i bezpieczeństwo', '/dane-i-bezpieczenstwo.html'),
   ]) }),
