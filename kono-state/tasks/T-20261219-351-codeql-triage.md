@@ -3,7 +3,7 @@ id: T-20261219-351
 title: Triage 21 alertów CodeQL (issues #351, #352)
 channel: pm-local
 requested_by: owner
-status: czeka-na-zgode (raport triage + plan)
+status: w-przegladzie (PR, merge właściciel)
 created: 2026-12-19
 updated: 2026-12-19
 branch: agent/codeql-triage-351
@@ -23,5 +23,23 @@ w GitHubie tylko po zgodzie właściciela.
 
 Pełna tabela i plan: /mnt/project-files/codeql-triage/raport-triage.md (kopia poza repo).
 
+## Zgoda
+Właściciel 19.12.2026 09:17 UTC na karcie decyzji: „Tak, cały plan + plik tresc.mjs” (poprawki 15 alertów, w tym nr 16 w
+src/components/wiedza/tresc.mjs, oraz odrzucenie w GitHubie nr 11, 13, 17, 19, 20, 21). Koordynator rozszerzył zakres tylko o ten plik.
+
+## Zmiany (commit d71d008)
+- integrations/llms-txt.mjs, tools/lib/porownanie.cjs: ucieczka „\\” przed „|” i nawiasami (nr 4, 5, 6).
+- integrations/agentic-web.mjs, src/components/wiedza/tresc.mjs: usuwanie znaczników do stabilnego wyniku (nr 15, 16).
+  Uwaga: dla wyrażenia `<[^>]*>` jedno przejście w praktyce już nie zostawiało „<”; pętla zamyka alert bez zmiany wyniku.
+- tools/validate-dist.cjs, tools/lib/wiedza-kontrole.cjs: komentarze „--!>”, „</script >”, <SCRIPT> (nr 12, 14, 18).
+- tools/lib/css.cjs: nazwy własnych zmiennych zachowują wielkość liter (nr 1).
+- testy: kolejność dekodowania encji (nr 3), `ca: tls.cert` zamiast `rejectUnauthorized:false` (nr 2), `escRe()` w pomoc.cjs (nr 7–10).
+- nowy tools/tests/codeql-poprawki.test.cjs (5 testów; 4 padają na main, 1 regresyjny).
+
+## Weryfikacja (Linux, kontener chmurowy)
+- dist/ po zmianie identyczny z main (216 plików, diff -rq).
+- npm run test:tools: 375 testów, 370 ok, 0 błędów, 5 pominiętych (brak przeglądarki headless; pliki niezmieniane).
+- npm run check:dist: 4/4 OK.
+
 ## Status
-Czeka na zgodę właściciela na plan (reguła 8). PR: —. SHA: —. Testy: —.
+PR: (uzupełnione niżej). Odrzucenie 6 alertów: po zielonym CI.
