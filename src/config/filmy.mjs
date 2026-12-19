@@ -127,6 +127,17 @@ export const FILMY = {
     tytul: 'Ogłoszenie o pracę zamienione w zweryfikowanego leada w CRM',
     opis: 'Nowe ogłoszenie trafia do silnika leadów. System ustala NIP firmy, uzupełnia dane z rejestrów publicznych, odrzuca powtórzenia i konkurencję, wyznacza region i przypisuje handlowca, a lead trafia do CRM i porannego podsumowania w komunikatorze. Dane na ekranach są poglądowe.',
   },
+  // #367 (T-20261219-367): miejsce na film strony /obsluga-klienta.html; stan „kadr” (scena tools/scenes/obsluga-klienta.html),
+  // czas i datę dopisze etap filmowy. Bez nazw systemów (D-033) i form prawnych (D-027), bez liczb.
+  'obsluga-klienta': {
+    // Tekst zastępczy obrazu w stanie „kadr”.
+    alt: 'Poglądowy ekran: reklamacja z poczty po odczycie i kontroli pól (klient, zamówienie, czego dotyczy, zdjęcia, status dostawy z systemu zamówień), przekazana osobie z zespołu obsługi z kompletem danych; potwierdzenie wysłane do klienta, decyzja o reklamacji zostaje u człowieka. Dane poglądowe.',
+    // aria-label znacznika wideo w stanie „film”.
+    etykieta: 'Animacja: reklamacja od odbioru do przekazania osobie z zespołu obsługi',
+    // VideoObject.name i VideoObject.description.
+    tytul: 'Reklamacja z kompletem danych u osoby z zespołu obsługi',
+    opis: 'Wiadomość klienta trafia do jednej kolejki, jej pola są odczytane i sprawdzone, a status dostawy dopisany z systemu zamówień. Zgłoszenie z kompletem danych trafia do osoby z zespołu obsługi, klient dostaje potwierdzenie przyjęcia, a decyzja o reklamacji zostaje u człowieka. Dane na ekranach są poglądowe.',
+  },
 };
 
 // Filmy strony głównej (T-047). Nie są miejscami na film podstron (D-022), więc nie ma ich w FILMY:

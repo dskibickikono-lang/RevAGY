@@ -63,6 +63,12 @@ export const USLUGI = {
     opis: 'Nocny potok stałych reguł, bez modeli AI: wyłapuje świeże sygnały zakupowe w ogłoszeniach, ustala NIP firmy, uzupełnia dane z rejestrów publicznych, odrzuca powtórzenia i konkurencję, przypisuje handlowca według regionu i przekazuje zweryfikowanego leada do CRM i komunikatora zespołu.',
     rodzaj: 'Pozyskiwanie leadów B2B',
   },
+  // #367 (T-20261219-367): dział obsługi klienta. Bez liczb (brak wdrożeń w src/data/dowody.mjs) i bez nazw systemów (D-033).
+  'obsluga-klienta.html': {
+    nazwa: 'Automatyzacja obsługi klienta',
+    opis: 'Automatyzacja odpowiedzi o status zamówień i dostaw, przyjmowania reklamacji z kompletem danych i przekazywania spraw do człowieka z pełnym kontekstem. Dane pochodzą z systemów, na których firma już pracuje, a decyzje w sprawach klientów zostają w zespole obsługi.',
+    rodzaj: 'Automatyzacja procesów',
+  },
 };
 
 // Podstrony ofertowe w katalogu ofert strony głównej (OfferCatalog), w kolejności od usługi wejściowej.
@@ -75,6 +81,7 @@ export const KATALOG_OFERT = [
   'sprzedaz.html',
   'finanse.html',
   'kadry-i-place.html',
+  'obsluga-klienta.html',
   'produkcja-i-logistyka.html',
 ];
 

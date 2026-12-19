@@ -1,0 +1,207 @@
+---
+// #367 (T-20261219-367, D-092): podstrona działu obsługi klienta. Rozwija kafel „Obsługa klienta” ze strony głównej:
+// statusy zamówień i dostaw, reklamacje z kompletem danych, przekazanie do człowieka z kontekstem.
+// Kierunek A (D-048): scena tytułowa, miejsce na film w stanie „kadr”. Bez nazw własnych systemów (D-018, D-033).
+// W src/data/dowody.mjs nie ma wdrożenia z obsługi klienta, więc strona nie podaje wyników ani liczb z wdrożeń.
+// Zdanie o modelach AI bierzemy wprost z src/data/bezpieczenstwo.mjs (aiNaDanychKlienta), jak na /agenci-ai.html.
+// Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
+// Menu i stopka bez zmian: strona trafi do „Dla działów” razem z marketingiem (#312), osobną decyzją.
+import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import BlokKonwersji from '../components/BlokKonwersji.astro';
+import { usluga } from '../data/uslugi.mjs';
+import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
+import Pytania from '../components/Pytania.astro';
+import ScenaPodstrony from '../components/ScenaPodstrony.astro';
+import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
+import { OFERTA } from '../data/oferta.mjs';
+import { warunek } from '../data/tresc-oferty.mjs';
+import { BEZPIECZENSTWO } from '../data/bezpieczenstwo.mjs';
+
+const aktualizacja = '2026-12-19';
+
+const pytania = [
+  {
+    pytanie: 'Czy musimy zmieniać system obsługi zgłoszeń albo sklep?',
+    odpowiedz: 'Nie. Łączymy systemy, na których już pracujecie: pocztę, formularz na stronie, system zamówień, system obsługi zgłoszeń i CRM.',
+  },
+  {
+    pytanie: 'Czy klient zawsze może porozmawiać z człowiekiem?',
+    odpowiedz: 'Tak. Klient może w każdej chwili poprosić o człowieka, a sprawy spoza ustalonych reguł automat od razu przekazuje do zespołu. Osoba z obsługi dostaje zgłoszenie z historią i danymi, więc klient nie musi powtarzać sprawy.',
+  },
+  {
+    pytanie: 'Kto decyduje o uznaniu reklamacji albo zwrocie?',
+    odpowiedz: 'Zawsze osoba z Waszego zespołu. Automat zbiera komplet danych, potwierdza klientowi przyjęcie zgłoszenia i przekazuje sprawę. Nie uznaje reklamacji, nie obiecuje zwrotu i nie zmienia warunków zamówienia.',
+  },
+  {
+    pytanie: 'Co, jeśli automat nie rozpozna, czego dotyczy wiadomość?',
+    odpowiedz: 'Wiadomość nie dostaje automatycznej odpowiedzi, tylko trafia do osoby z zespołu obsługi z opisem, czego nie udało się ustalić. Każda odpowiedź i każde przekazanie mają wpis w dzienniku.',
+  },
+  {
+    pytanie: 'Czy wiadomości klientów trafiają do modelu AI?',
+    odpowiedz: 'To zależy od wdrożenia. Odpowiedzi o status i przyjmowanie reklamacji według stałych reguł działają bez modeli AI. Jeśli w którymś kroku pracuje model AI, zakres danych, dostawcę i region przetwarzania ustalamy z Wami przed startem i zapisujemy w umowie.',
+    odnosnik: { href: '/dane-i-bezpieczenstwo.html', tekst: 'Dane i bezpieczeństwo' },
+  },
+  {
+    pytanie: 'Ile to kosztuje?',
+    odpowiedz: `Konsultacja jest bezpłatna. Audyt kosztuje ${OFERTA.kwotaAudytu} i jest w całości wliczany we wdrożenie. ${warunek('cena-wdrozenia').tekst}`,
+    odnosnik: { href: '/dla-firm.html', tekst: 'Pakiety i ceny' },
+  },
+  {
+    pytanie: 'Od czego najlepiej zacząć?',
+    odpowiedz: 'Od jednego rodzaju spraw, który najczęściej wraca do zespołu, na przykład pytań o status zamówienia albo przyjmowania reklamacji. Na konsultacji sprawdzamy, skąd biorą się dane do odpowiedzi i którą drogą da się połączyć Wasze systemy.',
+  },
+];
+---
+<PodstronaLayout
+  plik="obsluga-klienta.html"
+  tytul="Automatyzacja obsługi klienta bez przepisywania | REVAGY"
+  opis="Odpowiedzi o status zamówień, reklamacje z kompletem danych i przekazanie sprawy do człowieka z kontekstem. Systemy zostają, decyzje zostają w Waszym zespole."
+  okruszek="Obsługa klienta"
+  aktualizacja={aktualizacja}
+  usluga={usluga('obsluga-klienta.html')}
+  pytania={pytania}
+  film="obsluga-klienta"
+>
+<main id="start">
+
+  {/* Kierunek A (D-048): pierwszy ekran jako scena tytułowa, jak na /kadry-i-place.html.
+      Sekcja bez <header>: analityka przypisuje kliknięcie do najbliższego <header>, a przyciski mają należeć do sekcji „wstep”. */}
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Obsługa klienta bez przepisywania zgłoszeń</h1>
+      <p class="lead load-in" style="--d:80ms">Klient pyta o status zamówienia i od razu dostaje odpowiedź z danych z Waszego systemu, także poza godzinami pracy. Reklamacja trafia do zespołu z kompletem danych, a sprawa spoza reguł do człowieka z pełnym kontekstem.</p>
+      <p class="load-in" style="--d:160ms">REVAGY to firma, która automatyzuje procesy i wdraża AI w firmach B2B, łącząc systemy, na których już pracują.</p>
+      <div class="hero-cta load-in" style="--d:240ms">
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-glass btn-lg" href="#statusy">Zobacz, co automatyzujemy</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section" id="film">
+    <header class="section-head wrap reveal">
+      <h2 class="h2">Reklamacja z kompletem danych, bez dopytywania klienta</h2>
+      <p class="lead">Wiadomość klienta trafia do jednej kolejki. Jej pola są odczytane i sprawdzone, a status dostawy dopisany z systemu zamówień. Decyzja o reklamacji zostaje u osoby z Waszego zespołu.</p>
+      <ul class="ticks">
+        <li>Poczta i formularz na stronie trafiają do jednej kolejki zgłoszeń.</li>
+        <li>Klient, zamówienie, opis i zdjęcia są sprawdzane, zanim sprawa trafi dalej.</li>
+        <li>Zgłoszenie z kompletem danych trafia do osoby z zespołu obsługi.</li>
+        <li>Klient dostaje potwierdzenie przyjęcia zgłoszenia.</li>
+      </ul>
+    </header>
+    <MiejsceNaFilm nazwa="obsluga-klienta" />
+  </section>
+
+  <section class="section wrap" id="statusy">
+    <header class="section-head reveal">
+      <h2 class="h2">Statusy zamówień i dostaw</h2>
+      <p class="lead">Najczęstsze pytanie klienta, odpowiedź prosto z systemu zamówień.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Dziś</h3>
+        <p>Klient pisze albo dzwoni z pytaniem, gdzie jest jego zamówienie. Ktoś z obsługi szuka go w systemie zamówień, sprawdza przesyłkę i odpisuje. Pytania po godzinach pracy czekają do rana.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Po wdrożeniu</h3>
+        <ul class="ticks">
+          <li>Automat rozpoznaje pytanie o status i znajduje zamówienie klienta.</li>
+          <li>Odpowiedź składa się z danych z systemu zamówień i od przewoźnika, według wzoru zatwierdzonego przez Was.</li>
+          <li>Klient dostaje odpowiedź także w nocy i w weekend.</li>
+          <li>Opóźnienie albo brak danych nie dostaje automatycznej odpowiedzi, tylko trafia do osoby z obsługi.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Co zostaje człowiekowi</h3>
+        <p>Sprawy, w których coś poszło nie tak: opóźnienie, zagubiona przesyłka, zmiana zamówienia. Osoba z obsługi widzi od razu, o które zamówienie chodzi i co klient już dostał.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="reklamacje">
+    <header class="section-head reveal">
+      <h2 class="h2">Reklamacje z kompletem danych</h2>
+      <p class="lead">Zgłoszenie trafia do zespołu gotowe do decyzji, bez kilku rund dopytywania.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Dziś</h3>
+        <p>Reklamacja przychodzi mailem bez numeru zamówienia albo bez zdjęć. Ktoś dopytuje klienta, szuka zamówienia, przepisuje dane do systemu zgłoszeń i dopiero wtedy sprawa trafia do osoby, która decyduje.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Po wdrożeniu</h3>
+        <ul class="ticks">
+          <li>Automat sprawdza, czy zgłoszenie ma numer zamówienia, opis i zdjęcia, i o brakujące dane prosi klienta od razu.</li>
+          <li>Dane zamówienia i dostawy są dopisywane z Waszego systemu, bez przepisywania.</li>
+          <li>Zgłoszenie trafia do systemu obsługi z rodzajem sprawy i do osoby wskazanej w Waszych regułach.</li>
+          <li>Klient dostaje potwierdzenie przyjęcia zgłoszenia.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Co zostaje człowiekowi</h3>
+        <p>Decyzja o uznaniu reklamacji, zwrocie i rekompensacie oraz rozmowa z klientem. Automat niczego klientowi nie obiecuje.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="przekazanie">
+    <header class="section-head reveal">
+      <h2 class="h2">Przekazanie do człowieka z kontekstem</h2>
+      <p class="lead">Klient nie powtarza sprawy, a osoba z obsługi nie zaczyna od szukania.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Dziś</h3>
+        <p>Sprawa przechodzi między osobami i kanałami: mail, telefon, notatka w CRM. Kolejna osoba pyta klienta o to samo, bo nie widzi, co już ustalono.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Po wdrożeniu</h3>
+        <ul class="ticks">
+          <li>Sprawa spoza reguł albo prośba o człowieka od razu trafia do zespołu.</li>
+          <li>Osoba z obsługi dostaje historię rozmowy, dane klienta i zamówienia oraz to, co klient już dostał.</li>
+          <li>Przekazanie trafia do osoby według Waszych reguł: rodzaju sprawy, klienta albo dyżuru.</li>
+          <li>Dziennik zapisuje, kto i kiedy przejął sprawę.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Co zostaje człowiekowi</h3>
+        <p>Rozmowa z klientem w sprawach trudnych, decyzje i wyjątki. Reguły przekazywania ustalacie Wy i możecie je zmienić.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="kroki">
+    <header class="section-head reveal">
+      <h2 class="h2">Jak zaczynamy</h2>
+      <p class="lead">Zaczynamy od jednego rodzaju spraw. Zakres i cenę znacie przed podpisaniem umowy.</p>
+    </header>
+    <ol class="ticks kroki reveal">
+      <li>Bezpłatna konsultacja jednego procesu, 25 minut. Po niej dostajecie jednostronicową kartę procesu, która zostaje u Was.</li>
+      <li>Audyt procesu, 3–5 dni roboczych, {OFERTA.kwotaAudytu}, w całości wliczane we wdrożenie, pełny zwrot przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty. Rezultat: raport z zakresem i ceną wdrożenia.</li>
+      <li>Wdrożenie w stałej cenie, podanej po audycie. Rezultat: działający przepływ między systemami.</li>
+      <li>Opieka: monitoring i czas reakcji zapisane w umowie. Rezultat: stały monitoring i raport z jego działania.</li>
+    </ol>
+  </section>
+
+  <section class="section wrap" id="dane">
+    <header class="section-head reveal">
+      <h2 class="h2">Dane klientów i umowa powierzenia</h2>
+      <p class="lead">Umowę powierzenia podpisujemy przed startem prac i wskazujemy w niej, gdzie dane są przetwarzane. Każda integracja dostaje minimalny zakres dostępu, a każda odpowiedź i każde przekazanie mają wpis w dzienniku. Odpowiedzi dla działu IT są na stronie <a class="link-btn" href="/dane-i-bezpieczenstwo.html">Dane i bezpieczeństwo</a>.</p>
+      <p class="lead">{BEZPIECZENSTWO.aiNaDanychKlienta}</p>
+    </header>
+  </section>
+
+  <section class="section wrap faq-section" id="pytania">
+    <header class="section-head left reveal">
+      <h2 class="h2">Pytania zespołu obsługi klienta</h2>
+      <p class="lead">Nie ma tu Waszego? Zadajcie je na konsultacji, jest bezpłatna.</p>
+    </header>
+    <Pytania pytania={pytania} />
+  </section>
+
+  <PoradnikiTematu usluga="/obsluga-klienta.html" />
+
+  <BlokKonwersji naglowek="O co klienci pytają Was najczęściej?" opis="Nie musicie od razu wybierać pakietu. Podczas bezpłatnej konsultacji omówimy jeden rodzaj spraw i ustalimy możliwy kierunek automatyzacji." />
+
+</main>
+</PodstronaLayout>
