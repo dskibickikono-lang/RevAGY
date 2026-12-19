@@ -136,16 +136,16 @@ test('check-tresc (CLI): wpis z "film": null w podstrony.json', () => {
   assert.match(zle.err, /brak pola "film"/);
 });
 
-test('check-tresc: rejestr — walidacja i ostrzeżenie o „jak mierzone”', () => {
-  // Rejestr repozytorium: bez błędów; ostrzeżenia tylko dla wyników wdrożeń bez „jak mierzone” (ZASADY 7.4: wychodzą anonimowo ze „ok.”).
+test('check-tresc: rejestr — walidacja i błąd przy braku „jak mierzone” (#364)', () => {
+  // Rejestr repozytorium: bez błędów i bez ostrzeżeń; każdy wynik wdrożenia ma opis „jak mierzone”.
   const repo = sprawdzRejestr(REJESTR);
   assert.deepEqual(repo.bledy, []);
-  const bezPomiaru = REJESTR.twierdzenia.filter((t) => t.rodzaj === 'wynik-wdrozenia' && !t.jakMierzone).length;
-  assert.equal(repo.ostrzezenia.length, bezPomiaru, repo.ostrzezenia.join('\n'));
-  for (const o of repo.ostrzezenia) assert.match(o, /wynik wdrożenia bez opisu „jak mierzone”/);
+  assert.deepEqual(repo.ostrzezenia, []);
+  assert.equal(REJESTR.twierdzenia.filter((t) => t.rodzaj === 'wynik-wdrozenia' && !t.jakMierzone).length, 0);
   const r = sprawdzRejestr({ twierdzenia: [{ id: 'a', fraza: '10', strony: ['*'], rodzaj: 'wynik-wdrozenia', zrodlo: 'x', jakMierzone: null, status: 'potwierdzone' }, { id: 'a', fraza: '', strony: [], rodzaj: 'inne', status: 'nie' }] });
-  assert.equal(r.ostrzezenia.length, 1);
-  assert.ok(r.bledy.length >= 4, r.bledy.join('\n'));
+  assert.equal(r.ostrzezenia.length, 0);
+  assert.ok(r.bledy.some((b) => /\(a\): wynik wdrożenia bez opisu „jak mierzone”/.test(b)), r.bledy.join('\n'));
+  assert.ok(r.bledy.length >= 5, r.bledy.join('\n'));
 });
 
 test('check-tresc: listy startowe', () => {

@@ -3,7 +3,7 @@ id: T-20261219-020
 title: Krótszy Lighthouse w CI na PR (#356)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR, merge właściciel)
+status: zmergowane (8860ccf)
 created: 2026-12-19
 updated: 2026-12-19
 branch: agent/ci-lighthouse-356
