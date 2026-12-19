@@ -1,0 +1,30 @@
+Copyright © 2021–2026 Dawid Skibicki (REVAGY). Wszelkie prawa zastrzeżone.
+
+Repozytorium jest publiczne, aby można je było przeglądać. Publiczny dostęp nie oznacza
+udzielenia licencji. Bez wcześniejszej pisemnej zgody właściciela nie wolno kopiować,
+rozpowszechniać, modyfikować, publikować ani w inny sposób wykorzystywać zawartości
+repozytorium, w tym kodu, narzędzi i skryptów, tekstów (także wpisów bloga), filmów,
+grafik, nazwy i znaku REVAGY.
+
+Wyjątki: pliki stron trzecich pozostają na swoich licencjach.
+- public/assets/fonts/ — kroje Onest, Instrument Sans i JetBrains Mono, SIL Open Font
+  License 1.1 (pliki LICENSE-*.txt w tym katalogu).
+- .claude/skills/impeccable/ — Apache-2.0 (LICENSE i NOTICE.md w tym katalogu).
+- .claude/skills/design-taste-frontend/ — MIT (LICENSE w tym katalogu).
+
+Kontakt w sprawie zgody: kontakt@revagy.pl
+
+---
+
+Copyright © 2021–2026 Dawid Skibicki (REVAGY). All rights reserved.
+
+This repository is public for viewing only; public access does not grant a licence.
+Without the owner's prior written permission you may not copy, distribute, modify,
+publish or otherwise use its contents, including code, tools and scripts, texts
+(including blog posts), videos, graphics, and the REVAGY name and mark.
+
+Exceptions: third-party files remain under their own licences — public/assets/fonts/
+(SIL Open Font License 1.1), .claude/skills/impeccable/ (Apache-2.0),
+.claude/skills/design-taste-frontend/ (MIT). See the licence files in those directories.
+
+Permission requests: kontakt@revagy.pl

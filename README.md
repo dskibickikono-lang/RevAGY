@@ -210,3 +210,6 @@ Rollback: właściciel przywraca poprzednie pliki nginx, wykonuje `nginx -t`, na
 - Zmiana danych firmy lub dodanie profilu (np. profilu firmy w Google): edytuj `src/config/marka.mjs`, a potem `structuredData` w `tools/dom-contract.json`.
 - Uzasadnienie i plan pomiaru: `kono-state/notes/2026-11-20-rozpoznawalnosc-marki.md`.
 
+## Licencja
+
+Wszelkie prawa zastrzeżone (D-094). Repozytorium jest publiczne do przeglądania (D-051), ale kodu, tekstów, filmów, grafik ani znaku REVAGY nie wolno kopiować ani wykorzystywać bez pisemnej zgody właściciela. Czcionki w `public/assets/fonts/` i skille w `.claude/skills/` pozostają na swoich licencjach. Pełna treść: [`LICENSE`](LICENSE).
