@@ -26,13 +26,13 @@ w Lighthouse (#334), daty w mapie (#324), 25 MB w `kono-state` (#118), monolit t
 |---|---|---|
 | #348 | P2 | Alerty Dependabot css-what (3× moderate) przez astro → svgo; automatyczne poprawki bezpieczeństwa npm padają |
 | #349 | P3 | Zależności npm bez cyklu aktualizacji: astro 7.5.2, lighthouse 13.9.1, playwright 1.66.1 i TypeScript 7 czekają |
-| #350 | P3 | Node 22 kończy wsparcie 30.04.2027: plan przejścia CI i narzędzi na Node 24 |
+| #350 | P3 | Node 22 kończy wsparcie 30.04.2027: plan przejścia CI i narzędzi na Node 24 albo 26 |
 | #351 | P3 | CodeQL: niepełne ucieczki znaków w generatorach plików dla agentów (llms-txt, agentic-web, treść wpisów) |
 | #352 | P3 | CodeQL: 17 alertów „high/medium” w narzędziach i testach do poprawy albo odrzucenia z uzasadnieniem |
 | #353 | P3 | Publiczne repo bez SECURITY.md i z wyłączonym prywatnym zgłaszaniem podatności |
 | #354 | P3 | Nagłówki izolacji: brak Cross-Origin-Opener-Policy i Cross-Origin-Resource-Policy na revagy.pl |
-| #355 | P3 | Brak lintu skryptów powłoki i Pythona: ShellCheck dla 918 wierszy w deploy/ i tools/ |
-| #356 | P2 | Lighthouse w PR trwa 28 minut: pełne CI na PR 35–37 min zamiast 6–8 min na main |
+| #355 | P3 | Brak lintu skryptów powłoki i Pythona: ShellCheck i ruff dla deploy/ i tools/ (ok. 1 280 wierszy) |
+| #356 | P2 | Lighthouse w PR trwa 28 minut (48 stron × 3 przebiegi): pełne CI na PR 35–37 min zamiast 6–8 min na main |
 | #357 | P3 | Lighthouse w CI nie sprawdza kategorii „Best practices” (błędy konsoli, przestarzałe API) |
 | #358 | P3 | Lustra Markdown *.html.md bez noindex ani nagłówka canonical: 51 duplikatów treści do indeksu |
 | #359 | P3 | Pliki dla agentów: brak odpowiedzi Markdown na „Accept: text/markdown” i brak CORS dla llms.txt oraz luster .md |
@@ -50,10 +50,10 @@ w Lighthouse (#334), daty w mapie (#324), 25 MB w `kono-state` (#118), monolit t
 | #371 | P3 | Brak szablonów issue i PR w .github: struktura Dowód/Skutek/Plan trzymana tylko w głowie agentów |
 | #372 | P3 | Repo na GitHubie bez opisu, adresu strony i tematów (opis „Website”), choć ma budować widoczność marki (D-051) |
 | #373 | P3 | Decyzja: licencja publicznego repozytorium (brak pliku LICENSE) |
-| #374 | P3 | Google Search Console: brak śladu weryfikacji, zgłoszenia mapy strony i przeglądu indeksowania 51 adresów |
+| #374 | P3 | Search Console: dokończyć zgłoszenie mapy z karty T-20261212-010 i comiesięczny odczyt indeksu wobec 51 adresów |
 | #375 | P3 | Kanał RSS bloga: 20 z 30 wpisów, bez pełnej treści i z Content-Type text/xml |
 | #376 | P3 | Rytm publikacji bloga: ostatnie wpisy 11.12, brak kalendarza kolejnych tematów w repo |
-| #377 | P3 | Notatki kono-state/notes bez spisu: 36 plików i 9 katalogów, agenci szukają planów po nazwach |
+| #377 | P3 | Notatki kono-state/notes bez spisu: 29 plików i 8 katalogów, agenci szukają planów po nazwach |
 | #378 | P3 | Gałęzie zdalne po zamkniętych i odrzuconych pracach (monitoring, podglądy, Dependabot): 13 poza main |
 
 Plan wykonania każdego issue jest w pierwszym komentarzu pod issue (kroki, pliki, kto decyduje wg macierzy autonomii, kontrole,
@@ -62,8 +62,10 @@ szacunek, ryzyko).
 ## Co wymaga właściciela
 
 - Decyzje biznesowe: #362 (kwoty w JSON-LD), #364 (metoda pomiaru wyników wdrożeń), #365 (n8n i Make), #366 (strona Lead Engine),
-  #367 (obsługa klienta), #373 (licencja repo), #376 (rytm publikacji bloga).
-- Ustawienia GitHub i kont (kliknięcia): #353 (prywatne zgłaszanie podatności), #372 (opis i tematy repo), #374 (Search Console).
+  #367 (obsługa klienta; odnośnik z kafla głównej do `/agenci-ai.html` wykluczony przez D-060), #373 (licencja repo), #376 (rytm publikacji bloga).
+- Ustawienia GitHub i kont (kliknięcia): #353 (prywatne zgłaszanie podatności), #372 (opis i tematy repo; treść zatwierdza właściciel),
+  #374 (dokończenie kroków Search Console z karty T-20261212-010).
+- Zmiana wiersza rejestru: #350 (D-010 wymienia Node 22).
 - Zgoda na zewnętrzną publikację: #363 (rejestr serwerów MCP). Zgoda na usunięcie gałęzi: #378.
 - Wydanie nginx (dosłowna zgoda SSH): #354, #358, #359, część #375.
 
@@ -79,3 +81,17 @@ szacunek, ryzyko).
 3. #351 + #352 — triage 21 alertów CodeQL (prawdziwe luki w walidatorach oddzielone od szumu).
 4. #362 — ceny w JSON-LD (po decyzji): bezpośredni wpływ na odpowiedzi wyszukiwarek i asystentów o kosztach.
 5. #364 — metoda pomiaru wyników wdrożeń (dane właściciela, potem 1 h agenta).
+
+## Przegląd
+
+Niezależny przegląd (subagent, tylko odczyt) 19.12: REQUEST_CHANGES z 4 ustaleniami blokującymi w treści issues, wszystkie
+poprawione w issues przed scaleniem:
+- #356: Lighthouse mierzy 48 stron (9 + 39 stron bloga przez pole `wiedza`), nie 9; propozycja przepisana (próbka bloga, macierz).
+  Dowód w #334 uzupełniony komentarzem.
+- #357: kategoria best-practices nie jest dziś liczona (`--only-categories`), więc dodanie wydłuży pomiar.
+- #374: Search Console istnieje; issue przeformułowane jako dokończenie karty T-20261212-010.
+- #367: odnośnik z kafla do `/agenci-ai.html` sprzeczny z D-060 (jeden link w `<main>`); tylko jako decyzja.
+
+Poprawione też ustalenia nieblokujące: #350 (harmonogram Node i D-010), #352 (fałszywe alarmy nr 20/21, nr 6 w bibliotece),
+#354 (skutek COOP), #355 (liczby wierszy), #361 (51 stron), #362 (kwoty w FAQ JSON-LD), #364 (grupy i pozycje jakościowe),
+#365 (D-059, D-084), #368 (mechanizm D-081), #372 (treść opisu zatwierdza właściciel), #377 (liczby plików).
