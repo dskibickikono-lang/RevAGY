@@ -75,6 +75,60 @@ test('lighthouse: strony bloga wykrywane w dist/ bez noindex; bez bloga lista z 
   }
 });
 
+test('lighthouse: wiedza.probka — lista stron bloga bez powtórzeń; repozytorium ma próbkę (#356)', () => {
+  const progi = { performance: 90, accessibility: 95, seo: 100 };
+  assert.deepEqual(lh.sprawdzKonfiguracje({ ...dobra(), wiedza: { progi, probka: ['wiedza.html', 'wiedza/wpis.html'] } }), []);
+  assert.ok(lh.sprawdzKonfiguracje({ ...dobra(), wiedza: { progi, probka: [] } }).some((b) => /wiedza\.probka musi być niepustą listą/.test(b)));
+  assert.ok(lh.sprawdzKonfiguracje({ ...dobra(), wiedza: { progi, probka: ['finanse.html'] } }).some((b) => /wiedza\.probka\[0\] musi być stroną bloga/.test(b)));
+  assert.ok(lh.sprawdzKonfiguracje({ ...dobra(), wiedza: { progi, probka: ['wiedza/../x.html'] } }).some((b) => /wiedza\.probka\[0\] musi być stroną bloga/.test(b)));
+  assert.ok(lh.sprawdzKonfiguracje({ ...dobra(), wiedza: { progi, probka: ['wiedza.html', 'wiedza.html'] } }).some((b) => /wiedza\.probka\[1\] „wiedza\.html” jest na liście drugi raz/.test(b)));
+  const k = lh.wczytajKonfiguracje(path.join(TOOLS, 'lighthouse.json'));
+  assert.ok(k.wiedza.probka.includes('wiedza.html'), 'próbka zawiera listę wpisów');
+  assert.ok(k.wiedza.probka.length >= 3 && k.wiedza.probka.length <= 8, 'próbka ma być mała, ale nie symboliczna');
+});
+
+test('lighthouse: zestaw probka — z bloga tylko próbka i wpisy zmienione w PR; brak strony próbki to błąd (#356)', () => {
+  const dist = tmp();
+  try {
+    const progi = { performance: 90, accessibility: 95, seo: 100 };
+    const k = { ...dobra(), wiedza: { progi, probka: ['wiedza.html', 'wiedza/hub.html'] } };
+    zapisz(dist, 'finanse.html', '<html></html>');
+    zapisz(dist, 'wiedza.html', '<html></html>');
+    for (const f of ['hub', 'wpis-a', 'wpis-b', 'wpis-c']) zapisz(dist, `wiedza/${f}.html`, '<html></html>');
+    zapisz(dist, 'wiedza/szkic.html', '<html><head><meta name="robots" content="noindex"></head></html>');
+    const pliki = (o) => lh.stronyDoPomiaru(k, dist, o).map((s) => s.plik);
+    assert.deepEqual(pliki(), ['finanse.html', 'wiedza.html', 'wiedza/hub.html', 'wiedza/wpis-a.html', 'wiedza/wpis-b.html', 'wiedza/wpis-c.html'], 'domyślnie pełny');
+    assert.deepEqual(pliki({ zestaw: 'probka' }), ['finanse.html', 'wiedza.html', 'wiedza/hub.html']);
+    const zmienione = ['src/content/wiedza/wpis-c.md', 'src/content/wiedza/szkic.md', 'src/content/wiedza/usuniety.md', 'src/pages/finanse.astro', 'src/content/wiedza/wpis-a.mdx'];
+    assert.deepEqual(pliki({ zestaw: 'probka', zmienione }), ['finanse.html', 'wiedza.html', 'wiedza/hub.html', 'wiedza/wpis-a.html', 'wiedza/wpis-c.html'],
+      'zmieniony wpis dochodzi; szkic (noindex) i usunięty wpis nie');
+    assert.deepEqual(lh.stronyDoPomiaru(k, dist, { zestaw: 'probka' })[2].progi, progi);
+    assert.throws(() => lh.stronyDoPomiaru({ ...k, wiedza: { progi, probka: ['wiedza/nie-ma.html'] } }, dist, { zestaw: 'probka' }), /wiedza\.probka nie ma wśród .*wiedza\/nie-ma\.html/);
+    assert.throws(() => lh.stronyDoPomiaru({ ...k, wiedza: { progi } }, dist, { zestaw: 'probka' }), /wymaga pola wiedza\.probka/);
+    assert.throws(() => lh.stronyDoPomiaru(k, dist, { zestaw: 'czesc' }), /nieznany zestaw „czesc”/);
+  } finally {
+    fs.rmSync(dist, { recursive: true, force: true });
+  }
+});
+
+test('lighthouse: wpisy zmienione — tylko src/content/wiedza/<id>.md(x), bez powtórzeń', () => {
+  assert.deepEqual(lh.wpisyZmienione(['src/content/wiedza/a.md', 'src/content/wiedza/a.md', ' src/content/wiedza/b.mdx ', 'src/content/wiedza/obrazy/c.md', 'src/content/inne/d.md', 'README.md']),
+    ['wiedza/a.html', 'wiedza/b.html']);
+});
+
+test('lighthouse: grupy N/M dzielą listę bez powtórzeń i bez braków (#356)', () => {
+  assert.deepEqual(lh.parsujGrupe(undefined), { n: 1, m: 1 });
+  assert.deepEqual(lh.parsujGrupe('2/3'), { n: 2, m: 3 });
+  for (const zla of ['0/2', '3/2', '1/0', '1', 'a/b', '1/2/3']) assert.throws(() => lh.parsujGrupe(zla), /zła grupa/, zla);
+  const strony = Array.from({ length: 14 }, (_, i) => ({ plik: `s${i}.html` }));
+  for (const m of [1, 2, 3, 5]) {
+    const grupy = Array.from({ length: m }, (_, i) => lh.stronyGrupy(strony, { n: i + 1, m }).map((s) => s.plik));
+    assert.deepEqual(grupy.flat().sort(), strony.map((s) => s.plik).sort(), `m=${m}`);
+    assert.ok(Math.max(...grupy.map((g) => g.length)) - Math.min(...grupy.map((g) => g.length)) <= 1, `równe grupy m=${m}`);
+  }
+  assert.deepEqual(lh.stronyGrupy(strony.slice(0, 3), { n: 2, m: 2 }).map((s) => s.plik), ['s1.html']);
+});
+
 test('lighthouse: błędne pola konfiguracji dają czytelne błędy', () => {
   const przypadki = [
     [(k) => { k.wersja = 'latest'; }, /„wersja” musi być dokładną wersją/],
@@ -439,6 +493,30 @@ test('lighthouse: przebieg z atrapą, próg niespełniony — kod 1 i lista audy
   const md = fs.readFileSync(path.join(p.wynikiDir, 'wynik.md'), 'utf8');
   assert.match(md, /PONIŻEJ PROGU/);
   assert.match(md, /- `color-contrast`: Kontrast kolorów/);
+});
+
+test('lighthouse: przebieg z atrapą — opcje --grupa i --zestaw w wyniku; zła opcja to kod 2 (#356)', { skip: BEZ_OPENSSL }, () => {
+  const p = przygotuj([
+    { performance: 0.95, accessibility: 1, seo: 1 },
+    { performance: 0.95, accessibility: 1, seo: 1 },
+    { performance: 0.95, accessibility: 1, seo: 1 },
+  ]);
+  const pusta = p.run(['--grupa=2/2']);
+  assert.equal(pusta.kod, 0, pusta.out + pusta.err);
+  assert.equal(fs.existsSync(p.log), false, 'jedyna strona należy do grupy 1/2');
+  const g1 = p.run(['--grupa=1/2', '--zestaw=pelny']);
+  assert.equal(g1.kod, 0, g1.out + g1.err);
+  assert.equal(wywolania(p.log).length, 3);
+  const wynik = JSON.parse(fs.readFileSync(path.join(p.wynikiDir, 'wynik.json'), 'utf8'));
+  assert.equal(wynik.grupa, '1/2');
+  assert.equal(wynik.zestaw, 'pelny');
+  assert.match(fs.readFileSync(path.join(p.wynikiDir, 'wynik.md'), 'utf8'), /Zestaw stron: pełny, grupa 1\/2\./);
+  const zla = p.run(['--grupa=3/2']);
+  assert.equal(zla.kod, 2);
+  assert.match(zla.err, /zła grupa „3\/2”/);
+  const brak = p.run(['--zmienione=/nie/ma/takiego/pliku']);
+  assert.equal(brak.kod, 2);
+  assert.match(brak.err, /listy zmienionych plików/);
 });
 
 test('lighthouse: Lighthouse bez raportu — kod 2, opis błędu i wynik.json z błędem', { skip: BEZ_OPENSSL }, () => {

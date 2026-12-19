@@ -10,6 +10,10 @@ on:
     branches: [main]
     paths-ignore: ['kono-state/**', 'README.md']
   workflow_dispatch:
+  # #356: pełny zestaw Lighthouse (wszystkie strony bloga) co noc na main, 02:30 UTC = 03:30 czasu polskiego zimą.
+  # W PR Lighthouse mierzy próbkę bloga (wiedza.probka w tools/lighthouse.json) i wpisy zmienione w PR.
+  schedule:
+    - cron: '30 2 * * *'
 
 # PR: nowszy push anuluje starszy przebieg tej samej gałęzi. main i ręczne uruchomienia: grupa per SHA
 # i bez anulowania, żeby każde scalenie miało własny artefakt wydania revagy-dist-<sha> (#104).
@@ -210,21 +214,43 @@ jobs:
   # Podaje dist lokalnie pod nazwą hosta produkcji (TLS z certyfikatem samopodpisanym, gzip): telefon,
   # symulowane łącze, mediana z kilku przebiegów. To nie jest pomiar produkcji. Próg niespełniony kończy job
   # błędem i zatrzymuje zmianę. Osobny job: wahanie wyniku nie blokuje artefaktu wydania.
-  # Raporty HTML i JSON przebiegów oraz wynik.md trafiają do artefaktu lighthouse-<sha>.
-  # Nazwa statusu do ochrony gałęzi main bez zmian: „Lighthouse podstron”. Tylko PR i uruchomienie ręczne
-  # (jak wcześniej), nie push do main.
+  # Raporty HTML i JSON przebiegów oraz wynik.md trafiają do artefaktów lighthouse-<sha>-<grupa>.
+  # PR, uruchomienie ręczne i nocny harmonogram, nie push do main. Ruleset wymaga tylko „CI gotowe” (#336).
+  # #356: dwa równoległe joby macierzy (osobne maszyny, bez wątków, które zaniżałyby wynik), każdy mierzy co drugą
+  # stronę listy (--grupa). PR: zestaw „probka” = strony z konfiguracji + wiedza.probka + wpisy zmienione w PR
+  # (14 stron, ok. 4–5 min na grupę); ręcznie i nocą zestaw „pelny” (wszystkie indeksowane strony bloga).
+  # Pomiar ok. 11,5 s na przebieg (PR #347: 48 stron × 3 przebiegi = 27,6 min w jednym jobie).
   lighthouse:
-    name: Lighthouse podstron
+    name: Lighthouse podstron (${{ matrix.grupa }}/2)
     needs: [zakres, build-test-package]
     if: github.event_name != 'push' && needs.zakres.outputs.pelne == '1'
     runs-on: ubuntu-latest
-    # 30 min: 11 stron × 3 przebiegi to ~7 min pomiaru (05.12.2026); strony bloga z dist/ (pole „wiedza”)
-    # dokładają ~12 s na przebieg.
+    # 30 min: pełny zestaw nocą to ok. 25 stron na grupę (~15 min); próbka w PR ~5 min.
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        grupa: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Zestaw stron
+        env:
+          ZDARZENIE: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -eu
+          : > "$RUNNER_TEMP/zmienione.txt"
+          if [ "$ZDARZENIE" = "pull_request" ]; then
+            # Jak w jobie „Zakres zmian”: płytki klon, sam commit bazowy, porównanie drzew.
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            git diff --name-only "$BASE_SHA" HEAD > "$RUNNER_TEMP/zmienione.txt"
+            echo "LH_ZESTAW=probka" >> "$GITHUB_ENV"
+          else
+            echo "LH_ZESTAW=pelny" >> "$GITHUB_ENV"
+          fi
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -260,6 +286,8 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Pomiar Lighthouse
+        env:
+          GRUPA: ${{ matrix.grupa }}
         run: |
           set -eu
           CHROME_PATH="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
@@ -269,14 +297,15 @@ jobs:
           fi
           export CHROME_PATH
           echo "Chromium: $CHROME_PATH"
-          npm run test:lighthouse -- --wyniki="$RUNNER_TEMP/lighthouse"
+          npm run test:lighthouse -- --wyniki="$RUNNER_TEMP/lighthouse" --zestaw="$LH_ZESTAW" \
+            --zmienione="$RUNNER_TEMP/zmienione.txt" --grupa="$GRUPA/2"
 
       - name: Raporty Lighthouse
         # Także po niespełnionym progu albo błędzie, ale nie po anulowaniu.
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: lighthouse-${{ github.sha }}
+          name: lighthouse-${{ github.sha }}-${{ matrix.grupa }}
           path: ${{ runner.temp }}/lighthouse/
           if-no-files-found: ignore
           retention-days: 14
@@ -344,7 +373,8 @@ jobs:
 
   # #336: jeden check do wymagania w rulesecie „main”. Zielony, gdy żaden job, od którego zależy, nie
   # skończył się błędem ani anulowaniem; „skipped” jest w porządku (PR tylko z kono-state/ albo README.md,
-  # Lighthouse po pushu). Nowy job blokujący dopisujemy tutaj w `needs`, nie w rulesecie.
+  # Lighthouse po pushu). Nowy job blokujący dopisujemy tutaj w `needs`, nie w rulesecie. Lighthouse to macierz
+  # 2 jobów (#356): wynik „lighthouse” jest błędem, gdy pada którykolwiek z nich.
   ci-gotowe:
     name: CI gotowe
     needs: [zakres, sekrety, build-test-package, lighthouse]
