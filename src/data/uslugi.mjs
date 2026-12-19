@@ -5,6 +5,10 @@
 // dzięki czemu nazwa i opis usługi są identyczne w obu miejscach grafu encji.
 // Kluczem jest nazwa pliku podstrony. Każda liczba w opisie wymaga wpisu w tools/rejestr-twierdzen.json.
 // Nazw własnych systemów tu nie ma (D-033): tylko kategorie.
+// Pole `oferty` (tylko /dla-firm.html): Service.offers z cenami z src/data/oferta.mjs (D-090, #362).
+
+import { MARKA } from '../config/marka.mjs';
+import { ofertyDlaFirm } from './oferta.mjs';
 
 export const USLUGI = {
   'integracja-systemow.html': {
@@ -20,6 +24,7 @@ export const USLUGI = {
     nazwa: 'Automatyzacja procesów i wdrożenia AI dla firm od 50 do 250 osób',
     opis: 'Łączenie systemów, na których firma już pracuje, i automatyzacja powtarzalnej pracy w sprzedaży, finansach, obsłudze klienta, marketingu, logistyce i HR. Pakiety Start i Scale, a na początek bezpłatna konsultacja jednego procesu.',
     rodzaj: 'Automatyzacja procesów',
+    oferty: ofertyDlaFirm(new URL('dla-firm.html', MARKA.url).href),
   },
   'dane-i-bezpieczenstwo.html': {
     nazwa: 'Bezpieczeństwo danych we wdrożeniach automatyzacji i integracji systemów',

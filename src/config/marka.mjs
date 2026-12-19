@@ -106,7 +106,7 @@ export function grafOrganizacji(m = MARKA) {
  * @param {string} a.opis       meta description (WebPage.description)
  * @param {string} a.aktualizacja data ostatniej zmiany treści RRRR-MM-DD (WebPage.dateModified)
  * @param {{pytanie: string, odpowiedz: string}[]} a.pytania ta sama lista, którą strona przekazuje do <Pytania> (FAQPage)
- * @param {{plik: string, nazwa: string, opis: string, rodzaj?: string}[]} a.uslugi katalog ofert (OfferCatalog)
+ * @param {{plik: string, nazwa: string, opis: string, rodzaj?: string, oferty?: object[]}[]} a.uslugi katalog ofert (OfferCatalog); oferty: Service.offers z cenami (#362)
  * @param {object|null} a.wideo gotowy węzeł VideoObject filmu strony (src/config/filmy.mjs) albo null
  */
 export function grafStronyGlownej({ tytul, nazwa, opis, aktualizacja, pytania, uslugi, wideo }, m = MARKA) {
@@ -136,6 +136,7 @@ export function grafStronyGlownej({ tytul, nazwa, opis, aktualizacja, pytania, u
           url: adres,
           provider: org,
           areaServed: { '@type': 'Country', name: 'Polska' },
+          ...(u.oferty?.length ? { offers: u.oferty } : {}),
         },
       };
     }),

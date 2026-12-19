@@ -89,3 +89,47 @@ export const BEZ_CENY_PILOTA = 'Cena pilota po rozmowie';
 
 // Kontrola przy imporcie (build zatrzyma się na błędzie): każde pole to null albo niepusty tekst bez {{…}}.
 sprawdzPolaWlasciciela('src/data/oferta.mjs', OFERTA);
+
+// ——— Kwoty w danych strukturalnych (D-090, #362) ———
+// Te same pola OFERTA, z których strona pisze kwoty, zamienione na liczby do JSON-LD (Offer.priceSpecification).
+// Zmiana kwoty wyżej zmienia od razu tekst strony i JSON-LD. Pole null: oferty w JSON-LD nie ma.
+
+// '14 900 zł netto' → { kwota: 14900, netto: true }. Inna postać zatrzymuje build, żeby JSON-LD nie rozjechał się z tekstem.
+export function kwotaLiczbowa(tekst, pole = 'kwota') {
+  const m = /^(\d{1,3}(?:[ \u00a0]\d{3})*) zł(?: (netto|brutto))?$/.exec(String(tekst).trim());
+  if (!m) throw new Error(`src/data/oferta.mjs: „${pole}” = „${tekst}” nie ma postaci 'X XXX zł netto' (JSON-LD, #362).`);
+  return { kwota: Number(m[1].replace(/[ \u00a0]/g, '')), netto: m[2] !== 'brutto' };
+}
+
+// Oferta schema.org z ceną: stała (audyt) albo „od” (pakiety i opieka, minPrice); opieka z jednostką miesiąc (UN/CEFACT MON).
+function ofertaZCena({ nazwa, tekst, pole, adres, od = true, miesiecznie = false }) {
+  if (!maWartosc(tekst)) return null;
+  const { kwota, netto } = kwotaLiczbowa(tekst, pole);
+  return {
+    '@type': 'Offer',
+    name: nazwa,
+    url: adres,
+    priceSpecification: {
+      '@type': 'UnitPriceSpecification',
+      ...(od ? { minPrice: kwota } : { price: kwota }),
+      priceCurrency: 'PLN',
+      valueAddedTaxIncluded: !netto,
+      ...(miesiecznie ? { unitCode: 'MON' } : {}),
+    },
+  };
+}
+
+/**
+ * Oferty z cenami do węzła Service strony /dla-firm.html (na tej stronie i w katalogu ofert strony głównej).
+ * @param {string} adres pełny adres strony /dla-firm.html
+ * @returns {object[]}
+ */
+export function ofertyDlaFirm(adres) {
+  return /** @type {object[]} */ ([
+    ofertaZCena({ nazwa: 'Audyt procesu', tekst: OFERTA.cenaAudytu, pole: 'cenaAudytu', adres, od: false }),
+    ofertaZCena({ nazwa: 'Pakiet Start', tekst: OFERTA.cenaStartOd, pole: 'cenaStartOd', adres }),
+    ofertaZCena({ nazwa: 'Pakiet Scale', tekst: OFERTA.cenaScaleOd, pole: 'cenaScaleOd', adres }),
+    ofertaZCena({ nazwa: 'Stała opieka w pakiecie Start', tekst: OFERTA.cenaOpiekiStartOd, pole: 'cenaOpiekiStartOd', adres, miesiecznie: true }),
+    ofertaZCena({ nazwa: 'Stała opieka w pakiecie Scale', tekst: OFERTA.cenaOpiekiScaleOd, pole: 'cenaOpiekiScaleOd', adres, miesiecznie: true }),
+  ].filter(Boolean));
+}
