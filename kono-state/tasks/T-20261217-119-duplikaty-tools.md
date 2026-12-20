@@ -3,9 +3,9 @@ id: T-20261217-119
 title: Duplikaty w narzędziach tools/ (#119), czysty refaktor bez zmiany zachowania
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #306, d8d3fa4; sprostowanie #338 20.12.2026)
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-20
 branch: agent/duplikaty-tools-119
 base: main (42a1b3b)
 issue: "#119"

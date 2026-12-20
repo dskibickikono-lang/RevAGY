@@ -3,9 +3,9 @@ id: T-20261217-041
 title: Jedno źródło treści oferty dla stron i plików agentów (#108)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #307, 65d6b06; sprostowanie #338 20.12.2026)
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-20
 branch: agent/jedno-zrodlo-tresci-108
 base: main (42a1b3b)
 issue: "#108"

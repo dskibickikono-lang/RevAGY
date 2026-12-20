@@ -3,9 +3,9 @@ id: T-20261217-125
 title: Zakładki „Model współpracy” na stronie głównej, poprawny wzorzec ARIA tabs (#125)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #310, 8f3cbda; sprostowanie #338 20.12.2026)
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-20
 branch: agent/zakladki-glowna-125
 base: main (aa80735)
 issue: "#125"
