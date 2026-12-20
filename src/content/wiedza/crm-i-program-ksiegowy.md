@@ -1,7 +1,7 @@
 ---
 tytul: "CRM i program księgowy: faktury i płatności widoczne u handlowca"
 tytulSeo: "CRM i program księgowy: faktury u handlowca"
-opis: "Jak połączyć system CRM z programem księgowym, żeby handlowiec widział faktury i zaległe płatności klienta, a księgowość dostawała dane do faktury bez maili."
+opis: "Jak połączyć system CRM z programem księgowym: handlowiec widzi faktury i zaległe płatności klienta, księgowość dostaje dane do faktury bez maili."
 lead: "System CRM i program księgowy działają razem, gdy dane klienta i zamówienia przechodzą z CRM do księgowości bez przepisywania, a faktury i płatności wracają do karty klienta w CRM. Handlowiec widzi zaległości przed kolejną ofertą, księgowość nie prosi o dane mailem. Wystawienie faktury i decyzje o kredycie kupieckim zostają u ludzi."
 klaster: sprzedaz
 usluga: /sprzedaz.html
