@@ -27,6 +27,6 @@ Po zgodzie. Wiersz rejestru `D-099` (projekt w planie, sekcja 3).
 
 ## Wynik
 
-- PR: —
-- SHA: —
+- PR: #410 (plan; kod dojdzie do tego samego PR)
+- SHA: c4abd94 (plan)
 - Testy: — (pełny pytest/CI przed merge robi KONO Boss)
