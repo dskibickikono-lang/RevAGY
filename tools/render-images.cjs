@@ -7,7 +7,7 @@
    ze sceny tools/scenes/og-wpis.html: etykieta klastra, tytuł (do 3 wierszy), teza (liczba + opis do 2 wierszy).
    Tekst przycięty w obrazie = błąd. --szkice renderuje także szkice do katalogu tymczasowego (podgląd; nie do public/).
    Huby klastrów (#326): --wiedza --huby zapisuje public/assets/img/wiedza/<klaster>.jpg dla każdego klastra z co najmniej
-   PROG_HUBA opublikowanymi wpisami (hub indeksowany); ta sama scena: pigułka „Poradniki”, nazwa klastra, temat w kolumnie tezy.
+   PROG_HUBA opublikowanymi wpisami (hub indeksowany); ta sama scena: pigułka „Poradniki” i nagłówek huba (H1 strony huba), bez kolumny tezy.
    Bez ffmpeg (JPEG z Chromium). Chromium spoza Playwright: zmienna CHROMIUM_PATH (np. /opt/pw-browsers/chromium). */
 const { chromium } = require('playwright');
 const { ffmpeg } = require('./lib/ffmpeg.cjs');
@@ -42,7 +42,7 @@ async function zapiszObraz(browser, dane, plik) {
 
 async function obrazyHubow() {
   const { pathToFileURL: doUrl } = require('node:url');
-  const { KLASTRY } = await import(doUrl(path.join(ROOT, 'src', 'lib', 'wiedza', 'klastry.mjs')).href);
+  const { KLASTRY, naglowekHuba } = await import(doUrl(path.join(ROOT, 'src', 'lib', 'wiedza', 'klastry.mjs')).href);
   const { PROG_HUBA } = await import(doUrl(path.join(ROOT, 'src', 'lib', 'wiedza', 'kolekcja.mjs')).href);
   const katalog = path.join(ROOT, 'src', 'content', 'wiedza');
   const cel = path.join(IMG, 'wiedza');
@@ -58,9 +58,8 @@ async function obrazyHubow() {
       console.log(`    —  ${k.slug}: hub z noindex (mniej niż ${PROG_HUBA} wpisy), bez obrazu`);
       continue;
     }
-    const stan = await zapiszObraz(browser, { klaster: 'Poradniki', tytul: k.nazwa, liczba: '', opis: k.temat }, plik);
-    if (stan.tytulPrzyciety) bledy.push(`${k.slug}: nazwa klastra nie mieści się w 3 wierszach obrazu`);
-    if (stan.opisPrzyciety) bledy.push(`${k.slug}: temat nie mieści się w 2 wierszach obrazu`);
+    const stan = await zapiszObraz(browser, { klaster: 'Poradniki', tytul: naglowekHuba(k), liczba: '', opis: '' }, plik);
+    if (stan.tytulPrzyciety) bledy.push(`${k.slug}: nagłówek huba nie mieści się w 3 wierszach obrazu`);
     console.log(`${(fs.statSync(plik).size / 1024).toFixed(0).padStart(5)} kB  assets/img/wiedza/${k.slug}.jpg`);
   }
   await browser.close();

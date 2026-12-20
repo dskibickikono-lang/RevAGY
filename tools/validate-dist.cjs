@@ -809,6 +809,8 @@ const jestPlikiemBloga = (rel) => PLIK_BLOGA.test(rel);
 const PLIK_WDROZENIA = /^wdrozenia\/[a-z0-9]+(?:-[a-z0-9]+)*\.html(?:\.md)?$/;
 const jestStronaWdrozenia = (rel) => PLIK_WDROZENIA.test(rel);
 const SKRYPTY_BLOGA = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
+// Listing /wiedza.html ma dodatkowo filtr działów i wyszukiwanie (#331), zaraz po app.js.
+const SKRYPTY_LISTINGU = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wiedza-filtr.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
 const KANAL_RSS = 'wiedza/rss.xml';
 
 // Blok „Poradniki do tego tematu” na stronach usług (T-20261204-011) zależy od wpisów w kolekcji „wiedza”. Kontrola
@@ -853,7 +855,7 @@ function sprawdzBlog(targetDir, actualMap) {
     if (html.includes('/_astro/')) errs.push(`${rel}: zawiera zabronioną referencję /_astro/`);
     if (parsed.stylesCount > 0) errs.push(`${rel}: zawiera wygenerowany blok <style>`);
     if (parsed.astroAttrs.length > 0) errs.push(`${rel}: zawiera atrybuty Astro (${parsed.astroAttrs.slice(0, 5).join(', ')})`);
-    const oczekiwane = SKRYPTY_BLOGA.map(zWersja);
+    const oczekiwane = (rel === 'wiedza.html' ? SKRYPTY_LISTINGU : SKRYPTY_BLOGA).map(zWersja);
     const skrypty = parsed.scripts.map((sk) => sk.src);
     if (JSON.stringify(skrypty) !== JSON.stringify(oczekiwane)) errs.push(`${rel}: nieprawidłowe skrypty: oczekiwano ${JSON.stringify(oczekiwane)}, jest ${JSON.stringify(skrypty)}`);
     for (const sk of parsed.scripts) {
