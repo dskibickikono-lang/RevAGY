@@ -379,7 +379,9 @@ test('agentic-web: wdrożenia — wszystkie opisy z src/data/dowody.mjs (D-083),
   assert.ok(w.wdrozenia.some((x) => x.nazwaSpolki === null), 'opisy anonimowe zostają');
   for (const x of w.wdrozenia) {
     const zrodlo = DOWODY.wdrozenia[x.id];
-    assert.deepEqual(Object.keys(x).sort(), ['id', 'strona', 'sekcja', 'tytul', 'wynik', 'takzeNa', ...POLA, 'ujawnienie'].sort(), `${x.id}: pola`);
+    assert.deepEqual(Object.keys(x).sort(), ['id', 'url', 'strona', 'sekcja', 'tytul', 'wynik', 'takzeNa', ...POLA, 'ujawnienie'].sort(), `${x.id}: pola`);
+    // Stały adres strony wdrożenia (#314, D-099).
+    assert.equal(x.url, `https://revagy.pl/wdrozenia/${zrodlo.slug}.html`, `${x.id}: url`);
     assert.ok('jakMierzone' in x);
     for (const p of POLA) assert.deepEqual(x[p], maWartosc(zrodlo[p]) ? zrodlo[p] : null, `${x.id}.${p}`);
     const grupa = String(zrodlo.etykietaPowiazania || '').includes('Grupa KONO');
@@ -392,10 +394,12 @@ test('agentic-web: wdrożenia — wszystkie opisy z src/data/dowody.mjs (D-083),
     assert.deepEqual(x.wynik, bezZgody ? null : zrodlo.wynik, `${x.id}: wynik`);
   }
   assert.ok(w.wdrozenia.some((x) => x.ujawnienie === ZDANIE));
-  // Podział na strony: suma = liczba opisów; „cztery wdrożenia” na /wdrozenia.html (D-020) = 4 opisy z tej strony.
+  // Podział na strony: suma = liczba opisów. Od #314 (D-099) /wdrozenia.html jest listą wszystkich opisów, a pełny opis
+  // czterech dawnych opisów tej strony stoi na stronie wdrożenia; dawne kotwice zostają w takzeNa.
   assert.equal(w.podzialNaStrony.reduce((n, p) => n + p.liczbaOpisow, 0), w.liczbaOpisow);
   for (const p of w.podzialNaStrony) assert.equal(p.liczbaOpisow, p.opisy.length, p.strona);
-  assert.equal(w.podzialNaStrony.find((p) => p.strona === 'https://revagy.pl/wdrozenia.html').liczbaOpisow, 4);
+  assert.equal(w.wdrozenia.filter((x) => x.takzeNa.some((t) => t.startsWith('https://revagy.pl/wdrozenia.html#'))).length, 4);
+  assert.equal(new Set(w.wdrozenia.map((x) => x.url)).size, w.liczbaOpisow, 'adresy stron wdrożeń są unikalne');
   // Bez opisów z etykietą „Grupa KONO” nie ma zdania ujawnienia.
   const m = await wczytaj();
   const opis = { strona: 'wdrozenia.html', sekcja: 'umowy', tytul: 'T', wynik: ['w'], nazwaSpolki: 'X', etykietaPowiazania: null, jakMierzone: 'pomiar' };
@@ -405,6 +409,8 @@ test('agentic-web: wdrożenia — wszystkie opisy z src/data/dowody.mjs (D-083),
   // Opis anonimowy bez żadnego pola właściciela też jest w pliku.
   const anon = m.zbudujWdrozenia({ zmodyfikowano: ZMODYFIKOWANO, dowody: { ...DOWODY, wdrozenia: { a: { strona: 'wdrozenia.html', sekcja: 'x', tytul: 'T', wynik: null } } } });
   assert.equal(anon.liczbaOpisow, 1);
+  // Opis bez slugu nie ma strony wdrożenia.
+  assert.equal(anon.wdrozenia[0].url, null);
   assert.equal(anon.wdrozenia[0].nazwaSpolki, null);
   assert.equal(anon.wdrozenia[0].wynik, null);
   // Zgoda na wynik cofnięta: bez wyniku.
@@ -421,12 +427,18 @@ test('agentic-web: wdrożenia — strona i sekcje istnieją w źródłach stron,
   const { DOWODY } = await imp('src/data/dowody.mjs');
   const cytaty = m.wymaganeCytaty();
   for (const [id, w] of Object.entries(DOWODY.wdrozenia)) {
+    // Strona wdrożenia /wdrozenia/<slug>.html (#314) powstaje z szablonu src/pages/wdrozenia/[slug].astro i danych.
+    const plikZrodla = (strona) => (strona === `wdrozenia/${w.slug}.html` ? 'src/pages/wdrozenia/[slug].astro' : `src/pages/${strona.replace(/\.html$/, '')}.astro`);
     for (const { strona, sekcja } of [{ strona: w.strona, sekcja: w.sekcja }, ...(w.takzeNa || [])]) {
-      const zrodlo = czytaj(`src/pages/${strona.replace(/\.html$/, '')}.astro`);
-      assert.ok(zrodlo.includes(`id="${sekcja}"`), `${id}: brak sekcji #${sekcja} w ${strona}`);
+      const zrodlo = czytaj(plikZrodla(strona));
+      // Lista na /wdrozenia.html nadaje kartom dawne kotwice z takzeNa (id={kotwicaKarty(w)}).
+      const kotwica = strona === 'wdrozenia.html' ? /id=\{kotwicaKarty\(w\)\}/.test(zrodlo) : zrodlo.includes(`id="${sekcja}"`);
+      assert.ok(kotwica, `${id}: brak sekcji #${sekcja} w ${strona}`);
     }
-    const src = czytaj(`src/pages/${w.strona.replace(/\.html$/, '')}.astro`);
-    assert.ok(new RegExp(`id="${id}"|wdrozenie\\('${id}'\\)`).test(src), `${id}: strona ${w.strona} nie pokazuje tego opisu`);
+    if (w.strona !== `wdrozenia/${w.slug}.html`) {
+      const src = czytaj(plikZrodla(w.strona));
+      assert.ok(new RegExp(`id="${id}"|wdrozenie\\('${id}'\\)`).test(src), `${id}: strona ${w.strona} nie pokazuje tego opisu`);
+    }
     assert.ok(cytaty.some((c) => c.plik === w.strona && c.tekst === w.tytul), `${id}: tytuł bez kontroli cytatu`);
     for (const t of w.wynik || []) assert.ok(cytaty.some((c) => c.plik === w.strona && c.tekst === t), `${id}: wynik bez kontroli cytatu`);
   }
@@ -706,6 +718,8 @@ test('agentic-web: cytowane zdania spoza src/data/tresc-oferty.mjs występują w
   const zDanych = new Set(teksty(await imp('src/data/tresc-oferty.mjs')).map(norm));
   for (const c of cytaty) {
     if (zDanych.has(norm(c.tekst)) && !c.plik.startsWith('wiedza/')) continue;
+    // Strony wdrożeń (#314) renderują tekst z src/data/dowody.mjs; obecność w <main> sprawdza build (sprawdzCytaty).
+    if (c.plik.startsWith('wdrozenia/')) continue;
     assert.ok(zrodloStrony(c.plik).includes(norm(c.tekst)), `${c.plik}: ${c.tekst}`);
   }
 });

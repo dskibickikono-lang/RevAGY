@@ -60,9 +60,12 @@ interface Props {
   // Nazwa miejsca na film z src/config/filmy.mjs. VideoObject pojawia się tylko w stanie „film”.
   film?: string;
   robots?: string;
+  // Poziomy pośrednie okruszków i BreadcrumbList dla stron w podkatalogu, np. /wdrozenia/<slug>.html (#314):
+  // [{ nazwa: 'Wdrożenia', href: '/wdrozenia.html' }]. Domyślnie brak (2 poziomy).
+  posrednie?: { nazwa: string; href: string }[];
 }
 
-const { plik, tytul, opis, okruszek, aktualizacja, usluga, artykul, pytania = [], film, robots } = Astro.props;
+const { plik, tytul, opis, okruszek, aktualizacja, usluga, artykul, pytania = [], film, robots, posrednie = [] } = Astro.props;
 if (usluga && artykul) throw new Error(`PodstronaLayout (${plik}): strona ma albo „usluga” (Service), albo „artykul” (Article), nie oba.`);
 
 for (const [pole, wartosc] of Object.entries({ tytul, opis, okruszek })) {
@@ -79,7 +82,8 @@ const obrazUdostepnien = stanMiejscaNaFilm
   : undefined;
 
 const graf: Record<string, unknown>[] = wezlyStrony({
-  adres, okruszek, tytul, opis, aktualizacja,
+  // JSDoc wezlyStrony opisuje poziom pośredni jako { nazwa, adres }, a okruszkiStrony przyjmuje { nazwa, href } (jak WiedzaLayout).
+  adres, okruszek, tytul, opis, aktualizacja, posrednie: posrednie as unknown as { nazwa: string; adres: string }[],
   poOkruszkach: {
     ...(usluga ? { about: { '@id': `${adres}#usluga` } } : {}),
     ...(artykul ? { mainEntity: { '@id': `${adres}#artykul` } } : {}),
@@ -158,7 +162,7 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
 <a class="skip" href="#start">Przejdź do treści</a>
 
 <Naglowek biezaca={sciezkaZAdresu(adres)} />
-<Okruszki nazwa={okruszek} adres={adres} />
+<Okruszki nazwa={okruszek} adres={adres} posrednie={posrednie} />
 
 <slot />
 
