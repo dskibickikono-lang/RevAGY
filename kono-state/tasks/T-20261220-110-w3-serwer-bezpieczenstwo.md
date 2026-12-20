@@ -49,5 +49,10 @@ i o `tools/tests/check-produkcja.test.cjs` (lista nagłówków).
   - #359: zdanie o `Accept: text/markdown` i CORS w `llms.txt`.
   - Testy (Linux): `npm run test:tools` 404/404 (5 pominiętych), `npm run check:dist` 5/5 OK (build z kluczem
     Turnstile produkcji), ESLint zmienionych plików czysty, Lighthouse 15 stron bez błędów.
-- #360 (`llms-oferta.txt`) odłożony: wymaga `tools/validate-dist.cjs` i `tools/dom-contract.json`, które trzyma wątek bloga (#331).
+- PR #413 i #415 scalone przez właściciela 20.12.2026 (main 01b136f). Nie wdrożone (wydanie = osobne zlecenie + dosłowna zgoda SSH).
+- #360: gałąź `agent/w3-llms-oferta` (po scaleniu PR 414 koordynator przydzielił `tools/validate-dist.cjs` i `tools/dom-contract.json`).
+  `llms-oferta.txt` = sekcje llms-full.txt bez bloga i bez polityki prywatności: 144 540 B wobec 475 561 B pełnego
+  (cel z issue < 120 KB nieosiągnięty bez wycinania stron oferty; sama treść 21 stron usług i wdrożeń to tyle).
+  Kontrakt: maxBytes 200 000, ostrzeżenie od 150 000; llms-full.txt ostrzeżenie od 500 000 (dziś 475 561, blisko progu).
+  Testy (Linux): `npm run test:tools` 406/406 (7 pominiętych), `npm run check:dist` 5/5, `sh tools/test-nginx.sh` 304/304.
 

@@ -68,6 +68,7 @@ printf 'raport\n' > "$T/logi/index.html"
 # #359: pliki llms i strona bez lustra Markdown (negocjacja Accept ma wtedy oddać HTML)
 printf '# REVAGY llms\n' > "$T/www/llms.txt"
 printf '# REVAGY pelny\n' > "$T/www/llms-full.txt"
+printf '# REVAGY oferta\n' > "$T/www/llms-oferta.txt"
 printf '<!doctype html><title>b</title>bez lustra\n' > "$T/www/bez-lustra.html"
 # Gdy test działa jako root, procesy robocze nginx czytają pliki jako inny użytkownik.
 chmod -R a+rX "$T"
@@ -365,7 +366,7 @@ oczekuj "Accept markdown, brak strony: 404" 404 "$(curl -s -o /dev/null -m 10 -H
 ma "Accept markdown, bez .html: 301 jak dotąd" "$(md 'text/markdown' /agenci-ai)" "^location: /agenci-ai.html"
 oczekuj "Accept markdown: /index.html nadal 301" 301 "$(curl -s -o /dev/null -m 10 -H 'Host: revagy.pl' -H 'Accept: text/markdown' -w '%{http_code}' "http://127.0.0.1:$PORT/index.html" || true)"
 # #359: CORS GET/HEAD dla llms*.txt i luster .md
-for U in /llms.txt /llms-full.txt /index.html.md; do
+for U in /llms.txt /llms-full.txt /llms-oferta.txt /index.html.md; do
     H="$(naglowki revagy.pl "$U")"
     oczekuj "agenci: GET $U" 200 "$(kod revagy.pl GET "$U")"
     ma "agenci: $U z CORS" "$H" "^access-control-allow-origin: \\*"

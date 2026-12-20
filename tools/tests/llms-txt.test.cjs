@@ -220,3 +220,15 @@ test('dist/llms-full.txt: pakiety rozdzielone na „Wdrożenie” i „Stała op
   assert.ok((t.match(/^\*\*Stała opieka:\*\*$/gm) || []).length >= 3);
   assert.ok((t.match(/^\| --- \|/gm) || []).length >= 13, 'co najmniej 13 tabel GFM');
 });
+
+test('zbudujLlmsOferta: tylko strony oferty (bez bloga i stron opcjonalnych), odnośnik w llms.txt', async () => {
+  const { zbudujLlmsOferta, zbudujLlmsTxt, PLIK_OFERTY } = await llms();
+  const wpis = { adres: 'https://revagy.pl/wiedza/x.html', plik: 'wiedza/x.html', tytul: 'Wpis', opis: '', tekst: 'Treść wpisu', aktualizacja: '2026-12-01', opcjonalna: false, wiedza: true };
+  const t = zbudujLlmsOferta([...STRONY, wpis]);
+  assert.equal(PLIK_OFERTY, 'llms-oferta.txt');
+  assert.match(t, /^Adres: https:\/\/revagy\.pl\/$/m);
+  assert.doesNotMatch(t, /^Adres: https:\/\/revagy\.pl\/wiedza\/x\.html$/m);
+  assert.doesNotMatch(t, /^Adres: https:\/\/revagy\.pl\/polityka-prywatnosci\.html$/m);
+  assert.match(t, /^- Identyfikator encji: https:\/\/revagy\.pl\/#organizacja$/m);
+  assert.match(zbudujLlmsTxt(STRONY), /\(https:\/\/revagy\.pl\/llms-oferta\.txt\)/);
+});
