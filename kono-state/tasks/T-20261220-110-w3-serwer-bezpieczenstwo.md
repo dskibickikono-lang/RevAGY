@@ -3,10 +3,10 @@ id: T-20261220-110
 title: W3 — serwer i bezpieczeństwo (#354 #121 #91 #359 #360 #349 #355 #357 #335)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (poprawka po wydaniu; PR 413/415/424 zmergowane, wydane 54475a1)
 created: 2026-12-20
 updated: 2026-12-20
-branch: agent/w3-serwer-a (część A), agent/w3-serwer-b (część B)
+branch: agent/w3-serwer-a (część A), agent/w3-serwer-b (część B), agent/w3-poprawki-po-wydaniu
 base: main
 ---
 
@@ -55,4 +55,12 @@ i o `tools/tests/check-produkcja.test.cjs` (lista nagłówków).
   (cel z issue < 120 KB nieosiągnięty bez wycinania stron oferty; sama treść 21 stron usług i wdrożeń to tyle).
   Kontrakt: maxBytes 200 000, ostrzeżenie od 150 000; llms-full.txt ostrzeżenie od 500 000 (dziś 475 561, blisko progu).
   Testy (Linux): `npm run test:tools` 406/406 (7 pominiętych), `npm run check:dist` 5/5, `sh tools/test-nginx.sh` 304/304.
-
+- PR #424 (#360) scalony; wydanie 54475a1 na produkcji (wątek wydania, 20.12.2026).
+- Poprawka po wydaniu 54475a1 (gałąź `agent/w3-poprawki-po-wydaniu`, zgłoszenie wątku wydania przez koordynatora):
+  - Pusta treść w `csp.log`: odtworzone na nginx 1.24. Puste wpisy dają odrzucone żądania (GET/HEAD/OPTIONS 403,
+    ponad 16 KB 413, limit 429) i pusty POST. Prawdziwe raporty (Content-Length, chunked, w dwóch zapisach TCP,
+    `Expect: 100-continue`, 0,5–15 KB) zapisywały się z treścią. Poprawka: `access_log … if=$revagy_csp_zapis`
+    (map na `$request_body`), do logu tylko raporty z treścią.
+  - Główna bez `Vary: Accept`: `/` trafia przez dyrektywę index do `location = /index.html`, gdzie nie było Vary. Dopisane.
+  - Testy (Linux): `sh tools/test-nginx.sh` 313/313; na konfiguracji sprzed poprawki 4 nowe sprawdzenia padają.
+  - Nie wdrożone: wgranie `revagy.pl.conf` w najbliższym oknie SSH (osobna zgoda).

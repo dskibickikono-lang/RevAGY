@@ -340,9 +340,18 @@ oczekuj "csp-raport: POST przyjęty" 204 "$(curl -s -o /dev/null -m 10 -X POST -
 oczekuj "csp-raport: GET odrzucony" 403 "$(kod revagy.pl GET /csp-raport)"
 BIG_CSP="$(head -c 20000 /dev/zero | tr '\0' 'x')"
 oczekuj "csp-raport: ciało ponad 16 KB" 413 "$(printf '%s' "$BIG_CSP" | curl -s -o /dev/null -m 10 -X POST -H 'Host: revagy.pl' --data-binary @- -w '%{http_code}' "http://127.0.0.1:$PORT/csp-raport" || true)"
+# Po wydaniu 54475a1: w csp.log były wpisy z pustym „raport”. Źródło: odrzucone żądania (403, 413, 429)
+# i pusty POST; do logu trafiają teraz tylko raporty z treścią, także wysłane kawałkami (bez Content-Length).
+oczekuj "csp-raport: HEAD odrzucony" 403 "$(kod revagy.pl HEAD /csp-raport)"
+oczekuj "csp-raport: pusty POST bez błędu" 204 "$(kod revagy.pl POST /csp-raport)"
+RAPORT_CHUNKED='{"csp-report":{"document-uri":"https://revagy.pl/","violated-directive":"style-src-chunked","blocked-uri":"inline"}}'
+oczekuj "csp-raport: POST kawałkami przyjęty" 204 "$(printf '%s' "$RAPORT_CHUNKED" | curl -s -o /dev/null -m 10 -X POST -H 'Host: revagy.pl' -H 'Content-Type: application/csp-report' -H 'Transfer-Encoding: chunked' --data-binary @- -w '%{http_code}' "http://127.0.0.1:$PORT/csp-raport" || true)"
 sleep 0.3
 LOG_CSP="$(cat "$T/log/csp.log" 2>/dev/null || true)"
 ma "csp-raport: raport w logu csp.log" "$LOG_CSP" "violated-directive"
+ma "csp-raport: raport wysłany kawałkami w logu z treścią" "$LOG_CSP" "style-src-chunked"
+nie_ma "csp-raport: bez wpisów z pustą treścią (403, 413, pusty POST)" "$LOG_CSP" '"raport":""'
+[ "$(grep -c . "$T/log/csp.log" 2>/dev/null || echo 0)" = "2" ] && ok "csp-raport: w logu dokładnie 2 przyjęte raporty" || zle "csp-raport: w logu inna liczba wpisów niż 2"
 nie_ma "csp-raport: log bez adresu IP" "$LOG_CSP" "203.0.113.9\|127.0.0.1"
 nie_ma "csp-raport: brak w ogólnym logu dostępu" "$(cat "$T/log/access.log" 2>/dev/null || true)" "csp-raport"
 # #359: Markdown na „Accept: text/markdown” pod tym samym adresem, HTML dla przeglądarek, Vary: Accept
@@ -359,6 +368,11 @@ ma "Accept markdown;q=0.9 też" "$(md 'text/markdown;q=0.9, */*;q=0.1' /agenci-a
 H="$(md 'text/html,application/xhtml+xml,text/markdown;q=0.5' /agenci-ai.html)"
 ma "Accept z text/html: HTML" "$H" "^content-type: text/html"
 ma "HTML: Vary Accept" "$H" "^vary: Accept"
+# Główna idzie przez dyrektywę index do location = /index.html; po wydaniu 54475a1 brakowało tam Vary.
+H="$(md 'text/html,*/*;q=0.8' /)"
+ma "Główna /: Vary Accept" "$H" "^vary: Accept"
+[ "$(printf '%s' "$H" | grep -ci '^vary:')" = "1" ] && ok "Główna /: Vary dokładnie raz" || zle "Główna /: Vary brak albo powtórzony"
+ma "Accept markdown na /: Vary Accept" "$(md 'text/markdown' /)" "^vary: Accept"
 ma "Accept z text/html na /: HTML" "$(md 'text/html,*/*;q=0.8' /)" "^content-type: text/html"
 ma "Accept */*: HTML" "$(md '*/*' /agenci-ai.html)" "^content-type: text/html"
 ma "Accept markdown, strona bez lustra: HTML" "$(md 'text/markdown' /bez-lustra.html)" "^content-type: text/html"
