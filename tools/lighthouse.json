@@ -83,6 +83,46 @@
         "accessibility": 95,
         "seo": 100
       }
+    },
+    {
+      "plik": "dla-firm.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "seo": 100
+      }
+    },
+    {
+      "plik": "wdrozenia.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "seo": 100
+      }
+    },
+    {
+      "plik": "produkcja-i-logistyka.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "seo": 100
+      }
+    },
+    {
+      "plik": "marketing-revops.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "seo": 100
+      }
+    },
+    {
+      "plik": "obsluga-klienta.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "seo": 100
+      }
     }
   ],
   "wiedza": {
