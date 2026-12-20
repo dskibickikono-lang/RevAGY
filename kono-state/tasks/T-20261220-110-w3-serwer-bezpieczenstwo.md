@@ -26,6 +26,6 @@ Bez SSH, wdrożeń, zmian na hoście i merge. Bez monitoringu dostępności i ko
 
 ## Wynik
 
-- PR: (uzupełnić)
+- PR: #411 (plan)
 - SHA: (uzupełnić)
 - Testy: (uzupełnić; Linux)
