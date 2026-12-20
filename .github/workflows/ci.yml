@@ -166,8 +166,17 @@ jobs:
 
       - name: Wzorce nginx (składnia i żądania kontrolne)
         run: |
-          command -v nginx >/dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y --no-install-recommends nginx; }
+          # Moduł brotli jak na hoście (#121): bez niego test-nginx.sh pomija sprawdzenia br.
+          sudo apt-get update
+          command -v nginx >/dev/null 2>&1 || sudo apt-get install -y --no-install-recommends nginx
+          sudo apt-get install -y --no-install-recommends libnginx-mod-http-brotli-filter
           npm run test:nginx
+
+      # #355: statyczna kontrola skryptów uruchamianych na serwerze (wydanie.sh działa jako root) i ich testów.
+      - name: Lint skryptów powłoki i Pythona (shellcheck, ruff)
+        run: |
+          find deploy tools -maxdepth 2 -name '*.sh' -print0 | xargs -0 shellcheck -S warning
+          pipx run ruff==0.16.9 check deploy/podglad.py
 
       - name: Skrypt kopii zapasowej Matomo (atrapa Dockera)
         run: npm run test:kopia
