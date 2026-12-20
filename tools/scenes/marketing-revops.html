@@ -2,19 +2,20 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<title>Scena: lead z reklamy od wlotu do osoby w CRM</title>
+<title>Scena: Marketing i RevOps, od reklamy do rozmowy handlowca</title>
 <link rel="stylesheet" href="scene.css">
-<!-- Scena kadru strony /marketing-revops.html (#312, T-20261219-312; układ i silnik jak w scenie /obsluga-klienta),
-     14 s w pętli: lead z reklamy z formularzem od jednego wlotu do osoby z kolejki w CRM.
-     Scena tylko dla stanu „kadr”; film z lektorem przygotowuje osobno sesja #319 (T-20261219-319).
-     Panele, źródła, nazwy pól, etykiety wierszy i oś kroków są widoczne przez cały czas; podświetlenie źródła,
-     karta leada, wartości, plakietki kontroli, wynik w CRM i potwierdzenie pojawiają się w swoich stałych
-     miejscach (opacity i małe przesunięcie, bez skoków).
-     Kadr startowy w chwili POSTER_AT = 12 s pokazuje proces domknięty: lead z reklamy we wlocie, pola odczytane
-     i sprawdzone, duplikat połączony, lead w CRM z kanałem i kampanią, przypisany osobie z kolejki, przypomnienie
-     ustawione, znacznik osi na „Przydział”. Tło nieruchome.
-     Dane poglądowe: bez nazw systemów, bez form prawnych, bez liczb (dane osoby zamaskowane).
-     Firma w przykładzie jak na ekranie strony głównej (D-027), bez formy prawnej. -->
+<!-- Film strony /marketing-revops.html (#319, T-20261219-319; SPOTKAJ STUDIO, zespół REVAGY).
+     75 s w pętli, sześć ujęć ze scenariusza z karty T-20261219-319, każde z napisem na dole kadru
+     (film gra bez dźwięku, więc tekst lektora jest w kadrze; głos i awatar z briefu #320 dojdą osobno):
+       1   0–11 s  leady w kilku miejscach naraz, część czeka
+       2  11–24 s  jeden wlot: pola sprawdzone, kanał i kampania zapisane, duplikat połączony
+       3  24–37 s  lead w CRM: ocena według kryteriów, osoba z kolejki, zadanie, przypomnienie
+       4  37–51 s  panel kampanii: leady sprzedażowe obok kliknięć, czas reakcji
+       5  51–64 s  szkic treści od asystenta, publikacja i zmiana budżetu po akceptacji człowieka
+       6  64–75 s  zaproszenie na bezpłatną konsultację
+     Kadr startowy w POSTER_AT = 22 s: ujęcie 2 domknięte (lead w jednym wlocie, wszystkie pola sprawdzone).
+     Dane poglądowe: bez nazw systemów (D-018, D-033), bez form prawnych (D-027), bez liczb (wykres bez osi i wartości).
+     Firma w przykładzie jak na ekranie strony głównej (D-027). Tło nieruchome, ruch tylko krycie i małe przesunięcia. -->
 <style>
   #stage { width: 1600px; height: 900px; }
   .g1 { width: 760px; height: 760px; background: var(--accent); left: -260px; top: 440px; opacity: .42; }
@@ -22,62 +23,79 @@
   .g3 { width: 620px; height: 620px; background: var(--plum); left: 560px; top: -300px; opacity: .8; }
   .veil { position: absolute; inset: 0; background: rgba(20, 17, 20, .38); }
 
-  .app { position: absolute; inset: 56px 64px; display: grid; grid-template-rows: 1fr auto; gap: 30px; }
-  .top { display: grid; grid-template-columns: 340px 1fr 440px; gap: 24px; min-height: 0; }
-  .panel { border-radius: 30px; overflow: hidden; background: rgba(26, 22, 27, .86); border: 1.5px solid var(--line); box-shadow: 0 60px 120px -40px rgba(0, 0, 0, .9); display: grid; grid-template-rows: 60px 1fr; }
-  /* Animowane elementy (transform, opacity) tworzą własne konteksty stosu i bez tego rysowałyby się nad cieniem
-     panelu obok (karta leada #doc nad cieniem #p-kolejka i #p-kontrola). Pozycjonowane panele i oś rysują się
-     w kolejności z drzewa, jak w kadrze ze szkieletu (T-032, wzorzec F7 z T-042). */
-  .panel, .axis { position: relative; }
+  /* Ujęcie: cała scena nad napisem; krycie ujęcia liczy window.render. */
+  .shot { position: absolute; left: 64px; right: 64px; top: 92px; height: 610px; opacity: 0; }
+  .head { position: absolute; left: 64px; right: 64px; top: 34px; display: flex; align-items: center; gap: 16px; font-family: var(--mono); font-size: 14px; color: var(--dim); letter-spacing: .06em; text-transform: uppercase; }
+  .head b { color: #fff; font-weight: 500; }
+  .head .num { margin-left: auto; }
+  .note { position: absolute; right: 64px; top: 34px; }
+
+  .panel { position: absolute; border-radius: 30px; overflow: hidden; background: #1d191e; border: 1.5px solid var(--line); box-shadow: 0 60px 120px -40px rgba(0, 0, 0, .9); }
   .panel.paper { background: var(--paper); color: var(--ink); border-color: transparent; }
-  .bar { display: flex; align-items: center; gap: 10px; padding: 0 22px; border-bottom: 1.5px solid var(--line); font-family: var(--mono); font-size: 15px; color: var(--dim); }
+  .bar { height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 24px; border-bottom: 1.5px solid var(--line); font-family: var(--mono); font-size: 15px; color: var(--dim); }
   .paper .bar { border-color: var(--mist-2); color: var(--ink-2); }
   .bar b { color: #fff; font-weight: 500; }
   .paper .bar b { color: var(--ink); }
   .bar .tag { margin-left: auto; font-size: 13px; border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
   .paper .bar .tag { border-color: var(--mist-2); }
-  .body { padding: 22px; display: grid; gap: 12px; align-content: start; }
+  .body { padding: 24px; display: grid; gap: 14px; align-content: start; }
 
-  /* kolejka zgłoszeń: źródła; karta zgłoszenia */
-  .src { border-radius: 20px; border: 1.5px solid var(--line); padding: 14px 18px; display: flex; align-items: center; gap: 14px; }
-  .src svg { width: 36px; height: 36px; flex: none; }
-  .src b { font-family: var(--display); font-size: 19px; font-weight: 650; display: block; }
-  .src span { font-family: var(--mono); font-size: 13px; color: var(--dim); }
-  /* Stan podświetlenia źródła; w filmie #src-formularz przechodzi do niego płynnie z window.render (ZRODLO_ON). */
-  .src.on { border-color: var(--accent); background: rgba(255, 91, 20, .12); }
-  .doc { border-radius: 24px; background: var(--paper); color: var(--ink); padding: 18px; display: grid; gap: 10px; }
-  .doc .doc-title { font-family: var(--display); font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
-  .doc .doc-meta { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
-  .mid { display: grid; grid-template-rows: auto 1fr; gap: 20px; min-height: 0; }
+  /* ujęcie 1: rozproszone źródła */
+  .src { position: absolute; width: 400px; border-radius: 22px; border: 1.5px solid var(--line); background: #1d191e; padding: 18px 22px; display: grid; gap: 8px; }
+  .src b { font-family: var(--display); font-size: 24px; font-weight: 650; letter-spacing: -.015em; }
+  .src span { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+  .chip { justify-self: start; font-family: var(--mono); font-size: 13px; border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+  .chip.wait { color: #fff; background: rgba(255, 46, 126, .22); border: 1.5px solid rgba(255, 46, 126, .6); }
+  .chip.ok { color: var(--ink); background: var(--ok); }
+  .chip.acc { color: #fff; background: var(--accent); }
 
-  /* odczyt i kontrola pól zgłoszenia */
-  .field { display: grid; grid-template-columns: 170px 1fr auto; align-items: center; gap: 16px; background: rgba(255, 255, 255, .06); border: 1.5px solid var(--line); border-radius: 18px; padding: 13px 18px; }
-  .field span { font-size: 16px; color: var(--dim); }
-  .field b { font-family: var(--display); font-size: 19px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .field em { font-style: normal; font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--ok); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
-  .field.ok { border-color: rgba(25, 183, 122, .55); }
+  /* ujęcie 2: jeden wlot */
+  .field { display: grid; grid-template-columns: 200px 1fr auto; align-items: center; gap: 16px; background: rgba(255, 255, 255, .06); border: 1.5px solid var(--line); border-radius: 18px; padding: 14px 20px; }
+  .field span { font-size: 17px; color: var(--dim); }
+  .field b { font-family: var(--display); font-size: 21px; font-weight: 650; white-space: nowrap; }
+  .mini { border-radius: 18px; border: 1.5px solid var(--line); padding: 14px 18px; font-family: var(--display); font-size: 19px; font-weight: 650; display: flex; align-items: center; gap: 12px; }
+  .mini i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); flex: none; }
 
-  /* wynik: lead w CRM */
+  /* ujęcia 3 i 5: rekordy na papierze */
+  .row { display: grid; gap: 4px; border-bottom: 1.5px solid var(--mist-2); padding-bottom: 14px; }
+  .row span { font-size: 16px; color: var(--ink-2); }
+  .row b { font-family: var(--display); font-size: 24px; font-weight: 650; letter-spacing: -.015em; line-height: 1.2; }
   .acc-title { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-  .row { display: grid; gap: 4px; border-bottom: 1.5px solid var(--mist-2); padding-bottom: 12px; }
-  .row span { font-size: 15px; color: var(--ink-2); }
-  .row b { font-family: var(--display); font-size: 21px; font-weight: 650; letter-spacing: -.015em; line-height: 1.2; }
-  .sent { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-size: 18px; font-weight: 650; color: var(--ink); background: var(--ok); border-radius: 999px; padding: 12px 18px; margin-top: 6px; }
-  .sent svg { width: 22px; height: 22px; flex: none; }
+  .done { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-size: 20px; font-weight: 650; color: var(--ink); background: var(--ok); border-radius: 999px; padding: 13px 20px; justify-self: start; }
+  .done svg { width: 22px; height: 22px; flex: none; }
 
-  /* oś kroków procesu */
-  .axis { border-radius: 28px; background: rgba(26, 22, 27, .86); border: 1.5px solid var(--line); padding: 22px 30px 24px; display: grid; gap: 16px; }
-  .track { position: relative; height: 12px; border-radius: 999px; background: var(--night-3); }
-  .track .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--plum), var(--accent)); }
-  .track .pin { position: absolute; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--paper); border: 5px solid var(--accent); }
-  .track .s1 { left: 0; } .track .s2 { left: 25%; } .track .s3 { left: 50%; } .track .s4 { left: 75%; } .track .s5 { left: 100%; }
-  .track .now { left: 100%; background: var(--accent); border-color: var(--paper); }
-  .steps { position: relative; height: 30px; }
-  .steps span { position: absolute; top: 0; transform: translateX(-50%); font-family: var(--display); font-size: 21px; font-weight: 650; letter-spacing: -.015em; white-space: nowrap; color: var(--dim); }
-  .steps span.done { color: #fff; }
-  .steps span.cur { color: var(--accent); }
-  .steps .k1 { left: 0; transform: none; } .steps .k2 { left: 25%; } .steps .k3 { left: 50%; } .steps .k4 { left: 75%; } .steps .k5 { left: 100%; transform: translateX(-100%); }
-  .note { font-family: var(--mono); font-size: 13px; color: var(--dim); text-align: right; }
+  /* ujęcie 4: panel kampanii (bez osi i wartości) */
+  .legend { display: flex; gap: 26px; font-family: var(--mono); font-size: 14px; color: var(--dim); }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 8px; vertical-align: -2px; }
+  .camp { display: grid; grid-template-columns: 230px 1fr; align-items: center; gap: 20px; }
+  .camp > span { font-family: var(--display); font-size: 20px; font-weight: 650; }
+  .bars { display: grid; gap: 8px; }
+  .bars i { display: block; height: 18px; border-radius: 999px; transform-origin: left center; }
+  .bars .k { background: rgba(255, 255, 255, .22); }
+  .bars .l { background: linear-gradient(90deg, var(--plum), var(--accent)); }
+  .gauge { display: grid; gap: 16px; }
+  .gauge p { font-size: 17px; color: var(--dim); line-height: 1.4; }
+  .gauge .big { font-family: var(--display); font-size: 30px; font-weight: 650; color: #fff; letter-spacing: -.02em; line-height: 1.15; }
+  .track { position: relative; height: 14px; border-radius: 999px; background: var(--night-3); }
+  .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--ok); }
+
+  /* ujęcie 5: szkic treści */
+  .draft { border-radius: 18px; background: var(--mist); padding: 18px 20px; font-size: 19px; line-height: 1.45; color: var(--ink); }
+  .btns { display: flex; gap: 14px; }
+  .btn { font-family: var(--display); font-size: 19px; font-weight: 650; border-radius: 999px; padding: 13px 24px; border: 1.5px solid var(--mist-2); color: var(--ink); background: var(--paper); }
+  .btn.go { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* ujęcie 6: zaproszenie */
+  .end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 26px; text-align: center; }
+  .brand { font-family: var(--display); font-size: 96px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+  .brand em { font-style: normal; color: var(--accent); }
+  .end p:not(.brand) { font-size: 26px; color: var(--dim); max-width: 900px; line-height: 1.4; }
+  .cta { font-family: var(--display); font-size: 30px; font-weight: 650; color: #fff; background: var(--accent); border-radius: 999px; padding: 20px 40px; }
+  .studio { font-family: var(--mono); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+
+  /* napis (tekst lektora) */
+  .sub { position: absolute; left: 50%; bottom: 46px; width: 1260px; margin-left: -630px; text-align: center; font-family: var(--display); font-size: 31px; font-weight: 600; line-height: 1.32; letter-spacing: -.01em; color: #fff; opacity: 0; }
+  .sub span { display: inline-block; background: rgba(20, 17, 20, .72); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 10px 24px; border-radius: 16px; }
 </style>
 </head>
 <body>
@@ -85,144 +103,180 @@
   <div class="glow g1" id="g1"></div><div class="glow g2" id="g2"></div><div class="glow g3" id="g3"></div>
   <div class="veil"></div>
 
-  <div class="app">
-    <div class="top">
-      <section class="panel" id="p-kolejka">
-        <div class="bar"><b>Źródła leadów</b><span class="tag">jeden wlot</span></div>
-        <div class="body">
-          <div class="src" id="src-formularz">
-            <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="#b9b2bb" stroke-width="2.4"/><circle cx="20" cy="20" r="7.5" fill="none" stroke="#b9b2bb" stroke-width="2.4"/><circle cx="20" cy="20" r="2.4" fill="#b9b2bb"/></svg>
-            <div><b>Reklama z formularzem</b><span>nowy lead z kampanii</span></div>
-          </div>
-          <div class="src" id="src-poczta">
-            <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="5" fill="none" stroke="#b9b2bb" stroke-width="2.4"/><path d="M12 15h16M12 21h16M12 27h9" stroke="#b9b2bb" stroke-width="2.4" stroke-linecap="round"/></svg>
-            <div><b>Formularz na stronie</b><span>zapytanie ze strony</span></div>
-          </div>
-        </div>
-      </section>
+  <div class="head"><b>REVAGY</b><span>Marketing i RevOps</span><span class="num">Dane poglądowe</span></div>
 
-      <div class="mid">
-        <!-- #doc bez klasy .t (will-change): jako osobna warstwa kompozytowana miał inaczej wygładzony tekst
-             niż w kadrze ze szkieletu (T-043, porównanie klatki z 12 s). Ruch i krycie nadal liczy TL.apply. -->
-        <div class="doc" id="doc" data-at="0.6" data-out="13.3" data-dy="14">
-          <p class="doc-title">Nowy lead</p>
-          <p class="doc-meta">POLPAK · reklama z formularzem</p>
-        </div>
-        <section class="panel" id="p-kontrola">
-          <div class="bar"><b>Odczyt i łączenie</b><span class="tag" id="tag-kontrola">przed zapisem w CRM</span></div>
-          <div class="body">
-            <div class="field ok" id="f-klient"><span>Firma</span><b class="t" data-at="2.1" data-out="13.3" data-dx="16" data-dy="0">POLPAK</b><em class="t" data-at="2.5" data-dur="0.4" data-out="13.3" data-dy="0" data-sc="0.8">odczytana</em></div>
-            <div class="field ok" id="f-zamowienie"><span>Kontakt</span><b class="t" data-at="3.0" data-out="13.3" data-dx="16" data-dy="0">•••• ••••</b><em class="t" data-at="3.4" data-dur="0.4" data-out="13.3" data-dy="0" data-sc="0.8">sprawdzony</em></div>
-            <div class="field ok" id="f-temat"><span>Kanał</span><b class="t" data-at="3.9" data-out="13.3" data-dx="16" data-dy="0">reklama z formularzem</b><em class="t" data-at="4.3" data-dur="0.4" data-out="13.3" data-dy="0" data-sc="0.8">zapisany</em></div>
-            <div class="field ok" id="f-zdjecia"><span>Kampania</span><b class="t" data-at="4.8" data-out="13.3" data-dx="16" data-dy="0">z pierwszej wizyty</b><em class="t" data-at="5.2" data-dur="0.4" data-out="13.3" data-dy="0" data-sc="0.8">zapisana</em></div>
-            <div class="field ok" id="f-status"><span>Duplikat</span><b class="t" data-at="5.7" data-out="13.3" data-dx="16" data-dy="0">wcześniejsze zapytanie</b><em class="t" data-at="6.1" data-dur="0.4" data-out="13.3" data-dy="0" data-sc="0.8">połączony</em></div>
-          </div>
-        </section>
+  <!-- 1. Leady w kilku miejscach -->
+  <div class="shot" id="u1">
+    <div class="src t" style="left: 0; top: 10px" data-at="0.4"><b>Reklama z formularzem</b><span>lead z kampanii</span><em class="chip wait t" data-at="3.2" data-dy="0" data-sc="0.8">nikt nie otworzył</em></div>
+    <div class="src t" style="left: 560px; top: 70px" data-at="1.0"><b>Formularz na stronie</b><span>zapytanie ze strony</span><em class="chip wait t" data-at="3.8" data-dy="0" data-sc="0.8">czeka</em></div>
+    <div class="src t" style="right: 0; top: 0" data-at="1.6"><b>Skrzynka działu</b><span>wiadomość z pytaniem</span><em class="chip wait t" data-at="4.4" data-dy="0" data-sc="0.8">czeka</em></div>
+    <div class="src t" style="left: 180px; top: 330px" data-at="2.2"><b>Ogłoszenie</b><span>odpowiedź na ogłoszenie</span><em class="chip wait t" data-at="5.0" data-dy="0" data-sc="0.8">w arkuszu</em></div>
+    <div class="src t" style="right: 120px; top: 300px" data-at="2.8"><b>Ten sam lead drugi raz</b><span>z innej kampanii</span><em class="chip wait t" data-at="5.6" data-dy="0" data-sc="0.8">duplikat</em></div>
+  </div>
+
+  <!-- 2. Jeden wlot -->
+  <div class="shot" id="u2">
+    <section class="panel" style="left: 0; top: 0; width: 380px">
+      <div class="bar"><b>Źródła leadów</b><span class="tag">jeden wlot</span></div>
+      <div class="body">
+        <div class="mini t" data-at="11.8" data-dx="-16" data-dy="0"><i></i>Reklama z formularzem</div>
+        <div class="mini t" data-at="12.2" data-dx="-16" data-dy="0"><i></i>Formularz na stronie</div>
+        <div class="mini t" data-at="12.6" data-dx="-16" data-dy="0"><i></i>Skrzynka działu</div>
+        <div class="mini t" data-at="13.0" data-dx="-16" data-dy="0"><i></i>Ogłoszenie</div>
       </div>
-
-      <section class="panel paper" id="p-zespol">
-        <div class="bar"><b>Lead w CRM</b><span class="tag">według Waszych reguł</span></div>
-        <div class="body">
-          <p class="acc-title t" data-at="7.0" data-out="13.3" data-dy="8">Lead z kanałem i kampanią</p>
-          <div class="row" id="r-rodzaj"><span>Kanał pozyskania</span><b class="t" data-at="7.3" data-out="13.3" data-dy="10">reklama z formularzem</b></div>
-          <div class="row" id="r-osoba"><span>Osoba z kolejki</span><b class="t" data-at="8.2" data-out="13.3" data-dy="10">przypisana po kolei</b></div>
-          <div class="row" id="r-decyzja"><span>Brak kontaktu w ustalonym czasie</span><b class="t" data-at="8.6" data-out="13.3" data-dy="10">przypomnienie</b></div>
-          <p class="sent t" id="sent" data-at="9.9" data-out="13.3" data-dy="10" data-sc="0.96"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#141114" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Potwierdzenie wysłane do zgłaszającego</p>
-        </div>
-      </section>
-    </div>
-
-    <div class="axis">
-      <div class="track"><i class="fill" id="fill"></i><i class="pin s1"></i><i class="pin s2"></i><i class="pin s3"></i><i class="pin s4"></i><i class="pin s5"></i><i class="pin now" id="now"></i></div>
-      <div class="steps">
-        <span class="k1" id="k1">Wlot</span><span class="k2" id="k2">Odczyt</span><span class="k3" id="k3">Łączenie</span><span class="k4" id="k4">CRM</span><span class="k5" id="k5">Przydział</span>
+    </section>
+    <section class="panel" style="left: 410px; top: 0; right: 0">
+      <div class="bar"><b>Odczyt i łączenie</b><span class="tag">przed zapisem w CRM</span></div>
+      <div class="body">
+        <div class="field"><span>Firma</span><b class="t" data-at="14.0" data-dx="16" data-dy="0">POLPAK</b><em class="chip ok t" data-at="14.5" data-dy="0" data-sc="0.8">odczytana</em></div>
+        <div class="field"><span>Kontakt</span><b class="t" data-at="15.3" data-dx="16" data-dy="0">•••• ••••</b><em class="chip ok t" data-at="15.8" data-dy="0" data-sc="0.8">sprawdzony</em></div>
+        <div class="field"><span>Kanał</span><b class="t" data-at="16.6" data-dx="16" data-dy="0">reklama z formularzem</b><em class="chip ok t" data-at="17.1" data-dy="0" data-sc="0.8">zapisany</em></div>
+        <div class="field"><span>Kampania</span><b class="t" data-at="17.9" data-dx="16" data-dy="0">z pierwszej wizyty</b><em class="chip ok t" data-at="18.4" data-dy="0" data-sc="0.8">zapisana</em></div>
+        <div class="field"><span>Duplikat</span><b class="t" data-at="19.2" data-dx="16" data-dy="0">wcześniejsze zapytanie</b><em class="chip ok t" data-at="19.7" data-dy="0" data-sc="0.8">połączony</em></div>
       </div>
-      <p class="note">Dane poglądowe</p>
+    </section>
+  </div>
+
+  <!-- 3. Lead w CRM -->
+  <div class="shot" id="u3">
+    <section class="panel paper" style="left: 0; top: 0; width: 820px">
+      <div class="bar"><b>Lead w CRM</b><span class="tag">według Waszych reguł</span></div>
+      <div class="body">
+        <p class="acc-title t" data-at="25.0" data-dy="8">POLPAK · reklama z formularzem</p>
+        <div class="row"><span>Ocena według kryteriów zespołu</span><b class="t" data-at="25.8" data-dy="10">pasuje do profilu klienta</b></div>
+        <div class="row"><span>Osoba z kolejki</span><b class="t" data-at="27.2" data-dy="10">przypisana po kolei</b></div>
+        <div class="row"><span>Zadanie</span><b class="t" data-at="28.6" data-dy="10">pierwszy kontakt, z terminem</b></div>
+        <div class="row"><span>Kampania</span><b class="t" data-at="30.0" data-dy="10">zapisana razem z leadem</b></div>
+      </div>
+    </section>
+    <section class="panel" style="left: 850px; top: 0; right: 0">
+      <div class="bar"><b>Czas reakcji</b><span class="tag">ustalony przez zespół</span></div>
+      <div class="body">
+        <div class="mini t" data-at="31.4"><i></i>Lead czeka na kontakt</div>
+        <div class="mini t" data-at="32.6" style="border-color: var(--accent)"><i></i>Przypomnienie do osoby z zespołu</div>
+        <p class="done t" data-at="34.2" data-dy="10" data-sc="0.96"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#141114" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Kontakt odnotowany w CRM</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- 4. Panel kampanii -->
+  <div class="shot" id="u4">
+    <section class="panel" style="left: 0; top: 0; width: 960px">
+      <div class="bar"><b>Kampanie</b><span class="tag">do leada sprzedażowego</span></div>
+      <div class="body" style="gap: 26px">
+        <div class="legend"><span><i style="background: rgba(255,255,255,.22)"></i>kliknięcia</span><span><i style="background: var(--accent)"></i>leady sprzedażowe</span></div>
+        <div class="camp t" data-at="38.2"><span>Kampania A</span><div class="bars"><i class="k" id="b1k"></i><i class="l" id="b1l"></i></div></div>
+        <div class="camp t" data-at="38.6"><span>Kampania B</span><div class="bars"><i class="k" id="b2k"></i><i class="l" id="b2l"></i></div></div>
+        <div class="camp t" data-at="39.0"><span>Kampania C</span><div class="bars"><i class="k" id="b3k"></i><i class="l" id="b3l"></i></div></div>
+        <div class="camp t" data-at="39.4"><span>Formularz na stronie</span><div class="bars"><i class="k" id="b4k"></i><i class="l" id="b4l"></i></div></div>
+      </div>
+    </section>
+    <section class="panel" style="left: 990px; top: 0; right: 0">
+      <div class="bar"><b>Kierownik zespołu</b></div>
+      <div class="body gauge">
+        <p class="big t" data-at="44.0">Kampania B daje rozmowy, a nie tylko kliknięcia</p>
+        <p class="t" data-at="45.2">Czas reakcji na leady</p>
+        <div class="track t" data-at="45.2"><i id="reakcja"></i></div>
+        <em class="chip ok t" data-at="47.4" data-dy="0" data-sc="0.8">w ustalonym czasie</em>
+      </div>
+    </section>
+  </div>
+
+  <!-- 5. Treści z akceptacją -->
+  <div class="shot" id="u5">
+    <section class="panel paper" style="left: 0; top: 0; width: 900px">
+      <div class="bar"><b>Szkic treści</b><span class="tag">przygotował asystent AI</span></div>
+      <div class="body">
+        <p class="draft t" data-at="52.0">Jak nie zgubić leada między reklamą a CRM: szkic posta na profil firmy, według zasad marki.</p>
+        <div class="row"><span>Zasady marki</span><b class="t" data-at="53.2" data-dy="10">sprawdzone</b></div>
+        <div class="row"><span>Grafika</span><b class="t" data-at="54.2" data-dy="10">od SPOTKAJ STUDIO</b></div>
+        <div class="btns t" data-at="55.4"><span class="btn go" id="akcept">Akceptuję</span><span class="btn">Poprawki</span></div>
+        <p class="done t" data-at="57.6" data-dy="10" data-sc="0.96"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#141114" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Opublikowane po akceptacji osoby z marketingu</p>
+      </div>
+    </section>
+    <section class="panel" style="left: 930px; top: 0; right: 0">
+      <div class="bar"><b>Zmiana budżetu kampanii</b></div>
+      <div class="body">
+        <div class="mini t" data-at="59.0"><i></i>Propozycja zmiany budżetu</div>
+        <em class="chip wait t" data-at="60.0" data-dy="0" data-sc="0.8">czeka na zatwierdzenie</em>
+        <em class="chip ok t" data-at="61.6" data-dy="0" data-sc="0.8">zatwierdziła osoba z marketingu</em>
+      </div>
+    </section>
+  </div>
+
+  <!-- 6. Zaproszenie -->
+  <div class="shot" id="u6">
+    <div class="end">
+      <p class="brand t" data-at="64.8">REVAGY<em>.</em></p>
+      <p class="t" data-at="65.6">Łączymy systemy, na których już pracujecie, bez wymiany CRM.</p>
+      <span class="cta t" data-at="66.6" data-sc="0.96">Umów bezpłatną konsultację</span>
+      <span class="studio t" data-at="67.6">Film: SPOTKAJ STUDIO, zespół REVAGY</span>
     </div>
   </div>
+
+  <p class="sub" id="s1"><span>Leady z reklam, strony i skrzynki trafiają w kilka miejsc naraz. Część czeka, aż ktoś je zauważy.</span></p>
+  <p class="sub" id="s2"><span>REVAGY zbiera je w jednym wlocie. Każdy lead ma sprawdzone pola, kanał i kampanię, z której przyszedł.</span></p>
+  <p class="sub" id="s3"><span>Lead trafia do CRM z oceną według Waszych kryteriów i od razu ma osobę z kolejki. Gdy czeka za długo, przychodzi przypomnienie.</span></p>
+  <p class="sub" id="s4"><span>Widzicie, które kampanie dają leady sprzedażowe, a nie tylko kliknięcia, i czy zespół odpowiada na czas.</span></p>
+  <p class="sub" id="s5"><span>Asystent przygotowuje szkic treści, a publikuje zawsze człowiek. Zmiana budżetu też czeka na zatwierdzenie.</span></p>
+  <p class="sub" id="s6"><span>Pokażcie nam jedno źródło leadów, które dziś przepisujecie ręcznie. Umów bezpłatną konsultację.</span></p>
 </div>
 
 <script src="engine.js"></script>
 <script>
-window.DURATION = 14;
+window.DURATION = 75;
 window.SIZE = [1600, 900];
-// Kadr startowy: 12 s (D-038): pola sprawdzone, lead w CRM przypisany osobie z kolejki, znacznik na „Przydział”.
-window.POSTER_AT = 12;
+// Kadr startowy: 22 s, ujęcie 2 domknięte (wszystkie pola sprawdzone).
+window.POSTER_AT = 22;
+// Kodowanie długiego filmu (tools/render-videos.cjs): jedna klatka kluczowa na cały film i mocniejsza kompresja,
+// żeby 75 s zmieściło się w limitach mp4 1,1 MB i webm 700 kB. Obraz jest prawie cały czas nieruchomy.
+window.KODOWANIE = { jednaKlatkaKluczowa: true, crfMp4: 24, crfWebm: 40 };
 const { clamp, ease, prog, lerp, apply } = TL;
 const TAU = Math.PI * 2;
 
-// Poświaty nieruchome (tło bez ruchu), w tym samym położeniu w każdej chwili osi czasu.
 ['g1', 'g2', 'g3'].forEach((id, i) => {
   const a = TAU * 12 / 14 + i * 2.1;
   document.getElementById(id).style.transform = `translate(${(Math.sin(a) * 70).toFixed(1)}px, ${(Math.cos(a) * 50).toFixed(1)}px)`;
 });
 
-// Znacznik osi: [od, do, położenie w % osi]. Kroki leżą w 0, 25, 50, 75 i 100 %.
-// Wlot 0–1,5 s, Odczyt od 2,0 s, Łączenie od 7,3 s, CRM od 8,4 s, Przydział od 9,8 s (także w POSTER_AT).
-const RUCHY = [[1.5, 2.0, 25], [6.8, 7.3, 50], [7.9, 8.4, 75], [9.2, 9.8, 100]];
-// Powrót pętli: od 13,3 s cały obraz przechodzi płynnie do stanu z 0 s (koniec ok. 13,9 s).
-const POWROT = 13.3;
-// Wlot: źródło „Reklama z formularzem” podświetla się w 0,2–0,8 s, zanim pojawi się karta leada (0,6 s).
-const ZRODLO_OD = 0.2;
-// Ramka przy 0 s: --line, czyli rgba(255, 255, 255, .13); tło źródła przezroczyste.
-const LINIA = [255, 255, 255, 0.13];
-// Podświetlenie źródła jak .src.on: ramka --accent, tło rgba(255, 91, 20, .12).
-const ZRODLO_ON = { ramka: [255, 91, 20, 1], tlo: [255, 91, 20, 0.12] };
-// Ramka pola po kontroli: zielona jak .field.ok.
-const ZIELONA = [25, 183, 122, 0.55];
-// Każde pole: plakietka kontroli pojawia się 0,4 s po wartości; wtedy ramka pola robi się zielona.
-const PLAKIETKI = [['f-klient', 2.5], ['f-zamowienie', 3.4], ['f-temat', 4.3], ['f-zdjecia', 5.2], ['f-status', 6.1]];
-
-const fill = document.getElementById('fill');
-const now = document.getElementById('now');
-const zrodlo = document.getElementById('src-formularz');
-const pola = PLAKIETKI.map(([id, at]) => [document.getElementById(id), at]);
-const kroki = ['k1', 'k2', 'k3', 'k4', 'k5'].map((id, i) => [document.getElementById(id), i * 25]);
-
-const DIM = [185, 178, 187];   // --dim: krok przed znacznikiem
-const WHITE = [255, 255, 255]; // krok za znacznikiem
-const ACCENT = [255, 91, 20];  // --accent: krok, na którym stoi znacznik
-const mix = (a, b, p) => a.map((v, i) => lerp(v, b[i], p));
-const rgb = (c) => `rgb(${c.map((v) => Math.round(v)).join(', ')})`;
-const rgba = (c) => `rgba(${c.slice(0, 3).map((v) => Math.round(v)).join(', ')}, ${c[3].toFixed(3)})`;
-
-// Położenie znacznika w chwili t (bez powrotu pętli).
-const pozycja = (t) => {
-  let x = 0;
-  for (const [od, doo, cel] of RUCHY) x = lerp(x, cel, ease(clamp((t - od) / (doo - od))));
-  return x;
+// Ujęcia: [od, do] w sekundach; między ujęciami cięcie (jedna klatka), a ruch daje wejście elementów ujęcia.
+// Przenikanie całych paneli kosztowało ok. 80 kB na przejście; cięcia i nieprzezroczyste panele trzymają
+// wagę 75 s w limitach plików filmu (render-media: mp4 1,1 MB, webm 700 kB).
+const PRZEJSCIE = 1 / 30;
+const UJECIA = [[0, 11], [11, 24], [24, 37], [37, 51], [51, 64], [64, 75]];
+const widok = (t, od, doo) => {
+  const wej = od === 0 ? clamp(t / PRZEJSCIE) : prog(t, od, PRZEJSCIE);
+  return wej * (1 - prog(t, doo - PRZEJSCIE, PRZEJSCIE));
 };
-// Kolor napisu kroku przy położeniu znacznika x.
-const kolorKroku = (x, k) => {
-  const za = clamp((x - k + 12.5) / 12.5);
-  const na = clamp(1 - Math.abs(x - k) / 12.5);
-  return mix(mix(DIM, WHITE, za), ACCENT, na);
-};
-const X0 = pozycja(0);
+const ujecia = UJECIA.map(([od, doo], i) => [document.getElementById(`u${i + 1}`), document.getElementById(`s${i + 1}`), od, doo]);
+
+// Słupki kampanii (szerokość w % pola): [kliknięcia, leady sprzedażowe]. Proporcje poglądowe, bez wartości.
+const SLUPKI = [['b1', 92, 22], ['b2', 48, 64], ['b3', 70, 30], ['b4', 34, 40]];
+const slupki = SLUPKI.map(([id, k, l], i) => [document.getElementById(`${id}k`), document.getElementById(`${id}l`), k, l, 39.6 + i * 0.5]);
+const reakcja = document.getElementById('reakcja');
+const akcept = document.getElementById('akcept');
 
 window.render = (t) => {
   const T = window.DURATION;
   t = ((t % T) + T) % T;
   apply(t);
 
-  // r: postęp powrotu do stanu z 0 s; 0 do 13,3 s, 1 od ok. 13,9 s.
-  const r = ease(clamp((t - POWROT) / 0.6));
-
-  const x = lerp(pozycja(t), X0, r);
-  fill.style.width = `${x.toFixed(2)}%`;
-  now.style.left = `${x.toFixed(2)}%`;
-  kroki.forEach(([el, k]) => { el.style.color = rgb(mix(kolorKroku(pozycja(t), k), kolorKroku(X0, k), r)); });
-
-  // podświetlenie źródła: ramka z --line do --accent, tło z przezroczystego do rgba(255, 91, 20, .12)
-  const on = prog(t, ZRODLO_OD, 0.6) * (1 - r);
-  zrodlo.style.borderColor = rgba(mix(LINIA, ZRODLO_ON.ramka, on));
-  zrodlo.style.backgroundColor = rgba([...ZRODLO_ON.tlo.slice(0, 3), ZRODLO_ON.tlo[3] * on]);
-
-  // ramka pola: z --line do zielonej (jak .field.ok) razem z plakietką kontroli
-  pola.forEach(([el, at]) => {
-    const p = prog(t, at, 0.4) * (1 - r);
-    el.style.borderColor = rgba(mix(LINIA, ZIELONA, p));
+  ujecia.forEach(([u, s, od, doo]) => {
+    const v = widok(t, od, doo).toFixed(4);
+    u.style.opacity = v;
+    s.style.opacity = v;
   });
+
+  slupki.forEach(([ek, el, k, l, at]) => {
+    ek.style.width = `${(k * prog(t, at, 1.2)).toFixed(2)}%`;
+    el.style.width = `${(l * prog(t, at + 1.6, 1.2)).toFixed(2)}%`;
+  });
+  reakcja.style.width = `${(78 * prog(t, 45.8, 1.4)).toFixed(2)}%`;
+
+  // „Akceptuję”: krótkie wciśnięcie w 56,8 s.
+  const klik = prog(t, 56.8, 0.15) * (1 - prog(t, 57.05, 0.2));
+  akcept.style.transform = `scale(${(1 - 0.06 * klik).toFixed(4)})`;
+  akcept.style.background = klik > 0.01 ? `rgb(${Math.round(lerp(20, 255, klik))}, ${Math.round(lerp(17, 91, klik))}, ${Math.round(lerp(20, 20, klik))})` : '';
 };
 TL.live(window.render, window.DURATION);
 </script>

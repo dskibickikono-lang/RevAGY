@@ -3,6 +3,9 @@
    Każda scena wystawia window.render(t), window.DURATION i window.SIZE; skrypt renderuje
    klatka po klatce w Chromium (Playwright) i składa mp4 + webm + plakat przez ffmpeg.
 
+   Scena może wystawić window.KODOWANIE = { jednaKlatkaKluczowa, crfMp4, crfWebm } (długie filmy podstron, #319);
+   bez niego kodowanie jest takie jak dotąd (crf 23 i 34, domyślny odstęp klatek kluczowych).
+
    Użycie:  node tools/render-videos.cjs [nazwa-sceny ...]
    Wymaga:  playwright (z Chromium) oraz ffmpeg w PATH. */
 const { chromium } = require('playwright');
@@ -28,7 +31,7 @@ const ALL = ['hero-flow', 'agent-demo', 'dashboard'];
     page.on('pageerror', (e) => { throw e; });
     await page.goto(pathToFileURL(path.join(SCENES, `${name}.html`)).href);
     await page.evaluate(() => window.ready);
-    const { duration, size, posterAt } = await page.evaluate(() => ({ duration: window.DURATION, size: window.SIZE, posterAt: window.POSTER_AT }));
+    const { duration, size, posterAt, kod } = await page.evaluate(() => ({ duration: window.DURATION, size: window.SIZE, posterAt: window.POSTER_AT, kod: window.KODOWANIE ?? {} }));
     await page.setViewportSize({ width: size[0], height: size[1] });
 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), `revagy-${name}-`));
@@ -43,8 +46,9 @@ const ALL = ['hero-flow', 'agent-demo', 'dashboard'];
     process.stdout.write(`\r${name}: ${frames}/${frames} klatek, kodowanie…\n`);
 
     const input = ['-framerate', String(FPS), '-i', path.join(dir, 'f%05d.png')];
-    ffmpeg([...input, '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', path.join(OUT, `${name}.mp4`)]);
-    ffmpeg([...input, '-c:v', 'libvpx-vp9', '-crf', '34', '-b:v', '0', '-row-mt', '1', '-pix_fmt', 'yuv420p', '-an', path.join(OUT, `${name}.webm`)]);
+    const gop = kod.jednaKlatkaKluczowa ? ['-g', String(frames)] : [];
+    ffmpeg([...input, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(kod.crfMp4 ?? 23), ...gop, '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', path.join(OUT, `${name}.mp4`)]);
+    ffmpeg([...input, '-c:v', 'libvpx-vp9', '-crf', String(kod.crfWebm ?? 34), '-b:v', '0', ...gop, '-row-mt', '1', '-pix_fmt', 'yuv420p', '-an', path.join(OUT, `${name}.webm`)]);
     ffmpeg(['-i', path.join(dir, `f${String(posterFrame).padStart(5, '0')}.png`), '-q:v', '4', path.join(OUT, `${name}.jpg`)]);
     fs.rmSync(dir, { recursive: true, force: true });
   }
