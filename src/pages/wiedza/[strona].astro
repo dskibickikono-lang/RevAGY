@@ -26,11 +26,19 @@ export async function getStaticPaths() {
   const blog = await wczytajBlog();
   if (!blog.wlaczony) return [];
   const poSlugu = new Map(blog.wpisy.map((w) => [w.id, w]));
+  // Linki zwrotne (plan SEO W1, krok 1, decyzja 20.12.2026): do „Czytaj dalej” wpisu dochodzą najwyżej 2 najnowsze
+  // wpisy, które same wskazują go w „powiazane”, więc nowy wpis dostaje linki ze starszych w dniu publikacji.
+  // Opublikowany wpis nie linkuje do szkicu; wpisy już wybrane w „powiazane” się nie powtarzają.
+  const MAKS_ZWROTNYCH = 2;
+  const zwrotne = (w: (typeof blog.wpisy)[number]) => blog.wpisy
+    .filter((z) => z.id !== w.id && z.data.powiazane.includes(w.id) && !w.data.powiazane.includes(z.id) && (w.data.szkic || !z.data.szkic))
+    .sort((a, b) => b.data.datePublished.localeCompare(a.data.datePublished) || a.id.localeCompare(b.id))
+    .slice(0, MAKS_ZWROTNYCH);
   return [
     ...blog.klastry.filter((k) => k.wpisy.length).map((k) => ({ params: { strona: k.slug }, props: { rodzaj: 'hub', klaster: k, blog } })),
     ...blog.wpisy.map((w) => ({
       params: { strona: w.id },
-      props: { rodzaj: 'wpis', wpis: w, powiazane: w.data.powiazane.map((p: string) => poSlugu.get(p)).filter(Boolean), blog },
+      props: { rodzaj: 'wpis', wpis: w, powiazane: [...w.data.powiazane.map((p: string) => poSlugu.get(p)).filter(Boolean), ...zwrotne(w)], blog },
     })),
     { params: { strona: REDAKCJA }, props: { rodzaj: 'redakcja', blog } },
   ];

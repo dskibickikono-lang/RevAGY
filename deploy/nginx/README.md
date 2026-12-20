@@ -48,7 +48,7 @@ Kontrola: `curl -s -o /dev/null -w '%{http_code}\n' https://stats.revagy.pl/` ma
 `https://stats.revagy.pl/matomo.js` ma dać `200`, a statystyki po zgodzie mają dalej trafiać do Matomo.
 Rollback: poprzedni plik vhosta, `nginx -t`, `systemctl reload nginx`.
 
-Test wzorców bez serwera: `npm run test:nginx` (składnia i 75 żądań kontrolnych na lokalnym nginx; krok w CI).
+Test wzorców bez serwera: `npm run test:nginx` (składnia i żądania kontrolne na lokalnym nginx; krok w CI).
 
 ## Pliki dla agentów AI i narzędzi: Markdown i JSON tylko do odczytu (T-048)
 
@@ -63,6 +63,23 @@ bez nowych procesów na serwerze):
 
 Kontrola po wdrożeniu: `curl -sI https://revagy.pl/index.html.md` (typ `text/markdown`),
 `curl -sI https://revagy.pl/.well-known/mcp.json` (typ JSON i `access-control-allow-origin: *`).
+Rollback: poprzedni plik vhosta, `nginx -t`, `systemctl reload nginx`.
+
+## SEO W1: lustra Markdown, /index.html, RSS (#358, #325, #375)
+
+Decyzja właściciela 20.12.2026: wzorzec przygotowany w repo, wdrożenie na hoście w najbliższym oknie SSH/nginx
+(osobna zgoda właściciela).
+
+- `*.html.md` (#358): `X-Robots-Tag: noindex` i `Link: <https://revagy.pl/<strona>.html>; rel="canonical"`
+  (mapa `$revagy_lustro_kanon`; `/index.html.md` wskazuje `https://revagy.pl/`). Agenci AI dalej pobierają pliki.
+- `/index.html` (#325): `301` na `/` z parametrami zapytania. Warunek na `$request_uri`, bo żądanie `/` trafia do
+  `/index.html` przez wewnętrzne przekierowanie dyrektywy `index`; samo `return 301 /` dałoby pętlę.
+- `/wiedza/rss.xml` (#375): `application/rss+xml; charset=utf-8` (dotąd `text/xml` z `mime.types`); typ dopisany do `gzip_types`.
+- Każdy z tych bloków dołącza `snippets/revagy-naglowki.conf` (HSTS, CSP, nosniff i reszta).
+
+Kontrola po wdrożeniu: `curl -sI https://revagy.pl/index.html.md` (`x-robots-tag: noindex`, `link: <https://revagy.pl/>; rel="canonical"`),
+`curl -sI 'https://revagy.pl/index.html?a=1'` (`301`, `location: /?a=1`), `curl -sI https://revagy.pl/` (`200`),
+`curl -sI https://revagy.pl/wiedza/rss.xml` (`application/rss+xml; charset=utf-8`).
 Rollback: poprzedni plik vhosta, `nginx -t`, `systemctl reload nginx`.
 
 ## Podgląd PR (`podglad.revagy.pl.conf`)

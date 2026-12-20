@@ -3,6 +3,7 @@ name: Kontrola produkcji
 # Uruchamiany ręcznie po wydaniu (deploy/PROMPT-AGENT-VPS.md, Faza 4). Tylko odczyt produkcji:
 # porównuje nagłówki bezpieczeństwa z https://revagy.pl z plikiem deploy/nginx/revagy-naglowki.conf
 # (tools/check-produkcja.cjs) i opcjonalnie wykonuje test dymny z atrapą Matomo. Niczego nie wdraża.
+# Na końcu zgłasza do IndexNow adresy z mapy produkcji zmienione w ostatnich 7 dniach (#342); wyłączane wejściem.
 on:
   workflow_dispatch:
     inputs:
@@ -10,6 +11,11 @@ on:
         description: 'Wykonać także test dymny przeciwko produkcji'
         required: true
         default: false
+        type: boolean
+      indexnow:
+        description: 'Zgłosić do IndexNow adresy z mapy produkcji zmienione w ostatnich 7 dniach'
+        required: true
+        default: true
         type: boolean
 
 permissions:
@@ -43,3 +49,9 @@ jobs:
       - name: Test dymny przeciwko produkcji (atrapa Matomo)
         if: ${{ inputs.dymny }}
         run: node tools/smoke-test.cjs https://revagy.pl
+
+      # IndexNow (Bing i inne): mapa z produkcji, tylko adresy z <lastmod> z ostatnich 7 dni (#342).
+      # Google nie korzysta z IndexNow: prośbę o zindeksowanie nowych wpisów robi Grokbot w Search Console.
+      - name: IndexNow — adresy zmienione w ostatnich 7 dniach
+        if: ${{ inputs.indexnow }}
+        run: node tools/indexnow-ping.cjs --z-produkcji --ostatnie-dni=7

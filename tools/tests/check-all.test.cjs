@@ -23,10 +23,11 @@ test('check-all: po błędzie uruchamia pozostałe kroki, podsumowuje i kończy 
   assert.equal(r.kod, 1, r.out + r.err);
   assert.deepEqual(log(dir), ['validate-dist.cjs', 'compare-home.cjs', 'check-podstrony-css.cjs', 'check-tresc.cjs']);
   assert.match(r.out, /OK\s+compare-home/);
+  assert.match(r.out, /POMINIĘTE\s+daty \(brak tools\/lib\/daty-kontrole\.cjs\)/);
   assert.match(r.out, /BŁĄD\s+validate-dist \(kod 1\)/);
   assert.match(r.out, /BŁĄD\s+check-tresc \(kod 1\)/);
   assert.doesNotMatch(r.out, /\btests\b/, 'testy narzędzi uruchamia osobno npm run test:tools');
-  assert.match(r.err, /2 z 4 kroków zawiodło: validate-dist, check-tresc/);
+  assert.match(r.err, /2 z 5 kroków zawiodło: validate-dist, check-tresc/);
 });
 
 test('check-all: wszystkie kroki przechodzą — kod 0', () => {

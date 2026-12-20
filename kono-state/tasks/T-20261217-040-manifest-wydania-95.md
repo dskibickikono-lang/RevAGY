@@ -3,9 +3,9 @@ id: T-20261217-040
 title: Skrypt wydania w paczce i atestacji CI (#95 pkt 2)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #305, 5a60510; sprostowanie #338 20.12.2026)
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-20
 branch: agent/manifest-wydania-95
 base: main (42a1b3b)
 issue: "#95"

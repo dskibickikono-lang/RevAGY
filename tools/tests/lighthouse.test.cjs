@@ -33,6 +33,19 @@ test('lighthouse: konfiguracja z repozytorium jest poprawna', () => {
   assert.ok(k.strony.length >= 1);
 });
 
+test('lighthouse: każda podstrona z tools/podstrony.json i strony stałe są mierzone, bez dubli (#334)', () => {
+  const k = lh.wczytajKonfiguracje(path.join(TOOLS, 'lighthouse.json'));
+  const pliki = k.strony.map((s) => s.plik);
+  assert.equal(new Set(pliki).size, pliki.length, 'strona wpisana dwa razy');
+  const lista = require('../lib/dane.cjs').wczytajPodstrony(path.join(TOOLS, 'podstrony.json')).map((s) => s.plik);
+  assert.ok(lista.length >= 1, 'tools/podstrony.json bez listy podstron');
+  for (const plik of [...lista, 'index.html', 'kontakt.html', 'polityka-prywatnosci.html']) {
+    assert.ok(pliki.includes(plik), `${plik} bez pomiaru Lighthouse (tools/lighthouse.json → strony)`);
+  }
+  // Blog mierzy zestaw „wiedza” (próbka w PR, pełny nocą); w „strony” go nie dublujemy.
+  assert.ok(!pliki.some((p) => p === 'wiedza.html' || p.startsWith('wiedza/')), 'strony bloga należą do pola „wiedza”');
+});
+
 test('lighthouse: poprawna konfiguracja nie ma błędów', () => {
   assert.deepEqual(lh.sprawdzKonfiguracje(dobra()), []);
 });

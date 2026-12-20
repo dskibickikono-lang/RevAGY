@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { tmp, zapisz } = require('./pomoc.cjs');
-const { znajdzKlucz, adresyZMapy, zbudujZgloszenie } = require('../indexnow-ping.cjs');
+const { znajdzKlucz, adresyZMapy, zmienioneOstatnio, zbudujZgloszenie } = require('../indexnow-ping.cjs');
 
 const KLUCZ = '0123456789abcdef0123456789abcdef';
 
@@ -25,6 +25,18 @@ test('indexnow: adresy z <loc> bez powtórzeń, adres spoza revagy.pl to błąd'
   const xml = '<urlset><url><loc>https://revagy.pl/</loc></url><url><loc> https://revagy.pl/a.html </loc></url><url><loc>https://revagy.pl/</loc></url></urlset>';
   assert.deepEqual(adresyZMapy(xml), ['https://revagy.pl/', 'https://revagy.pl/a.html']);
   assert.throws(() => adresyZMapy('<loc>https://example.com/</loc>'), /spoza revagy\.pl/);
+});
+
+test('indexnow: --ostatnie-dni wybiera adresy z lastmod w oknie (włącznie) i adresy bez lastmod (#342)', () => {
+  const xml = '<urlset>'
+    + '<url><loc>https://revagy.pl/stara.html</loc><lastmod>2026-12-01</lastmod></url>'
+    + '<url><loc>https://revagy.pl/granica.html</loc><lastmod>2026-12-13</lastmod></url>'
+    + '<url><loc>https://revagy.pl/nowa.html</loc><lastmod>2026-12-19</lastmod></url>'
+    + '<url><loc>https://revagy.pl/bez-daty.html</loc></url></urlset>';
+  const dzis = new Date('2026-12-20T09:00:00Z');
+  assert.deepEqual(zmienioneOstatnio(xml, 7, dzis), ['https://revagy.pl/granica.html', 'https://revagy.pl/nowa.html', 'https://revagy.pl/bez-daty.html']);
+  assert.deepEqual(zmienioneOstatnio(xml, 0, dzis), ['https://revagy.pl/bez-daty.html']);
+  assert.throws(() => zmienioneOstatnio('<urlset><url><loc>https://example.com/</loc><lastmod>2026-12-19</lastmod></url></urlset>', 7, dzis), /spoza revagy\.pl/);
 });
 
 test('indexnow: zgłoszenie ma host, key, keyLocation i urlList', () => {

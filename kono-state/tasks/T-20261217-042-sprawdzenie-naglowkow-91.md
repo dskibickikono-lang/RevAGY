@@ -1,17 +1,19 @@
 ---
-id: T-20261217-040
+id: T-20261217-042
 title: Sprawdzenie nagłówków bezpieczeństwa produkcji (#91) i pomiar cache/kompresji (#121)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #304, 77821b9; sprostowanie #338 20.12.2026)
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-20
 branch: agent/sprawdzenie-naglowkow-91
 base: main (42a1b3b)
 issue: "#91, #121"
 ---
 
-# T-20261217-040
+# T-20261217-042
+
+Numer karty zmieniony 20.12.2026 (#338) z T-20261217-040 na T-20261217-042: ten sam numer ma karta #95 (PR #305, scalona wcześniej). W PR #304 i w commitach ta karta występuje jako T-20261217-040.
 
 Zlecenie właściciela 17.12.2026 (głosowo, „Elegancko, rób tak”): sprawdzić produkcję pod kątem #91 tylko do
 odczytu. Zakres: żądania GET/HEAD z kontenera chmurowego, bez SSH, bez POST na `/api/kontakt`, bez zmian na

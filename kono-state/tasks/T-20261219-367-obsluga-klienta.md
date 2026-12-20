@@ -3,9 +3,9 @@ id: T-20261219-367
 title: Strona działu „Obsługa klienta” i odnośnik z kafla głównej (#367)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #389, 9b24d8b; sprostowanie #338 20.12.2026)
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 branch: agent/obsluga-klienta-367
 base: main (5cea664)
 ---
