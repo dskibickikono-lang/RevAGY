@@ -23,7 +23,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
-mkdir -p "$T/conf/snippets" "$T/log" "$T/www/assets/css" "$T/www/assets/js" "$T/www/wiedza" "$T/www/.git" "$T/www/api-static" "$T/www/.well-known" "$T/logi" "$T/tmp"
+mkdir -p "$T/conf/snippets" "$T/log" "$T/www/assets/css" "$T/www/assets/js" "$T/www/wiedza" "$T/www/wdrozenia" "$T/www/.git" "$T/www/api-static" "$T/www/.well-known" "$T/logi" "$T/tmp"
 cp "$ROOT/deploy/nginx/revagy-naglowki.conf" "$T/conf/snippets/revagy-naglowki.conf"
 sed -e "s|/var/log/nginx/revagy|$T/log|g" \
     -e "s|/var/www/revagy.pl/current|$T/www|g" \
@@ -173,6 +173,11 @@ done
 ma "stary adres /porownanie.html → /wiedza/porownanie-rozwiazan.html" "$(naglowki revagy.pl /porownanie.html)" "^location: /wiedza/porownanie-rozwiazan.html"
 for U in /wiedza /wiedza/; do
     ma "katalog $U → /wiedza.html" "$(naglowki revagy.pl "$U")" "^location: /wiedza.html"
+done
+# Strony wdrożeń (#314): katalog /wdrozenia/ istnieje w dist, bez reguły byłby 403
+for U in /wdrozenia /wdrozenia/; do
+    oczekuj "katalog $U: 301" 301 "$(kod revagy.pl GET "$U")"
+    ma "katalog $U → /wdrozenia.html" "$(naglowki revagy.pl "$U")" "^location: /wdrozenia.html"
 done
 H="$(naglowki www.revagy.pl /x?a=1)"
 ma "www → domena główna" "$H" "^location: https://revagy.pl/x?a=1"
