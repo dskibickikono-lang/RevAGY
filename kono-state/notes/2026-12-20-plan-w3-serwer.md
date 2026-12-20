@@ -18,7 +18,9 @@ Kontrola: `sh tools/test-nginx.sh` (Linux, nginx 1.24 jak na hoście), `node too
 **Uwaga o kontroli produkcji:** `tools/check-produkcja.cjs` porównuje nagłówki produkcji z `revagy-naglowki.conf`.
 Po merge część A workflow „Kontrola produkcji” będzie czerwony do wydania. Wniosek: wydanie zaraz po merge.
 
-## Część B — poza zakresem wątku (wymaga poszerzenia zakresu przez koordynatora)
+## Część B — zakres poszerzony przez koordynatora 20.12 (bez `tools/validate-dist.cjs`)
+
+Ostrzeżenie `check:dist` z #360 (`tools/validate-dist.cjs`) osobnym PR-em dopiero po scaleniu PR 410 (plik trzyma wątek #314).
 
 | Issue | Co | Pliki poza zakresem |
 |---|---|---|
@@ -35,7 +37,7 @@ Po merge część A workflow „Kontrola produkcji” będzie czerwony do wydani
    B report-uri.com (dane o wizytach u zewnętrznej firmy); C bez raportów (wtedy Report-Only nie ma sensu).
 2. Kompresja (#121): **A (rekomendacja)** brotli w nginx (pakiet z Ubuntu na hoście, działa też w Safari);
    B zstd w Caddy (bez pakietu, ale zmiana Caddy dla wszystkich domen, bez Safari); C odłożyć.
-3. Część B: poszerzyć zakres tego wątku czy dać ją innemu wątkowi.
+3. Część B w tym wątku (drugi PR po części A), po akceptacji planu.
 
 ## Wydanie (później, osobne zlecenie + dosłowna zgoda SSH)
 
