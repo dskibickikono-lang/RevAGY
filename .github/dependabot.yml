@@ -1,6 +1,8 @@
 # Aktualizacje akcji GitHub (#87). Akcje są przypięte do pełnych SHA z komentarzem wersji;
 # Dependabot podbija SHA i komentarz razem, w jednym PR tygodniowo.
-# Zależności npm świadomie poza tym plikiem (decyzja o zakresie w osobnym torze, #105).
+# Zależności npm (#349, plan W3 T-20261220-110): raz w miesiącu jeden PR z wersjami pomniejszymi i poprawkami;
+# każda wersja główna (np. TypeScript 7, Babel 8) osobnym PR z opisem ryzyka. Podbicie lighthouse wymaga zmiany
+# „wersja” w tools/lighthouse.json w tym samym PR (inaczej pomiar użyje starej wersji przez npx).
 # Alerty i aktualizacje bezpieczeństwa włącza właściciel w Settings → Code security.
 version: 2
 updates:
@@ -17,5 +19,20 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "ci(akcje)"
+    labels:
+      - "obszar:ci"
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Warsaw
+    open-pull-requests-limit: 3
+    groups:
+      npm-pomniejsze:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "chore(npm)"
     labels:
       - "obszar:ci"

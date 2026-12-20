@@ -39,5 +39,15 @@ i o `tools/tests/check-produkcja.test.cjs` (lista nagłówków).
   bez modułu brotli 280/280; `node tools/test-wydanie.cjs` 24/24; `sh tools/test-matomo-kopia.sh` 9/9;
   `node --test tools/tests/check-produkcja.test.cjs` 3/3; shellcheck -S warning (deploy/**/*.sh, tools/test-*.sh) i ruff czyste.
 - Nic nie wdrożone. Po merge „Kontrola produkcji” czerwona do wydania (nowe nagłówki we wzorcu).
-- Część B: osobny PR (uzupełnić).
+- Część B: gałąź `agent/w3-serwer-b` (zawiera część A, scalać po PR 413):
+  - #357: kategoria best-practices w `tools/lighthouse.cjs`, próg 95 na 15 stronach `tools/lighthouse.json`
+    (pomiar lokalny 20.12.2026: 100 na wszystkich 15, 1 przebieg), blog bez progu.
+  - #335: ponowienie przebiegu najwyżej 2 razy tylko przy awarii przeglądarki (wzorce komunikatów, PROTOCOL_TIMEOUT);
+    wynik poniżej progu i limit czasu bez ponowień; licznik `ponowienia` w wynik.json.
+  - #355: krok „Lint skryptów powłoki i Pythona” w ci.yml (shellcheck -S warning, ruff 0.16.9); moduł brotli w CI.
+  - #349: Dependabot npm raz w miesiącu, grupa minor/patch, wersje główne osobno, limit 3 PR.
+  - #359: zdanie o `Accept: text/markdown` i CORS w `llms.txt`.
+  - Testy (Linux): `npm run test:tools` 404/404 (5 pominiętych), `npm run check:dist` 5/5 OK (build z kluczem
+    Turnstile produkcji), ESLint zmienionych plików czysty, Lighthouse 15 stron bez błędów.
+- #360 (`llms-oferta.txt`) odłożony: wymaga `tools/validate-dist.cjs` i `tools/dom-contract.json`, które trzyma wątek bloga (#331).
 
