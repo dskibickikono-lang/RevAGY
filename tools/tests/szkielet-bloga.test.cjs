@@ -52,12 +52,13 @@ test('poradnikiUslugi: wpisy klastra usługi, najpierw z tą usługą i filar, b
   assert.deepEqual(poradnikiUslugi(lista, '/sprzedaz.html'), []);
 });
 
-test('klastry: 7 klastrów (P-1 = A), unikalne slugi, usługi z menu, opisy hubów 110–160 znaków', async () => {
+test('klastry: 8 klastrów (P-1 = A, D-100), unikalne slugi, usługi z menu, opisy hubów 110–160 znaków', async () => {
   const k = await imp('src/lib/wiedza/klastry.mjs');
   const { GRUPY } = await imp('src/config/nawigacja.mjs');
   const zMenu = new Set(GRUPY.flatMap((g) => g.linki.map((l) => l.href)));
-  assert.equal(k.KLASTRY.length, 7);
-  assert.equal(new Set(k.SLUGI_KLASTROW).size, 7);
+  assert.equal(k.KLASTRY.length, 8);
+  assert.equal(new Set(k.SLUGI_KLASTROW).size, 8);
+  assert.deepEqual(k.klasterPoSlugu('marketing-i-revops').uslugi, ['/marketing-revops.html']);
   assert.ok(k.SLUGI_KLASTROW.includes('automatyzacja-procesow'));
   assert.deepEqual(k.klasterPoSlugu('automatyzacja-procesow').uslugi, ['/dla-firm.html']);
   for (const x of k.KLASTRY) {
