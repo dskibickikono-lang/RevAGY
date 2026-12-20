@@ -4,13 +4,12 @@
    2. Build ze szkicami (REVAGY_SZKICE=1, katalog tymczasowy): wpis ma WebPage + BlogPosting (+ FAQPage przy pytaniach),
       listing i huby CollectionPage + ItemList zgodny z kartami na stronie, strona o redakcji AboutPage; każde @id
       wewnątrz grafu rozwiązuje się, BreadcrumbList = widoczne okruszki, `about` wskazuje Service istniejący na stronie usługi. */
-const { pominBezBuildu, importuj } = require('./pomoc.cjs');
+const { pominBezBuildu, importuj, zbudujZeSzkicami } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DIST = path.join(ROOT, 'dist');
@@ -79,10 +78,8 @@ const ld = (html) => JSON.parse(html.match(/<script type="application\/ld\+json"
 test('build ze szkicami: graf każdej strony bloga spójny, ItemList = karty, about → Service na stronie usługi', { skip: pominBezBuildu(!maAstro, 'brak node_modules/astro'), timeout: 300000 }, async () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-schema-'));
   try {
-    const r = spawnSync(process.execPath, [path.join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build', '--outDir', out], {
-      cwd: ROOT, env: { ...process.env, REVAGY_SZKICE: '1' }, encoding: 'utf8', timeout: 240000,
-    });
-    assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`.slice(-3000));
+    const r = zbudujZeSzkicami(out);
+    assert.equal(r.status, 0, r.log.slice(-3000));
     const { KLASTRY } = await imp('src/lib/wiedza/klastry.mjs');
     const huby = new Set(KLASTRY.map((k) => `wiedza/${k.slug}.html`));
     // Tylko strony HTML (po pierwszym opublikowanym wpisie w katalogu są też lustra .md i rss.xml).

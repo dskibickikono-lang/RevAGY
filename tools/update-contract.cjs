@@ -22,12 +22,14 @@ function main() {
   const unknown = args.filter((a) => a.startsWith('--'));
   if (!targetArg || unknown.length) {
     console.error('Użycie: node tools/update-contract.cjs <katalog>');
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
   const targetDir = path.resolve(targetArg);
   if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) {
     console.error(`Katalog nie istnieje: ${targetDir}`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const contractPath = path.join(__dirname, 'dom-contract.json');
@@ -37,7 +39,8 @@ function main() {
   if (errors.length) {
     console.error('Katalog ma błędy struktury (popraw je przed aktualizacją kontraktu):');
     for (const e of errors) console.error(`  - ${e}`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const formHashes = new Map();
@@ -47,7 +50,8 @@ function main() {
     if (!cmp.hasForm) continue;
     if (cmp.formCount !== 1 || !cmp.sitekeyOk) {
       console.error(`${rel}: formularz musi być jeden i mieć klucz witryny`);
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
     formHashes.set(rel, cmp.formHash);
   }
@@ -55,7 +59,8 @@ function main() {
   const uniqueForms = new Set(formHashes.values());
   if (uniqueForms.size > 1) {
     console.error(`Formularze różnią się między stronami: ${[...formHashes].map(([r, h]) => `${r}=${h}`).join(', ')}`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
   let zmiana = false;
   if (uniqueForms.size === 1) {

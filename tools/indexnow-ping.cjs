@@ -19,6 +19,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { opcja, opcjaSciezki } = require('./lib/argv.cjs');
+// Wyjście przed zakończeniem: process.exit() bez opróżnienia potoku gubił końcówkę komunikatów.
+const zakoncz = (kod) => process.stdout.write('', () => process.stderr.write('', () => process.exit(kod)));
 
 const HOST = 'revagy.pl';
 const ORIGIN = `https://${HOST}`;
@@ -136,7 +138,7 @@ async function main(argv = process.argv.slice(2)) {
 }
 
 if (require.main === module) {
-  main().then((kod) => process.exit(kod), (e) => { console.error(`BŁĄD: ${e.message}`); process.exit(1); });
+  main().then((kod) => zakoncz(kod), (e) => { console.error(`BŁĄD: ${e.message}`); zakoncz(1); });
 }
 
 module.exports = { znajdzKlucz, adresyZMapy, wpisyZMapy, zmienioneOstatnio, zbudujZgloszenie, HOST, ENDPOINT };

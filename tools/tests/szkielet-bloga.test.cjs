@@ -6,13 +6,12 @@
       progu), okruszki 2–4-poziomowe 1:1 z BreadcrumbList, adresy od /, jeden blok JSON-LD.
    3. Produkcyjny dist/ (jeśli zbudowany): żadnej strony /wiedza* i żadnego szkicu, dopóki wszystkie wpisy są szkicami.
    Kontrole szczegółowe treści i wyglądu (strażnicy) dokłada karta 009. */
-const { pominBezBuildu, importuj, escRe } = require('./pomoc.cjs');
+const { pominBezBuildu, importuj, escRe, zbudujZeSzkicami } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 const { sprawdzOkruszkiSsr } = require('../lib/smoke.cjs');
 const { adresyWzgledne } = require('../validate-dist.cjs');
 
@@ -132,10 +131,7 @@ let podglad = null;
 function zbudujPodglad() {
   if (podglad) return podglad;
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-szkice-'));
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build', '--outDir', out], {
-    cwd: ROOT, env: { ...process.env, REVAGY_SZKICE: '1' }, encoding: 'utf8', timeout: 240000,
-  });
-  podglad = { out, status: r.status, log: `${r.stdout}\n${r.stderr}` };
+  podglad = { out, ...zbudujZeSzkicami(out) };
   return podglad;
 }
 

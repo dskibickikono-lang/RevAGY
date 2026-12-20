@@ -1071,16 +1071,19 @@ function main() {
   const unknownArgs = args.filter((a) => a.startsWith('--') && !a.startsWith('--manifest-out='));
   if (unknownArgs.length) {
     console.error(`Nieznane opcje: ${unknownArgs.join(' ')}`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
   if (!targetArg) {
     console.error('Użycie: node tools/validate-dist.cjs <katalog> [--manifest-out=<plik>]');
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
   const targetDir = path.resolve(targetArg);
   if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) {
     console.error(`Katalog nie istnieje: ${targetDir}`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const contractPath = path.join(__dirname, 'dom-contract.json');
@@ -1286,7 +1289,8 @@ function main() {
   if (errors.length > 0) {
     console.error(`WALIDACJA BŁĄD (${errors.length} problemów):`);
     for (const e of errors) console.error(`  - ${e}`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const genCount = Object.keys(generatedFiles).length;
