@@ -9,7 +9,7 @@ const wzorzec = fs.readFileSync(path.join(__dirname, '../../deploy/nginx/revagy-
 
 test('naglowkiZWzorca czyta komplet nagłówków z pliku nginx', () => {
   const n = naglowkiZWzorca(wzorzec);
-  assert.deepEqual(Object.keys(n).sort(), ['content-security-policy', 'permissions-policy', 'referrer-policy', 'strict-transport-security', 'x-content-type-options', 'x-frame-options']);
+  assert.deepEqual(Object.keys(n).sort(), ['content-security-policy', 'content-security-policy-report-only', 'cross-origin-opener-policy', 'cross-origin-resource-policy', 'permissions-policy', 'referrer-policy', 'strict-transport-security', 'x-content-type-options', 'x-frame-options']);
   assert.match(n['content-security-policy'], /^default-src 'self'/);
 });
 

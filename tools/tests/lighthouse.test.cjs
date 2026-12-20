@@ -162,7 +162,7 @@ test('lighthouse: błędne pola konfiguracji dają czytelne błędy', () => {
     [(k) => { k.strony[0].plik = 'finanse.css'; }, /strony\[0\]\.plik musi być względną ścieżką/],
     [(k) => { k.strony.push({ ...k.strony[0] }); }, /strony\[1\]\.plik „finanse\.html” jest na liście drugi raz/],
     [(k) => { k.strony[0].progi = {}; }, /strony\[0\]\.progi musi być niepustym obiektem/],
-    [(k) => { k.strony[0].progi['best-practices'] = 90; }, /nieznana kategoria „best-practices”/],
+    [(k) => { k.strony[0].progi.pwa = 90; }, /nieznana kategoria „pwa”/],
     [(k) => { k.strony[0].progi.seo = 101; }, /strony\[0\]\.progi\.seo musi być liczbą całkowitą od 0 do 100/],
     [(k) => { k.strony[0].progi.performance = '90'; }, /progi\.performance musi być liczbą całkowitą/],
     [(k) => { k.strony[0].adres = 'x'; }, /strony\[0\]: nieznane pole „adres”/],
@@ -192,8 +192,9 @@ test('lighthouse: mediana', () => {
   assert.throws(() => lh.mediana([]));
 });
 
-function raport({ performance, accessibility, seo }, audyty = {}) {
+function raport({ performance, accessibility, seo, bp = 1 }, audyty = {}) {
   const audits = {
+    'errors-in-console': { title: 'Brak błędów w konsoli', score: 1, scoreDisplayMode: 'binary' },
     'color-contrast': { title: 'Kontrast kolorów', score: 1, scoreDisplayMode: 'binary' },
     'image-alt': { title: 'Obrazy mają alt', score: 1, scoreDisplayMode: 'binary' },
     'aria-allowed-attr': { title: 'Atrybuty ARIA', score: null, scoreDisplayMode: 'notApplicable' },
@@ -206,6 +207,7 @@ function raport({ performance, accessibility, seo }, audyty = {}) {
     categories: {
       performance: { score: performance, auditRefs: [] },
       accessibility: { score: accessibility, auditRefs: [{ id: 'color-contrast', weight: 7 }, { id: 'image-alt', weight: 10 }, { id: 'aria-allowed-attr', weight: 10 }] },
+      'best-practices': { score: bp, auditRefs: [{ id: 'errors-in-console', weight: 1 }] },
       seo: { score: seo, auditRefs: [{ id: 'meta-description', weight: 1 }, { id: 'structured-data', weight: 0 }] },
     },
     audits,
@@ -213,7 +215,7 @@ function raport({ performance, accessibility, seo }, audyty = {}) {
 }
 
 test('lighthouse: wyniki kategorii są zaokrąglane do 0–100, brak wyniku to błąd', () => {
-  assert.deepEqual(lh.wynikiKategorii(raport({ performance: 0.894, accessibility: 0.955, seo: 1 })), { performance: 89, accessibility: 96, seo: 100 });
+  assert.deepEqual(lh.wynikiKategorii(raport({ performance: 0.894, accessibility: 0.955, seo: 1 })), { performance: 89, accessibility: 96, 'best-practices': 100, seo: 100 });
   assert.throws(() => lh.wynikiKategorii(raport({ performance: null, accessibility: 1, seo: 1 })), /kategorii performance/);
   const zBledem = { ...raport({ performance: 1, accessibility: 1, seo: 1 }), runtimeError: { code: 'NO_FCP', message: 'brak FCP' } };
   assert.throws(() => lh.wynikiKategorii(zBledem), /NO_FCP/);
@@ -246,6 +248,33 @@ test('lighthouse: ocena progów na medianie każdej kategorii osobno', () => {
   assert.deepEqual(nie.audyty.seo.lista, []);
 });
 
+test('lighthouse: best-practices (#357) z progiem zatrzymuje i pokazuje audyty, bez progu nie', () => {
+  const zle = [0.8, 0.8, 0.8].map((bp) => raport({ performance: 1, accessibility: 1, seo: 1, bp }, { 'errors-in-console': 0 }));
+  const zProgiem = lh.ocenStrone({ plik: 'a.html', progi: { 'best-practices': 90 } }, zle);
+  assert.equal(zProgiem.ok, false);
+  assert.equal(zProgiem.kategorie['best-practices'].mediana, 80);
+  assert.deepEqual(zProgiem.audyty['best-practices'].lista.map((a) => a.id), ['errors-in-console']);
+  assert.equal(lh.ocenStrone({ plik: 'a.html', progi: { seo: 90 } }, zle).ok, true);
+  assert.throws(() => lh.wynikiKategorii(raport({ performance: 1, accessibility: 1, seo: 1, bp: null })), /kategorii best-practices/);
+});
+
+test('lighthouse: awaria przeglądarki (#335) rozpoznana, wynik strony i limit czasu nie', () => {
+  const bezRaportu = (err) => lh.awariaPrzegladarki({ kod: 1, err, out: '' }, null);
+  assert.equal(bezRaportu('Runtime error encountered: Protocol error (Target.attachToTarget): Session with given id not found.'), true);
+  assert.equal(bezRaportu('Error: Target closed'), true);
+  assert.equal(bezRaportu('Unable to connect to Chrome'), true);
+  assert.equal(bezRaportu('Chrome się nie uruchomił'), false);
+  assert.equal(lh.awariaPrzegladarki({ kod: null, err: 'Session with given id not found\n[przekroczony limit 300 s]' }, null), false);
+  const zBledem = (code) => lh.awariaPrzegladarki({ kod: 0, err: '' }, { lhr: { runtimeError: { code, message: '' } } });
+  assert.equal(zBledem('PROTOCOL_TIMEOUT'), true);
+  assert.equal(zBledem('NO_FCP'), false);
+  // Raport z wynikami to wynik strony; raport częściowy bez wyników z komunikatem awarii to awaria.
+  assert.equal(lh.awariaPrzegladarki({ kod: 0, err: 'Session with given id not found' }, { lhr: raport({ performance: 1, accessibility: 1, seo: 1 }) }), false);
+  assert.equal(lh.awariaPrzegladarki({ kod: 1, err: 'Session with given id not found' }, { lhr: { categories: {} } }), true);
+  assert.equal(lh.awariaPrzegladarki({ kod: 1, err: 'inny błąd' }, { lhr: { categories: {} } }), false);
+  assert.equal(lh.PONOWIENIA_AWARII, 2);
+});
+
 test('lighthouse: kategoria bez progu nie zatrzymuje, przy parzystej liczbie przebiegów audyty z ostatniego', () => {
   const r = lh.ocenStrone({ plik: 'a.html', progi: { seo: 90 } }, [
     raport({ performance: 0.1, accessibility: 0.8, seo: 0.9 }, { 'meta-description': 0 }),
@@ -270,7 +299,7 @@ test('lighthouse: polecenie domyślne i podmienione', () => {
   assert.throws(() => lh.polecenieLighthouse('13.6.0', { opcja: '[1]', env: {} }), /tablica JSON/);
   const a = lh.argumentyLighthouse('https://revagy.pl:1/finanse.html', '/w/finanse-1', 'revagy.pl');
   assert.equal(a[0], 'https://revagy.pl:1/finanse.html');
-  assert.ok(a.includes('--only-categories=performance,accessibility,seo'));
+  assert.ok(a.includes('--only-categories=performance,accessibility,best-practices,seo'));
   assert.ok(a.includes('--chrome-flags=--headless=new --no-sandbox --ignore-certificate-errors --host-resolver-rules="MAP revagy.pl 127.0.0.1"'));
   assert.ok(a.includes('--output=json') && a.includes('--output=html'));
 });
@@ -407,6 +436,15 @@ fs.appendFileSync(process.env.ATRAPA_LOG, JSON.stringify(args) + '\\n');
 if (process.env.ATRAPA_TRYB === 'blad') { console.error('Chrome się nie uruchomił'); process.exit(1); }
 const adres = args.find((a) => !a.startsWith('--'));
 const baza = args.find((a) => a.startsWith('--output-path=')).slice('--output-path='.length);
+// #335: awaria przeglądarki raz na przebieg (znacznik obok raportu) albo zawsze; częściowy raport ma zniknąć.
+const AWARIA = 'Protocol error (Target.attachToTarget): Session with given id not found.';
+if (process.env.ATRAPA_TRYB === 'awaria-zawsze') { console.error(AWARIA); process.exit(1); }
+if (process.env.ATRAPA_TRYB === 'awaria-raz' && !fs.existsSync(baza + '-awaria')) {
+  fs.writeFileSync(baza + '-awaria', '1');
+  fs.writeFileSync(baza + '.report.json', '{"categories":{}}');
+  console.error(AWARIA);
+  process.exit(1);
+}
 const n = Number(baza.match(/-(\\d+)$/)[1]);
 const u = new URL(adres);
 const flagi = '--chrome-flags=--headless=new --no-sandbox --ignore-certificate-errors --host-resolver-rules="MAP revagy.pl 127.0.0.1"';
@@ -425,6 +463,7 @@ https.get({
       categories: {
         performance: { score: w.performance, auditRefs: [] },
         accessibility: { score: w.accessibility, auditRefs: [{ id: 'color-contrast', weight: 7 }] },
+        'best-practices': { score: w['best-practices'] === undefined ? 1 : w['best-practices'], auditRefs: [] },
         seo: { score: w.seo, auditRefs: [{ id: 'meta-description', weight: 1 }] },
       },
       audits: {
@@ -484,7 +523,7 @@ test('lighthouse: przebieg z atrapą, progi spełnione — kod 0, raporty, wynik
   assert.equal(wynik.wersja, '13.6.0');
   assert.deepEqual(wynik.strony[0].kategorie.performance, { wyniki: [91, 97, 88], mediana: 91, prog: 90, ok: true });
   const md = fs.readFileSync(path.join(p.wynikiDir, 'wynik.md'), 'utf8');
-  assert.match(md, /\| `finanse\.html` \| 91 \/ 90 \| 100 \/ 95 \| 100 \/ 100 \| OK \|/);
+  assert.match(md, /\| `finanse\.html` \| 91 \/ 90 \| 100 \/ 95 \| 100 \(bez progu\) \| 100 \/ 100 \| OK \|/);
   assert.match(md, /pod nazwą hosta produkcji \(`revagy\.pl`\).*Nie jest to pomiar produkcji/);
   assert.equal(fs.readFileSync(p.summary, 'utf8').trim(), md.trim());
 });
@@ -543,6 +582,29 @@ test('lighthouse: Lighthouse bez raportu — kod 2, opis błędu i wynik.json z 
   assert.equal(wynik.kod, 2);
   assert.match(wynik.blad, /nie zwrócił raportu/);
   assert.match(fs.readFileSync(p.summary, 'utf8'), /Błąd uruchomienia/);
+});
+
+test('lighthouse: awaria przeglądarki (#335) — przebieg ponowiony, wynik z ponowienia', { skip: BEZ_OPENSSL }, () => {
+  const p = przygotuj([
+    { performance: 0.91, accessibility: 1, seo: 1 },
+    { performance: 0.91, accessibility: 1, seo: 1 },
+    { performance: 0.91, accessibility: 1, seo: 1 },
+  ], { tryb: 'awaria-raz' });
+  const r = p.run();
+  assert.equal(r.kod, 0, r.out + r.err);
+  assert.match(r.out, /finanse\.html: przebieg 1, awaria przeglądarki, ponowienie 1 z 2/);
+  // 3 przebiegi, każdy raz padł i raz się udał.
+  assert.equal(wywolania(p.log).length, 6);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(p.wynikiDir, 'wynik.json'), 'utf8')).ponowienia, 3);
+});
+
+test('lighthouse: awaria przeglądarki (#335) za każdym razem — 2 ponowienia, potem kod 2', { skip: BEZ_OPENSSL }, () => {
+  const p = przygotuj([], { tryb: 'awaria-zawsze' });
+  const r = p.run();
+  assert.equal(r.kod, 2, r.out + r.err);
+  assert.equal(wywolania(p.log).length, 3);
+  assert.match(r.err, /nie zwrócił raportu dla finanse\.html \(przebieg 1, kod 1\)/);
+  assert.match(r.err, /Session with given id not found/);
 });
 
 test('lighthouse: brak strony w dist, zła konfiguracja i brak argumentu — kod 2, bez uruchamiania Lighthouse', () => {

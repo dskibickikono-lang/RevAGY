@@ -460,6 +460,9 @@ export function zbudujLlmsTxt(strony, m = MARKA, zasobyAgentow = [], { rss = fal
     ] : []),
     '## Lustra Markdown',
     '',
+    // Negocjacja Markdown (plan W3, T-20261220-110): serwer oddaje lustro także pod zwykłym adresem strony, gdy klient prosi o Markdown (bez text/html).
+    'Każdą stronę z listy można też pobrać jako Markdown pod jej zwykłym adresem z nagłówkiem `Accept: text/markdown`. Pliki llms i lustra mają CORS (GET, HEAD).',
+    '',
     ...strony.map((s) => `- [${s.tytul}](${adresLustra(s.adres, m)})`),
     ...(zasobyAgentow.length ? [
       '',

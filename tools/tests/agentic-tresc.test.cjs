@@ -59,7 +59,8 @@ test('zbudujLlmsTxt: sekcje luster Markdown i plików dla agentów', async () =>
   const { zbudujLlmsTxt } = await imp('integrations/llms-txt.mjs');
   const { MARKA } = await imp('src/config/marka.mjs');
   const t = zbudujLlmsTxt([{ adres: 'https://revagy.pl/', tytul: 'Główna', opis: 'O', opcjonalna: false }], MARKA, [{ tytul: 'Fakty', sciezka: 'api-static/facts.json' }]);
-  assert.match(t, /^## Lustra Markdown\n\n- \[Główna\]\(https:\/\/revagy\.pl\/index\.html\.md\)$/m);
+  // #359: zdanie o negocjacji Accept: text/markdown przed listą luster
+  assert.match(t, /^## Lustra Markdown\n\nKażdą stronę z listy można też pobrać jako Markdown pod jej zwykłym adresem z nagłówkiem `Accept: text\/markdown`\. Pliki llms i lustra mają CORS \(GET, HEAD\)\.\n\n- \[Główna\]\(https:\/\/revagy\.pl\/index\.html\.md\)$/m);
   assert.match(t, /^## Dla agentów i narzędzi\n\n- \[Fakty\]\(https:\/\/revagy\.pl\/api-static\/facts\.json\)$/m);
 });
 
