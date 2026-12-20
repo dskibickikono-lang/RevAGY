@@ -3,9 +3,9 @@ id: T-20261219-319
 title: Film z lektorem dla podstrony Marketing i RevOps we współpracy ze SPOTKAJ STUDIO (#319, pilot)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 branch: agent/film-spotkaj-studio-319
 base: main (b2e82b9)
 ---
@@ -44,3 +44,8 @@ Koordynator rozszerzył zakres o `tools/render-videos.cjs`; scalenie PR po zielo
 - `src/config/filmy.mjs`: wpis `marketing-revops` w stanie „film” (75 s, 2026-12-19).
 - `tools/render-videos.cjs`: opcjonalne `window.KODOWANIE` sceny (jedna klatka kluczowa, crf); bez niego kodowanie bez zmian.
 - Bez awatara i głosu: postaci z briefu #320 nie da się dziś wygenerować w tym środowisku; dojdzie razem z głosem.
+
+## Kontrole
+- Lokalnie (Linux, kontener): build OK, `check:dist` 4/4, `test:tools` 382/382, `astro check` 0 błędów, `eslint .` czysto.
+- CI PR #396 na c762cd9: 13 zielonych, 2 pominięte (w tym „Kadr albo film ze sceny” i oba Lighthouse podstron).
+- PR: https://github.com/dskibickikono-lang/RevAGY/pull/396, scalony na polecenie właściciela (23:26 UTC). Na revagy.pl dopiero po wydaniu.
