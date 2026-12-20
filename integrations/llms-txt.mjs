@@ -474,9 +474,18 @@ export function zbudujLlmsTxt(strony, m = MARKA, zasobyAgentow = [], { rss = fal
     '## Optional',
     '',
     ...strony.filter((s) => s.opcjonalna).map(wiersz),
+    `- [Oferta w jednym pliku: strony usług, ceny, wdrożenia i kontakt, bez bloga](${new URL(PLIK_OFERTY, m.url).href})`,
     `- [Pełna treść wszystkich stron w jednym pliku](${new URL('llms-full.txt', m.url).href})`,
     '',
   ].join('\n');
+}
+
+// Plik pośredni dla agentów z mniejszym oknem kontekstu albo limitem pobrania (plan W3, T-20261220-110):
+// te same sekcje co w llms-full.txt, ale tylko strony oferty: bez bloga /wiedza/ i bez stron opcjonalnych (polityka
+// prywatności). Bez nowych twierdzeń. Pomiar 20.12.2026: ok. 144 KB wobec ok. 475 KB pełnego pliku.
+export const PLIK_OFERTY = 'llms-oferta.txt';
+export function zbudujLlmsOferta(strony, m = MARKA) {
+  return zbudujLlmsFull(strony.filter((s) => !s.wiedza && !s.opcjonalna), m);
 }
 
 export function zbudujLlmsFull(strony, m = MARKA) {
@@ -522,12 +531,13 @@ export default function llmsTxt(opcje = {}) {
         const rss = fs.existsSync(path.join(distDir, SCIEZKA_RSS));
         zapisz('llms.txt', zbudujLlmsTxt(strony, MARKA, opcje.zasobyAgentow || [], { rss }));
         zapisz('llms-full.txt', zbudujLlmsFull(strony));
+        zapisz(PLIK_OFERTY, zbudujLlmsOferta(strony));
         for (const s of strony) {
           const rel = `${plikDlaAdresu(s.adres)}.md`;
           fs.mkdirSync(path.dirname(path.join(distDir, rel)), { recursive: true });
           zapisz(rel, zbudujLustro(s));
         }
-        logger.info(`llms.txt, llms-full.txt i ${strony.length} luster Markdown`);
+        logger.info(`llms.txt, llms-full.txt, ${PLIK_OFERTY} i ${strony.length} luster Markdown`);
       },
     },
   };
