@@ -15,11 +15,11 @@ import RamkaWSkrocie from '../../components/wiedza/RamkaWSkrocie.astro';
 import TrescWpisu from '../../components/wiedza/TrescWpisu.astro';
 import { wczytajBlog } from '../../lib/wiedza/blog';
 import {
-  ADRES_LISTINGU, ADRES_REDAKCJI, REDAKCJA, PROG_SPISU_SLOW, adresHuba, adresWpisu, czasCzytania, liczbaSlow, tytulStrony,
+  ADRES_LISTINGU, ADRES_REDAKCJI, REDAKCJA, spisTresci, adresHuba, adresWpisu, czasCzytania, liczbaSlow, tytulStrony,
 } from '../../lib/wiedza/kolekcja.mjs';
 import { klasterPoSlugu, naglowekHuba, opisHuba, tytulHuba } from '../../lib/wiedza/klastry.mjs';
 import { GRUPY } from '../../config/nawigacja.mjs';
-import { obrazWpisu } from '../../lib/wiedza/obrazy.mjs';
+import { obrazHuba, obrazWpisu } from '../../lib/wiedza/obrazy.mjs';
 import { dataSlownie } from '../../config/podstrony.mjs';
 
 export async function getStaticPaths() {
@@ -57,7 +57,7 @@ async function trescWpisu(w: NonNullable<typeof wpis>) {
   return {
     Content,
     k: klasterPoSlugu(w.data.klaster),
-    spis: liczbaSlow(w.body) > PROG_SPISU_SLOW ? headings.filter((h) => h.depth === 2) : [],
+    spis: spisTresci(headings),
     minuty: czasCzytania(w.body),
   };
 }
@@ -75,6 +75,7 @@ const tresc = (rodzaj === 'wpis' && wpis ? await trescWpisu(wpis) : null)!;
   aktualizacja={klaster.aktualizacja}
   lista={klaster.wpisy.map((w) => ({ nazwa: w.data.tytul, href: adresWpisu(w.id) }))}
   robots={klaster.indeksowany ? undefined : 'noindex'}
+  obraz={obrazHuba(klaster)}
 >
 <main id="start">
 
@@ -172,7 +173,7 @@ const tresc = (rodzaj === 'wpis' && wpis ? await trescWpisu(wpis) : null)!;
         {wpis.data.wSkrocie && <RamkaWSkrocie pozycje={wpis.data.wSkrocie} />}
 
         {tresc.spis.length > 0 && (
-          <nav class="spis" aria-labelledby="spis">
+          <nav class="spis" aria-labelledby="spis" data-llms-ignore>
             <h2 id="spis">Spis treści</h2>
             <ol>
               {tresc.spis.map((h) => (<li><a href={`#${h.slug}`}>{h.text}</a></li>))}

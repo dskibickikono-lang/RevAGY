@@ -17,8 +17,12 @@ export const REDAKCJA = 'jak-powstaja-materialy';
 export const ZAREZERWOWANE = Object.freeze([...SLUGI_KLASTROW, REDAKCJA, 'rss', 'index']);
 // Hub indeksowany od 3 opublikowanych wpisów klastra (E0-4); wcześniej noindex i poza mapą witryny.
 export const PROG_HUBA = 3;
-// Spis treści we wpisie dopiero przy dłuższym tekście (plan 003, 3.3).
-export const PROG_SPISU_SLOW = 1200;
+// Spis treści we wpisie od 5 nagłówków H2 (#369; wcześniej próg 1 200 słów z planu 003, 3.3, którego nie spełniał żaden wpis).
+export const PROG_SPISU_H2 = 5;
+export const spisTresci = (naglowki = []) => {
+  const h2 = naglowki.filter((h) => h.depth === 2);
+  return h2.length >= PROG_SPISU_H2 ? h2 : [];
+};
 export const DOPISEK_TYTULU = ' | REVAGY';
 export const MAKS_TYTUL_STRONY = 60;
 

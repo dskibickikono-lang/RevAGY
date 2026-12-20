@@ -6,6 +6,8 @@
    Dla każdego opublikowanego wpisu z src/content/wiedza/*.md zapisuje public/assets/img/wiedza/<slug>.jpg (1200×630)
    ze sceny tools/scenes/og-wpis.html: etykieta klastra, tytuł (do 3 wierszy), teza (liczba + opis do 2 wierszy).
    Tekst przycięty w obrazie = błąd. --szkice renderuje także szkice do katalogu tymczasowego (podgląd; nie do public/).
+   Huby klastrów (#326): --wiedza --huby zapisuje public/assets/img/wiedza/<klaster>.jpg dla każdego klastra z co najmniej
+   PROG_HUBA opublikowanymi wpisami (hub indeksowany); ta sama scena: pigułka „Poradniki”, nazwa klastra, temat w kolumnie tezy.
    Bez ffmpeg (JPEG z Chromium). Chromium spoza Playwright: zmienna CHROMIUM_PATH (np. /opt/pw-browsers/chromium). */
 const { chromium } = require('playwright');
 const { ffmpeg } = require('./lib/ffmpeg.cjs');
@@ -29,6 +31,42 @@ function frontmatter(plik) {
   return require('yaml').parse(m[1]);
 }
 
+async function zapiszObraz(browser, dane, plik) {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  await page.goto(`${pathToFileURL(path.join(__dirname, 'scenes', 'og-wpis.html')).href}#${encodeURIComponent(JSON.stringify(dane))}`);
+  const stan = await page.evaluate(() => window.ready);
+  await page.screenshot({ path: plik, type: 'jpeg', quality: 85 });
+  await page.close();
+  return stan;
+}
+
+async function obrazyHubow() {
+  const { pathToFileURL: doUrl } = require('node:url');
+  const { KLASTRY } = await import(doUrl(path.join(ROOT, 'src', 'lib', 'wiedza', 'klastry.mjs')).href);
+  const { PROG_HUBA } = await import(doUrl(path.join(ROOT, 'src', 'lib', 'wiedza', 'kolekcja.mjs')).href);
+  const katalog = path.join(ROOT, 'src', 'content', 'wiedza');
+  const cel = path.join(IMG, 'wiedza');
+  const wpisy = fs.readdirSync(katalog).filter((f) => f.endsWith('.md')).map((f) => frontmatter(path.join(katalog, f))).filter((d) => !d.szkic);
+  fs.mkdirSync(cel, { recursive: true });
+  const browser = await uruchom();
+  const bledy = [];
+  for (const k of KLASTRY) {
+    const plik = path.join(cel, `${k.slug}.jpg`);
+    if (wpisy.filter((d) => d.klaster === k.slug).length < PROG_HUBA) {
+      // Hub z noindex: bez własnego obrazu (validate-dist), zostaje og.jpg. Stary plik usuwamy, żeby nie trafił do dist/.
+      if (fs.existsSync(plik)) fs.rmSync(plik);
+      console.log(`    —  ${k.slug}: hub z noindex (mniej niż ${PROG_HUBA} wpisy), bez obrazu`);
+      continue;
+    }
+    const stan = await zapiszObraz(browser, { klaster: 'Poradniki', tytul: k.nazwa, liczba: '', opis: k.temat }, plik);
+    if (stan.tytulPrzyciety) bledy.push(`${k.slug}: nazwa klastra nie mieści się w 3 wierszach obrazu`);
+    if (stan.opisPrzyciety) bledy.push(`${k.slug}: temat nie mieści się w 2 wierszach obrazu`);
+    console.log(`${(fs.statSync(plik).size / 1024).toFixed(0).padStart(5)} kB  assets/img/wiedza/${k.slug}.jpg`);
+  }
+  await browser.close();
+  if (bledy.length) throw new Error(`obrazy hubów:\n- ${bledy.join('\n- ')}`);
+}
+
 async function obrazyWiedzy() {
   const { pathToFileURL: doUrl } = require('node:url');
   const { klasterPoSlugu } = await import(doUrl(path.join(ROOT, 'src', 'lib', 'wiedza', 'klastry.mjs')).href);
@@ -47,16 +85,12 @@ async function obrazyWiedzy() {
   const bledy = [];
   for (const w of wpisy) {
     const dane = { klaster: klasterPoSlugu(w.d.klaster).nazwa, tytul: w.d.tytul, liczba: w.d.teza && w.d.teza.liczba, opis: w.d.teza && w.d.teza.opis };
-    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-    await page.goto(`${pathToFileURL(path.join(__dirname, 'scenes', 'og-wpis.html')).href}#${encodeURIComponent(JSON.stringify(dane))}`);
-    const stan = await page.evaluate(() => window.ready);
+    // Szkic: obraz tylko do podglądu, poza public/ (szkice nie trafiają do dist/ ani do repo).
+    const plik = w.d.szkic ? path.join(katalogSzkicow, `${w.slug}.jpg`) : path.join(cel, `${w.slug}.jpg`);
+    const stan = await zapiszObraz(browser, dane, plik);
     if (stan.tytulPrzyciety) bledy.push(`${w.slug}: tytuł nie mieści się w 3 wierszach obrazu`);
     if (stan.opisPrzyciety) bledy.push(`${w.slug}: opis tezy nie mieści się w 2 wierszach obrazu`);
     if (stan.liczbaZaSzeroka) bledy.push(`${w.slug}: liczba tezy szersza niż kolumna obrazu`);
-    // Szkic: obraz tylko do podglądu, poza public/ (szkice nie trafiają do dist/ ani do repo).
-    const plik = w.d.szkic ? path.join(katalogSzkicow, `${w.slug}.jpg`) : path.join(cel, `${w.slug}.jpg`);
-    await page.screenshot({ path: plik, type: 'jpeg', quality: 85 });
-    await page.close();
     console.log(`${(fs.statSync(plik).size / 1024).toFixed(0).padStart(5)} kB  ${w.d.szkic ? plik : `assets/img/wiedza/${w.slug}.jpg`}`);
   }
   await browser.close();
@@ -64,7 +98,9 @@ async function obrazyWiedzy() {
   if (bledy.length) throw new Error(`obrazy wpisów:\n- ${bledy.join('\n- ')}`);
 }
 
-if (ARGS.includes('--wiedza')) {
+if (ARGS.includes('--wiedza') && ARGS.includes('--huby')) {
+  obrazyHubow().catch((e) => { console.error(e.message || e); process.exit(1); });
+} else if (ARGS.includes('--wiedza')) {
   obrazyWiedzy().catch((e) => { console.error(e.message || e); process.exit(1); });
 } else (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-img-'));
