@@ -57,6 +57,10 @@ printf '# ukryty\n' > "$T/www/.git/README.md"
 # Pliki dla agentów AI i narzędzi (T-048)
 for f in api-static/facts.json .well-known/agent.json .well-known/mcp.json openapi.json; do printf '{}\n' > "$T/www/$f"; done
 printf '# REVAGY\n' > "$T/www/index.html.md"
+# SEO W1 (#358, #375): lustra podstrony i wpisu oraz kanał RSS bloga
+printf '# Agenci AI\n' > "$T/www/agenci-ai.html.md"
+printf '# Wpis\n' > "$T/www/wiedza/ai-a-rodo.html.md"
+printf '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>t</title></channel></rss>\n' > "$T/www/wiedza/rss.xml"
 printf 'Contact: mailto:kontakt@revagy.pl\n' > "$T/www/.well-known/security.txt"
 printf 'raport\n' > "$T/logi/index.html"
 # Gdy test działa jako root, procesy robocze nginx czytają pliki jako inny użytkownik.
@@ -230,6 +234,41 @@ ma "lustro Markdown jako text/markdown UTF-8" "$H" "^content-type: text/markdown
 ma "lustro Markdown: CSP" "$H" "^content-security-policy: default-src 'self'"
 ma "lustro Markdown: nosniff" "$H" "^x-content-type-options: nosniff"
 ma "lustro Markdown: Cache-Control no-cache" "$H" "^cache-control: no-cache"
+# #358: lustra poza indeksem (noindex) i z adresem kanonicznym strony HTML; nagłówki bezpieczeństwa bez duplikatów
+H="$(naglowki revagy.pl /index.html.md)"
+ma "lustro /index.html.md: noindex" "$H" "^x-robots-tag: noindex"
+ma "lustro /index.html.md: canonical na /" "$H" '^link: <https://revagy.pl/>; rel="canonical"'
+for P in agenci-ai wiedza/ai-a-rodo; do
+    oczekuj "lustro /$P.html.md" 200 "$(kod revagy.pl GET "/$P.html.md")"
+    H="$(naglowki revagy.pl "/$P.html.md")"
+    ma "lustro /$P.html.md: noindex" "$H" "^x-robots-tag: noindex"
+    ma "lustro /$P.html.md: canonical na /$P.html" "$H" "^link: <https://revagy.pl/$P.html>; rel=\"canonical\""
+    ma "lustro /$P.html.md: text/markdown UTF-8" "$H" "^content-type: text/markdown; charset=utf-8"
+    ma "lustro /$P.html.md: CSP" "$H" "^content-security-policy: default-src 'self'"
+    for NAGL in strict-transport-security x-content-type-options x-frame-options referrer-policy permissions-policy content-security-policy cache-control; do
+        [ "$(printf '%s' "$H" | grep -ci "^$NAGL:")" = "1" ] && ok "lustro /$P.html.md: $NAGL dokładnie raz" || zle "lustro /$P.html.md: $NAGL brak albo powtórzony"
+    done
+done
+oczekuj "lustro: brak pliku" 404 "$(kod revagy.pl GET /nie-ma.html.md)"
+nie_ma "strona HTML bez noindex i bez Link" "$(naglowki revagy.pl /agenci-ai.html)" "^x-robots-tag\|^link:"
+# #325: jawny /index.html → 301 na / z parametrami; / nadal 200 (bez pętli przez wewnętrzne przekierowanie index)
+oczekuj "/index.html: 301" 301 "$(kod revagy.pl GET /index.html)"
+H="$(naglowki revagy.pl /index.html)"
+ma "/index.html → /" "$H" "^location: /\s*$"
+[ "$(printf '%s' "$H" | grep -ci '^strict-transport-security')" = "1" ] && ok "/index.html: HSTS dokładnie raz" || zle "/index.html: HSTS brak albo powtórzony"
+ma "/index.html: nosniff" "$H" "^x-content-type-options: nosniff"
+ma "/index.html?utm_source=x → /?utm_source=x" "$(naglowki revagy.pl '/index.html?utm_source=x&a=1')" "^location: /?utm_source=x&a=1"
+oczekuj "/ po regule /index.html nadal 200" 200 "$(kod revagy.pl GET /)"
+oczekuj "/?utm_source=x nadal 200" 200 "$(kod revagy.pl GET '/?utm_source=x')"
+case "$(curl -s -m 10 -H 'Host: revagy.pl' "http://127.0.0.1:$PORT/")" in *"<title>t</title>ok"*) ok "/: treść strony głównej" ;; *) zle "/: zła treść strony głównej" ;; esac
+nie_ma "/: bez przekierowania" "$(naglowki revagy.pl /)" "^location:"
+# #375: kanał RSS bloga z typem application/rss+xml i nagłówkami bezpieczeństwa
+oczekuj "RSS /wiedza/rss.xml" 200 "$(kod revagy.pl GET /wiedza/rss.xml)"
+H="$(naglowki revagy.pl /wiedza/rss.xml)"
+ma "RSS: application/rss+xml UTF-8" "$H" "^content-type: application/rss+xml; charset=utf-8"
+ma "RSS: nosniff" "$H" "^x-content-type-options: nosniff"
+ma "RSS: Cache-Control no-cache" "$H" "^cache-control: no-cache"
+[ "$(printf '%s' "$H" | grep -ci '^strict-transport-security')" = "1" ] && ok "RSS: HSTS dokładnie raz" || zle "RSS: HSTS brak albo powtórzony"
 oczekuj "security.txt (#92)" 200 "$(kod revagy.pl GET /.well-known/security.txt)"
 H="$(naglowki revagy.pl /.well-known/security.txt)"
 ma "security.txt jako text/plain UTF-8" "$H" "^content-type: text/plain; charset=utf-8"
