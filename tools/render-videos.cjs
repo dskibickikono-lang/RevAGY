@@ -14,6 +14,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+// Wyjście przed zakończeniem: process.exit() bez opróżnienia potoku gubił końcówkę komunikatów.
+const zakoncz = (kod) => process.stdout.write('', () => process.stderr.write('', () => process.exit(kod)));
 
 const ROOT = path.resolve(__dirname, '..');
 const SCENES = path.join(__dirname, 'scenes');
@@ -55,4 +57,4 @@ const ALL = ['hero-flow', 'agent-demo', 'dashboard'];
 
   await browser.close();
   for (const f of fs.readdirSync(OUT).sort()) console.log(`${(fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0).padStart(6)} kB  ${f}`);
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); zakoncz(1); });

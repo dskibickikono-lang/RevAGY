@@ -9,6 +9,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+// Wyjście przed zakończeniem: process.exit() bez opróżnienia potoku gubił końcówkę komunikatów.
+const zakoncz = (kod) => process.stdout.write('', () => process.stderr.write('', () => process.exit(kod)));
 
 const ROOT = path.resolve(__dirname, '..');
 const SCENES = path.join(__dirname, 'scenes');
@@ -20,12 +22,14 @@ const LIMIT = 150000; // plan 3.5: limit kadru .jpg w bajtach
   const name = process.argv[2];
   if (!name || process.argv.length > 3 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
     console.error('Użycie: node tools/render-kadr.cjs <nazwa-sceny>   (np. integracja-systemow)');
-    process.exit(2);
+    process.exitCode = 2;
+    return;
   }
   const scene = path.join(SCENES, `${name}.html`);
   if (!fs.existsSync(scene)) {
     console.error(`Brak sceny: ${path.relative(ROOT, scene)}`);
-    process.exit(2);
+    process.exitCode = 2;
+    return;
   }
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `revagy-kadr-${name}-`));
@@ -60,4 +64,4 @@ const LIMIT = 150000; // plan 3.5: limit kadru .jpg w bajtach
     await browser.close();
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); zakoncz(1); });

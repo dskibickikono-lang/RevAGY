@@ -34,6 +34,8 @@ const { wczytajBaze } = require('./lib/baza.cjs');
 const { MIME, utworzCertyfikat } = require('./lib/serwer-tls.cjs');
 const { wczytajPodstrony, wczytajGeometrie } = require('./lib/dane.cjs');
 const { sprawdzPomiarWiedzy } = require('./lib/smoke-wiedza.cjs');
+// Wyjście przed zakończeniem: process.exit() bez opróżnienia potoku gubił końcówkę komunikatów.
+const zakoncz = (kod) => process.stdout.write('', () => process.stderr.write('', () => process.exit(kod)));
 const {
   zmierzWysokosciWPrzegladarce, porownajWysokosci, zbierzStyleWPrzegladarce, roznicaStylow,
   sprawdzMenuHref, proporcje16x9, ocenRamkeFilmu, nazwaZrzutu, adresKanoniczny,
@@ -2094,7 +2096,7 @@ if (require.main === module) (async () => {
   }
   const passed = results.filter((r) => r.ok === true).length;
   console.log(`\n${base}: ${passed} z ${results.length} przeszło, ${failed.length} błędów, ${results.length - passed - failed.length} pominiętych`);
-  process.exit(failed.length ? 1 : 0);
-})().catch((e) => { console.error(e); process.exit(1); });
+  zakoncz(failed.length ? 1 : 0);
+})().catch((e) => { console.error(e); zakoncz(1); });
 
 module.exports = { startLocalHarness, SECURITY_HEADERS, MATOMO_MOCK_JS, CLARITY_MOCK_JS, CLARITY_TAG, BAZA_PATH };
