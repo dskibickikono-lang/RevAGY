@@ -138,16 +138,19 @@ export const FILMY = {
     tytul: 'Reklamacja z kompletem danych u osoby z zespołu obsługi',
     opis: 'Wiadomość klienta trafia do jednej kolejki, jej pola są odczytane i sprawdzone, a status dostawy dopisany z systemu zamówień. Zgłoszenie z kompletem danych trafia do osoby z zespołu obsługi, klient dostaje potwierdzenie przyjęcia, a decyzja o reklamacji zostaje u człowieka. Dane na ekranach są poglądowe.',
   },
-  // #312 (T-20261219-312): miejsce na film strony /marketing-revops.html; stan „kadr” (scena tools/scenes/marketing-revops.html).
-  // Film z lektorem robi osobno #319 (T-20261219-319): przełącza ten wpis na stan „film”. Bez nazw systemów (D-033), bez liczb.
+  // #312 (T-20261219-312): film strony /marketing-revops.html. #319 (T-20261219-319): stan „film”, SPOTKAJ STUDIO (zespół REVAGY),
+  // 75 s, sześć ujęć z napisami w kadrze, bez dźwięku (głos i awatar #320 później). Bez nazw systemów (D-033), bez liczb.
   'marketing-revops': {
     // Tekst zastępczy obrazu w stanie „kadr”.
     alt: 'Poglądowy ekran: lead z reklamy z formularzem trafia do jednego wlotu, jego pola są odczytane i sprawdzone, kanał i kampania zapisane, duplikat połączony; lead w CRM przypisany osobie z kolejki po kolei, z przypomnieniem przy braku kontaktu w ustalonym czasie. Dane poglądowe.',
     // aria-label znacznika wideo w stanie „film”.
-    etykieta: 'Animacja: lead z reklamy od jednego wlotu do osoby z kolejki w CRM',
+    etykieta: 'Film z napisami: lead z reklamy od jednego wlotu do CRM, pomiar kampanii i treści publikowane po akceptacji człowieka',
     // VideoObject.name i VideoObject.description.
-    tytul: 'Lead z reklamy w CRM z kanałem i kampanią',
-    opis: 'Lead z reklamy z formularzem trafia do jednego wlotu razem z zapytaniami ze strony. Jego pola są odczytane i sprawdzone, kanał i kampania zapisane, a duplikat połączony z wcześniejszym zapytaniem. Lead trafia do CRM i do osoby z kolejki, a brak kontaktu w ustalonym czasie wywołuje przypomnienie. Dane na ekranach są poglądowe.',
+    tytul: 'Od reklamy do rozmowy handlowca: leady, kampanie i treści z akceptacją',
+    opis: 'Leady z reklam, strony i skrzynki trafiają do jednego wlotu, gdzie ich pola są sprawdzone, a kanał i kampania zapisane. Lead trafia do CRM z oceną według kryteriów zespołu i do osoby z kolejki, a brak kontaktu wywołuje przypomnienie. Panel pokazuje, które kampanie dają leady sprzedażowe, a szkic treści i zmiana budżetu czekają na akceptację człowieka. Film SPOTKAJ STUDIO, zespołu REVAGY. Dane na ekranach są poglądowe.',
+    // Etap filmowy (#319): czas w sekundach i data publikacji RRRR-MM-DD.
+    czasSekundy: 75,
+    dataPublikacji: '2026-12-19',
   },
 };
 

@@ -3,7 +3,7 @@ id: T-20261219-319
 title: Film z lektorem dla podstrony Marketing i RevOps we współpracy ze SPOTKAJ STUDIO (#319, pilot)
 channel: pm-local
 requested_by: owner
-status: plan-do-akceptacji
+status: w-przegladzie
 created: 2026-12-19
 updated: 2026-12-19
 branch: agent/film-spotkaj-studio-319
@@ -33,5 +33,14 @@ Sesja strony (`agent/marketing-revops-312`) zakłada wpis `marketing-revops` w `
 ## Warunki studia
 Umowa, warunki, prawa do głosu i wizerunku: tylko właściciel, poza repo.
 
+## Decyzja właściciela
+19.12.2026 23:26 UTC (głosowo, przez koordynatora): „miałeś zrobić wszystko. Film i tak dalej ma być ready, ja to widzę zaraz na produkcji”.
+Wariant: animacja 75 s z napisami w kadrze, bez lektora na teraz. SPOTKAJ STUDIO to zespół REVAGY (23:08 UTC).
+Koordynator rozszerzył zakres o `tools/render-videos.cjs`; scalenie PR po zielonym CI. Wydanie na serwer osobno.
+
 ## Wynik
-— (po akceptacji planu)
+- Scena `tools/scenes/marketing-revops.html`: 75 s, 6 ujęć ze scenariusza, napis (tekst lektora) w kadrze, cięcia między ujęciami.
+- Pliki: `public/assets/video/marketing-revops.{mp4,webm,jpg}` (render lokalny tym samym skryptem co CI), kadr `marketing-revops-kadr.jpg` usunięty (stan „film”).
+- `src/config/filmy.mjs`: wpis `marketing-revops` w stanie „film” (75 s, 2026-12-19).
+- `tools/render-videos.cjs`: opcjonalne `window.KODOWANIE` sceny (jedna klatka kluczowa, crf); bez niego kodowanie bez zmian.
+- Bez awatara i głosu: postaci z briefu #320 nie da się dziś wygenerować w tym środowisku; dojdzie razem z głosem.
