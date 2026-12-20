@@ -83,6 +83,13 @@ function main(argv = process.argv.slice(2)) {
         if (!znane.has(f)) bledyRejestru.push(`${f}: strona bez kontroli treści. Podstrona ofertowa: dopisz wiersz w tools/podstrony.json; inny rodzaj strony: dopisz profil w tools/check-tresc.cjs (PROFILE_STALE)`);
       }
     }
+    // Strony wdrożeń /wdrozenia/<slug>.html (#314, D-099): z src/data/dowody.mjs, bez wiersza w tools/podstrony.json
+    // (ten przyjmuje tylko pliki w katalogu głównym). Te same reguły co podstrona, bez miejsca na film ("film": null).
+    if (!tylkoWiedza && fs.existsSync(path.join(dist, 'wdrozenia'))) {
+      for (const f of fs.readdirSync(path.join(dist, 'wdrozenia')).filter((x) => x.endsWith('.html')).sort()) {
+        strony.push({ plik: `wdrozenia/${f}`, film: null, tryb: 'podstrona', wdrozenie: true });
+      }
+    }
     if (!strony.length && !tylkoWiedza) {
       console.log('check-tresc: lista podstron w tools/podstrony.json jest pusta — nie ma czego sprawdzać.');
       return 0;
@@ -126,15 +133,17 @@ function main(argv = process.argv.slice(2)) {
     } else bledy.push(`llms-full.txt: brak pliku w ${dist}`);
     for (const s of strony) {
       const argumenty = { tryb: s.tryb, plikStrony: s.plik, nazwy, frazy, rejestr, dopuszczone };
+      // Strona wdrożenia z noindex (niepełny opis) nie ma lustra Markdown ani sekcji w llms-full.txt.
+      const bezIndeksu = s.wdrozenie && /<meta name="robots" content="[^"]*noindex/i.test(fs.readFileSync(path.join(dist, s.plik), 'utf8'));
       const lustro = path.join(dist, `${s.plik}.md`);
-      if (!fs.existsSync(lustro)) bledy.push(`${s.plik}.md: brak lustra Markdown w ${dist}`);
+      if (bezIndeksu) { /* pomijamy */ } else if (!fs.existsSync(lustro)) bledy.push(`${s.plik}.md: brak lustra Markdown w ${dist}`);
       else {
         const w = sprawdzMarkdownTresc({ tekst: fs.readFileSync(lustro, 'utf8'), ...argumenty });
         if (!w.length) console.log(`OK: ${s.plik}.md (${s.tryb})`);
         bledy.push(...w.map((b) => `${s.plik}.md: ${b}`));
       }
       const adres = s.plik === 'index.html' ? 'https://revagy.pl/' : `https://revagy.pl/${s.plik}`;
-      if (fs.existsSync(fullPath)) {
+      if (fs.existsSync(fullPath) && !bezIndeksu) {
         if (!sekcje.has(adres)) bledy.push(`llms-full.txt: brak sekcji strony ${adres}`);
         else bledy.push(...sprawdzMarkdownTresc({ tekst: sekcje.get(adres), ...argumenty }).map((b) => `llms-full.txt (${s.plik}): ${b}`));
       }

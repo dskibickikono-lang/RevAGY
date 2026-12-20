@@ -409,6 +409,8 @@ export function zbudujWdrozenia({ zmodyfikowano, dowody = DOWODY, marka = MARKA 
     }
     return {
       id,
+      // Stały adres strony tego wdrożenia (#314, D-099).
+      url: maWartosc(w.slug) ? adresZrodla(`wdrozenia/${w.slug}.html`, null, marka) : null,
       strona: adresZrodla(w.strona, w.sekcja, marka),
       sekcja: w.sekcja,
       tytul: w.tytul,
@@ -424,7 +426,7 @@ export function zbudujWdrozenia({ zmodyfikowano, dowody = DOWODY, marka = MARKA 
     zmodyfikowano,
     jezyk: 'pl-PL',
     zrodlo: new URL('wdrozenia.html', marka.url).href,
-    opis: 'Wszystkie opisy wdrożeń opublikowane na stronie revagy.pl, wyłącznie z danych wprowadzonych przez właściciela za pisemną zgodą spółek. Pole „strona” wskazuje stronę i sekcję z pełnym opisem, „tytul” i „wynik” są dosłownie z tej strony, a „takzeNa” wskazuje inne strony, które o tym samym wdrożeniu wspominają. Opis anonimowy nie ma nazwy spółki (pole „nazwaSpolki” bez wartości). Pole „jakMierzone” opisuje metodę pomiaru; pole bez wartości oznacza, że opis jej nie podaje. Zdanie „cztery wdrożenia” na stronie dotyczy czterech opisów na stronie Wdrożenia.',
+    opis: 'Wszystkie opisy wdrożeń opublikowane na stronie revagy.pl, wyłącznie z danych wprowadzonych przez właściciela za pisemną zgodą spółek. Pole „strona” wskazuje stronę i sekcję z pełnym opisem, „tytul” i „wynik” są dosłownie z tej strony, a „takzeNa” wskazuje inne strony, które o tym samym wdrożeniu wspominają. Pole „url” to stały adres strony wdrożenia (lista wszystkich: strona Wdrożenia). Opis anonimowy nie ma nazwy spółki (pole „nazwaSpolki” bez wartości). Pole „jakMierzone” opisuje metodę pomiaru; pole bez wartości oznacza, że opis jej nie podaje.',
     liczbaOpisow: wdrozenia.length,
     podzialNaStrony: [...strony].map(([strona, opisy]) => ({ strona: adresZrodla(strona, null, marka), liczbaOpisow: opisy.length, opisy })),
     ujawnienie: wdrozenia.some((w) => w.ujawnienie) ? zdanie : null,
@@ -703,6 +705,7 @@ function schematy({ wiedza = false } = {}) {
         type: 'array',
         items: obiekt({
           id: S.tekst,
+          url: { ...S.url, type: ['string', 'null'], description: 'Stały adres strony tego wdrożenia (/wdrozenia/<slug>.html); bez wartości, gdy opis nie ma strony.' },
           strona: { ...S.url, description: 'Strona i sekcja z pełnym opisem.' },
           sekcja: S.tekst,
           tytul: { ...S.tekst, description: 'Tytuł opisu, dosłownie ze strony.' },
@@ -856,6 +859,8 @@ export function wymaganeCytaty(dowody = DOWODY) {
   for (const w of PILOT.pilot) if (!w.zOferty) dodaj(PILOT.strona, w.parametr, w.ustalenie);
   // Tytuł i wynik każdego opisu wdrożenia (D-083) muszą być na stronie z pełnym opisem.
   for (const w of Object.values(dowody.wdrozenia)) dodaj(w.strona, w.tytul, ...(wynikOpisu(w) || []));
+  // Strona wdrożenia (#314) pokazuje ten sam wynik (w punktach albo jako liczby w scenie).
+  for (const w of Object.values(dowody.wdrozenia)) if (maWartosc(w.slug)) dodaj(`wdrozenia/${w.slug}.html`, ...(wynikOpisu(w) || []));
   return c;
 }
 

@@ -10,8 +10,9 @@
 // podpis, liczby, treść ze slotu i cytat; „Jak mierzone” i szczegóły techniczne zostają pod sceną, na jasnym tle.
 // „Jak mierzone” jest zwinięte w <details> jak szczegóły techniczne (paczka C, T-20261210-020): tekst zostaje w HTML,
 // opis na telefonie jest krótszy.
+// Pod treścią ze slotu odnośnik „Zobacz całe wdrożenie” do strony /wdrozenia/<slug>.html (#314, D-099).
 // Bez propu `liczby` opis wygląda jak dotąd. Każda liczba wymaga wiersza w tools/rejestr-twierdzen.json.
-import { wdrozenie, maWartosc } from '../data/dowody.mjs';
+import { wdrozenie, maWartosc, adresWdrozenia } from '../data/dowody.mjs';
 
 // Wiersz tabeli „Szczegóły techniczne” z src/data/dowody.mjs.
 type WierszTechniczny = { kategoria: string; droga: string; kierunek: string };
@@ -29,6 +30,7 @@ interface Props {
 const { id, tytul, etykieta, liczby } = Astro.props;
 const scena = Array.isArray(liczby) && liczby.length > 0;
 const w = wdrozenie(id);
+const pelnyOpis = maWartosc(w.slug) ? adresWdrozenia(w) : null;
 const podpis = [w.nazwaSpolki, w.etykietaPowiazania, w.skala].filter(maWartosc).join(' · ');
 const cytat = maWartosc(w.cytat) && maWartosc(w.cytat.tresc) && maWartosc(w.cytat.osoba) ? w.cytat : null;
 const szczegoly = Array.isArray(w.szczegolyTechniczne) && w.szczegolyTechniczne.length > 0
@@ -48,6 +50,7 @@ const szczegoly = Array.isArray(w.szczegolyTechniczne) && w.szczegolyTechniczne.
         {liczby.map((l) => (<li><span class="stat-num">{l.wartosc}</span> <span class="stat-label">{l.opis}</span></li>))}
       </ul>
       <slot />
+      {pelnyOpis && <p><a class="link-btn" href={pelnyOpis}>Zobacz całe wdrożenie</a></p>}
       {cytat && (
         <blockquote>
           <p>„{cytat.tresc}”</p>
@@ -76,6 +79,7 @@ const szczegoly = Array.isArray(w.szczegolyTechniczne) && w.szczegolyTechniczne.
   <h3 class="h3">{tytul}</h3>
   {podpis && <p class="autor">{podpis}</p>}
   <slot />
+  {pelnyOpis && <p><a class="link-btn" href={pelnyOpis}>Zobacz całe wdrożenie</a></p>}
   {maWartosc(w.jakMierzone) && <details class="jak-mierzone"><summary>Jak mierzone</summary><p class="autor">{w.jakMierzone}</p></details>}
   {cytat && (
     <blockquote>

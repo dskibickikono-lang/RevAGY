@@ -1,5 +1,5 @@
 ---
-// Etap 2 (T-010): „Wdrożenia” (D-020), bez nazw własnych systemów (D-033), opisy wdrożeń anonimowe (D-034).
+// Etap 2 (T-010): „Wdrożenia” (D-020; od #314 lista wszystkich wdrożeń z filtrem działów, D-099), bez nazw własnych systemów (D-033), opisy wdrożeń anonimowe (D-034).
 // Nazwy spółek, etykiety powiązań, skala, „jak mierzone”, cytaty, rodzaj firmy (dwa opisy),
 // zdanie ujawnienia oraz nagłówek sekcji dowodów pochodzą wyłącznie z src/data/dowody.mjs.
 // Dwa opisy dzielą klucze ze stroną /integracja-systemow.html (to te same wdrożenia), więc właściciel
@@ -10,19 +10,28 @@ import BlokKonwersji from '../components/BlokKonwersji.astro';
 import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
-import OpisWdrozenia from '../components/OpisWdrozenia.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
-import { DOWODY, wdrozenie, maWartosc } from '../data/dowody.mjs';
+import { DOWODY, DZIALY_WDROZEN, adresWdrozenia, listaWdrozen, maWartosc, pokazWynik } from '../data/dowody.mjs';
 import { OFERTA } from '../data/oferta.mjs';
 
-const aktualizacja = '2026-12-19';
+const aktualizacja = '2026-12-20';
 
-const umowy = wdrozenie('agencja-pracy-umowy');
-const raport = wdrozenie('stan-zalogi');
-const zezwolenia = wdrozenie('alert-zezwolenia');
-const kandydaci = wdrozenie('kandydaci-zgloszenia');
-const opisy = [umowy, raport, zezwolenia, kandydaci];
+// Wszystkie opisy z src/data/dowody.mjs w kolejności działów (#314, D-099).
+const wszystkie = listaWdrozen();
+const opisy = wszystkie;
+const grupy = DZIALY_WDROZEN
+  .map((d) => ({ ...d, opisy: wszystkie.filter((w) => w.dzial === d.klucz) }))
+  .filter((g) => g.opisy.length > 0);
+// Dawna kotwica opisu na tej stronie (wpis w takzeNa ze stroną wdrozenia.html), żeby stare odnośniki działały.
+const kotwicaKarty = (w: (typeof wszystkie)[number]) => (w.takzeNa || []).find((t: { strona: string }) => t.strona === 'wdrozenia.html')?.sekcja;
+const podpisKarty = (w: (typeof wszystkie)[number]) => [w.nazwaSpolki, w.rodzajFirmy, w.etykietaPowiazania].filter(maWartosc).join(' · ') || 'Opis anonimowy';
+// Jedna linia wyniku na karcie: liczba ze sceny strony wdrożenia albo pierwszy punkt wyniku; bez zgody na wynik nic.
+const liniaWyniku = (w: (typeof wszystkie)[number]): { wartosc?: string; opis: string } | null => {
+  if (!pokazWynik(w)) return null;
+  if (Array.isArray(w.liczby) && w.liczby[0]) return w.liczby[0];
+  return Array.isArray(w.wynik) && w.wynik.length ? { opis: w.wynik[0] } : null;
+};
 
 // Nagłówek sekcji dowodów mówi, gdzie wdrożenia były sprawdzone, czyli o powiązaniu firm.
 // Jego tekst wpisuje właściciel (D-034). Bez wartości strona pokazuje nagłówek neutralny.
@@ -42,7 +51,7 @@ const pytania = [
     : []),
   {
     pytanie: 'Skąd są te liczby?',
-    odpowiedz: 'Z firm, w których działają te wdrożenia. Są przybliżone. Sposób pomiaru podajemy w rozwijanym polu „Jak mierzone” przy opisie, który go ma.',
+    odpowiedz: 'Z firm, w których działają te wdrożenia. Są przybliżone. Sposób pomiaru podajemy w części „Jak mierzone” na stronie wdrożenia, które go ma.',
   },
   {
     pytanie: 'Czy u nas wyjdzie tak samo?',
@@ -61,8 +70,8 @@ const pytania = [
 ---
 <PodstronaLayout
   plik="wdrozenia.html"
-  tytul="Wdrożenia automatyzacji: cztery procesy | REVAGY"
-  opis="Cztery wdrożenia: sytuacja, połączone systemy i wynik w liczbach. Zacznij od bezpłatnej konsultacji jednego procesu."
+  tytul="Wdrożenia automatyzacji i AI w działach firm | REVAGY"
+  opis="Wdrożenia w sprzedaży, kadrach, finansach i produkcji: sytuacja, połączone systemy i wynik w liczbach. Zacznij od bezpłatnej konsultacji jednego procesu."
   okruszek="Wdrożenia"
   aktualizacja={aktualizacja}
   usluga={usluga('wdrozenia.html')}
@@ -76,12 +85,12 @@ const pytania = [
       Przyciski jak w hero strony głównej: jasny i szklany. */}
   <section class="hero-outer" id="wstep">
     <ScenaPodstrony>
-      <h1 class="display-2 load-in">Cztery wdrożenia. Co było, co połączyliśmy, co się zmieniło.</h1>
+      <h1 class="display-2 load-in">Wdrożenia: co było, co połączyliśmy, co się zmieniło.</h1>
       <p class="lead load-in" style="--d:80ms">Każdy opis podaje rodzaj firmy, kategorie połączonych systemów i wynik. Liczby są przybliżone, dlatego stoi przy nich „ok.”.</p>
       <p class="load-in" style="--d:160ms">REVAGY to firma, która automatyzuje procesy i wdraża AI w firmach B2B, łącząc systemy, na których te firmy już pracują.</p>
       <div class="hero-cta load-in" style="--d:240ms">
         <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
-        <a class="btn btn-glass btn-lg" href="#umowy">Zobacz cztery opisy</a>
+        <a class="btn btn-glass btn-lg" href="#lista">Zobacz wszystkie wdrożenia</a>
       </div>
       <ul class="scena-liczby scena-liczby-4 load-in" style="--d:320ms">
         <li><span class="stat-num">ok. 12 h</span> <span class="stat-label">mniej pracy kadr tygodniowo</span></li>
@@ -119,64 +128,38 @@ const pytania = [
     </header>
   </section>
 
-  <section class="section section-tight wrap" id="umowy">
-    <OpisWdrozenia id="agencja-pracy-umowy" tytul="Umowy bez przepisywania">
-      <p class="autor">Agencja pracy</p>
-      <p>Kadry wpisywały każdą podpisaną umowę ręcznie, najpierw do systemu HR, potem do kadr i płac. Literówki wychodziły dopiero przy korektach, a umowa czekała na wpis kilka dni.</p>
-      <p><strong>Co połączyliśmy:</strong> dokument umowy podpisywany na tablecie, system HR, program kadrowo-płacowy. Dane z podpisanego dokumentu trafiają do obu systemów same.</p>
-      <p><strong>Wynik:</strong></p>
-      <ul class="ticks">
-        <li>ok. 12 godzin pracy kadr tygodniowo mniej</li>
-        <li>ok. 90% mniej korekt</li>
-        <li>umowa w systemie po ok. 10 minutach zamiast po ok. 3 dniach. Skrócenie czasu to w dużej mierze zasługa podpisu na tablecie.</li>
+  {/* Lista wszystkich wdrożeń z filtrem działów (#314, D-099). Filtr to kotwice działów (bez JavaScriptu), każdy dział
+      ma własny adres #dzial-…. Karta wdrożenia opisanego wcześniej na tej stronie zachowuje dawną kotwicę (#umowy, #raport,
+      #zezwolenia, #kandydaci), więc stare odnośniki dalej trafiają w opis. Pełny opis jest na stronie wdrożenia. */}
+  <section class="section wrap" id="lista">
+    <header class="section-head left reveal">
+      <h2 class="h2">Wszystkie wdrożenia</h2>
+      <p class="lead">Każde wdrożenie ma osobną stronę: sytuację przed, połączone systemy i wynik z opisem pomiaru.</p>
+      <ul class="filtr-dzialow" aria-label="Działy">
+        {grupy.map((g) => (<li><a class="chip chip-filtr" href={`#${g.kotwica}`}>{g.nazwa}</a></li>))}
       </ul>
-      <p>Jak taki przepływ umów i danych pracownika wygląda w pakiecie dla działu kadr, opisujemy na stronie <a class="link-btn" href="/kadry-i-place.html">Kadry i płace</a>.</p>
-    </OpisWdrozenia>
-  </section>
-
-  <section class="section section-tight wrap" id="raport">
-    <OpisWdrozenia id="stan-zalogi" tytul="Jeden raport zarządu z kilku źródeł">
-      <p class="autor">Grupa spółek</p>
-      <p>Raport dla zarządu powstawał ręcznie z kilku eksportów, a źródła pokazywały liczby z różnych dni: raport dzienny z 8 lipca 2026 — 1 370 pracowników, arkusz operacyjny z 10 lipca 2026 — 1 300 osób. Teraz raport podaje datę i zakres każdego odczytu.</p>
-      <p><strong>Co połączyliśmy:</strong> systemy z danymi kadrowymi i operacyjnymi spółek oraz pulpit zarządczy.</p>
-      <p><strong>Wynik:</strong></p>
-      <ul class="ticks">
-        <li>przygotowanie raportu zarządu: z ok. 6 godzin tygodniowo do zera</li>
-      </ul>
-      <p>Ten sam mechanizm, czyli dane z kilku systemów w jednym miejscu bez przepisywania, opisujemy dla działu finansów na stronie <a class="link-btn" href="/finanse.html">Finanse</a>.</p>
-    </OpisWdrozenia>
-  </section>
-
-  <section class="section section-tight wrap" id="zezwolenia">
-    <OpisWdrozenia id="alert-zezwolenia" tytul="Alert o kończącym się zezwoleniu 30 dni wcześniej">
-      {maWartosc(zezwolenia.rodzajFirmy) && <p class="autor">{zezwolenia.rodzajFirmy}</p>}
-      <p>Daty ważności zezwoleń pracowników ktoś musiał regularnie sprawdzać ręcznie.</p>
-      <p><strong>Co połączyliśmy:</strong> kartotekę pracowników z datami ważności zezwoleń i powiadomienia do osoby odpowiedzialnej.</p>
-      <p><strong>Wynik:</strong></p>
-      <ul class="ticks">
-        <li>alert przychodzi 30 dni przed końcem ważności zezwolenia</li>
-        <li>ok. 5 godzin pracy tygodniowo mniej</li>
-      </ul>
-    </OpisWdrozenia>
-  </section>
-
-  <section class="section section-tight wrap" id="kandydaci">
-    <OpisWdrozenia id="kandydaci-zgloszenia" tytul="Kontakt z kandydatem w ok. 5 minut">
-      {maWartosc(kandydaci.rodzajFirmy) && <p class="autor">{kandydaci.rodzajFirmy}</p>}
-      <p>Zgłoszenia kandydatów czekały na ręczne przeniesienie do systemu rekrutacyjnego. Zanim rekruter je zobaczył, mijało ok. 48 godzin.</p>
-      <p><strong>Co połączyliśmy:</strong> formularze zgłoszeniowe i system rekrutacyjny.</p>
-      <p><strong>Wynik:</strong></p>
-      <ul class="ticks">
-        <li>rekruter kontaktuje się w ok. 5 minut zamiast po ok. 48 godzinach</li>
-        <li>ok. 30% więcej kontaktów z kandydatami tego samego dnia</li>
-      </ul>
-    </OpisWdrozenia>
-    <Ujawnienie wdrozenia={['agencja-pracy-umowy', 'stan-zalogi', 'alert-zezwolenia', 'kandydaci-zgloszenia']} />
+    </header>
+    {grupy.map((g) => (
+      <div class="dzial-wdrozen" id={g.kotwica}>
+        <h3 class="h4 dzial-naglowek">{g.nazwa}</h3>
+        <div class="lista-wdrozen">
+          {g.opisy.map((w) => (
+            <article class="trust dowod reveal" id={kotwicaKarty(w)}>
+              <h4 class="h3">{maWartosc(w.naglowek) ? w.naglowek : w.tytul}</h4>
+              <p class="autor">{podpisKarty(w)}</p>
+              {liniaWyniku(w) && (<p>{liniaWyniku(w)!.wartosc && <strong>{liniaWyniku(w)!.wartosc}</strong>} {liniaWyniku(w)!.opis}</p>)}
+              <p><a class="link-btn" href={adresWdrozenia(w)}>Zobacz całe wdrożenie</a></p>
+            </article>
+          ))}
+        </div>
+      </div>
+    ))}
+    <Ujawnienie wdrozenia={wszystkie.map((w) => w.id)} />
   </section>
 
   <section class="section wrap" id="metoda">
     <header class="section-head reveal">
-      <h2 class="h2">Co łączy te cztery wdrożenia</h2>
+      <h2 class="h2">Co łączy te wdrożenia</h2>
     </header>
     <div class="trio">
       <article class="trust reveal">

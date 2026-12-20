@@ -94,3 +94,13 @@
    elementem LCP na telefonie, a start z opacity:0 (.js-motion .reveal w styles.css) opóźniał go o ok. 1 s;
    po dodaniu .is-in obowiązują reguły styles.css (podniesienie kart przy najechaniu bez zmian) */
 .js-motion #wstep + section .reveal:not(.is-in) { opacity: 1; transform: none; }
+
+/* lista wdrożeń na /wdrozenia.html (#314, D-099): filtr działów jako kotwice, siatka kart w dwóch kolumnach od 760 px */
+.filtr-dzialow { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 16px 0 0; }
+.chip-filtr { border: 1.5px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color .3s, background .3s, color .3s; }
+.chip-filtr:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.dzial-wdrozen { margin-top: clamp(36px, 5vw, 64px); scroll-margin-top: 96px; }
+.dzial-naglowek { margin-top: 0; margin-bottom: 12px; }
+.lista-wdrozen { display: grid; gap: 16px; }
+.lista-wdrozen .dowod { max-width: none; margin-inline: 0; scroll-margin-top: 96px; }
+@media (min-width: 760px) { .lista-wdrozen { grid-template-columns: repeat(2, 1fr); } }
