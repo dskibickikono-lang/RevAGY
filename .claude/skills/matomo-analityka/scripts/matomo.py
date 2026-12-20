@@ -131,12 +131,12 @@ def raport(klient: Klient, dni: int) -> dict:
         "kampanie": klient.wywolaj("Referrers.getCampaigns", **lista()),
         "strony": klient.wywolaj("Actions.getPageUrls", **lista()),
         "wejscia": klient.wywolaj("Actions.getEntryPageUrls", **lista()),
-        "wejscia_z_wyszukiwarek": klient.wywolaj("Actions.getEntryPageUrls", segment="referrerType==search", **lista()),
         "wyjscia": klient.wywolaj("Actions.getExitPageUrls", **lista()),
         "linki_wychodzace": klient.wywolaj("Actions.getOutlinks", **lista()),
         "zdarzenia": klient.wywolaj("Events.getCategory", **lista(secondaryDimension="eventAction")),
         "zdarzenia_nazwy": klient.wywolaj("Events.getName", **lista(filter_limit=30)),
         "urzadzenia": klient.wywolaj("DevicesDetection.getType", **z),
+        "przegladarki": klient.wywolaj("DevicesDetection.getBrowsers", **lista(filter_limit=6)),
         "kraje": klient.wywolaj("UserCountry.getCountry", **lista(filter_limit=8)),
         "czas_wizyty": klient.wywolaj("VisitorInterest.getNumberOfVisitsPerVisitDuration", **z),
     }
@@ -157,7 +157,9 @@ def wypisz_markdown(r: dict) -> None:
     wiz_prev = int(s2.get("nb_visits", 0) or 0) - wiz
     print(f"# Matomo: {r['zakres']['date']} ({r['zakres']['period']})\n")
     print(f"- Wizyty: {wiz} (poprzedni okres tej samej długości: {wiz_prev})")
-    print(f"- Unikalni odwiedzający: {s.get('nb_uniq_visitors', '—')} · Odsłony: {s.get('nb_actions', '—')}")
+    # Przy period=range Matomo zwykle nie liczy unikalnych odwiedzających (wymaga ustawienia serwera).
+    uniq = s.get("nb_uniq_visitors")
+    print(f"- Odsłony/akcje: {s.get('nb_actions', '—')}" + (f" · Unikalni odwiedzający: {uniq}" if uniq else ""))
     print(f"- Odrzucenia: {_pct(s.get('bounce_rate'))} · Akcje/wizytę: {s.get('nb_actions_per_visit', '—')} · "
           f"Śr. czas: {s.get('avg_time_on_site', '—')} s")
 
@@ -171,6 +173,9 @@ def wypisz_markdown(r: dict) -> None:
             wart = " · ".join(f"{m}={w.get(m, '—')}" for m in metryki)
             print(f"- {w.get(kol, w.get('label'))}: {wart}")
 
+    for w in wiersze(r["kanaly"], 20):
+        if w.get("nb_visits"):
+            w["bounce_rate"] = round(int(w.get("bounce_count", 0) or 0) / int(w["nb_visits"]), 2)
     tabela("Kanały", r["kanaly"], metryki=("nb_visits", "bounce_rate"))
     tabela("Wyszukiwarki", r["wyszukiwarki"])
     tabela("Słowa kluczowe", r["slowa_kluczowe"])
@@ -178,12 +183,12 @@ def wypisz_markdown(r: dict) -> None:
     tabela("Kampanie", r["kampanie"])
     tabela("Najczęstsze strony", r["strony"], metryki=("nb_hits", "nb_visits", "avg_time_on_page", "bounce_rate", "exit_rate"))
     tabela("Strony wejścia", r["wejscia"], metryki=("entry_nb_visits", "entry_bounce_count", "bounce_rate"))
-    tabela("Wejścia z wyszukiwarek", r["wejscia_z_wyszukiwarek"], metryki=("entry_nb_visits", "bounce_rate"))
     tabela("Strony wyjścia", r["wyjscia"], metryki=("exit_nb_visits", "exit_rate"))
     tabela("Linki wychodzące", r["linki_wychodzace"], metryki=("nb_hits",))
     tabela("Zdarzenia (kategoria – akcja)", r["zdarzenia"], metryki=("nb_events", "nb_visits"), limit=20)
     tabela("Zdarzenia (nazwy)", r["zdarzenia_nazwy"], metryki=("nb_events",), limit=20)
-    tabela("Urządzenia", r["urzadzenia"], limit=5)
+    tabela("Urządzenia", [w for w in wiersze(r["urzadzenia"], 20) if w.get("nb_visits")], limit=5)
+    tabela("Przeglądarki (Headless = automat)", r["przegladarki"], limit=6)
     tabela("Kraje", r["kraje"], limit=8)
     tabela("Czas wizyty", r["czas_wizyty"], limit=10)
 

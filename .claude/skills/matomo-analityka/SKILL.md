@@ -51,7 +51,7 @@ python .claude/skills/matomo-analityka/scripts/matomo.py api Actions.getPageUrls
 
 ### SEO
 
-- Wejścia z wyszukiwarek: `Referrers.getSearchEngines`, `Actions.getEntryPageUrls segment=referrerType==search`.
+- Wejścia z wyszukiwarek: `Referrers.getSearchEngines` (wizyty per wyszukiwarka) i `Actions.getEntryPageUrls` (strony wejścia; segment `referrerType==search` dopiero po włączeniu segmentów).
 - Słowa kluczowe: `Referrers.getKeywords` — Google szyfruje frazy, więc zwykle zobaczysz
   „Keyword not defined”. Frazy i pozycje są w Google Search Console / Bing Webmaster; Matomo pokazuje strony
   docelowe i zachowanie po wejściu. Nie wymyślaj fraz.
@@ -87,6 +87,20 @@ Przepisy:
   `Referrers.getReferrerType segment=eventCategory==Formularz`.
 - Urządzenia: `DevicesDetection.getType`; problem mobilny = wyraźnie wyższy `bounce_rate` na smartfonach
   (`VisitsSummary.get segment=deviceType==smartphone` vs `deviceType==desktop`).
+
+### Najpierw: czy ruch jest prawdziwy
+
+Przed wnioskami sprawdź automaty. Test 20.12.2026 (30 dni): 137 wizyt, 100% „Direct Entry”, 126 Mobile Safari
+na smartfonie, 4 Headless Chrome, kraje głównie US/AZ/LI/AF, 91 wizyt <10 s — to wzór ruchu automatów
+(podglądy linków, crawlery reklam, testy), nie klientów z Polski. Mów o tym przy każdym wniosku.
+
+**Segmenty nie działają w tej instancji (stan 20.12.2026):** każdy segment, nawet kontrolny
+`visitCount>=1`, zwraca 0 — Matomo nie przetwarza segmentów na żądanie z API (archiwizacja segmentów
+wyłączona/tylko z crona). Zanim użyjesz segmentu, sprawdź kontrolny `segment=visitCount>=1` vs wynik bez
+segmentu; jeśli 0, nie raportuj wyników segmentowanych jako „brak ruchu”. Zamiast segmentów używaj raportów
+wymiarów (`UserCountry.getCountry`, `DevicesDetection.getBrowsers`, `Referrers.getReferrerType`,
+`Actions.getEntryPageUrls`). Włączenie segmentów to zmiana ustawień Matomo — tylko za zgodą właściciela.
+`nb_uniq_visitors` dla `period=range` nie jest liczone — używaj wizyt.
 
 ### Typowe sygnały do poprawy
 
