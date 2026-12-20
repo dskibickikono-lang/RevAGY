@@ -172,7 +172,10 @@ const tresc = (rodzaj === 'wpis' && wpis ? await trescWpisu(wpis) : null)!;
           </nav>
         )}
 
+        {/* Znaczniki dla pełnej treści w RSS (#375, integrations/sitemap.mjs: ZNACZNIK_TRESCI_RSS). */}
+        <Fragment set:html="<!--rss:tresc-->" />
         <TrescWpisu><tresc.Content /></TrescWpisu>
+        <Fragment set:html="<!--/rss:tresc-->" />
 
         <div class="cta-wpisu" data-wiedza-cta="cta-koniec">
           <p>Masz proces, który powtarza się co tydzień?</p>

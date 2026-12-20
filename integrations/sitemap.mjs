@@ -127,7 +127,12 @@ export function sitemapZKatalogu(distDir, kolejnosc = kolejnoscZRepo(), publicDi
 
 // ——— Kanał RSS bloga (/wiedza/rss.xml) ———
 
-export const MAKS_WPISOW_RSS = 20;
+// Wszystkie wpisy (#375): przy 2 wpisach tygodniowo 100 to ok. roku archiwum; plik z pełną treścią nadal mały.
+export const MAKS_WPISOW_RSS = 100;
+
+// Znaczniki wokół treści wpisu w szablonie src/pages/wiedza/[strona].astro (sam tekst z Markdown, bez CTA, FAQ
+// i źródeł). dodajTrescDoRss() wycina to, co między nimi, ze zbudowanej strony i wstawia jako content:encoded.
+export const ZNACZNIK_TRESCI_RSS = ['<!--rss:tresc-->', '<!--/rss:tresc-->'];
 
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 const DNI = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -183,7 +188,7 @@ export function zbudujRss({ tytul, opis, adres, adresKanalu, wpisy, m = MARKA })
   const ostatnia = lista.reduce((x, w) => (w.zmieniono > x ? w.zmieniono : x), lista[0].zmieniono);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">',
     '  <channel>',
     `    <title>${xml(tytul)}</title>`,
     `    <link>${xml(adres)}</link>`,
@@ -208,6 +213,33 @@ export function zbudujRss({ tytul, opis, adres, adresKanalu, wpisy, m = MARKA })
   ].join('\n');
 }
 
+/**
+ * Pełna treść wpisów w kanale (#375): po buildzie do każdej pozycji z adresem /wiedza/<slug>.html dochodzi
+ * <content:encoded> z HTML treści wpisu wyciętym z dist/ między ZNACZNIK_TRESCI_RSS. Adresy względne stają się
+ * pełne, skrypty i style wypadają. Pozycja bez strony albo bez znaczników zatrzymuje build.
+ * @param {string} rss treść rss.xml z zbudujRss()
+ * @param {(adres: string) => string} htmlStrony zwraca HTML zbudowanej strony dla pełnego adresu wpisu
+ */
+export function dodajTrescDoRss(rss, htmlStrony, m = MARKA) {
+  const origin = new URL(m.url).origin;
+  const [od, doZn] = ZNACZNIK_TRESCI_RSS;
+  return rss.replace(/(      <link>([^<]+)<\/link>\n[\s\S]*?)(      <category>)/g, (calosc, przed, adresXml, kategoria) => {
+    const adres = adresXml.replace(/&amp;/g, '&');
+    const html = htmlStrony(adres);
+    const i = html.indexOf(od);
+    const j = html.indexOf(doZn, i + od.length);
+    if (i < 0 || j < 0) throw new Error(`rss: strona ${adres} nie ma znaczników treści ${od}…${doZn}`);
+    const tresc = html.slice(i + od.length, j)
+      .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+      .replace(/<style\b[\s\S]*?<\/style>/gi, '')
+      .replace(/\s(href|src)="\/(?!\/)/g, ` $1="${origin}/`)
+      .replace(/\s(href)="#/g, ` $1="${adres}#`)
+      .trim();
+    if (!tresc) throw new Error(`rss: pusta treść wpisu ${adres}`);
+    return `${przed}      <content:encoded><![CDATA[${tresc.replace(/]]>/g, ']]]]><![CDATA[>')}]]></content:encoded>\n${kategoria}`;
+  });
+}
+
 export default function sitemap() {
   return {
     name: 'revagy-sitemap',
@@ -217,6 +249,17 @@ export default function sitemap() {
         const xml = sitemapZKatalogu(distDir);
         fs.writeFileSync(path.join(distDir, 'sitemap.xml'), xml, { encoding: 'utf8', mode: 0o644 });
         logger.info(`sitemap.xml: ${(xml.match(/<url>/g) || []).length} adresów`);
+        const plikRss = path.join(distDir, 'wiedza', 'rss.xml');
+        if (fs.existsSync(plikRss)) {
+          const origin = new URL(MARKA.url).origin;
+          const rss = dodajTrescDoRss(fs.readFileSync(plikRss, 'utf8'), (adres) => {
+            const sciezka = new URL(adres).pathname;
+            if (!adres.startsWith(`${origin}/`) || !/^\/wiedza\/[a-z0-9-]+\.html$/.test(sciezka)) throw new Error(`rss: nieoczekiwany adres wpisu ${adres}`);
+            return fs.readFileSync(path.join(distDir, sciezka), 'utf8');
+          });
+          fs.writeFileSync(plikRss, rss, { encoding: 'utf8', mode: 0o644 });
+          logger.info(`wiedza/rss.xml: pełna treść ${(rss.match(/<content:encoded>/g) || []).length} wpisów`);
+        }
       },
     },
   };
