@@ -48,9 +48,11 @@ interface Props {
   obraz?: string;
   // 'noindex' dla szkiców, hubów poniżej progu i podglądu bez opublikowanych wpisów.
   robots?: string;
+  // Listing /wiedza.html: filtr działów i wyszukiwanie (#331, wiedza-filtr.js).
+  filtr?: boolean;
 }
 
-const { plik, tytul, opis, okruszek, posrednie = [], typ, aktualizacja, opublikowano, pytania = [], artykul, lista, obraz = MARKA.obraz, robots } = Astro.props;
+const { plik, tytul, opis, okruszek, posrednie = [], typ, aktualizacja, opublikowano, pytania = [], artykul, lista, obraz = MARKA.obraz, robots, filtr = false } = Astro.props;
 for (const [pole, wartosc] of Object.entries({ tytul, opis, okruszek })) {
   if (typeof wartosc !== 'string' || !wartosc.trim()) throw new Error(`WiedzaLayout (${plik}): puste pole „${pole}”.`);
 }
@@ -103,6 +105,7 @@ const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie,
 
 <script is:inline src={'/' + zasob('assets/js/nav.js')} defer></script>
 <script is:inline src={'/' + zasob('assets/js/app.js')} defer></script>
+{filtr && <script is:inline src={'/' + zasob('assets/js/wiedza-filtr.js')} defer></script>}
 <script is:inline src={'/' + zasob('assets/js/wejscie.js')} defer></script>
 <script is:inline src={'/' + zasob('assets/js/analytics.js')} data-meta-piksel={META_PIXEL_ATTR} defer></script>
 <Clarity base="/" />
