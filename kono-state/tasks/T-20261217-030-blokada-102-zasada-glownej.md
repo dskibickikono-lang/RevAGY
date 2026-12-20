@@ -3,9 +3,9 @@ id: T-20261217-030
 title: astro check i ESLint blokują PR (#102), zasada zmian strony głównej (D-089), zamknięcie kart nocy
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #303, 42a1b3b; sprostowanie #338 20.12.2026)
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-20
 branch: agent/blokada-102-zasada-glownej
 base: main (a560d5e)
 issue: "#102, #86"

@@ -3,9 +3,9 @@ id: T-20261219-312
 title: Podstrona „Marketing i RevOps” z SPOTKAJ STUDIO, brief awatara i schematy (#312, #320, #321)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #397, b525566; sprostowanie #338 20.12.2026)
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 branch: claude/project-thread-quicdk
 base: main (b2e82b9)
 ---

@@ -3,9 +3,9 @@ id: T-20261219-378
 title: Usunięcie gałęzi zdalnych po zamkniętych i odrzuconych pracach (#378)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #391, 1cc75d5; sprostowanie #338 20.12.2026)
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 branch: claude/project-thread-o1o951
 base: main (5cea664)
 ---

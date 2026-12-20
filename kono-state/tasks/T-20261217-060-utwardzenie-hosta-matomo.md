@@ -3,9 +3,9 @@ id: T-20261217-060
 title: Utwardzenie hosta (#89), Matomo i MariaDB (#88), Caddy (#84)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #308, aa80735; sprostowanie #338 20.12.2026)
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-20
 branch: agent/utwardzenie-hosta-88-89
 base: main (42a1b3b)
 issue: "#88, #89, #84"

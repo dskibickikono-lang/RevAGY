@@ -8,7 +8,7 @@ created: 2026-12-18
 updated: 2026-12-18
 branch: agent/wydanie-main-8f3cbda
 base: main (5f7bf66)
-depends_on: T-20261216-010 (wydanie fcdc052), T-20261217-040 (nagłówki #91), T-20261217-125 (zakładki), T-20261217-010…021 (noc), PR #289–#310
+depends_on: T-20261216-010 (wydanie fcdc052), T-20261217-042 (nagłówki #91; dawniej -040), T-20261217-125 (zakładki), T-20261217-010…021 (noc), PR #289–#310
 sha: 8f3cbda
 ---
 
