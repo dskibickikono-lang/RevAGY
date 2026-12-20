@@ -46,7 +46,7 @@ validate-dist, check-tresc, testy agentic-web/nawigacja/spojnosc-warstw, jeden t
 ## Wynik
 
 - PR: #410
-- SHA: (uzupełnia commit)
+- SHA: 9348570 (kod), c4abd94 (plan)
 - Testy lokalne (kontener Linux, Node 22): build OK; test:tools 400/400 (5 pominiętych); check:dist OK; smoke 609/610
   (1 pominięty); lint 0; astro check 0 błędów; zrzuty głównej: różnica tylko w tekście linku (ok. 900 px, wymiary bez zmian).
   Pełny przebieg przed merge: CI / KONO Boss.
