@@ -34,14 +34,64 @@ function pominBezBuildu(brak, powod) {
   return Boolean(brak) && !WYMAGAJ_BUILDU && `${powod} (lokalnie; w CI to błąd)`;
 }
 
-/** Uruchamia skrypt node i zwraca { kod, out, err }. */
+/** Uruchamia skrypt node i zwraca { kod, out, err }.
+    Wyjście idzie do plików, nie przez potok: skrypt kończący się process.exit() mógł zgubić końcówkę
+    wyjścia w potoku, gdy test czytał je pod obciążeniem (niestabilne testy walidatora, 20.12.2026). */
 function uruchom(args, { env = {}, cwd = REPO } = {}) {
-  const r = spawnSync(process.execPath, args, {
-    cwd,
-    env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env },
-    encoding: 'utf8',
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-uruchom-'));
+  const pOut = path.join(dir, 'out');
+  const pErr = path.join(dir, 'err');
+  const fdOut = fs.openSync(pOut, 'w');
+  const fdErr = fs.openSync(pErr, 'w');
+  try {
+    const r = spawnSync(process.execPath, args, {
+      cwd,
+      env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env },
+      stdio: ['ignore', fdOut, fdErr],
+    });
+    if (r.error) throw r.error;
+    return { kod: r.status, out: fs.readFileSync(pOut, 'utf8'), err: fs.readFileSync(pErr, 'utf8') };
+  } finally {
+    fs.closeSync(fdOut);
+    fs.closeSync(fdErr);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const czekaj = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const zyje = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+
+/** Wykonuje fn pod blokadą między procesami (node --test uruchamia pliki testów równolegle).
+    Blokada to katalog w os.tmpdir() z plikiem pid; blokadę martwego procesu przejmujemy. */
+function podBlokada(nazwa, fn, { limitMs = 600000 } = {}) {
+  const lock = path.join(os.tmpdir(), `revagy-blokada-${nazwa}`);
+  const start = Date.now();
+  for (;;) {
+    try {
+      fs.mkdirSync(lock);
+      fs.writeFileSync(path.join(lock, 'pid'), String(process.pid));
+      break;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      let pid = 0;
+      try { pid = Number(fs.readFileSync(path.join(lock, 'pid'), 'utf8')); } catch { /* pid jeszcze niezapisany */ }
+      if (pid && !zyje(pid)) { fs.rmSync(lock, { recursive: true, force: true }); continue; }
+      if (Date.now() - start > limitMs) throw new Error(`blokada ${lock} zajęta dłużej niż ${limitMs} ms`, { cause: e });
+      czekaj(200);
+    }
+  }
+  try { return fn(); } finally { fs.rmSync(lock, { recursive: true, force: true }); }
+}
+
+/** Build Astro ze szkicami (REVAGY_SZKICE=1) do katalogu out. Buildy z kilku plików testów naraz dzielą
+    .astro/ i node_modules/.astro w repo i psuły się nawzajem („setInternals”), więc idą po kolei. */
+function zbudujZeSzkicami(out) {
+  return podBlokada('astro-build', () => {
+    const r = spawnSync(process.execPath, [path.join(REPO, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build', '--outDir', out], {
+      cwd: REPO, env: { ...process.env, REVAGY_SZKICE: '1' }, encoding: 'utf8', timeout: 240000,
+    });
+    return { status: r.status, log: `${r.stdout}\n${r.stderr}` };
   });
-  return { kod: r.status, out: r.stdout, err: r.stderr };
 }
 
 /** Zbudowana strona główna do testów: zmienna REVAGY_TEST_INDEX, produkcja albo dist/. */
@@ -58,4 +108,4 @@ function indexBazowy() {
 // Tekst dosłownie w new RegExp(): ucieczka wszystkich znaków specjalnych, także „\” (CodeQL nr 7–nr 10).
 const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
-module.exports = { escRe, WYMAGAJ_BUILDU, pominBezBuildu, TOOLS, REPO, tmp, zapisz, uruchom, indexBazowy, importuj };
+module.exports = { escRe, WYMAGAJ_BUILDU, pominBezBuildu, TOOLS, REPO, tmp, zapisz, uruchom, podBlokada, zbudujZeSzkicami, indexBazowy, importuj };

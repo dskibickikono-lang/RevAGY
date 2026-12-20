@@ -55,7 +55,8 @@
         "## Lustra Markdown",
         "## Dla agentów i narzędzi",
         "(https://revagy.pl/index.html.md)",
-        "(https://revagy.pl/.well-known/mcp.json)"
+        "(https://revagy.pl/.well-known/mcp.json)",
+        "(https://revagy.pl/llms-oferta.txt)"
       ],
       "linksMatchSitemap": true
     },
@@ -69,7 +70,25 @@
         "\nAktualizacja: "
       ],
       "sectionsMatchSitemap": true,
-      "faqParity": true
+      "faqParity": true,
+      "ostrzezenieOdBytes": 500000
+    },
+    "llms-oferta.txt": {
+      "startsWith": "# REVAGY\n\n> ",
+      "minBytes": 5000,
+      "maxBytes": 200000,
+      "mustContain": [
+        "NIP 7441749535",
+        "- Identyfikator encji: https://revagy.pl/#organizacja",
+        "\nAktualizacja: ",
+        "Adres: https://revagy.pl/dla-firm.html",
+        "Adres: https://revagy.pl/kontakt.html"
+      ],
+      "sekcjeBezBloga": true,
+      "ostrzezenieOdBytes": 150000,
+      "pominieteStrony": [
+        "https://revagy.pl/polityka-prywatnosci.html"
+      ]
     },
     "sitemap.xml": {
       "startsWith": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n",

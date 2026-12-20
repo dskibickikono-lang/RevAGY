@@ -15,6 +15,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+// Wyjście przed zakończeniem: process.exit() bez opróżnienia potoku gubił końcówkę komunikatów.
+const zakoncz = (kod) => process.stdout.write('', () => process.stderr.write('', () => process.exit(kod)));
 
 const ROOT = path.resolve(__dirname, '..');
 const IMG = path.join(ROOT, 'public', 'assets', 'img');
@@ -98,9 +100,9 @@ async function obrazyWiedzy() {
 }
 
 if (ARGS.includes('--wiedza') && ARGS.includes('--huby')) {
-  obrazyHubow().catch((e) => { console.error(e.message || e); process.exit(1); });
+  obrazyHubow().catch((e) => { console.error(e.message || e); zakoncz(1); });
 } else if (ARGS.includes('--wiedza')) {
-  obrazyWiedzy().catch((e) => { console.error(e.message || e); process.exit(1); });
+  obrazyWiedzy().catch((e) => { console.error(e.message || e); zakoncz(1); });
 } else (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-img-'));
   const browser = await uruchom();
@@ -128,4 +130,4 @@ if (ARGS.includes('--wiedza') && ARGS.includes('--huby')) {
   fs.rmSync(tmp, { recursive: true, force: true });
   for (const f of ['og.jpg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) console.log(`${(fs.statSync(path.join(IMG, f)).size / 1024).toFixed(0).padStart(5)} kB  assets/img/${f}`);
   console.log(`${(fs.statSync(path.join(ROOT, 'public', 'favicon.ico')).size / 1024).toFixed(0).padStart(5)} kB  favicon.ico`);
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); zakoncz(1); });

@@ -6,13 +6,12 @@
       progu), okruszki 2–4-poziomowe 1:1 z BreadcrumbList, adresy od /, jeden blok JSON-LD.
    3. Produkcyjny dist/ (jeśli zbudowany): żadnej strony /wiedza* i żadnego szkicu, dopóki wszystkie wpisy są szkicami.
    Kontrole szczegółowe treści i wyglądu (strażnicy) dokłada karta 009. */
-const { pominBezBuildu, importuj, escRe } = require('./pomoc.cjs');
+const { pominBezBuildu, importuj, escRe, zbudujZeSzkicami } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 const { sprawdzOkruszkiSsr } = require('../lib/smoke.cjs');
 const { adresyWzgledne } = require('../validate-dist.cjs');
 
@@ -52,12 +51,13 @@ test('poradnikiUslugi: wpisy klastra usługi, najpierw z tą usługą i filar, b
   assert.deepEqual(poradnikiUslugi(lista, '/sprzedaz.html'), []);
 });
 
-test('klastry: 7 klastrów (P-1 = A), unikalne slugi, usługi z menu, opisy hubów 110–160 znaków', async () => {
+test('klastry: 8 klastrów (P-1 = A, D-100), unikalne slugi, usługi z menu, opisy hubów 110–160 znaków', async () => {
   const k = await imp('src/lib/wiedza/klastry.mjs');
   const { GRUPY } = await imp('src/config/nawigacja.mjs');
   const zMenu = new Set(GRUPY.flatMap((g) => g.linki.map((l) => l.href)));
-  assert.equal(k.KLASTRY.length, 7);
-  assert.equal(new Set(k.SLUGI_KLASTROW).size, 7);
+  assert.equal(k.KLASTRY.length, 8);
+  assert.equal(new Set(k.SLUGI_KLASTROW).size, 8);
+  assert.deepEqual(k.klasterPoSlugu('marketing-i-revops').uslugi, ['/marketing-revops.html']);
   assert.ok(k.SLUGI_KLASTROW.includes('automatyzacja-procesow'));
   assert.deepEqual(k.klasterPoSlugu('automatyzacja-procesow').uslugi, ['/dla-firm.html']);
   for (const x of k.KLASTRY) {
@@ -131,10 +131,7 @@ let podglad = null;
 function zbudujPodglad() {
   if (podglad) return podglad;
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-szkice-'));
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build', '--outDir', out], {
-    cwd: ROOT, env: { ...process.env, REVAGY_SZKICE: '1' }, encoding: 'utf8', timeout: 240000,
-  });
-  podglad = { out, status: r.status, log: `${r.stdout}\n${r.stderr}` };
+  podglad = { out, ...zbudujZeSzkicami(out) };
   return podglad;
 }
 
@@ -166,14 +163,15 @@ test('build ze szkicami: strony bloga z noindex wg stanu kolekcji, okruszki 1:1 
     const opublikowane = tresc.filter((t) => !t.szkic);
     const noindex = new Set([
       ...tresc.filter((t) => t.szkic).map((t) => t.plik),
-      ...(opublikowane.length ? [] : ['wiedza.html', 'wiedza/jak-powstaja-materialy.html']),
+      ...(opublikowane.length ? [] : ['wiedza.html', 'wiedza/jak-powstaja-materialy.html', 'wiedza/slownik.html']),
       ...KLASTRY.filter((k) => opublikowane.filter((t) => t.klaster === k.slug).length < PROG_HUBA).map((k) => `wiedza/${k.slug}.html`),
     ]);
     for (const w of wpisy) assert.ok(pliki.includes(w), `brak strony ${w}`);
     assert.ok(pliki.includes('wiedza/jak-powstaja-materialy.html'), 'brak strony o redakcji');
+    assert.ok(pliki.includes('wiedza/slownik.html'), 'brak słownika pojęć (#330)');
     const huby = pliki.filter((p) => KLASTRY.some((k) => p === `wiedza/${k.slug}.html`));
     assert.ok(huby.length >= 1, 'brak hubu');
-    const poziomy = { 'wiedza.html': 2, 'wiedza/jak-powstaja-materialy.html': 3 };
+    const poziomy = { 'wiedza.html': 2, 'wiedza/jak-powstaja-materialy.html': 3, 'wiedza/slownik.html': 3 };
     for (const h of huby) poziomy[h] = 3;
     for (const w of wpisy) poziomy[w] = 4;
     for (const plik of pliki) {

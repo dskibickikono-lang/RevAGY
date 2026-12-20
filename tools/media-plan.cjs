@@ -17,6 +17,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { opcja } = require('./lib/argv.cjs');
+// Wyjście przed zakończeniem: process.exit() bez opróżnienia potoku gubił końcówkę komunikatów.
+const zakoncz = (kod) => process.stdout.write('', () => process.stderr.write('', () => process.exit(kod)));
 
 const ROOT = path.join(__dirname, '..');
 const NAZWA = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -98,6 +100,6 @@ async function main(argv = process.argv.slice(2), root = ROOT) {
   return 0;
 }
 
-if (require.main === module) main().then((k) => process.exit(k), (e) => { console.error(e.message); process.exit(1); });
+if (require.main === module) main().then((k) => zakoncz(k), (e) => { console.error(e.message); zakoncz(1); });
 
 module.exports = { planuj, main };

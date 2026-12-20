@@ -1,4 +1,5 @@
-// Klastry bloga /wiedza/ (plan 002, sekcja 4; P-1 = A z 05.12.2026: siódmy klaster „Automatyzacja procesów”).
+// Klastry bloga /wiedza/ (plan 002, sekcja 4; P-1 = A z 05.12.2026: siódmy klaster „Automatyzacja procesów”;
+// D-100 z 20.12.2026: ósmy klaster „Marketing i RevOps”, #317).
 // Jedno źródło dla schematu kolekcji (src/content.config.ts), hubów, listingu i testów. Plik .mjs bez zależności Astro.
 // Klastry nie trafiają do menu (tylko listing, okruszki i etykiety). Kolejność = kolejność etykiet na listingu.
 // `uslugi`: strony usług, do których może prowadzić wpis klastra (pole `usluga` wpisu); pierwsza to filar komercyjny huba.
@@ -15,6 +16,9 @@ export const KLASTRY = Object.freeze([
   klaster('sprzedaz', 'Sprzedaż', ['/sprzedaz.html'], 'Zobacz, co automatyzujemy w sprzedaży',
     'Leady, oferty, raporty',
     'Teksty dla zespołów sprzedaży: jak zapytanie z formularza albo poczty trafia do systemu CRM bez przepisywania, jak połączyć CRM z programem księgowym i jak złożyć raport sprzedaży bez ręcznego zbierania danych.'),
+  klaster('marketing-i-revops', 'Marketing i RevOps', ['/marketing-revops.html'], 'Zobacz, co automatyzujemy w marketingu',
+    'Leady, kampanie, treści',
+    'Teksty dla marketingu i zespołów RevOps: jak lead z reklamy i formularza trafia do CRM razem z kampanią, jak mierzyć czas reakcji na leady i koszt leada sprzedażowego oraz jak przygotować treści z AI, które publikuje człowiek.'),
   klaster('kadry-i-place', 'Kadry i płace', ['/kadry-i-place.html'], 'Zobacz, co automatyzujemy w kadrach i płacach',
     'Onboarding, czas pracy',
     'Teksty dla działów kadr i płac: przyjęcie pracownika, czas pracy, premie i umowy. Pokazujemy, jak dane przechodzą z systemu HR do programu kadrowo-płacowego raz, z kontrolą każdego pola.'),
@@ -53,6 +57,7 @@ export const tytulHuba = (k) => `Poradniki: ${k.nazwa} | REVAGY`;
 const OPISY = Object.freeze({
   'finanse': 'Poradniki dla działu finansów: obieg faktur kosztowych, KSeF, przypomnienia o należnościach i uzgodnienia z bankiem bez przepisywania.',
   'sprzedaz': 'Poradniki dla sprzedaży: zapytanie z formularza i poczty w systemie CRM bez przepisywania, szybsze oferty i raporty bez zbierania danych.',
+  'marketing-i-revops': 'Poradniki dla marketingu i RevOps: lead z reklamy w CRM razem z kampanią, czas reakcji na leady, koszt leada sprzedażowego i treści z akceptacją.',
   'kadry-i-place': 'Poradniki dla kadr i płac: przyjęcie pracownika, czas pracy, premie i umowy. Dane z systemu HR trafiają do kadr i płac raz, z kontrolą pól.',
   'produkcja-i-logistyka': 'Poradniki dla produkcji i logistyki: zamówienia z poczty w systemie ERP, dokumenty przewozowe i raporty zmianowe bez ręcznego przepisywania.',
   'integracje-i-agenci-ai': 'Jak połączyć systemy, na których firma już pracuje, i kiedy agent AI ma sens, a kiedy wystarczy zwykła integracja. Porównania i rachunek kosztów.',

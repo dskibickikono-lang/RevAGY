@@ -4,13 +4,12 @@
    2. Build ze szkicami (REVAGY_SZKICE=1, katalog tymczasowy): wpis ma WebPage + BlogPosting (+ FAQPage przy pytaniach),
       listing i huby CollectionPage + ItemList zgodny z kartami na stronie, strona o redakcji AboutPage; każde @id
       wewnątrz grafu rozwiązuje się, BreadcrumbList = widoczne okruszki, `about` wskazuje Service istniejący na stronie usługi. */
-const { pominBezBuildu, importuj } = require('./pomoc.cjs');
+const { pominBezBuildu, importuj, zbudujZeSzkicami } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DIST = path.join(ROOT, 'dist');
@@ -79,10 +78,8 @@ const ld = (html) => JSON.parse(html.match(/<script type="application\/ld\+json"
 test('build ze szkicami: graf każdej strony bloga spójny, ItemList = karty, about → Service na stronie usługi', { skip: pominBezBuildu(!maAstro, 'brak node_modules/astro'), timeout: 300000 }, async () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-schema-'));
   try {
-    const r = spawnSync(process.execPath, [path.join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build', '--outDir', out], {
-      cwd: ROOT, env: { ...process.env, REVAGY_SZKICE: '1' }, encoding: 'utf8', timeout: 240000,
-    });
-    assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`.slice(-3000));
+    const r = zbudujZeSzkicami(out);
+    assert.equal(r.status, 0, r.log.slice(-3000));
     const { KLASTRY } = await imp('src/lib/wiedza/klastry.mjs');
     const huby = new Set(KLASTRY.map((k) => `wiedza/${k.slug}.html`));
     // Tylko strony HTML (po pierwszym opublikowanym wpisie w katalogu są też lustra .md i rss.xml).
@@ -97,10 +94,15 @@ test('build ze szkicami: graf każdej strony bloga spójny, ItemList = karty, ab
       const odwolania = JSON.stringify(g).match(/"@id":"[^"]+"/g).map((x) => x.slice(7, -1)).filter((id) => id.startsWith(`${adres}#`));
       for (const id of odwolania) assert.ok(ids.has(id), `${plik}: odwołanie do brakującego węzła ${id}`);
       const karty = [...html.matchAll(/<article class="card card-mist wpis-karta">[\s\S]*?<h3 class="h4"><a href="([^"]+)">([^<]+)<\/a>/g)];
-      const jestWpisem = plik !== 'wiedza.html' && !huby.has(plik) && plik !== 'wiedza/jak-powstaja-materialy.html';
+      const jestWpisem = plik !== 'wiedza.html' && !huby.has(plik) && plik !== 'wiedza/jak-powstaja-materialy.html' && plik !== 'wiedza/slownik.html';
       if (!jestWpisem) assert.match(html, /<meta property="og:type" content="website">/, `${plik}: og:type website poza wpisem`);
       if (plik === 'wiedza/jak-powstaja-materialy.html') {
         assert.ok(wezel(g, 'AboutPage'), `${plik}: AboutPage`);
+      } else if (plik === 'wiedza/slownik.html') {
+        // Słownik pojęć (#330): każde hasło DefinedTerm ma kotwicę <dt id> na stronie.
+        const zbior = wezel(g, 'DefinedTermSet');
+        assert.ok(wezel(g, 'WebPage') && zbior, `${plik}: WebPage + DefinedTermSet`);
+        for (const t of zbior.hasDefinedTerm) assert.match(html, new RegExp(`<dt id="${t.url.split('#')[1]}">`), `${plik}: brak kotwicy hasła ${t.name}`);
       } else if (plik === 'wiedza.html' || huby.has(plik)) {
         const lista = wezel(g, 'ItemList');
         assert.ok(wezel(g, 'CollectionPage') && lista, `${plik}: CollectionPage + ItemList`);

@@ -10,11 +10,12 @@
 import { jestDataKalendarzowa } from '../../config/daty.mjs';
 import { MARKA } from '../../config/marka.mjs';
 import { KLASTRY, SLUGI_KLASTROW, klasterPoSlugu } from './klastry.mjs';
+import { SLOWNIK } from './slownik.mjs';
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-// Adresy w /wiedza/ zajęte przez inne strony bloga (huby, strona o redakcji, RSS z karty 007, paginacja).
+// Adresy w /wiedza/ zajęte przez inne strony bloga (huby, strona o redakcji, słownik pojęć #330, RSS z karty 007, paginacja).
 export const REDAKCJA = 'jak-powstaja-materialy';
-export const ZAREZERWOWANE = Object.freeze([...SLUGI_KLASTROW, REDAKCJA, 'rss', 'index']);
+export const ZAREZERWOWANE = Object.freeze([...SLUGI_KLASTROW, REDAKCJA, SLOWNIK, 'rss', 'index']);
 // Hub indeksowany od 3 opublikowanych wpisów klastra (E0-4); wcześniej noindex i poza mapą witryny.
 export const PROG_HUBA = 3;
 // Spis treści we wpisie od 5 nagłówków H2 (#369; wcześniej próg 1 200 słów z planu 003, 3.3, którego nie spełniał żaden wpis).

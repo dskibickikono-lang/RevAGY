@@ -537,6 +537,9 @@ function checkJsonLd(pageRel, block, spec, actualMap) {
 
 // llms.txt / llms-full.txt: treść zależy od stron, więc zamiast sumy SHA sprawdzamy strukturę
 // i to, że każda strona z sitemapy jest opisana (oraz nic poza nimi).
+// Ostrzeżenia (nie blokują): np. llms-full.txt rośnie z każdym wpisem bloga (plan W3, #360).
+const OSTRZEZENIA = [];
+
 function checkGeneratedFiles(targetDir, spec, actualMap) {
   const errs = [];
   if (!Object.keys(spec).length) return errs;
@@ -553,6 +556,9 @@ function checkGeneratedFiles(targetDir, spec, actualMap) {
     if (rules.startsWith && !txt.startsWith(rules.startsWith)) errs.push(`${rel}: nie zaczyna się od ${JSON.stringify(rules.startsWith)}`);
     if (rules.minBytes && buf.length < rules.minBytes) errs.push(`${rel}: za mały (${buf.length} B < ${rules.minBytes} B)`);
     if (rules.maxBytes && buf.length > rules.maxBytes) errs.push(`${rel}: za duży (${buf.length} B > ${rules.maxBytes} B)`);
+    if (rules.ostrzezenieOdBytes && buf.length > rules.ostrzezenieOdBytes) {
+      OSTRZEZENIA.push(`${rel}: ${buf.length} B > ${rules.ostrzezenieOdBytes} B; agenci z limitem pobrania obetną plik, wskaż im llms-oferta.txt albo lustra stron`);
+    }
     for (const must of rules.mustContain || []) {
       if (!txt.includes(must)) errs.push(`${rel}: brak wymaganego fragmentu ${JSON.stringify(must)}`);
     }
@@ -586,6 +592,18 @@ function checkGeneratedFiles(targetDir, spec, actualMap) {
         const f = new URL(u).pathname.slice(1);
         if (!actualMap.has(f)) errs.push(`${rel}: odnośnik ${u} wskazuje na nieistniejący plik`);
       }
+    }
+    // Oferta bez bloga: sekcja dla każdej strony z mapy witryny spoza /wiedza/ (poza pominieteStrony) i żadnej z bloga.
+    if (rules.sekcjeBezBloga) {
+      const addrs = [...txt.matchAll(/^Adres: (\S+)$/gm)].map((m) => m[1]);
+      const blog = (u) => /^https:\/\/revagy\.pl\/wiedza(\.html|\/)/.test(u);
+      const pominiete = new Set(rules.pominieteStrony || []);
+      const oczekiwane = sitemapUrls.filter((u) => !blog(u) && !pominiete.has(u));
+      const missing = oczekiwane.filter((u) => !addrs.includes(u));
+      const extra = addrs.filter((u) => !oczekiwane.includes(u));
+      if (missing.length) errs.push(`${rel}: brak sekcji dla stron: ${missing.join(', ')}`);
+      if (extra.length) errs.push(`${rel}: sekcje spoza oferty (blog albo spoza sitemapy): ${extra.join(', ')}`);
+      if (addrs.length !== new Set(addrs).size) errs.push(`${rel}: zdublowane sekcje stron`);
     }
     if (rules.sectionsMatchSitemap) {
       const addrs = [...txt.matchAll(/^Adres: (\S+)$/gm)].map((m) => m[1]);
@@ -1053,16 +1071,19 @@ function main() {
   const unknownArgs = args.filter((a) => a.startsWith('--') && !a.startsWith('--manifest-out='));
   if (unknownArgs.length) {
     console.error(`Nieznane opcje: ${unknownArgs.join(' ')}`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
   if (!targetArg) {
     console.error('Użycie: node tools/validate-dist.cjs <katalog> [--manifest-out=<plik>]');
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
   const targetDir = path.resolve(targetArg);
   if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) {
     console.error(`Katalog nie istnieje: ${targetDir}`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const contractPath = path.join(__dirname, 'dom-contract.json');
@@ -1263,10 +1284,13 @@ function main() {
     console.log(`Zapisano manifest (${manifestLines.length} plików): ${outPath}`);
   }
 
+  for (const o of OSTRZEZENIA) console.log(`OSTRZEŻENIE: ${o}`);
+
   if (errors.length > 0) {
     console.error(`WALIDACJA BŁĄD (${errors.length} problemów):`);
     for (const e of errors) console.error(`  - ${e}`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const genCount = Object.keys(generatedFiles).length;
