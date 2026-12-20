@@ -1,7 +1,7 @@
 ---
 tytul: "API, plik czy baza danych: jak połączyć systemy"
 tytulSeo: "API, plik czy baza: droga połączenia systemów"
-opis: "Trzy drogi połączenia systemów firmy: interfejs API, wymiana plików i dostęp do bazy danych. Kiedy każda ma sens, co trzeba od dostawcy i gdzie są ryzyka."
+opis: "Trzy drogi połączenia systemów firmy: API, wymiana plików i dostęp do bazy danych. Kiedy każda ma sens, czego trzeba od dostawcy i gdzie są ryzyka."
 lead: "Systemy firmy łączy się jedną z trzech dróg: przez interfejs API, przez wymianę plików albo przez dostęp do bazy danych za zgodą dostawcy. Najpewniejsze jest API, plik sprawdza się przy wymianie raz albo kilka razy dziennie, a baza danych jest ostatnią drogą, najlepiej tylko do odczytu. Którą wybrać, rozstrzyga to, co wspiera dostawca systemu."
 klaster: integracje-i-agenci-ai
 usluga: /integracja-systemow.html

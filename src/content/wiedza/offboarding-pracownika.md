@@ -1,6 +1,6 @@
 ---
 tytul: "Offboarding pracownika: dostępy, sprzęt i rozliczenie"
-tytulSeo: "Offboarding pracownika bez zgubionych kroków"
+tytulSeo: "Proces offboardingu pracownika krok po kroku"
 opis: "Jak rozwiązanie umowy w systemie HR uruchamia zadania dla kadr, płac, IT i przełożonego: odebranie dostępów, zwrot sprzętu, rozliczenie i dokumenty."
 lead: "Offboarding pracownika nie gubi kroków, gdy jedna zmiana w systemie HR, data końca umowy, uruchamia zadania dla kadr, płac, IT i przełożonego. Automat pilnuje terminów, odebrania dostępów i zwrotu sprzętu, a kadry widzą postęp w jednym miejscu. Rozmowa z odchodzącą osobą, rozliczenie i dokumenty zostają u ludzi."
 klaster: kadry-i-place

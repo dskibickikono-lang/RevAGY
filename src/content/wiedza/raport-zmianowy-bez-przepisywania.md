@@ -1,7 +1,7 @@
 ---
 tytul: "Raport zmianowy z produkcji bez przepisywania"
 tytulSeo: "Raport zmianowy z produkcji bez przepisywania"
-opis: "Jak raport po zmianie produkcyjnej powstaje z danych systemu ERP, magazynu i ewidencji czasu pracy bez składania arkuszy, z kontrolą rozbieżności przed zapisem."
+opis: "Jak raport po zmianie powstaje z danych systemu ERP, magazynu i ewidencji czasu pracy bez składania arkuszy, z kontrolą rozbieżności."
 lead: "Raport zmianowy nie musi powstawać z kilku arkuszy przepisywanych po każdej zmianie. Automat pobiera dane o produkcji, ruchach magazynowych i obsadzie z systemów, w których już są, porównuje je ze sobą i składa gotowe zestawienie. Koordynator sprawdza tylko rozbieżności i zatwierdza raport, a decyzje o produkcji zostają u ludzi."
 klaster: produkcja-i-logistyka
 usluga: /produkcja-i-logistyka.html

@@ -1,7 +1,7 @@
 ---
 tytul: "Raport zarządczy co tydzień bez ręcznego składania danych"
-tytulSeo: "Raport zarządczy bez ręcznego składania danych"
-opis: "Jak złożyć cotygodniowy raport zarządczy z systemu ERP, CRM, programu księgowego i HR bez ręcznych eksportów, z kontrolą kompletności i zatwierdzeniem."
+tytulSeo: "Raportowanie zarządcze bez ręcznych eksportów"
+opis: "Jak złożyć cotygodniowy raport zarządczy z ERP, CRM, księgowości i HR bez ręcznych eksportów, z kontrolą kompletności i zatwierdzeniem."
 lead: "Cotygodniowy raport zarządczy może składać się sam: automat pobiera dane z systemu ERP, CRM, programu księgowego i systemu HR, sprawdza, czy są kompletne, i układa je w stałym wzorze. Osoba odpowiedzialna sprawdza wyjątki i zatwierdza raport. Komentarz i decyzje zostają u ludzi."
 klaster: automatyzacja-procesow
 usluga: /dla-firm.html
