@@ -115,3 +115,18 @@ a.etykieta { text-decoration: none; }
   .scena { background: none; color: var(--ink); }
   .scena .meta-wpisu { color: var(--ink-2); }
 }
+
+/* schematy w treści wpisu (#321, pilot): SVG w treści, kolory i kroje z tokenów; wariant szeroki od 600 px, wąski poniżej */
+.schemat { display: grid; gap: 10px; margin-block: 8px; }
+.schemat svg { width: 100%; height: auto; overflow: visible; }
+.schemat .schemat-waski { display: none; max-width: 420px; }
+@media (max-width: 600px) { .schemat .schemat-szeroki { display: none; } .schemat .schemat-waski { display: block; } }
+.schemat-krok { fill: var(--mist); stroke: var(--line); }
+.schemat-system { fill: var(--ink); }
+.schemat-system + text, .schemat-system + text + text { fill: var(--paper); }
+.schemat-tytul { fill: var(--ink); font-family: var(--font-display); font-size: .875rem; font-weight: 650; }
+.schemat-opis { fill: var(--ink-2); font-family: var(--font-body); font-size: .75rem; }
+.schemat-nr, .schemat-znacznik { fill: var(--accent-deep); font-family: var(--font-mono); font-size: .6875rem; font-weight: 600; }
+.schemat-strzalka { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.schemat-grot { fill: var(--ink-2); }
+.schemat figcaption { color: var(--ink-2); font-size: var(--fs-small); }
