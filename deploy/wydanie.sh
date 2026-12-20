@@ -30,7 +30,7 @@ CLEANUP_TMP_FILE2=""
 CLEANUP_TMP_MAN=""
 
 cleanup() {
-    if [ -n "$CLEANUP_TMP_LINK" ] && [ -L "$CLEANUP_TMP_LINK" -o -e "$CLEANUP_TMP_LINK" ]; then
+    if [ -n "$CLEANUP_TMP_LINK" ] && { [ -L "$CLEANUP_TMP_LINK" ] || [ -e "$CLEANUP_TMP_LINK" ]; }; then
         rm -f -- "$CLEANUP_TMP_LINK" 2>/dev/null || true
     fi
     if [ -n "$CLEANUP_TMP_MAN" ] && [ -e "$CLEANUP_TMP_MAN" ]; then

@@ -50,10 +50,22 @@ const serwerTls = require('./lib/serwer-tls.cjs');
 
 const { MIME } = serwerTls;
 
-const KATEGORIE = ['performance', 'accessibility', 'seo'];
-const NAZWY_KATEGORII = { performance: 'Wydajność', accessibility: 'Dostępność', seo: 'SEO' };
+// best-practices (#357): błędy w konsoli, przestarzałe API, HTTPS, obrazy; próg tylko tam, gdzie wpisany w lighthouse.json.
+const KATEGORIE = ['performance', 'accessibility', 'best-practices', 'seo'];
+const NAZWY_KATEGORII = { performance: 'Wydajność', accessibility: 'Dostępność', 'best-practices': 'Dobre praktyki', seo: 'SEO' };
 // Kategorie, dla których raport wypisuje niezaliczone audyty (co poprawić).
-const KATEGORIE_AUDYTOW = ['accessibility', 'seo'];
+const KATEGORIE_AUDYTOW = ['accessibility', 'best-practices', 'seo'];
+// #335: awaria przeglądarki (nie wynik strony) ponawia ten jeden przebieg najwyżej tyle razy. Wynik poniżej progu
+// nigdy nie jest ponawiany.
+const PONOWIENIA_AWARII = 2;
+const WZORY_AWARII = [
+  /Session with given id not found/i,
+  /Target closed/i,
+  /Browser (has )?disconnected/i,
+  /PROTOCOL_TIMEOUT/,
+  /Unable to connect to Chrome/i,
+  /connect ECONNREFUSED 127\.0\.0\.1/i,
+];
 const POLA_KONFIGU = ['opis', 'wersja', 'host', 'przebiegi', 'strony', 'wiedza'];
 // Zwykła nazwa hosta: małe litery, cyfry i myślniki w członach rozdzielonych kropkami, bez portu i schematu.
 const WZOR_HOSTA = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
@@ -432,7 +444,7 @@ function flagiChrome(host) {
 function argumentyLighthouse(adres, baza, host) {
   return [
     adres,
-    '--only-categories=performance,accessibility,seo',
+    `--only-categories=${KATEGORIE.join(',')}`,
     '--output=json',
     '--output=html',
     `--output-path=${baza}`,
@@ -452,6 +464,36 @@ function uruchomProces(polecenie, args, env) {
     proc.on('error', (e) => { clearTimeout(zegar); resolve({ kod: null, blad: e.message, out, err }); });
     proc.on('close', (kod, sygnal) => { clearTimeout(zegar); resolve({ kod, sygnal, out, err }); });
   });
+}
+
+/**
+ * Czy przebieg padł na awarii przeglądarki (#335), a nie na wyniku strony. Patrzy na wyjście procesu, gdy raportu
+ * nie ma, i na runtimeError w raporcie. Przekroczony limit czasu (SIGKILL) nie jest awarią do ponowienia.
+ * @param {{kod?:number|null, sygnal?:string|null, out?:string, err?:string}} r wynik uruchomProces
+ * @param {{lhr:Object}|null} raport
+ */
+function awariaPrzegladarki(r, raport) {
+  if (r && r.err && r.err.includes('[przekroczony limit')) return false;
+  const teksty = [];
+  const lhr = raport && raport.lhr;
+  if (lhr && lhr.runtimeError && lhr.runtimeError.code && lhr.runtimeError.code !== 'NO_ERROR') {
+    teksty.push(`${lhr.runtimeError.code} ${lhr.runtimeError.message || ''}`);
+  } else if (lhr && lhr.categories && KATEGORIE.some((k) => lhr.categories[k] && typeof lhr.categories[k].score === 'number')) {
+    return false; // raport z wynikami: to wynik strony, nie awaria
+  }
+  // Brak raportu albo raport częściowy (bez wyników): decyduje wyjście procesu.
+  if (r) teksty.push(`${r.err || ''}\n${r.out || ''}\n${r.blad || ''}`);
+  return teksty.some((t) => WZORY_AWARII.some((w) => w.test(t)));
+}
+
+/** Usuwa pliki raportu przebiegu przed ponowieniem, żeby nie przeczytać starego. */
+function usunRaport(baza) {
+  const dir = path.dirname(baza);
+  const nazwa = path.basename(baza);
+  if (!fs.existsSync(dir)) return;
+  for (const f of fs.readdirSync(dir)) {
+    if (f.startsWith(`${nazwa}.`)) fs.rmSync(path.join(dir, f), { force: true });
+  }
 }
 
 /** Raport JSON przebiegu: Lighthouse przy kilku formatach zapisuje <baza>.report.json. */
@@ -601,8 +643,16 @@ async function main(args = process.argv.slice(2), env = process.env) {
       for (let n = 1; n <= konfig.przebiegi; n++) {
         const baza = path.join(katalogWynikow, `${nazwaBazowa(strona.plik)}-${n}`);
         console.log(`[lighthouse] ${strona.plik}: przebieg ${n} z ${konfig.przebiegi}`);
-        const r = await uruchomProces(polecenie, argumentyLighthouse(adres, baza, konfig.host), env);
-        const raport = wczytajRaport(baza);
+        let r;
+        let raport;
+        for (let proba = 0; ; proba++) {
+          r = await uruchomProces(polecenie, argumentyLighthouse(adres, baza, konfig.host), env);
+          raport = wczytajRaport(baza);
+          if (proba >= PONOWIENIA_AWARII || !awariaPrzegladarki(r, raport)) break;
+          console.log(`[lighthouse] ${strona.plik}: przebieg ${n}, awaria przeglądarki, ponowienie ${proba + 1} z ${PONOWIENIA_AWARII}`);
+          wynik.ponowienia = (wynik.ponowienia || 0) + 1;
+          usunRaport(baza);
+        }
         if (!raport) {
           const powod = r.blad ? `nie da się uruchomić (${r.blad})` : r.sygnal ? `sygnał ${r.sygnal}` : `kod ${r.kod}`;
           throw new BladUruchomienia(`Lighthouse nie zwrócił raportu dla ${strona.plik} (przebieg ${n}, ${powod})${r.err.trim() ? `:\n${r.err.trim()}` : ''}`);
@@ -643,5 +693,5 @@ if (require.main === module) {
 
 module.exports = {
   KATEGORIE, MIME, sprawdzKonfiguracje, wczytajKonfiguracje, mediana, wynikiKategorii, niezaliczoneAudyty,
-  ocenStrone, stronyBloga, stronyDoPomiaru, wpisyZmienione, parsujGrupe, stronyGrupy, startSerwer, utworzCertyfikat, polecenieLighthouse, flagiChrome, argumentyLighthouse, main,
+  ocenStrone, awariaPrzegladarki, PONOWIENIA_AWARII, stronyBloga, stronyDoPomiaru, wpisyZmienione, parsujGrupe, stronyGrupy, startSerwer, utworzCertyfikat, polecenieLighthouse, flagiChrome, argumentyLighthouse, main,
 };

@@ -130,3 +130,17 @@ a.etykieta { text-decoration: none; }
 .schemat-strzalka { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
 .schemat-grot { fill: var(--ink-2); }
 .schemat figcaption { color: var(--ink-2); font-size: var(--fs-small); }
+
+/* filtr działów i wyszukiwanie na liście wpisów (#331); bez JS blok ma hidden */
+.filtr-wpisow { display: grid; gap: 14px; margin-bottom: 14px; }
+.filtr-wpisow[hidden], .filtr-pusto[hidden], .wpisy-siatka > li[hidden] { display: none; }
+.filtr-szukaj { display: grid; gap: 8px; max-width: 520px; }
+.filtr-szukaj label { font-weight: 600; }
+.filtr-szukaj input { width: 100%; min-width: 0; min-height: 44px; padding: 10px 14px; border: 1px solid var(--ink-2); border-radius: 12px; background: var(--paper); font-size: 16px; }
+.filtr-dzialy { display: flex; flex-wrap: wrap; gap: 8px; }
+.filtr-dzialy .chip { min-height: 44px; height: auto; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+.filtr-dzialy .chip:hover { background: var(--mist); }
+.filtr-dzialy .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.filtr-wpisow :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.filtr-wynik { color: var(--ink-2); font-size: var(--fs-small); min-height: 1.5em; }
+.filtr-pusto { margin-top: 8px; }

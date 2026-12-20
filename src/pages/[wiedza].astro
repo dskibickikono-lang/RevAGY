@@ -30,6 +30,7 @@ const wyrozniony = blog.wpisy.find((w) => w.data.filar) || blog.wpisy[0];
   aktualizacja={blog.aktualizacja}
   lista={blog.wpisy.map((w) => ({ nazwa: w.data.tytul, href: adresWpisu(w.id) }))}
   robots={blog.indeksowany ? undefined : 'noindex'}
+  filtr
 >
 <main id="start">
 
@@ -63,9 +64,23 @@ const wyrozniony = blog.wpisy.find((w) => w.data.filar) || blog.wpisy[0];
 
   <section class="section-tight wrap" id="wszystkie">
     <header class="section-head left"><h2 class="h2">Wszystkie artykuły</h2><p class="lead">Najnowsze na górze. Temat wybierzesz wyżej albo w kaflach na dole strony.</p></header>
+    {/* Filtr i wyszukiwanie (#331): blok ukryty bez JS (wtedy działają odnośniki do hubów w nagłówku strony);
+        wiedza-filtr.js pokazuje go i ukrywa karty po dziale i po tekście z tytułu i opisu (data-szukaj). */}
+    <div class="filtr-wpisow" data-filtr hidden>
+      <div class="filtr-szukaj">
+        <label for="filtr-tekst">Szukaj w tytułach i opisach</label>
+        <input id="filtr-tekst" type="search" autocomplete="off" spellcheck="false" placeholder="np. faktury, onboarding, RODO">
+      </div>
+      <div class="filtr-dzialy" role="group" aria-label="Dział">
+        <button type="button" class="chip" data-dzial="" aria-pressed="true">Wszystkie</button>
+        {tematy.map((k) => (<button type="button" class="chip" data-dzial={k.slug} aria-pressed="false">{k.nazwa}</button>))}
+      </div>
+      <p class="filtr-wynik" aria-live="polite" data-filtr-wynik></p>
+    </div>
     <ul class="wpisy-siatka">
-      {blog.wpisy.map((w) => (<li><KartaWpisu wpis={w} /></li>))}
+      {blog.wpisy.map((w) => (<li data-klaster={w.data.klaster} data-szukaj={`${w.data.tytul} ${w.data.opis}`}><KartaWpisu wpis={w} /></li>))}
     </ul>
+    <p class="filtr-pusto" data-filtr-pusto hidden>Nie ma artykułu z tymi słowami w tym dziale. Zmień dział albo słowa, a jeśli tematu brakuje, <a href="/kontakt.html">napisz do nas</a>.</p>
   </section>
 
   <section class="section wrap" id="tematy">

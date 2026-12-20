@@ -82,6 +82,32 @@ Kontrola po wdrożeniu: `curl -sI https://revagy.pl/index.html.md` (`x-robots-ta
 `curl -sI https://revagy.pl/wiedza/rss.xml` (`application/rss+xml; charset=utf-8`).
 Rollback: poprzedni plik vhosta, `nginx -t`, `systemctl reload nginx`.
 
+## W3: izolacja, CSP Report-Only, Markdown dla agentów, brotli (#354, #91, #359, #121)
+
+Karta `T-20261220-110`, plan zatwierdzony przez właściciela 20.12.2026. Wdrożenie na hoście = osobne zlecenie
+wydania i dosłowna zgoda SSH.
+
+- `revagy-naglowki.conf` (#354, #91): `Cross-Origin-Opener-Policy: same-origin-allow-popups`,
+  `Cross-Origin-Resource-Policy: same-site` oraz `Content-Security-Policy-Report-Only` (polityka jak egzekwowana,
+  ale `style-src 'self'; style-src-attr 'unsafe-inline'`, `report-uri https://revagy.pl/csp-raport`). Egzekwowana CSP bez zmian.
+- `/csp-raport` (#91 pkt 5): tylko POST, do 16 KB, 30/min z IP; log `/var/log/nginx/revagy/csp.log` bez adresów IP
+  (format `revagy_csp`), rotacja jak reszta logów (`deploy/logrotate/revagy-nginx`, 90 dni).
+- Negocjacja Markdown (#359): `Accept` z `text/markdown` i bez `text/html` → lustro `X.html.md` pod adresem strony
+  (`/` → `/index.html.md`), `Vary: Accept`. Przeglądarki zawsze wysyłają `text/html`, więc dostają HTML.
+  CORS `GET, HEAD` dla `llms*.txt` i `*.html.md`.
+- Brotli (#121): `revagy-brotli.conf` dołączany przez `include snippets/revagy-brotli*.conf;`. Bez pliku nginx działa jak dotąd.
+
+Kolejność na hoście: `apt-get install libnginx-mod-http-brotli-filter` → `revagy-brotli.conf` i `revagy-naglowki.conf`
+do `/etc/nginx/snippets/` → `revagy.pl.conf` → `nginx -t` → `systemctl reload nginx` → `node tools/check-produkcja.cjs`.
+Do czasu wdrożenia workflow „Kontrola produkcji” zgłasza brak nowych nagłówków (porównuje produkcję z tym wzorcem).
+
+Kontrola po wdrożeniu: `curl -sI https://revagy.pl/` (`cross-origin-opener-policy`, `content-security-policy-report-only`),
+`curl -s -H 'Accept: text/markdown' https://revagy.pl/dla-firm.html | head -3` (Markdown),
+`curl -sI -H 'Accept-Encoding: br' https://revagy.pl/llms-full.txt` (`content-encoding: br`),
+`curl -sI https://revagy.pl/llms.txt` (`access-control-allow-origin: *`).
+Rollback: poprzednie pliki vhosta i nagłówków, usunięcie `/etc/nginx/snippets/revagy-brotli.conf`, `nginx -t`,
+`systemctl reload nginx` (pakiet z modułem może zostać).
+
 ## Podgląd PR (`podglad.revagy.pl.conf`)
 
 Osobny vhost podglądu jednego PR (hasło, noindex, analityka i `/api/` wyłączone). Instalacja wymaga zgody właściciela; opis w `deploy/PODGLAD.md`.

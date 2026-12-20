@@ -33,6 +33,7 @@ docker compose exec -T db sh -c 'exec mariadb-dump --single-transaction --quick 
 
 BYTES="$(wc -c < "$TMP")"
 [ "$BYTES" -ge "$MIN_BYTES" ] || { echo "BŁĄD: zrzut ma tylko $BYTES B (minimum $MIN_BYTES B)." >&2; exit 1; }
+# shellcheck disable=SC1111  # polskie cudzysłowy w komunikacie są celowe
 # mariadb-dump kończy poprawny zrzut wierszem „-- Dump completed”.
 tail -n 5 "$TMP" | grep -q '^-- Dump completed' || { echo "BŁĄD: zrzut jest niepełny (brak wiersza „Dump completed”)." >&2; exit 1; }
 

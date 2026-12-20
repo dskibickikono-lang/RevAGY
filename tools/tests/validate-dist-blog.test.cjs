@@ -16,9 +16,12 @@ const { jestPlikiemBloga, sprawdzBlog, collectFiles } = require('../validate-dis
 const NAZWY_SKRYPTOW = ['nav', 'app', 'wejscie', 'analytics', 'clarity'];
 const trescSkryptu = (n) => `// ${n}\n`;
 const wersja = (n) => crypto.createHash('sha256').update(trescSkryptu(n)).digest('hex').slice(0, 8);
-const SKRYPTY = NAZWY_SKRYPTOW.map((n) => `<script src="/assets/js/${n}.js?v=${wersja(n)}" defer></script>`).join('\n');
+const znaczniki = (nazwy) => nazwy.map((n) => `<script src="/assets/js/${n}.js?v=${wersja(n)}" defer></script>`).join('\n');
+// Lista wpisów /wiedza.html ma dodatkowo filtr działów i wyszukiwanie (#331), zaraz po app.js.
+const NAZWY_SKRYPTOW_LISTINGU = ['nav', 'app', 'wiedza-filtr', 'wejscie', 'analytics', 'clarity'];
 
 function strona({ tytul, adres, noindex = false, rss = true, lustro = true, obraz = 'https://revagy.pl/assets/img/og.jpg' }) {
+  const SKRYPTY = znaczniki(adres.endsWith('/wiedza.html') ? NAZWY_SKRYPTOW_LISTINGU : NAZWY_SKRYPTOW);
   const plik = new URL(adres).pathname;
   return `<!doctype html>
 <html lang="pl">
@@ -78,7 +81,7 @@ function katalog(zmien = () => {}) {
     'wiedza/rss.xml': rss([WPIS]),
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset><url><loc>${LISTING}</loc><lastmod>2026-12-05</lastmod></url><url><loc>${WPIS}</loc><lastmod>2026-12-05</lastmod></url></urlset>\n`,
   };
-  for (const n of NAZWY_SKRYPTOW) pliki[`assets/js/${n}.js`] = trescSkryptu(n);
+  for (const n of NAZWY_SKRYPTOW_LISTINGU) pliki[`assets/js/${n}.js`] = trescSkryptu(n);
   zmien(pliki);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'revagy-walidator-bloga-'));
   for (const [rel, tresc] of Object.entries(pliki)) {
@@ -149,6 +152,13 @@ test('skrypty i odnośniki lokalne stron bloga', () => {
   });
   assert.ok(b.some((x) => /wiedza\.html: nieprawidłowe skrypty/.test(x)), b.join('\n'));
   assert.ok(b.some((x) => /wiedza\.html: <a href="\/brak\.html"> wskazuje na nieistniejący plik/.test(x)), b.join('\n'));
+});
+
+test('filtr działów (#331) tylko na liście wpisów: skrypt filtra na wpisie = błąd', () => {
+  const b = bledy((p) => {
+    p['wiedza/pierwszy-wpis.html'] = p['wiedza/pierwszy-wpis.html'].replace(`<script src="/assets/js/wejscie.js`, `<script src="/assets/js/wiedza-filtr.js?v=${wersja('wiedza-filtr')}" defer></script>\n<script src="/assets/js/wejscie.js`);
+  });
+  assert.ok(b.some((x) => /wiedza\/pierwszy-wpis\.html: nieprawidłowe skrypty/.test(x)), b.join('\n'));
 });
 
 test('obraz udostępnienia: JPEG, tylko dla wpisu z mapy, wskazany w og:image', () => {
