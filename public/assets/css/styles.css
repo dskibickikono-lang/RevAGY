@@ -197,6 +197,8 @@ html.menu-zablokowane, html.menu-zablokowane body { overflow: hidden; }
 .nav-panel ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-block: 20px 24px; }
 /* grupa z 5 odnośnikami (Rozwiązania z Lead Engine, D-091): jeden rząd zamiast osieroconego piątego */
 @media (min-width: 1021px) { .nav-panel ul:has(> li:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* grupa z 6 odnośnikami („Dla działów” z marketingiem i obsługą klienta, D-098): jeden rząd */
+@media (min-width: 1021px) { .nav-panel ul:has(> li:nth-child(6)) { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .nav-panel a {
   display: flex; align-items: center; min-height: 48px; padding: 12px 14px; border-radius: 16px;
   font-family: var(--font-display); font-weight: 650; font-size: 1rem; transition: background-color .2s;
