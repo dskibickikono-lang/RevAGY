@@ -1,0 +1,152 @@
+---
+// Strona jednego wdrożenia /wdrozenia/<slug>.html (#314, D-099; plan kono-state/notes/2026-12-20-plan-wdrozenia-314.md).
+// Wszystko z src/data/dowody.mjs: teksty opisu są przepisane dosłownie ze strony z pełnym opisem (D-034), nazwy systemów
+// tylko jako kategorie (D-033), zdanie ujawnienia przy etykiecie „Grupa KONO” (D-055). Sekcja bez pola w danych znika.
+// Strona bez kompletu treści (kompletnyOpis: sytuacja, wynik, „Jak mierzone”) ma noindex, więc nie trafia do mapy witryny
+// ani do llms.txt. Każda liczba na stronie ma wiersz w tools/rejestr-twierdzen.json.
+import PodstronaLayout from '../../layouts/PodstronaLayout.astro';
+import BlokKonwersji from '../../components/BlokKonwersji.astro';
+import ScenaPodstrony from '../../components/ScenaPodstrony.astro';
+import Ujawnienie from '../../components/Ujawnienie.astro';
+import { DZIALY_WDROZEN, adresWdrozenia, kompletnyOpis, listaWdrozen, maWartosc, pokazWynik } from '../../data/dowody.mjs';
+
+// Data ostatniej zmiany szablonu albo danych wdrożeń (WebPage.dateModified).
+const AKTUALIZACJA = '2026-12-20';
+// Ile innych wdrożeń pokazać pod opisem.
+const INNYCH = 2;
+
+export function getStaticPaths() {
+  return listaWdrozen().map((w) => ({ params: { slug: w.slug }, props: { w } }));
+}
+
+type WierszTechniczny = { kategoria: string; droga: string; kierunek: string };
+type Liczba = { wartosc: string; opis: string };
+
+const { w } = Astro.props;
+const dzial = DZIALY_WDROZEN.find((d) => d.klucz === w.dzial)!;
+const naglowek: string = maWartosc(w.naglowek) ? w.naglowek : w.tytul;
+const zDuzej = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const podpis = [w.nazwaSpolki, w.rodzajFirmy, w.etykietaPowiazania, w.skala].filter(maWartosc).join(' · ');
+const wynik: string[] | null = pokazWynik(w) && Array.isArray(w.wynik) && w.wynik.length ? w.wynik : null;
+const liczby: Liczba[] = pokazWynik(w) && Array.isArray(w.liczby) ? w.liczby : [];
+// Pilotaż ma wynik w postaci „liczba + opis” (jak scena na stronie źródłowej): wtedy wynik pokazuje tylko scena.
+const wynikWScenie = liczby.length > 0 && wynik !== null && wynik.every((x) => liczby.some((l) => l.wartosc === x || l.opis.replace(/\u00a0/g, ' ') === x.replace(/\u00a0/g, ' ')));
+const cytat = maWartosc(w.cytat) && maWartosc(w.cytat.tresc) && maWartosc(w.cytat.osoba) ? w.cytat : null;
+const szczegoly: WierszTechniczny[] | null = Array.isArray(w.szczegolyTechniczne) && w.szczegolyTechniczne.length > 0
+  && w.szczegolyTechniczne.every((r: WierszTechniczny) => maWartosc(r.kategoria) && maWartosc(r.droga) && maWartosc(r.kierunek))
+  ? w.szczegolyTechniczne
+  : null;
+const dopiski: string[] = Array.isArray(w.dopiski) ? w.dopiski.filter(maWartosc) : [];
+const indeksowana = kompletnyOpis(w);
+
+// Inne wdrożenia: najpierw z tego samego działu, potem pozostałe, w kolejności listy.
+const wszystkie = listaWdrozen();
+const inne = [...wszystkie.filter((x) => x.dzial === w.dzial), ...wszystkie.filter((x) => x.dzial !== w.dzial)]
+  .filter((x) => x.slug !== w.slug)
+  .slice(0, INNYCH);
+
+const opisStrony = `${naglowek}. Wdrożenie, dział ${dzial.nazwa}: sytuacja przed, połączone systemy i wynik${maWartosc(w.jakMierzone) ? ' z opisem pomiaru' : ''}.`;
+---
+<PodstronaLayout
+  plik={`wdrozenia/${w.slug}.html`}
+  tytul={`${naglowek} | Wdrożenia REVAGY`}
+  opis={opisStrony}
+  okruszek={naglowek}
+  posrednie={[{ nazwa: 'Wdrożenia', href: '/wdrozenia.html' }]}
+  aktualizacja={AKTUALIZACJA}
+  artykul={{ dzial: 'Wdrożenie' }}
+  robots={indeksowana ? undefined : 'noindex, follow'}
+>
+<main id="start">
+
+  {/* Scena bez plakatu (ScenaPodstrony bez propu film): dział, nagłówek, podpis, liczby ze strony źródłowej. */}
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <p class="step-no load-in">Wdrożenie · {dzial.nazwa}</p>
+      <h1 class="display-2 load-in">{naglowek}</h1>
+      <p class="autor load-in" style="--d:80ms">{podpis || 'Opis anonimowy: nazwę firmy podajemy tylko za jej pisemną zgodą.'}</p>
+      {liczby.length > 0 && (
+        <ul class={`scena-liczby${liczby.length > 1 ? ` scena-liczby-${liczby.length}` : ''} load-in`} style="--d:160ms">
+          {liczby.map((l) => (<li><span class="stat-num">{l.wartosc}</span> <span class="stat-label">{l.opis}</span></li>))}
+        </ul>
+      )}
+      <div class="hero-cta load-in" style="--d:240ms">
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-glass btn-lg" href="/wdrozenia.html">Wszystkie wdrożenia</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  {maWartosc(w.sytuacja) && (
+    <section class="section wrap" id="sytuacja">
+      <header class="section-head left reveal">
+        <h2 class="h2">Sytuacja przed wdrożeniem</h2>
+        <p class="lead">{zDuzej(w.sytuacja)}</p>
+      </header>
+    </section>
+  )}
+
+  {(maWartosc(w.polaczylismy) || szczegoly) && (
+    <section class="section section-tight wrap" id="polaczenie">
+      <header class="section-head left reveal">
+        <h2 class="h2">Co połączyliśmy</h2>
+        {maWartosc(w.polaczylismy) && <p class="lead">{zDuzej(w.polaczylismy)}</p>}
+      </header>
+      {szczegoly && (
+        <div class="doc-table reveal" tabindex="0" role="region" aria-label="Tabela: połączone systemy">
+          <table>
+            <thead><tr><th scope="col">Kategoria systemu</th><th scope="col">Droga łączenia</th><th scope="col">Kierunek danych</th></tr></thead>
+            <tbody>
+              {szczegoly.map((r) => (<tr><td>{r.kategoria}</td><td>{r.droga}</td><td>{r.kierunek}</td></tr>))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )}
+
+  <section class="section section-tight wrap" id="wynik">
+    <article class="trust dowod reveal">
+      <h2 class="h3">Wynik</h2>
+      {wynik && !wynikWScenie && <ul class="ticks">{wynik.map((x) => <li>{x}</li>)}</ul>}
+      {dopiski.map((d) => <p>{d}</p>)}
+      {maWartosc(w.jakMierzone) && (
+        <div class="jak-mierzone-otwarte">
+          <p><strong>Jak mierzone</strong></p>
+          <p class="autor">{w.jakMierzone}</p>
+        </div>
+      )}
+      {cytat && (
+        <blockquote>
+          <p>„{cytat.tresc}”</p>
+          <p class="autor">{maWartosc(cytat.rola) ? `${cytat.osoba}, ${cytat.rola}` : cytat.osoba}</p>
+        </blockquote>
+      )}
+    </article>
+    <Ujawnienie wdrozenia={[w.id]} />
+  </section>
+
+  <section class="section wrap" id="inne">
+    <header class="section-head left reveal">
+      <h2 class="h2">Inne wdrożenia</h2>
+    </header>
+    <div class="trio">
+      {inne.map((x) => (
+        <article class="trust reveal">
+          <p class="step-no">{DZIALY_WDROZEN.find((d) => d.klucz === x.dzial)!.nazwa}</p>
+          <h3 class="h4">{maWartosc(x.naglowek) ? x.naglowek : x.tytul}</h3>
+          <p><a class="link-btn" href={adresWdrozenia(x)}>Zobacz wdrożenie</a></p>
+        </article>
+      ))}
+      <article class="trust reveal">
+        <p class="step-no">Dla działu</p>
+        <h3 class="h4">{dzial.nazwa}: co automatyzujemy</h3>
+        <p><a class="link-btn" href={dzial.strona}>Strona działu</a></p>
+      </article>
+    </div>
+  </section>
+
+  <BlokKonwersji naglowek="Masz podobny proces u siebie?" />
+
+</main>
+</PodstronaLayout>

@@ -3,7 +3,7 @@ id: T-20261220-314
 title: Osobne strony wdrożeń /wdrozenia/<slug>.html i lista z filtrem działów (#314)
 channel: pm-local
 requested_by: owner
-status: plan-do-akceptacji
+status: w-przegladzie
 created: 2026-12-20
 updated: 2026-12-20
 branch: agent/wdrozenia-314
@@ -23,10 +23,30 @@ wybór wydania W2 „oferta i dowody”, start od #314. Merge PR: tylko właści
 
 ## Etap 2: kod
 
-Po zgodzie. Wiersz rejestru `D-099` (projekt w planie, sekcja 3).
+Zgoda właściciela: 20.12.2026 16:31 UTC „Ok” na karcie „Zatwierdzasz szablon strony wdrożenia i listę jak na makiecie?”
+(odczytane jako rekomendowana opcja „Tak, buduj jak na makiecie”). Zakres plików spoza kontraktu L1 rozszerzył
+koordynator (16:19, 16:36, 16:39 UTC): layout podstron, podstrony.css, OpisWdrozenia, rejestr twierdzeń, agentic-web,
+validate-dist, check-tresc, testy agentic-web/nawigacja/spojnosc-warstw, jeden tekst linku na głównej.
+
+- `src/pages/wdrozenia/[slug].astro`: 9 stron z `src/data/dowody.mjs` (Article, okruszki 3-poziomowe); 2 z `noindex`
+  (brak sytuacji przed: `sprzedaz-crm`; brak „Jak mierzone”: `sprzedaz-zapytania`).
+- `src/pages/wdrozenia.astro`: lista wszystkich opisów z filtrem działów (kotwice), dawne kotwice na kartach; bez „cztery”.
+- `src/data/dowody.mjs`: pola `slug`, `dzial`, `sytuacja`, `polaczylismy`, `dopiski`, `liczby`, `naglowek` (teksty dosłownie
+  ze stron), pomocniki `listaWdrozen`, `kompletnyOpis`, `adresWdrozenia`, `DZIALY_WDROZEN`; 4 opisy z /wdrozenia.html
+  mają pełny opis na stronie wdrożenia (dawna sekcja w `takzeNa`).
+- `src/components/OpisWdrozenia.astro`: odnośnik „Zobacz całe wdrożenie” na stronach działów.
+- `src/layouts/PodstronaLayout.astro`: prop `posrednie` (okruszki i BreadcrumbList).
+- `src/pages/index.astro:395`: tekst linku „Zobacz cztery wdrożenia” → „Zobacz przykłady wdrożeń” (adres bez zmian).
+- `integrations/agentic-web.mjs`: pole `url` w `case-studies.json`, kontrola cytatów na stronach wdrożeń.
+- `tools/validate-dist.cjs`, `tools/check-tresc.cjs`: strony `wdrozenia/*.html` dopuszczone wzorcem i sprawdzane
+  jak podstrona bez filmu; strony z `noindex` bez wymogu mapy, lustra i llms-full.
+- `tools/rejestr-twierdzen.json`: nowe adresy w `strony` 65 wierszy (te same frazy), usunięte 5 wierszy „cztery …”.
+- Rejestr decyzji: wiersz `D-099`; `D-020` i `D-083` → „zmieniona (D-099)”.
 
 ## Wynik
 
-- PR: #410 (plan; kod dojdzie do tego samego PR)
-- SHA: c4abd94 (plan)
-- Testy: — (pełny pytest/CI przed merge robi KONO Boss)
+- PR: #410
+- SHA: (uzupełnia commit)
+- Testy lokalne (kontener Linux, Node 22): build OK; test:tools 400/400 (5 pominiętych); check:dist OK; smoke 609/610
+  (1 pominięty); lint 0; astro check 0 błędów; zrzuty głównej: różnica tylko w tekście linku (ok. 900 px, wymiary bez zmian).
+  Pełny przebieg przed merge: CI / KONO Boss.

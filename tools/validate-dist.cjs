@@ -680,6 +680,8 @@ function sprawdzDatySitemapy(targetDir, actualMap) {
     const graf = Array.isArray(dane['@graph']) ? dane['@graph'] : [dane];
     const strona = graf.find((n) => n && [].concat(n['@type']).some((t) => ['WebPage', 'ContactPage', 'Article'].includes(t)) && n.dateModified);
     if (!strona) continue;
+    // Strona z noindex nie trafia do mapy witryny (integrations/sitemap.mjs), więc nie ma tam daty do porównania.
+    if (/<meta name="robots" content="[^"]*noindex/i.test(html)) continue;
     if (!lastmod.has(strona.url)) { errs.push(`${rel}: WebPage.url ${strona.url} nie ma wpisu w sitemap.xml`); continue; }
     if (lastmod.get(strona.url) !== strona.dateModified) errs.push(`${rel}: WebPage.dateModified ${strona.dateModified}, a <lastmod> w sitemap.xml ${lastmod.get(strona.url)}`);
   }
@@ -802,6 +804,10 @@ const PLIK_BLOGA = /^(?:wiedza\.html|wiedza\/[a-z0-9]+(?:-[a-z0-9]+)*\.html)(?:\
 const OBRAZ_WPISU = /^assets\/img\/wiedza\/([a-z0-9-]+)\.jpg$/;
 const MAKS_OBRAZ_WPISU = 150000;
 const jestPlikiemBloga = (rel) => PLIK_BLOGA.test(rel);
+// Strony wdrożeń /wdrozenia/<slug>.html i ich lustra .md (#314, D-099) powstają z src/data/dowody.mjs, więc nie ma ich
+// w kontrakcie; dopuszczamy je wzorcem jak blog. Treść sprawdza check-tresc.cjs (tryb „podstrona” bez filmu).
+const PLIK_WDROZENIA = /^wdrozenia\/[a-z0-9]+(?:-[a-z0-9]+)*\.html(?:\.md)?$/;
+const jestStronaWdrozenia = (rel) => PLIK_WDROZENIA.test(rel);
 const SKRYPTY_BLOGA = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
 const KANAL_RSS = 'wiedza/rss.xml';
 
@@ -1072,7 +1078,7 @@ function main() {
   // Lustro Markdown strony (<strona>.md) jest dozwolone dla każdej strony; wymagane wymienia generatedFiles.
   const lustroStrony = (rel) => rel.endsWith('.html.md') && strony.includes(rel.slice(0, -3));
   for (const act of actualMap.keys()) {
-    if (!expectedAll.has(act) && !jestPlikiemBloga(act) && !lustroStrony(act)) errors.push(`Nadmiarowy plik w katalogu: ${act}`);
+    if (!expectedAll.has(act) && !jestPlikiemBloga(act) && !jestStronaWdrozenia(act) && !lustroStrony(act)) errors.push(`Nadmiarowy plik w katalogu: ${act}`);
   }
 
   // Pliki z public/ skopiowane bez zmian (suma jak w repozytorium)
@@ -1269,5 +1275,5 @@ function main() {
 if (require.main === module) {
   main();
 } else {
-  module.exports = { readPodstronyScripts, parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, sprawdzBlog, bezPoradnikow, sprawdzPoradnikiUslug, sprawdzSeoStrony, stronyZrodlowe };
+  module.exports = { readPodstronyScripts, parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, jestStronaWdrozenia, sprawdzBlog, bezPoradnikow, sprawdzPoradnikiUslug, sprawdzSeoStrony, stronyZrodlowe };
 }

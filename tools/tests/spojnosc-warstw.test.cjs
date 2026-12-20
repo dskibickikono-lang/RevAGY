@@ -133,9 +133,9 @@ test('audyt: nigdzie w dist/ nie zostało stare brzmienie zwrotu „w 14 dni” 
   assert.deepEqual(zle, [], `stare brzmienie zwrotu w: ${zle.join(', ')}`);
 });
 
-// ---------- opisy wdrożeń (D-020, D-083) ----------
+// ---------- opisy wdrożeń (D-020, D-083, D-099) ----------
 
-test('wdrożenia: liczby w case-studies.json zgodne ze sobą, z sekcjami stron i z „cztery wdrożenia” na stronach', { skip }, () => {
+test('wdrożenia: liczby w case-studies.json zgodne ze sobą, z sekcjami stron, a /wdrozenia.html linkuje każdy opis (D-099)', { skip }, () => {
   const cs = json('api-static/case-studies.json');
   const ids = cs.wdrozenia.map((w) => w.id);
   assert.equal(cs.liczbaOpisow, cs.wdrozenia.length, 'liczbaOpisow ≠ liczba wpisów „wdrozenia”');
@@ -156,20 +156,18 @@ test('wdrożenia: liczby w case-studies.json zgodne ze sobą, z sekcjami stron i
     const podzial = cs.podzialNaStrony.find((p) => p.strona === adres);
     assert.ok(podzial && podzial.opisy.includes(w.id), `${w.id}: brak w podziale dla ${adres}`);
   }
-  // „cztery wdrożenia” = liczba opisów na /wdrozenia.html (D-020), na głównej, /wdrozenia, w llms.txt i w opisie JSON.
-  const naWdrozeniach = cs.podzialNaStrony.find((p) => p.strona === 'https://revagy.pl/wdrozenia.html');
-  assert.ok(naWdrozeniach, 'case-studies.json: brak podziału dla /wdrozenia.html');
-  const slowo = LICZEBNIKI[naWdrozeniach.liczbaOpisow];
-  assert.ok(slowo, `brak liczebnika dla ${naWdrozeniach.liczbaOpisow}`);
-  const re = new RegExp(`\\b${slowo} wdrożenia\\b`, 'i');
-  for (const rel of ['index.html', 'index.html.md', 'wdrozenia.html', 'llms.txt']) assert.match(czytaj(rel), re, `${rel}: brak „${slowo} wdrożenia”`);
-  assert.match(norm(cs.opis), re, `case-studies.json opis: brak „${slowo} wdrożenia”`);
-  // Żadna warstwa nie podaje innej liczby słownie przy „wdrożenia” (np. „pięć wdrożeń” po starym stanie).
-  const inne = Object.entries(LICZEBNIKI).filter(([n]) => Number(n) !== naWdrozeniach.liczbaOpisow).map(([, s]) => s);
-  const zle = new RegExp(`\\b(?:${inne.join('|')}) (?:opisane |opublikowane )?wdroże(?:nia|ń)\\b`, 'i');
+  // Od #314 (D-099) /wdrozenia.html jest listą wszystkich opisów: każdy opis ma tam kartę z odnośnikiem do swojej strony.
+  const lista = surowy('wdrozenia.html');
+  for (const w of cs.wdrozenia) {
+    const rel = w.url.replace('https://revagy.pl', '');
+    assert.ok(lista.includes(`href="${rel}"`), `${w.id}: brak odnośnika ${rel} na /wdrozenia.html`);
+    assert.ok(fs.existsSync(path.join(DIST, rel.slice(1))), `${w.id}: brak strony ${rel}`);
+  }
+  // Żadna warstwa nie podaje liczby wdrożeń słownie (np. „cztery wdrożenia” po stanie sprzed listy).
+  const slownie = new RegExp(`\\b(?:${Object.values(LICZEBNIKI).join('|')}) (?:opisane |opublikowane )?wdroże(?:nia|ń)\\b`, 'i');
   for (const rel of ['index.html', 'index.html.md', 'wdrozenia.html', 'wdrozenia.html.md', 'llms.txt', 'api-static/case-studies.json', 'api-static/facts.json', 'api-static/offerings.json']) {
-    const m = czytaj(rel).match(zle);
-    assert.equal(m, null, `${rel}: „${m && m[0]}” przeczy liczbie ${naWdrozeniach.liczbaOpisow} na /wdrozenia`);
+    const m = czytaj(rel).match(slownie);
+    assert.equal(m, null, `${rel}: „${m && m[0]}” — lista na /wdrozenia ma ${cs.liczbaOpisow} opisów`);
   }
 });
 

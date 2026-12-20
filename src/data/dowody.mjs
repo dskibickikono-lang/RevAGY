@@ -14,9 +14,19 @@ export const DOWODY = {
     // i /kadry-i-place.html (sekcja #wdrozenie).
     // Dane właściciela z 25.11.2026, pisemne zgody spółki i osoby cytowanej (D-034, T-036).
     'agencja-pracy-umowy': {
+      // Strona /wdrozenia/<slug>.html (#314, D-099): stały adres, dział listy na /wdrozenia.html i teksty opisu przepisane
+      // dosłownie ze strony z pełnym opisem (D-034). Pole null: szablon pomija sekcję.
+      slug: 'umowy-bez-przepisywania',
+      // Duże liczby w scenie strony wdrożenia: te same frazy co w scenie strony źródłowej (rejestr twierdzeń).
+      liczby: [{ wartosc: 'ok. 12 h', opis: 'mniej pracy kadr tygodniowo' }],
+      dzial: 'kadry',
+      sytuacja: 'Kadry wpisywały każdą podpisaną umowę ręcznie, najpierw do systemu HR, potem do kadr i płac. Literówki wychodziły dopiero przy korektach, a umowa czekała na wpis kilka dni.',
+      polaczylismy: 'dokument umowy podpisywany na tablecie, system HR, program kadrowo-płacowy. Dane z podpisanego dokumentu trafiają do obu systemów same.',
+      dopiski: [],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
-      strona: 'wdrozenia.html',
-      sekcja: 'umowy',
+      // Pełny opis: strona wdrożenia (#314); na /wdrozenia.html zostaje karta z dawną kotwicą (takzeNa).
+      strona: 'wdrozenia/umowy-bez-przepisywania.html',
+      sekcja: 'wynik',
       tytul: 'Umowy bez przepisywania',
       wynik: [
         'ok. 12 godzin pracy kadr tygodniowo mniej',
@@ -24,6 +34,7 @@ export const DOWODY = {
         'umowa w systemie po ok. 10 minutach zamiast po ok. 3 dniach. Skrócenie czasu to w dużej mierze zasługa podpisu na tablecie.',
       ],
       takzeNa: [
+        { strona: 'wdrozenia.html', sekcja: 'umowy' },
         { strona: 'integracja-systemow.html', sekcja: 'wdrozenie' },
         { strona: 'kadry-i-place.html', sekcja: 'wdrozenie' },
       ],
@@ -51,14 +62,25 @@ export const DOWODY = {
     // /wdrozenia.html (sekcja #raport) i /finanse.html (sekcja #wdrozenie).
     // Dane właściciela z 25.11.2026, pisemne zgody (D-034, T-036).
     'stan-zalogi': {
+      // Strona /wdrozenia/<slug>.html (#314, D-099): stały adres, dział listy na /wdrozenia.html i teksty opisu przepisane
+      // dosłownie ze strony z pełnym opisem (D-034). Pole null: szablon pomija sekcję.
+      slug: 'raport-zarzadu-z-kilku-zrodel',
+      // Duże liczby w scenie strony wdrożenia: te same frazy co w scenie strony źródłowej (rejestr twierdzeń).
+      liczby: [{ wartosc: '0 h', opis: 'ręcznego przygotowania raportu zarządu; wcześniej ok. 6 h tygodniowo' }],
+      dzial: 'finanse',
+      sytuacja: 'Raport dla zarządu powstawał ręcznie z kilku eksportów, a źródła pokazywały liczby z różnych dni: raport dzienny z 8 lipca 2026 — 1 370 pracowników, arkusz operacyjny z 10 lipca 2026 — 1 300 osób. Teraz raport podaje datę i zakres każdego odczytu.',
+      polaczylismy: 'systemy z danymi kadrowymi i operacyjnymi spółek oraz pulpit zarządczy.',
+      dopiski: [],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
-      strona: 'wdrozenia.html',
-      sekcja: 'raport',
+      // Pełny opis: strona wdrożenia (#314); na /wdrozenia.html zostaje karta z dawną kotwicą (takzeNa).
+      strona: 'wdrozenia/raport-zarzadu-z-kilku-zrodel.html',
+      sekcja: 'wynik',
       tytul: 'Jeden raport zarządu z kilku źródeł',
       wynik: [
         'przygotowanie raportu zarządu: z ok. 6 godzin tygodniowo do zera',
       ],
       takzeNa: [
+        { strona: 'wdrozenia.html', sekcja: 'raport' },
         { strona: 'finanse.html', sekcja: 'wdrozenie' },
         { strona: 'integracja-systemow.html', sekcja: 'problemy' },
       ],
@@ -80,6 +102,17 @@ export const DOWODY = {
     // i /produkcja-i-logistyka.html (sekcja #dowod, opis przez OpisWdrozenia).
     // Dane właściciela z 25.11.2026, pisemne zgody (D-034, T-036).
     'pilotaz-produkcja': {
+      // Strona /wdrozenia/<slug>.html (#314, D-099): stały adres, dział listy na /wdrozenia.html i teksty opisu przepisane
+      // dosłownie ze strony z pełnym opisem (D-034). Pole null: szablon pomija sekcję.
+      slug: 'raport-zmianowy-w-zakladzie',
+      // Duże liczby w scenie strony wdrożenia: te same frazy co w scenie strony źródłowej (rejestr twierdzeń).
+      liczby: [{ wartosc: 'ok. 20 min', opis: 'przygotowanie raportu zmianowego, od udostępnienia danych za zmianę do zapisania raportu; wcześniej ok.\u00a06\u00a0h' }],
+      // Nagłówek strony wdrożenia (tytul zostaje dosłownie ze strony Produkcja i logistyka).
+      naglowek: 'Raport zmianowy w zakładzie produkcyjnym',
+      dzial: 'produkcja',
+      sytuacja: 'przygotowanie raportu zmianowego.',
+      polaczylismy: null,
+      dopiski: [],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
       // Wynik trafia do danych maszynowych tylko razem ze zgodą na wynik (zgodaNaWynik, jak scena na stronie).
       strona: 'produkcja-i-logistyka.html',
@@ -109,15 +142,27 @@ export const DOWODY = {
     },
     // Podstrona /wdrozenia.html, sekcja #zezwolenia („Alert o kończącym się zezwoleniu 30 dni wcześniej”).
     'alert-zezwolenia': {
+      // Strona /wdrozenia/<slug>.html (#314, D-099): stały adres, dział listy na /wdrozenia.html i teksty opisu przepisane
+      // dosłownie ze strony z pełnym opisem (D-034). Pole null: szablon pomija sekcję.
+      slug: 'alert-o-koncu-zezwolenia',
+      // Duże liczby w scenie strony wdrożenia: te same frazy co w scenie strony źródłowej (rejestr twierdzeń).
+      liczby: [{ wartosc: '30 dni', opis: 'przed końcem ważności zezwolenia przychodzi alert' }],
+      dzial: 'kadry',
+      sytuacja: 'Daty ważności zezwoleń pracowników ktoś musiał regularnie sprawdzać ręcznie.',
+      polaczylismy: 'kartotekę pracowników z datami ważności zezwoleń i powiadomienia do osoby odpowiedzialnej.',
+      dopiski: [],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
-      strona: 'wdrozenia.html',
-      sekcja: 'zezwolenia',
+      // Pełny opis: strona wdrożenia (#314); na /wdrozenia.html zostaje karta z dawną kotwicą (takzeNa).
+      strona: 'wdrozenia/alert-o-koncu-zezwolenia.html',
+      sekcja: 'wynik',
       tytul: 'Alert o kończącym się zezwoleniu 30 dni wcześniej',
       wynik: [
         'alert przychodzi 30 dni przed końcem ważności zezwolenia',
         'ok. 5 godzin pracy tygodniowo mniej',
       ],
-      takzeNa: [],
+      takzeNa: [
+        { strona: 'wdrozenia.html', sekcja: 'zezwolenia' },
+      ],
       // Rodzaj firmy, np. 'Agencja pracy'. Do potwierdzenia przez właściciela; bez wartości linia się nie pokazuje.
       rodzajFirmy: null,
       // Nazwa spółki. Tylko po pisemnej zgodzie spółki na nazwę i liczby.
@@ -135,15 +180,27 @@ export const DOWODY = {
     },
     // Podstrona /wdrozenia.html, sekcja #kandydaci („Kontakt z kandydatem w ok. 5 minut”).
     'kandydaci-zgloszenia': {
+      // Strona /wdrozenia/<slug>.html (#314, D-099): stały adres, dział listy na /wdrozenia.html i teksty opisu przepisane
+      // dosłownie ze strony z pełnym opisem (D-034). Pole null: szablon pomija sekcję.
+      slug: 'kontakt-z-kandydatem',
+      // Duże liczby w scenie strony wdrożenia: te same frazy co w scenie strony źródłowej (rejestr twierdzeń).
+      liczby: [{ wartosc: 'ok. 5 min', opis: 'do kontaktu rekrutera z kandydatem; wcześniej ok. 48 h' }],
+      dzial: 'kadry',
+      sytuacja: 'Zgłoszenia kandydatów czekały na ręczne przeniesienie do systemu rekrutacyjnego. Zanim rekruter je zobaczył, mijało ok. 48 godzin.',
+      polaczylismy: 'formularze zgłoszeniowe i system rekrutacyjny.',
+      dopiski: [],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
-      strona: 'wdrozenia.html',
-      sekcja: 'kandydaci',
+      // Pełny opis: strona wdrożenia (#314); na /wdrozenia.html zostaje karta z dawną kotwicą (takzeNa).
+      strona: 'wdrozenia/kontakt-z-kandydatem.html',
+      sekcja: 'wynik',
       tytul: 'Kontakt z kandydatem w ok. 5 minut',
       wynik: [
         'rekruter kontaktuje się w ok. 5 minut zamiast po ok. 48 godzinach',
         'ok. 30% więcej kontaktów z kandydatami tego samego dnia',
       ],
-      takzeNa: [],
+      takzeNa: [
+        { strona: 'wdrozenia.html', sekcja: 'kandydaci' },
+      ],
       // Rodzaj firmy, np. 'Agencja pracy'. Do potwierdzenia przez właściciela; bez wartości linia się nie pokazuje.
       rodzajFirmy: null,
       nazwaSpolki: null,
@@ -155,6 +212,13 @@ export const DOWODY = {
     },
     // Podstrona /sprzedaz.html, sekcja #wdrozenie-zapytania („Zapytanie ze strony u handlowca z regionu”).
     'sprzedaz-zapytania': {
+      // Strona /wdrozenia/<slug>.html (#314, D-099): stały adres, dział listy na /wdrozenia.html i teksty opisu przepisane
+      // dosłownie ze strony z pełnym opisem (D-034). Pole null: szablon pomija sekcję.
+      slug: 'zapytanie-u-handlowca-z-regionu',
+      dzial: 'sprzedaz',
+      sytuacja: 'Zapytania z formularzy na stronie trafiały do CRM bez przypisanego handlowca, a podział regionów istniał w kilku kopiach, które się różniły.',
+      polaczylismy: 'formularze na stronie, arkusz z podziałem regionów, CRM oraz powiadomienia SMS i e-mail.',
+      dopiski: [],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
       strona: 'sprzedaz.html',
       sekcja: 'wdrozenie-zapytania',
@@ -182,6 +246,13 @@ export const DOWODY = {
     // logi wykonania. Czasy są techniczne (z logów); bez porównawczego pomiaru pracy ręcznej, skuteczności spraw
     // ani odsetka korekt handlowca — nie dopisywać ich. Liczba wiadomości obejmuje doprecyzowania.
     'sprzedaz-oferty': {
+      // Strona /wdrozenia/<slug>.html (#314, D-099): stały adres, dział listy na /wdrozenia.html i teksty opisu przepisane
+      // dosłownie ze strony z pełnym opisem (D-034). Pole null: szablon pomija sekcję.
+      slug: 'oferta-z-kalkulatora-i-komunikatora',
+      dzial: 'sprzedaz',
+      sytuacja: 'Handlowcy wyceniali oferty ręcznie w arkuszach, wyniki różniły się między osobami, a w plikach roboczych koszty wewnętrzne mieszały się z tym, co miał zobaczyć klient.',
+      polaczylismy: 'kalkulator ofertowy w przeglądarce, CRM, komunikator zespołu i generator PDF.',
+      dopiski: ['To moduł Agent Ofert produktu REVAGY Agent AI.'],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
       strona: 'sprzedaz.html',
       sekcja: 'wdrozenie-oferty',
@@ -216,6 +287,13 @@ export const DOWODY = {
     // logi wykonania. Nie mieszać z porządkowaniem CRM (LE-00): to osobne wdrożenie, bez wpisu w tym pliku.
     // Liczba wiadomości obejmuje doprecyzowania (nie jest liczbą poleceń); liczba nadawców nie jest liczbą handlowców.
     'sprzedaz-crm': {
+      // Strona /wdrozenia/<slug>.html (#314, D-099): stały adres, dział listy na /wdrozenia.html i teksty opisu przepisane
+      // dosłownie ze strony z pełnym opisem (D-034). Pole null: szablon pomija sekcję.
+      slug: 'lead-i-crm-z-komunikatora',
+      dzial: 'sprzedaz',
+      sytuacja: null,
+      polaczylismy: 'CRM, komunikator zespołu, zapasowy SMS i pulpit czasu reakcji, a do wiadomości głosowych lokalny moduł transkrypcji.',
+      dopiski: ['To moduł Agent CRM produktu REVAGY Agent AI.'],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
       strona: 'sprzedaz.html',
       sekcja: 'wdrozenie-crm',
@@ -248,6 +326,13 @@ export const DOWODY = {
     // potok reguł bez modeli AI, wdrożony w HR KONO. Discovery produkcyjne z 01.12.2026
     // (kono-state/notes/2026-12-01-discovery-lead-engine-i-sprzedaz.md), zgoda właściciela na nazwę i liczby.
     'lead-engine': {
+      // Strona /wdrozenia/<slug>.html (#314, D-099): stały adres, dział listy na /wdrozenia.html i teksty opisu przepisane
+      // dosłownie ze strony z pełnym opisem (D-034). Pole null: szablon pomija sekcję.
+      slug: 'lead-engine-nocny-potok-leadow',
+      dzial: 'sprzedaz',
+      sytuacja: 'Handlowcy sami przeglądali portale z ogłoszeniami i sprawdzali firmy w rejestrach. Przy ok. 220 ogłoszeniach dziennie codzienne przejrzenie całego rynku nie było wykonalne ręcznie.',
+      polaczylismy: 'publiczny portal ofert pracy, portal ogłoszeń, moduły weryfikacji tożsamości firmy, rejestry publiczne firm (REGON, KRS), CRM i komunikator zespołu.',
+      dopiski: ['Jak działa: to potok stałych reguł, bez modeli AI. Każdą decyzję, od dopasowania nazwy firmy po przypisanie handlowca, da się odtworzyć z zapisanej reguły.'],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
       strona: 'sprzedaz.html',
       sekcja: 'wdrozenie-lead-engine',
@@ -321,3 +406,52 @@ export function pokazUjawnienie(ids, dane = DOWODY) {
  * @returns {v is Exclude<T, null | undefined | false>}
  */
 export const maWartosc = (v) => v !== null && v !== undefined && v !== false && !(typeof v === 'string' && !v.trim());
+
+// ——— Strony wdrożeń /wdrozenia/<slug>.html i lista na /wdrozenia.html (#314, D-099) ———
+
+// Działy listy na /wdrozenia.html w kolejności wyświetlania: klucz pola `dzial`, nazwa, kotwica filtra i strona działu.
+export const DZIALY_WDROZEN = [
+  { klucz: 'sprzedaz', nazwa: 'Sprzedaż', kotwica: 'dzial-sprzedaz', strona: '/sprzedaz.html' },
+  { klucz: 'kadry', nazwa: 'Kadry i płace', kotwica: 'dzial-kadry', strona: '/kadry-i-place.html' },
+  { klucz: 'finanse', nazwa: 'Finanse i zarząd', kotwica: 'dzial-finanse', strona: '/finanse.html' },
+  { klucz: 'produkcja', nazwa: 'Produkcja i logistyka', kotwica: 'dzial-produkcja', strona: '/produkcja-i-logistyka.html' },
+];
+
+/** Adres strony wdrożenia od / (np. '/wdrozenia/umowy-bez-przepisywania.html'). */
+export const adresWdrozenia = (w) => `/wdrozenia/${w.slug}.html`;
+
+/** Czy wynik wolno pokazać: opis z polem zgodaNaWynik pokazuje go tylko przy wartości true (D-034). */
+export const pokazWynik = (w) => !('zgodaNaWynik' in w) || w.zgodaNaWynik === true;
+
+/**
+ * Czy strona wdrożenia ma komplet treści do indeksowania (plan #314): sytuacja przed, wynik i „Jak mierzone”.
+ * Bez kompletu strona ma noindex (nie trafia do mapy witryny ani llms.txt), dopóki właściciel nie dopisze pola.
+ */
+export const kompletnyOpis = (w) => maWartosc(w.sytuacja) && pokazWynik(w) && Array.isArray(w.wynik) && w.wynik.length > 0
+  && maWartosc(w.jakMierzone);
+
+/**
+ * Opis wdrożenia z kluczem (pola jak w DOWODY.wdrozenia; pola opcjonalne mają tylko niektóre opisy).
+ * @typedef {(typeof DOWODY.wdrozenia)[keyof typeof DOWODY.wdrozenia] & {
+ *   id: string, naglowek?: string, rodzajFirmy?: string | null, liczby?: { wartosc: string, opis: string }[], zgodaNaWynik?: boolean
+ * }} Wdrozenie
+ */
+
+/**
+ * Wszystkie wdrożenia z kluczem, w kolejności działów (DZIALY_WDROZEN), a w dziale w kolejności pliku.
+ * Błąd builda przy powtórzonym slugu albo nieznanym dziale.
+ * @param {typeof DOWODY} [dane]
+ * @returns {Wdrozenie[]}
+ */
+export function listaWdrozen(dane = DOWODY) {
+  const lista = Object.entries(dane.wdrozenia).map(([id, w]) => ({ id, ...w }));
+  const slugi = new Set();
+  for (const w of lista) {
+    if (typeof w.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(w.slug)) throw new Error(`Opis wdrożenia „${w.id}”: niepoprawny slug „${w.slug}”.`);
+    if (slugi.has(w.slug)) throw new Error(`Opis wdrożenia „${w.id}”: powtórzony slug „${w.slug}”.`);
+    slugi.add(w.slug);
+    if (!DZIALY_WDROZEN.some((d) => d.klucz === w.dzial)) throw new Error(`Opis wdrożenia „${w.id}”: nieznany dział „${w.dzial}”.`);
+  }
+  const kolejnosc = (w) => DZIALY_WDROZEN.findIndex((d) => d.klucz === w.dzial);
+  return lista.map((w, i) => ({ w, i })).sort((a, b) => kolejnosc(a.w) - kolejnosc(b.w) || a.i - b.i).map((x) => x.w);
+}
