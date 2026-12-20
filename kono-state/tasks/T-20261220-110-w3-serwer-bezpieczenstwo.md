@@ -34,7 +34,8 @@ i o `tools/tests/check-produkcja.test.cjs` (lista nagłówków).
 
 - Plan: PR #411 (scalony, d8f13c6).
 - Część A: gałąź `agent/w3-serwer-a` (PR 411 scalony przed kodem, więc nowa gałąź bez force-push).
-  Testy na Linuksie (Ubuntu 24.04, nginx 1.24, moduł brotli, Caddy 2.6.2): `sh tools/test-nginx.sh` 295/295,
+  Dopisane na prośbę koordynatora: `/wdrozenia` i `/wdrozenia/` → 301 `/wdrozenia.html` (katalog z PR 410).
+  Testy na Linuksie (Ubuntu 24.04, nginx 1.24, moduł brotli, Caddy 2.6.2): `sh tools/test-nginx.sh` 299/299,
   bez modułu brotli 280/280; `node tools/test-wydanie.cjs` 24/24; `sh tools/test-matomo-kopia.sh` 9/9;
   `node --test tools/tests/check-produkcja.test.cjs` 3/3; shellcheck -S warning (deploy/**/*.sh, tools/test-*.sh) i ruff czyste.
 - Nic nie wdrożone. Po merge „Kontrola produkcji” czerwona do wydania (nowe nagłówki we wzorcu).
