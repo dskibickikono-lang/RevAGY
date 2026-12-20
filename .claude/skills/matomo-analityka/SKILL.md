@@ -1,6 +1,6 @@
 ---
 name: matomo-analityka
-description: Analiza ruchu na revagy.pl z własnego Matomo (stats.revagy.pl) przez Reporting API, tylko odczyt. Używaj, gdy pada „Matomo”, „statystyki”, „ruch na stronie”, „skąd przychodzą ludzie”, „SEO”, „wejścia z Google”, „słowa kluczowe”, „strony docelowe”, „co ludzie klikają”, „zdarzenia”, „przewijanie”, „odrzucenia”, „gdzie odpadają”, „kalkulator”, „formularz – ile wysłań”, „co poprawić na stronie” — także bez słowa „skill”. Daje liczby i wnioski; niczego w Matomo nie zmienia.
+description: Analiza ruchu na revagy.pl z własnego Matomo (stats.revagy.pl) przez Reporting API, tylko odczyt. Używaj, gdy pada „Matomo”, „statystyki”, „ruch na stronie”, „skąd przychodzą ludzie”, „SEO”, „wejścia z Google”, „słowa kluczowe”, „strony docelowe”, „co ludzie klikają”, „zdarzenia”, „przewijanie”, „odrzucenia”, „gdzie odpadają”, „kalkulator”, „formularz – ile wysłań”, „co poprawić na stronie”, „Search Console”, „GSC”, „pozycje”, „wyświetlenia”, „indeksacja” — także bez słowa „skill”. Łączy widoczność i indeks z Google Search Console (MCP `revagy-gsc`) z zachowaniami po zgodzie z Matomo. Daje liczby i wnioski; niczego w Matomo ani w Search Console nie zmienia.
 ---
 
 # Matomo: analityka revagy.pl (tylko odczyt)
@@ -38,6 +38,40 @@ python .claude/skills/matomo-analityka/scripts/matomo.py api Actions.getPageUrls
 `api` domyślnie bierze `period=range&date=previous30` (30 pełnych dni bez dzisiejszego) i `idSite` z `.env`
 (`MATOMO_SITE_ID`, domyślnie 1). Metryki są surowe (`format_metrics=0`): stopy to ułamki 0–1, czasy w sekundach.
 
+## Google Search Console (MCP `revagy-gsc`, tylko odczyt)
+
+Każda analiza SEO łączy dwa źródła: **GSC = widoczność i indeks** (wszyscy z wyników Google, bez zgody),
+**Matomo = zachowanie po wejściu** (tylko osoby, które dały zgodę). Matomo nie widzi fraz ani większości ruchu
+z Google, więc wniosków o SEO nie opieraj na samym Matomo.
+
+Dostęp: lokalny serwer MCP `revagy-gsc` podpięty w Claude Code dla `C:\Claude\RevAGY` (właściwość
+`sc-domain:revagy.pl`, konto serwisowe z uprawnieniem „Ograniczony”). Klucz i serwer leżą poza repo
+(`%USERPROFILE%\.config\revagy-gsc\`); nie czytaj, nie kopiuj i nie wypisuj pliku klucza. Narzędzia:
+
+| Narzędzie | Do czego |
+|---|---|
+| `gsc_query_search_analytics` | kliknięcia, wyświetlenia, CTR, pozycja; `dimensions`: `query`, `page`, `country`, `device`, `date`; `dataState: "all"` dla świeżych dni |
+| `gsc_list_sitemaps` | mapa: kiedy wysłana i pobrana, liczba adresów, błędy |
+| `gsc_inspect_url` | stan indeksu jednego adresu: zaindeksowany / nieznany, ostatnie pobranie, kanoniczny Google vs nasz |
+| `gsc_list_sites` | kontrola dostępu |
+
+Gdy narzędzi nie ma w sesji (MCP startuje z nowej sesji w `C:\Claude\RevAGY`), zgłoś to; nie obchodź dostępu.
+Zapis (wysłanie mapy, prośba o zindeksowanie) jest poza tym skillem: robi to Grokbot w rutynie po wydaniu,
+tylko dla nowych wpisów i nowych podstron ofertowych (decyzja właściciela 20.12.2026).
+
+Przepis analizy SEO:
+1. GSC, okres 28 dni (albo od wydania): suma, potem `page` i `query` (`rowLimit` 50–100), `device`.
+2. Strony na pozycji ≤ 10 bez kliknięć → kandydaci do lepszego `title` i `meta description`. Przy 1–3
+   wyświetleniach na stronę to za mała próba: wnioski o CTR dopiero po 4–6 tygodniach.
+3. Indeks: `gsc_inspect_url` dla wpisów z ostatnich 14 dni i dla adresów, które nie powinny być w indeksie
+   (`/index.html`, lustra `*.html.md`); `gsc_list_sitemaps` (data pobrania vs data wydania).
+4. Matomo dla tych samych adresów: `Actions.getPageUrl pageUrl=…` (czas, wyjścia), zdarzenia
+   `Przewinięcie` i `Klik`. Strona z wyświetleniami w GSC i słabym zachowaniem w Matomo = problem treści,
+   strona z dobrą pozycją bez kliknięć = problem tytułu i opisu.
+5. Raport: liczby z okresem i źródłem przy każdej, wnioski, propozycje z adresem. Propozycje tytułów pilnują
+   D-033/D-084 (bez nazw własnych systemów w tytułach i opisach) i nie zmieniają intencji strony
+   (nie pod frazy spoza oferty, np. „system hr”, „windykacja”); `/kontakt.html` ma ustalone metadane (D-073).
+
 ## Jak prowadzić analizę
 
 1. `sprawdz` → potem `raport --dni 30` (albo okres z pytania). Dla porównania okresów skrypt podaje wizyty
@@ -53,8 +87,8 @@ python .claude/skills/matomo-analityka/scripts/matomo.py api Actions.getPageUrls
 
 - Wejścia z wyszukiwarek: `Referrers.getSearchEngines` (wizyty per wyszukiwarka) i `Actions.getEntryPageUrls` (strony wejścia; segment `referrerType==search` dopiero po włączeniu segmentów).
 - Słowa kluczowe: `Referrers.getKeywords` — Google szyfruje frazy, więc zwykle zobaczysz
-  „Keyword not defined”. Frazy i pozycje są w Google Search Console / Bing Webmaster; Matomo pokazuje strony
-  docelowe i zachowanie po wejściu. Nie wymyślaj fraz.
+  „Keyword not defined”. Frazy i pozycje bierz z GSC (`gsc_query_search_analytics` z `dimensions: ["query"]`).
+  Nie wymyślaj fraz.
 - Strona docelowa z wyszukiwarki z wysokim `bounce_rate` i krótkim `avg_time_on_page` → niedopasowanie treści
   do intencji (tytuł/opis obiecuje coś innego) albo słaby pierwszy ekran.
 - Blog „Wiedza”: `Actions.getPageUrls flat=1 filter_pattern=wiedza` i zdarzenia kategorii `wiedza`.
