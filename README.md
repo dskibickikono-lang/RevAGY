@@ -61,7 +61,7 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 | `public/assets/fonts/` | Onest, Instrument Sans, JetBrains Mono (SIL OFL 1.1, licencje obok) |
 | `public/favicon.ico`, `public/robots.txt`, `public/site.webmanifest` | pliki główne kopiowane bezpośrednio do `dist/` (`sitemap.xml` powstaje przy buildzie) |
 | `public/BingSiteAuth.xml`, `public/<klucz>.txt` | weryfikacja Bing Webmaster Tools i publiczny klucz IndexNow |
-| `tools/indexnow-ping.cjs` | ręczne zgłoszenie adresów z `dist/sitemap.xml` do IndexNow po wydaniu (nie jest częścią CI) |
+| `tools/indexnow-ping.cjs` | zgłoszenie adresów do IndexNow po wydaniu: automatycznie w workflow „Kontrola produkcji” (mapa z produkcji, `--ostatnie-dni=7`, #342) albo ręcznie z `dist/sitemap.xml` |
 | `tools/dom-contract.json`, `tools/validate-dist.cjs` | reguły plików generowanych, danych strukturalnych i formularza oraz walidator kompletności (oczekiwane pliki liczone z `public/` i `src/pages/`), podstaw SEO każdej strony, braku inline JS/`/_astro/`, JSON-LD i plików `llms*.txt` |
 | `tools/smoke-test.cjs`, `tools/lib/` | rozszerzony test dymny w Chromium (Playwright) z wbudowanym serwerem TLS (domyślnie `--serve=dist`) i atrapą Matomo; wspólne moduły narzędzi |
 | `tools/tests/` | testy narzędzi i skryptów strony (`npm run test:tools`, `node --test`), w tym testy `public/assets/js` w Chromium (`js-*.test.cjs`) |
@@ -130,7 +130,7 @@ Job `Sekrety (Gitleaks)` skanuje commity PR-a i pusha na `main` w poszukiwaniu s
 
 Pozostałe workflow:
 - `.github/workflows/jakosc-kodu.yml` — `astro check` i ESLint w PR; błąd typów albo lintu zatrzymuje PR (job `Typy i lint`, #102). PR tylko z `kono-state/` albo `README.md` ma ten job pominięty.
-- `.github/workflows/kontrola-produkcji.yml` — uruchamiany ręcznie po wydaniu: nagłówki produkcji i opcjonalnie test dymny przeciwko `https://revagy.pl`.
+- `.github/workflows/kontrola-produkcji.yml` — uruchamiany ręcznie po wydaniu: nagłówki produkcji, opcjonalnie test dymny przeciwko `https://revagy.pl` i zgłoszenie do IndexNow adresów zmienionych w ostatnich 7 dniach (#342).
 - `.github/workflows/render-media.yml` — render kadrów i filmów ze scen `tools/scenes/` (w PR zmieniających sceny i na żądanie).
 
 ## Wdrożenie i rollback
@@ -148,16 +148,22 @@ sh deploy/wydanie.sh <sciezka-do-dist> <nowy-sha> <oczekiwany-biezacy-sha> <mani
 sh deploy/wydanie.sh --rollback <docelowy-sha> <oczekiwany-biezacy-sha> [<manifest-referencyjny> <sha256-manifestu>]
 ```
 
-### Po wydaniu: IndexNow (ręcznie, właściciel)
+### Po wydaniu: IndexNow i Search Console
 
-Po wdrożeniu artefaktu na produkcję właściciel zgłasza adresy z mapy witryny do IndexNow (Bing i inne wyszukiwarki):
+Po wdrożeniu uruchom workflow „Kontrola produkcji” (jak dotąd). Jego ostatni krok zgłasza do IndexNow (Bing i inne
+wyszukiwarki) adresy z mapy produkcji, których `<lastmod>` jest z ostatnich 7 dni (#342). Ręcznie:
 
 ```bash
-node tools/indexnow-ping.cjs --dry-run   # podgląd listy adresów i zgłoszenia, bez sieci
-node tools/indexnow-ping.cjs             # sprawdza https://revagy.pl/<klucz>.txt i wysyła listę do api.indexnow.org
+node tools/indexnow-ping.cjs --z-produkcji --ostatnie-dni=7 --dry-run   # podgląd, bez wysyłki
+node tools/indexnow-ping.cjs --dry-run   # cała mapa z dist/, bez sieci
+node tools/indexnow-ping.cjs             # sprawdza https://revagy.pl/<klucz>.txt i wysyła całą mapę z dist/
 ```
 
-Skrypt nie ma zależności (Node 26, wbudowany `fetch`), czyta klucz z jedynego pliku `public/<32 znaki hex>.txt` i adresy z `dist/sitemap.xml` (inny plik: `--sitemap=<plik>`). Odpowiedź 200 albo 202 oznacza przyjęcie. Nie jest wpięty w CI: zgłoszenie ma sens dopiero wtedy, gdy nowe strony są już na produkcji. Klucz jest publiczny z definicji.
+Skrypt nie ma zależności (wbudowany `fetch`), czyta klucz z jedynego pliku `public/<32 znaki hex>.txt`, a adresy
+z `dist/sitemap.xml` (inny plik: `--sitemap=<plik>`, produkcja: `--z-produkcji`). 200 albo 202 = przyjęte; brak
+zmienionych adresów = nic do wysłania. Klucz jest publiczny z definicji. Google nie korzysta z IndexNow: prośbę
+o zindeksowanie nowych wpisów i nowych podstron ofertowych składa Grokbot w Search Console w rutynie po wydaniu
+(decyzja właściciela 20.12.2026).
 
 Szczegółowa procedura operacyjna dla obecnej architektury serwera (Caddy `:80/:443` → lokalny nginx `127.0.0.1:8092`) znajduje się w `deploy/PROMPT-AGENT-VPS.md`.
 Parametr `?v=` w adresach stylów, skryptów i filmów to skrót treści pliku liczony przy buildzie (`src/config/zasoby.mjs`); nie zmienia się go ręcznie. Walidator sprawdza zgodność skrótu z plikiem.
