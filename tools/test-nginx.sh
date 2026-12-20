@@ -5,6 +5,8 @@
 # więc trasy proxy odpowiadają 502: test sprawdza, że żądanie do nich dochodzi albo jest zatrzymane wcześniej.
 # Gdy w PATH jest caddy (opcjonalnie): caddy validate wzorca deploy/caddy/revagy.caddy i kilka żądań przez Caddy do nginx.
 # Użycie: sh tools/test-nginx.sh      Wymaga: nginx, curl. Brak nginx = kod 2.
+# Polskie cudzysłowy w komunikatach są celowe (tekst, nie składnia powłoki).
+# shellcheck disable=SC1111
 set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,7 +23,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
-mkdir -p "$T/conf/snippets" "$T/log" "$T/www/assets/css" "$T/www/assets/js" "$T/www/wiedza" "$T/www/.git" "$T/www/api-static" "$T/www/.well-known" "$T/logi" "$T/tmp"
+mkdir -p "$T/conf/snippets" "$T/log" "$T/www/assets/css" "$T/www/assets/js" "$T/www/wiedza" "$T/www/wdrozenia" "$T/www/.git" "$T/www/api-static" "$T/www/.well-known" "$T/logi" "$T/tmp"
 cp "$ROOT/deploy/nginx/revagy-naglowki.conf" "$T/conf/snippets/revagy-naglowki.conf"
 sed -e "s|/var/log/nginx/revagy|$T/log|g" \
     -e "s|/var/www/revagy.pl/current|$T/www|g" \
@@ -63,12 +65,24 @@ printf '# Wpis\n' > "$T/www/wiedza/ai-a-rodo.html.md"
 printf '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>t</title></channel></rss>\n' > "$T/www/wiedza/rss.xml"
 printf 'Contact: mailto:kontakt@revagy.pl\n' > "$T/www/.well-known/security.txt"
 printf 'raport\n' > "$T/logi/index.html"
+# #359: pliki llms i strona bez lustra Markdown (negocjacja Accept ma wtedy oddać HTML)
+printf '# REVAGY llms\n' > "$T/www/llms.txt"
+printf '# REVAGY pelny\n' > "$T/www/llms-full.txt"
+printf '<!doctype html><title>b</title>bez lustra\n' > "$T/www/bez-lustra.html"
 # Gdy test działa jako root, procesy robocze nginx czytają pliki jako inny użytkownik.
 chmod -R a+rX "$T"
 chmod a+rwx "$T/tmp" "$T/log"
+# #121: brotli testujemy tylko, gdy moduł jest zainstalowany (apt-get install libnginx-mod-http-brotli-filter).
+BROTLI_SO="${REVAGY_BROTLI_SO:-/usr/lib/nginx/modules/ngx_http_brotli_filter_module.so}"
+LOAD_BROTLI=""
+if [ -f "$BROTLI_SO" ]; then
+    LOAD_BROTLI="load_module $BROTLI_SO;"
+    cp "$ROOT/deploy/nginx/revagy-brotli.conf" "$T/conf/snippets/revagy-brotli.conf"
+fi
 MIME="/etc/nginx/mime.types"
 [ -f "$MIME" ] || { echo "Brak $MIME" >&2; exit 2; }
 cat > "$T/conf/nginx.conf" <<CONF
+$LOAD_BROTLI
 pid $T/nginx.pid;
 error_log $T/log/error-main.log warn;
 events { worker_connections 64; }
@@ -159,6 +173,11 @@ done
 ma "stary adres /porownanie.html → /wiedza/porownanie-rozwiazan.html" "$(naglowki revagy.pl /porownanie.html)" "^location: /wiedza/porownanie-rozwiazan.html"
 for U in /wiedza /wiedza/; do
     ma "katalog $U → /wiedza.html" "$(naglowki revagy.pl "$U")" "^location: /wiedza.html"
+done
+# Strony wdrożeń (#314): katalog /wdrozenia/ istnieje w dist, bez reguły byłby 403
+for U in /wdrozenia /wdrozenia/; do
+    oczekuj "katalog $U: 301" 301 "$(kod revagy.pl GET "$U")"
+    ma "katalog $U → /wdrozenia.html" "$(naglowki revagy.pl "$U")" "^location: /wdrozenia.html"
 done
 H="$(naglowki www.revagy.pl /x?a=1)"
 ma "www → domena główna" "$H" "^location: https://revagy.pl/x?a=1"
@@ -297,6 +316,79 @@ ma "statystyki: /matomo.js z Cache-Control 1 dzień" "$H" "^cache-control: publi
 [ "$(printf '%s' "$H" | grep -ci '^cache-control')" = "1" ] && ok "statystyki: /matomo.js Cache-Control dokładnie raz" || zle "statystyki: /matomo.js Cache-Control brak albo powtórzony"
 ma "statystyki: noindex" "$(naglowki stats.revagy.pl /)" "^x-robots-tag: noindex"
 
+# #354: izolacja między witrynami na stronach, zasobach i plikach dla agentów (CORS działa mimo CORP)
+for U in / /agenci-ai.html /assets/css/styles.css /api-static/facts.json /agenci-ai.html.md; do
+    H="$(naglowki revagy.pl "$U")"
+    ma "izolacja $U: COOP same-origin-allow-popups" "$H" "^cross-origin-opener-policy: same-origin-allow-popups"
+    ma "izolacja $U: CORP same-site" "$H" "^cross-origin-resource-policy: same-site"
+    [ "$(printf '%s' "$H" | grep -ci '^cross-origin-resource-policy')" = "1" ] && ok "izolacja $U: CORP dokładnie raz" || zle "izolacja $U: CORP brak albo powtórzony"
+done
+# #91 pkt 4 i 5: CSP Report-Only obok egzekwowanej, style-src bez unsafe-inline, raporty do własnego odbiornika
+H="$(naglowki revagy.pl /)"
+CSPRO="$(printf '%s' "$H" | grep -i '^content-security-policy-report-only:' || true)"
+ma "CSP Report-Only obecna" "$CSPRO" "default-src 'self'"
+ma "CSP Report-Only: style-src 'self'" "$CSPRO" "style-src 'self';"
+ma "CSP Report-Only: style-src-attr 'unsafe-inline'" "$CSPRO" "style-src-attr 'unsafe-inline'"
+nie_ma "CSP Report-Only: style-src bez unsafe-inline" "$(printf '%s' "$CSPRO" | tr ';' '\n' | grep -i '^ *style-src ' || true)" "unsafe-inline"
+ma "CSP Report-Only: raporty do https://revagy.pl/csp-raport" "$CSPRO" "report-uri https://revagy.pl/csp-raport"
+nie_ma "CSP Report-Only: bez upgrade-insecure-requests" "$CSPRO" "upgrade-insecure-requests"
+nie_ma "CSP Report-Only: bez firm trzecich do raportów" "$CSPRO" "report-uri.com"
+ma "CSP egzekwowana bez zmian (style-src z unsafe-inline)" "$(naglowki revagy.pl / | grep -i '^content-security-policy:' || true)" "style-src 'self' 'unsafe-inline'"
+RAPORT='{"csp-report":{"document-uri":"https://revagy.pl/","violated-directive":"style-src-elem","blocked-uri":"inline"}}'
+oczekuj "csp-raport: POST przyjęty" 204 "$(curl -s -o /dev/null -m 10 -X POST -H 'Host: revagy.pl' -H 'Content-Type: application/csp-report' -H 'X-Forwarded-For: 203.0.113.9' --data "$RAPORT" -w '%{http_code}' "http://127.0.0.1:$PORT/csp-raport" || true)"
+oczekuj "csp-raport: GET odrzucony" 403 "$(kod revagy.pl GET /csp-raport)"
+BIG_CSP="$(head -c 20000 /dev/zero | tr '\0' 'x')"
+oczekuj "csp-raport: ciało ponad 16 KB" 413 "$(printf '%s' "$BIG_CSP" | curl -s -o /dev/null -m 10 -X POST -H 'Host: revagy.pl' --data-binary @- -w '%{http_code}' "http://127.0.0.1:$PORT/csp-raport" || true)"
+sleep 0.3
+LOG_CSP="$(cat "$T/log/csp.log" 2>/dev/null || true)"
+ma "csp-raport: raport w logu csp.log" "$LOG_CSP" "violated-directive"
+nie_ma "csp-raport: log bez adresu IP" "$LOG_CSP" "203.0.113.9\|127.0.0.1"
+nie_ma "csp-raport: brak w ogólnym logu dostępu" "$(cat "$T/log/access.log" 2>/dev/null || true)" "csp-raport"
+# #359: Markdown na „Accept: text/markdown” pod tym samym adresem, HTML dla przeglądarek, Vary: Accept
+md() { curl -s -o /dev/null -m 10 -D - -H 'Host: revagy.pl' -H "Accept: $1" "http://127.0.0.1:$PORT$2" || true; }
+H="$(md 'text/markdown' /agenci-ai.html)"
+ma "Accept markdown: /agenci-ai.html → text/markdown" "$H" "^content-type: text/markdown; charset=utf-8"
+ma "Accept markdown: lustro z canonical na stronę HTML" "$H" '^link: <https://revagy.pl/agenci-ai.html>; rel="canonical"'
+ma "Accept markdown: Vary Accept" "$H" "^vary: Accept"
+ma "Accept markdown: CORS" "$H" "^access-control-allow-origin: \\*"
+case "$(curl -s -m 10 -H 'Host: revagy.pl' -H 'Accept: text/markdown' "http://127.0.0.1:$PORT/agenci-ai.html")" in "# Agenci AI"*) ok "Accept markdown: treść lustra" ;; *) zle "Accept markdown: treść nie z lustra" ;; esac
+case "$(curl -s -m 10 -H 'Host: revagy.pl' -H 'Accept: text/markdown' "http://127.0.0.1:$PORT/")" in "# REVAGY"*) ok "Accept markdown: / → /index.html.md" ;; *) zle "Accept markdown: / nie oddało lustra" ;; esac
+ma "Accept markdown: wpis bloga" "$(md 'text/markdown' /wiedza/ai-a-rodo.html)" "^content-type: text/markdown"
+ma "Accept markdown;q=0.9 też" "$(md 'text/markdown;q=0.9, */*;q=0.1' /agenci-ai.html)" "^content-type: text/markdown"
+H="$(md 'text/html,application/xhtml+xml,text/markdown;q=0.5' /agenci-ai.html)"
+ma "Accept z text/html: HTML" "$H" "^content-type: text/html"
+ma "HTML: Vary Accept" "$H" "^vary: Accept"
+ma "Accept z text/html na /: HTML" "$(md 'text/html,*/*;q=0.8' /)" "^content-type: text/html"
+ma "Accept */*: HTML" "$(md '*/*' /agenci-ai.html)" "^content-type: text/html"
+ma "Accept markdown, strona bez lustra: HTML" "$(md 'text/markdown' /bez-lustra.html)" "^content-type: text/html"
+oczekuj "Accept markdown, brak strony: 404" 404 "$(curl -s -o /dev/null -m 10 -H 'Host: revagy.pl' -H 'Accept: text/markdown' -w '%{http_code}' "http://127.0.0.1:$PORT/nie-ma.html" || true)"
+ma "Accept markdown, bez .html: 301 jak dotąd" "$(md 'text/markdown' /agenci-ai)" "^location: /agenci-ai.html"
+oczekuj "Accept markdown: /index.html nadal 301" 301 "$(curl -s -o /dev/null -m 10 -H 'Host: revagy.pl' -H 'Accept: text/markdown' -w '%{http_code}' "http://127.0.0.1:$PORT/index.html" || true)"
+# #359: CORS GET/HEAD dla llms*.txt i luster .md
+for U in /llms.txt /llms-full.txt /index.html.md; do
+    H="$(naglowki revagy.pl "$U")"
+    oczekuj "agenci: GET $U" 200 "$(kod revagy.pl GET "$U")"
+    ma "agenci: $U z CORS" "$H" "^access-control-allow-origin: \\*"
+    ma "agenci: $U z metodami GET i HEAD" "$H" "^access-control-allow-methods: GET, HEAD"
+    ma "agenci: $U z nosniff" "$H" "^x-content-type-options: nosniff"
+    oczekuj "agenci: POST $U zablokowany" 403 "$(kod revagy.pl POST "$U")"
+done
+ma "llms.txt jako text/plain UTF-8" "$(naglowki revagy.pl /llms.txt)" "^content-type: text/plain; charset=utf-8"
+oczekuj "llms: brak pliku" 404 "$(kod revagy.pl GET /llms-nie-ma.txt)"
+nie_ma "strona HTML bez CORS" "$(naglowki revagy.pl /agenci-ai.html)" "^access-control-allow-origin"
+# #121: brotli, gdy moduł jest na maszynie testowej; bez br w Accept-Encoding dalej gzip
+if [ -n "$LOAD_BROTLI" ]; then
+    H="$(curl -s -o /dev/null -m 10 -D - -H 'Host: revagy.pl' -H 'Accept-Encoding: br, gzip' "http://127.0.0.1:$PORT/assets/css/duzy.css?v=1a2b3c4d" || true)"
+    ma "brotli: arkusz wysłany jako br" "$H" "^content-encoding: br"
+    ma "brotli: Vary Accept-Encoding" "$H" "^vary: Accept-Encoding"
+    BR_SERWER="$(curl -s -m 10 -H 'Host: revagy.pl' -H 'Accept-Encoding: br' -o - "http://127.0.0.1:$PORT/assets/css/duzy.css?v=1a2b3c4d" | wc -c | tr -d ' ')"
+    [ "$BR_SERWER" -gt 0 ] && [ "$BR_SERWER" -lt "$GZ_SERWER" ] && ok "brotli: mniej niż gzip ($BR_SERWER B < $GZ_SERWER B)" || zle "brotli: nie mniej niż gzip ($BR_SERWER B, gzip $GZ_SERWER B)"
+    ma "brotli: bez br w Accept-Encoding dalej gzip" "$(curl -s -o /dev/null -m 10 -D - -H 'Host: revagy.pl' -H 'Accept-Encoding: gzip' "http://127.0.0.1:$PORT/assets/css/duzy.css?v=1a2b3c4d")" "^content-encoding: gzip"
+    ma "brotli: arkusz bez ?v= też" "$(curl -s -o /dev/null -m 10 -D - -H 'Host: revagy.pl' -H 'Accept-Encoding: br' "http://127.0.0.1:$PORT/assets/css/duzy.css" || true)" "^content-encoding: br"
+else
+    echo "POMINIĘTE brotli: brak modułu $BROTLI_SO (apt-get install libnginx-mod-http-brotli-filter)"
+fi
+
 echo "== Caddy przed nginx (deploy/caddy/revagy.caddy)"
 if command -v caddy >/dev/null 2>&1; then
     CPORT=18093
@@ -327,6 +419,11 @@ if command -v caddy >/dev/null 2>&1; then
     nie_ma "Caddy → nginx: 404 bez nagłówka Server" "$(nagl_c revagy.pl /nie-ma.html)" "^server:"
     oczekuj "Caddy → nginx: statystyki za hasłem" 401 "$(kod_c stats.revagy.pl /)"
     ma "Caddy → nginx: www → domena główna" "$(nagl_c www.revagy.pl /)" "^location: https://revagy.pl/"
+    # #359 i #121: negocjacja Markdown i kompresja nginx przechodzą przez Caddy bez zmian
+    ma "Caddy → nginx: Accept markdown" "$(curl -s -o /dev/null -m 10 -D - -H 'Host: revagy.pl' -H 'Accept: text/markdown' "http://127.0.0.1:$CPORT/agenci-ai.html" || true)" "^content-type: text/markdown"
+    if [ -n "$LOAD_BROTLI" ]; then
+        ma "Caddy → nginx: brotli z nginx" "$(curl -s -o /dev/null -m 10 -D - -H 'Host: revagy.pl' -H 'Accept-Encoding: br, gzip' "http://127.0.0.1:$CPORT/assets/css/duzy.css?v=1a2b3c4d" || true)" "^content-encoding: br"
+    fi
 else
     echo "POMINIĘTE: brak caddy w PATH (apt-get install caddy); tylko nginx."
 fi
