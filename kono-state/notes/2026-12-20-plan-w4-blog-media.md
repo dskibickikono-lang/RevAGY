@@ -17,7 +17,7 @@ Karta `T-20261220-080`, gałąź `agent/w4-blog-media`, `main` @ `3617b50`. Tylk
 
 | # | Co | Pliki | Ryzyko |
 |---|---|---|---|
-| #369 | Spis treści od 5 nagłówków H2 zamiast od 1 200 słów; istniejąca lista i styl `wiedza.css` bez zmian | `src/lib/wiedza/kolekcja.mjs`, `src/pages/wiedza/[strona].astro` | niskie; spis pojawi się w ok. 25 z 32 wpisów, zrzuty 390/1280 w PR |
+| #369 | Spis treści od 5 nagłówków H2 zamiast od 1 200 słów; istniejąca lista i styl `wiedza.css` bez zmian | `src/lib/wiedza/kolekcja.mjs`, `src/pages/wiedza/[strona].astro` | niskie; spis pojawi się we wszystkich 32 wpisach (każdy ma ≥ 5 H2), zrzuty 390/1280 w PR |
 | #326 | Własne obrazy OG 1200×630 dla 7 hubów i listy `/wiedza.html` (nazwa i opis klastra, bez liczby wpisów) | `public/assets/img/wiedza/hub-*.jpg`, `src/lib/wiedza/obrazy.mjs`, `[wiedza].astro`, `[strona].astro` | niskie; **potrzebny tryb hubów w `tools/render-images.cjs`** (poza zakresem, patrz C) |
 | #331 | Filtr działów na `/wiedza.html` (odnośniki do hubów, działają bez JS) + wyszukiwanie po tytule i opisie | `src/pages/[wiedza].astro`, `wiedza.css`; **nowy plik JS i test poza zakresem** | niskie; CLS przy filtrowaniu, karty ukrywane bez animacji |
 
