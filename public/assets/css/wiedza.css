@@ -129,3 +129,13 @@ a.etykieta { text-decoration: none; }
 .filtr-wpisow :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .filtr-wynik { color: var(--ink-2); font-size: var(--fs-small); min-height: 1.5em; }
 .filtr-pusto { margin-top: 8px; }
+
+/* słownik pojęć /wiedza/slownik.html (#330): hasła jako lista definicji z kotwicami; odnośnik do słownika pod wpisami */
+.slownik dl { display: grid; gap: 16px; margin: 16px 0 0; }
+.slownik .haslo { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.slownik dt { font-family: var(--font-display); font-size: var(--fs-h4); font-weight: 650; line-height: 1.2; scroll-margin-top: calc(var(--header-h) + 16px); }
+.slownik dd { margin: 8px 0 0; }
+.slownik dd p + p { margin-top: 8px; }
+.slownik dt:target { color: var(--accent-deep); }
+.haslo-wiecej, .do-slownika { color: var(--ink-2); font-size: var(--fs-small); }
+.do-slownika { margin-top: 16px; }

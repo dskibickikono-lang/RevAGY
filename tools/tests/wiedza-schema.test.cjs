@@ -97,10 +97,15 @@ test('build ze szkicami: graf każdej strony bloga spójny, ItemList = karty, ab
       const odwolania = JSON.stringify(g).match(/"@id":"[^"]+"/g).map((x) => x.slice(7, -1)).filter((id) => id.startsWith(`${adres}#`));
       for (const id of odwolania) assert.ok(ids.has(id), `${plik}: odwołanie do brakującego węzła ${id}`);
       const karty = [...html.matchAll(/<article class="card card-mist wpis-karta">[\s\S]*?<h3 class="h4"><a href="([^"]+)">([^<]+)<\/a>/g)];
-      const jestWpisem = plik !== 'wiedza.html' && !huby.has(plik) && plik !== 'wiedza/jak-powstaja-materialy.html';
+      const jestWpisem = plik !== 'wiedza.html' && !huby.has(plik) && plik !== 'wiedza/jak-powstaja-materialy.html' && plik !== 'wiedza/slownik.html';
       if (!jestWpisem) assert.match(html, /<meta property="og:type" content="website">/, `${plik}: og:type website poza wpisem`);
       if (plik === 'wiedza/jak-powstaja-materialy.html') {
         assert.ok(wezel(g, 'AboutPage'), `${plik}: AboutPage`);
+      } else if (plik === 'wiedza/slownik.html') {
+        // Słownik pojęć (#330): każde hasło DefinedTerm ma kotwicę <dt id> na stronie.
+        const zbior = wezel(g, 'DefinedTermSet');
+        assert.ok(wezel(g, 'WebPage') && zbior, `${plik}: WebPage + DefinedTermSet`);
+        for (const t of zbior.hasDefinedTerm) assert.match(html, new RegExp(`<dt id="${t.url.split('#')[1]}">`), `${plik}: brak kotwicy hasła ${t.name}`);
       } else if (plik === 'wiedza.html' || huby.has(plik)) {
         const lista = wezel(g, 'ItemList');
         assert.ok(wezel(g, 'CollectionPage') && lista, `${plik}: CollectionPage + ItemList`);

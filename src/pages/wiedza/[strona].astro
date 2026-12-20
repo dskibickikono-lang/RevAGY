@@ -2,8 +2,9 @@
 // Strony w /wiedza/ (T-20261204-005, plan 003, 3.2–3.3; makiety makieta-hub-finanse.html i makieta-wpis.html):
 // - hub klastra /wiedza/<klaster>.html (CollectionPage; noindex poniżej 3 opublikowanych wpisów, E0-4),
 // - wpis /wiedza/<slug>.html z kolekcji „wiedza” (WebPage + BlogPosting, karta 006),
-// - strona o redakcji /wiedza/jak-powstaja-materialy.html (AboutPage, E0-3).
-// Jedna trasa, bo wszystkie trzy rodzaje dzielą katalog i przestrzeń slugów (unikalność sprawdza kolekcja.mjs).
+// - strona o redakcji /wiedza/jak-powstaja-materialy.html (AboutPage, E0-3),
+// - słownik pojęć /wiedza/slownik.html (WebPage + DefinedTermSet, #330; bez pozycji w menu).
+// Jedna trasa, bo wszystkie rodzaje dzielą katalog i przestrzeń slugów (unikalność sprawdza kolekcja.mjs).
 // Strony powstają tylko przy co najmniej jednym widocznym wpisie (jak listing); hub tylko dla klastra z wpisami.
 // Wygląd nowych bloków (ramka „W skrócie”, spis, karta, kafle) daje wiedza.css z karty 010.
 import { render } from 'astro:content';
@@ -21,6 +22,7 @@ import { klasterPoSlugu, naglowekHuba, opisHuba, tytulHuba } from '../../lib/wie
 import { GRUPY } from '../../config/nawigacja.mjs';
 import { obrazHuba, obrazWpisu } from '../../lib/wiedza/obrazy.mjs';
 import { dataSlownie } from '../../config/podstrony.mjs';
+import { ADRES_SLOWNIKA, AKTUALIZACJA_SLOWNIKA, GRUPY_SLOWNIKA, HASLA, SLOWNIK, odnosnikHasla } from '../../lib/wiedza/slownik.mjs';
 
 export async function getStaticPaths() {
   const blog = await wczytajBlog();
@@ -41,6 +43,7 @@ export async function getStaticPaths() {
       props: { rodzaj: 'wpis', wpis: w, powiazane: [...w.data.powiazane.map((p: string) => poSlugu.get(p)).filter(Boolean), ...zwrotne(w)], blog },
     })),
     { params: { strona: REDAKCJA }, props: { rodzaj: 'redakcja', blog } },
+    { params: { strona: SLOWNIK }, props: { rodzaj: 'slownik', blog } },
   ];
 }
 
@@ -61,7 +64,14 @@ async function trescWpisu(w: NonNullable<typeof wpis>) {
     minuty: czasCzytania(w.body),
   };
 }
-// Treść tylko dla wpisu; gałęzie huba i redakcji jej nie czytają.
+// Słownik: odnośnik hasła do opublikowanego wpisu (inaczej adres zapasowy) i jego podpis (tytuł wpisu albo nazwa strony).
+const opublikowane = new Map(blog.wpisy.filter((w: NonNullable<typeof wpis>) => !w.data.szkic).map((w: NonNullable<typeof wpis>) => [w.id, w]));
+const PODPISY: Record<string, string> = { [KONSULTACJA]: 'Umów bezpłatną konsultację' };
+const podpisOdnosnika = (href: string) => {
+  const m = /^\/wiedza\/([a-z0-9-]+)\.html$/.exec(href);
+  return m ? opublikowane.get(m[1])?.data.tytul ?? href : PODPISY[href] ?? etykietaUslugi(href);
+};
+// Treść tylko dla wpisu; gałęzie huba, redakcji i słownika jej nie czytają.
 const tresc = (rodzaj === 'wpis' && wpis ? await trescWpisu(wpis) : null)!;
 ---
 {rodzaj === 'hub' && (
@@ -215,6 +225,7 @@ const tresc = (rodzaj === 'wpis' && wpis ? await trescWpisu(wpis) : null)!;
     <ul class="wpisy-siatka">
       {powiazane.map((w: NonNullable<typeof wpis>) => (<li><KartaWpisu wpis={w} /></li>))}
     </ul>
+    <p class="do-slownika">Nie znasz któregoś pojęcia? Wyjaśniamy je w <a href={ADRES_SLOWNIKA}>słowniku pojęć</a>.</p>
   </section>
 
   <section class="section" id="wezwanie">
@@ -266,6 +277,61 @@ const tresc = (rodzaj === 'wpis' && wpis ? await trescWpisu(wpis) : null)!;
 
       <h2 id="bledy">Jak zgłosić błąd</h2>
       <p>Jeśli widzisz błąd albo nieaktualną informację, napisz przez <a href="/kontakt.html">stronę kontaktu</a>. Poprawiony tekst dostaje nową datę aktualizacji.</p>
+    </div>
+  </div>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Wróć do poradników</h2>
+        <p class="lead">Wszystkie teksty w jednym miejscu, pogrupowane według działów firmy.</p>
+        <a class="btn btn-light btn-lg" href={ADRES_LISTINGU}>Wszystkie artykuły</a>
+      </div>
+    </div>
+  </section>
+</main>
+</WiedzaLayout>
+)}
+
+{rodzaj === 'slownik' && (
+<WiedzaLayout
+  plik={`wiedza/${SLOWNIK}.html`}
+  tytul="Słownik pojęć: automatyzacja, integracje i AI | REVAGY"
+  opis="Integracja, API, agent AI, umowa powierzenia, KSeF, lead sprzedażowy: krótkie wyjaśnienia pojęć z poradników REVAGY, każde z odnośnikiem do tekstu."
+  okruszek="Słownik pojęć"
+  posrednie={[{ nazwa: 'Wiedza', href: ADRES_LISTINGU }]}
+  typ="WebPage"
+  aktualizacja={AKTUALIZACJA_SLOWNIKA}
+  slownik={{ nazwa: 'Słownik pojęć REVAGY', hasla: HASLA.map((h) => ({ id: h.id, nazwa: h.nazwa, opis: h.opis })) }}
+  robots={blog.indeksowany ? undefined : 'noindex'}
+>
+<main id="start">
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Słownik pojęć</h1>
+      <p class="lead load-in" style="--d:80ms">Pojęcia, które pojawiają się w naszych poradnikach, wyjaśnione w dwóch, trzech zdaniach. Przy każdym znajdziesz odnośnik do tekstu albo usługi, w których temat rozwijamy.</p>
+      <nav class="klastry load-in" style="--d:160ms" aria-label="Grupy pojęć">
+        <ul>
+          {GRUPY_SLOWNIKA.map((g) => (<li><a class="chip chip-glass" href={`#${g.id}`}>{g.nazwa}</a></li>))}
+        </ul>
+      </nav>
+    </ScenaPodstrony>
+  </section>
+
+  <div class="section-tight wrap">
+    <div class="tresc slownik">
+      {GRUPY_SLOWNIKA.map((g) => (
+        <section aria-labelledby={g.id}>
+          <h2 id={g.id}>{g.nazwa}</h2>
+          <dl>
+            {g.hasla.map((h) => {
+              const href = odnosnikHasla(h, opublikowane);
+              return (<div class="haslo"><dt id={h.id}>{h.nazwa}</dt><dd><p>{h.opis}</p><p class="haslo-wiecej">Więcej: <a href={href}>{podpisOdnosnika(href)}</a></p></dd></div>);
+            })}
+          </dl>
+        </section>
+      ))}
     </div>
   </div>
 

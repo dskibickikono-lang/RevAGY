@@ -8,6 +8,7 @@
 // - wpis: BlogPosting (autor i wydawca = organizacja, D-062), `about` → Service ze strony usługi, `publishingPrinciples`
 //   → strona o redakcji (E0-3); WebPage.mainEntity → BlogPosting;
 // - listing i hub: ItemList wpisów w kolejności na stronie; CollectionPage.mainEntity → ItemList;
+// - słownik pojęć (#330): DefinedTermSet z hasłami DefinedTerm; WebPage.mainEntity → DefinedTermSet;
 // - pole `pytania`: FAQPage (rich result FAQ Google wycofał, znacznik zostaje dla innych systemów).
 // Obraz wpisu: na razie wspólny og.jpg (MARKA.obraz); własny obraz 1200×630 dokłada karta 008.
 
@@ -37,11 +38,13 @@ const pelny = (sciezka) => {
  * @param {{naglowek: string, sekcja: string, usluga: string, slowa: number, redakcja: string, obraz?: string}} [s.artykul]
  *        wpis: H1, nazwa klastra, ścieżka strony usługi, liczba słów, ścieżka strony o redakcji, pełny adres obrazu
  * @param {{nazwa: string, href: string}[]} [s.lista] listing i hub: wpisy w kolejności na stronie
+ * @param {{nazwa: string, hasla: {id: string, nazwa: string, opis: string}[]}} [s.slownik] słownik pojęć: hasła z kotwicami
  */
-export function grafStronyWiedzy({ adres, typ, okruszek, posrednie = [], tytul, opis, aktualizacja, opublikowano, pytania = [], artykul, lista }) {
+export function grafStronyWiedzy({ adres, typ, okruszek, posrednie = [], tytul, opis, aktualizacja, opublikowano, pytania = [], artykul, lista, slownik }) {
   if (!TYPY.has(typ)) throw new Error(`wiedza/schema: nieznany typ strony „${typ}”.`);
   if (artykul && typ !== 'WebPage') throw new Error('wiedza/schema: BlogPosting tylko na stronie wpisu (WebPage).');
   if (lista && typ !== 'CollectionPage') throw new Error('wiedza/schema: ItemList tylko na listingu i w hubie (CollectionPage).');
+  if (slownik && (typ !== 'WebPage' || artykul)) throw new Error('wiedza/schema: DefinedTermSet tylko na stronie słownika (WebPage bez artykułu).');
   if (artykul && !DATA.test(opublikowano || '')) throw new Error('wiedza/schema: wpis wymaga daty publikacji RRRR-MM-DD.');
   const organizacja = { '@id': `${MARKA.url}#organizacja` };
 
@@ -52,6 +55,7 @@ export function grafStronyWiedzy({ adres, typ, okruszek, posrednie = [], tytul, 
       ...(typ === 'AboutPage' ? { about: organizacja } : {}),
       ...(artykul ? { mainEntity: { '@id': `${adres}#artykul` } } : {}),
       ...(lista ? { mainEntity: { '@id': `${adres}#lista` } } : {}),
+      ...(slownik ? { mainEntity: { '@id': `${adres}#slownik` } } : {}),
     },
   });
 
@@ -87,6 +91,23 @@ export function grafStronyWiedzy({ adres, typ, okruszek, posrednie = [], tytul, 
       '@id': `${adres}#lista`,
       numberOfItems: lista.length,
       itemListElement: lista.map((w, i) => ({ '@type': 'ListItem', position: i + 1, name: w.nazwa, url: pelny(w.href) })),
+    });
+  }
+
+  if (slownik) {
+    graf.push({
+      '@type': 'DefinedTermSet',
+      '@id': `${adres}#slownik`,
+      name: slownik.nazwa,
+      inLanguage: 'pl-PL',
+      url: adres,
+      hasDefinedTerm: slownik.hasla.map((h) => ({
+        '@type': 'DefinedTerm',
+        name: h.nazwa,
+        description: h.opis,
+        url: `${adres}#${h.id}`,
+        inDefinedTermSet: { '@id': `${adres}#slownik` },
+      })),
     });
   }
 

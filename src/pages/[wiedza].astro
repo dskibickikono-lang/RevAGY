@@ -88,6 +88,7 @@ const wyrozniony = blog.wpisy.find((w) => w.data.filar) || blog.wpisy[0];
     <ul class="tematy">
       {tematy.map((k) => (<li><a href={adresHuba(k.slug)}><strong class="h4">{k.nazwa}</strong><span>{k.temat} · {artykuly(k.wpisy.length)}</span></a></li>))}
     </ul>
+    <p class="do-slownika">Nie znasz któregoś pojęcia? Wyjaśniamy je w <a href="/wiedza/slownik.html">słowniku pojęć</a>.</p>
   </section>
 
   <section class="section" id="wezwanie">
