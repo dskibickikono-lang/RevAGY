@@ -85,22 +85,24 @@ test('trasa /wiedza/rss.xml: tylko opublikowane wpisy (bez szkiców), dane z kol
   assert.ok(ZAREZERWOWANE.includes('rss'));
 });
 
-test('dodajTrescDoRss: content:encoded z treści między znacznikami, pełne adresy, bez skryptów; brak znaczników zatrzymuje build (#375)', async () => {
+test('dodajTrescDoRss: content:encoded z treści między znacznikami, pełne adresy; skrypt, styl albo brak znaczników zatrzymuje build (#375)', async () => {
   const { zbudujRss, dodajTrescDoRss, ZNACZNIK_TRESCI_RSS: [od, doZn] } = await mapa();
   const rss = zbudujRss({ ...KANAL, wpisy: [wpis('a', '2026-12-01'), wpis('b', '2026-12-02')] });
   const strony = {
-    'https://revagy.pl/wiedza/a.html': `<p>CTA</p>${od}<h2 id="x">A</h2><p><a href="/finanse.html">f</a> <a href="#x">x</a> ]]> <img src="/assets/a.webp"></p><script>zle()</script>${doZn}<p>FAQ</p>`,
+    'https://revagy.pl/wiedza/a.html': `<p>CTA</p>${od}<h2 id="x">A</h2><p><a href="/finanse.html">f</a> <a href="#x">x</a> ]]> <img src="/assets/a.webp"></p>${doZn}<p>FAQ</p><script>poza()</script>`,
     'https://revagy.pl/wiedza/b.html': `${od}<p>B</p>${doZn}`,
   };
   const wynik = dodajTrescDoRss(rss, (adres) => strony[adres]);
-  const tresci = [...wynik.matchAll(/<content:encoded><!\[CDATA\[([\s\S]*?)\]\]><\/content:encoded>\n      <category>/g)].map((m) => m[1]);
+  const tresci = [...wynik.matchAll(/<content:encoded><!\[CDATA\[([\s\S]*?)\]\]><\/content:encoded>\n {6}<category>/g)].map((m) => m[1]);
   assert.equal(tresci.length, 2);
   assert.equal(tresci[0], '<p>B</p>');
   assert.match(tresci[1], /href="https:\/\/revagy\.pl\/finanse\.html"/);
   assert.match(tresci[1], /href="https:\/\/revagy\.pl\/wiedza\/a\.html#x"/);
   assert.match(tresci[1], /src="https:\/\/revagy\.pl\/assets\/a\.webp"/);
   assert.match(tresci[1], /\]\]\]\]><!\[CDATA\[>/, 'sekwencja ]]> rozbita');
-  assert.ok(!/CTA|FAQ|<script/.test(wynik), 'tylko treść między znacznikami, bez skryptów');
+  assert.ok(!/CTA|FAQ|<script/.test(wynik), 'tylko treść między znacznikami');
+  assert.throws(() => dodajTrescDoRss(rss, (adres) => (adres.endsWith('/a.html') ? `${od}<p>x</p><script>zle()</script>${doZn}` : strony[adres])), /<script> albo <style>/);
+  assert.throws(() => dodajTrescDoRss(rss, (adres) => (adres.endsWith('/a.html') ? `${od}<STYLE>p{}</STYLE>${doZn}` : strony[adres])), /<script> albo <style>/);
   assert.throws(() => dodajTrescDoRss(rss, () => '<p>bez znaczników</p>'), /znaczników/);
 });
 

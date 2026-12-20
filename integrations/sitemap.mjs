@@ -216,22 +216,23 @@ export function zbudujRss({ tytul, opis, adres, adresKanalu, wpisy, m = MARKA })
 /**
  * Pełna treść wpisów w kanale (#375): po buildzie do każdej pozycji z adresem /wiedza/<slug>.html dochodzi
  * <content:encoded> z HTML treści wpisu wyciętym z dist/ między ZNACZNIK_TRESCI_RSS. Adresy względne stają się
- * pełne, skrypty i style wypadają. Pozycja bez strony albo bez znaczników zatrzymuje build.
+ * pełne. Fail-closed: wycinek ze skryptem albo stylem (w treści z Markdown ich nie ma), pozycja bez strony albo bez
+ * znaczników zatrzymuje build.
  * @param {string} rss treść rss.xml z zbudujRss()
  * @param {(adres: string) => string} htmlStrony zwraca HTML zbudowanej strony dla pełnego adresu wpisu
  */
 export function dodajTrescDoRss(rss, htmlStrony, m = MARKA) {
   const origin = new URL(m.url).origin;
   const [od, doZn] = ZNACZNIK_TRESCI_RSS;
-  return rss.replace(/(      <link>([^<]+)<\/link>\n[\s\S]*?)(      <category>)/g, (calosc, przed, adresXml, kategoria) => {
+  return rss.replace(/( {6}<link>([^<]+)<\/link>\n[\s\S]*?)( {6}<category>)/g, (calosc, przed, adresXml, kategoria) => {
     const adres = adresXml.replace(/&amp;/g, '&');
     const html = htmlStrony(adres);
     const i = html.indexOf(od);
     const j = html.indexOf(doZn, i + od.length);
     if (i < 0 || j < 0) throw new Error(`rss: strona ${adres} nie ma znaczników treści ${od}…${doZn}`);
-    const tresc = html.slice(i + od.length, j)
-      .replace(/<script\b[\s\S]*?<\/script>/gi, '')
-      .replace(/<style\b[\s\S]*?<\/style>/gi, '')
+    const wycinek = html.slice(i + od.length, j);
+    if (/<(script|style)\b/i.test(wycinek)) throw new Error(`rss: treść wpisu ${adres} zawiera <script> albo <style> między znacznikami ${od}…${doZn}`);
+    const tresc = wycinek
       .replace(/\s(href|src)="\/(?!\/)/g, ` $1="${origin}/`)
       .replace(/\s(href)="#/g, ` $1="${adres}#`)
       .trim();
