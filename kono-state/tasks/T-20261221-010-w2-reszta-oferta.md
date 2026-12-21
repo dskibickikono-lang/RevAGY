@@ -92,3 +92,10 @@ Decyzje właściciela, po jednej:
 - Testy (Linux, Node 26.15.1): build 74 strony, check:dist 5/5, test:tools 419 (411 pass, 7 pominiętych, 1 fail
   lighthouse.json → po wpisie lighthouse+agentic-web 57/57), eslint 0, astro check 0 błędów,
   smoke (REVAGY_BAZA_REF=origin/main) 630 z 632, 0 błędów, 2 pominięte.
+
+### #315 moduły RevOps (PR 434, 21.12.2026)
+- Decyzja właściciela 18:03 UTC: „Część pakietu Scale”; plan 18:04 UTC „Tak, buduj”.
+- `src/pages/marketing-revops.astro`: zdanie pod „Czas reakcji na leady” + link do /dla-firm.html#pakiety; bez liczb (D-097).
+  Wiersz D-102 w PR 433 (razem z D-101). PR 434 @ 5ba86ad.
+- Testy (Linux, Node 26.15.1): build OK, check:dist 5/5, eslint 0, test:tools 419 (412 pass, 7 pominiętych, 0 fail),
+  smoke 609 z 610, 0 błędów.
