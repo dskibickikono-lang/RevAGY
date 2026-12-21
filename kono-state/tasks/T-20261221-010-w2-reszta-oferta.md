@@ -43,6 +43,14 @@ Decyzje właściciela, po jednej:
 - Bez zmian: `/marketing-revops.html` (bez liczb, D-097), główna, menu, stopka. Rejestr decyzji bez zmian (D-034:
   liczby wpisuje właściciel, tu przez zgodę na karcie).
 
+### Korekta podpisu (21.12.2026)
+- Decyzja właściciela z 21.12.2026 (po porównaniu PR 430 i 431, przekazana przez koordynatora 15:34 UTC): pomiar
+  100/100 w 72 h (16–19.10.2026) podpisujemy dokładnie „HR KONO S.A.”, ujawnienie Grupy KONO zostaje, bez cytatu;
+  227/227 w 7 dni do 03.12.2026 to osobny okres, nie sumujemy. `nazwaSpolki` opisu `ads-leady-jeden-wlot`:
+  „HR KONO” → „HR KONO S.A.”. Wcześniejszy zapis decyzji z 08:50 UTC zostaje bez zmian (historia).
+- Sprawdzone w dist: podpis „HR KONO S.A. · Grupa KONO” na stronie i w lustrze .md, `case-studies.json`
+  (nazwaSpolki, etykieta, ujawnienie D-055, cytat null), check:dist 5/5, agentic-web + ujawnienie 30/30.
+
 ## Testy (Linux, kontener, Node 26.15.1)
 
 - `npm run build`: 73 strony, mapa 70 adresów.

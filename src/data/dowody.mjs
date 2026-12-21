@@ -362,7 +362,7 @@ export const DOWODY = {
       ],
     },
     // Projekt AI RevOps dla marketingu i sprzedaży HR KONO (#313): jeden wlot leadów z formularzy reklamowych.
-    // Liczby zatwierdził właściciel 21.12.2026 08:39 UTC (zestaw A), podpis 08:50 UTC (HR KONO, Grupa KONO, bez cytatu);
+    // Liczby zatwierdził właściciel 21.12.2026 08:39 UTC (zestaw A), podpis 08:50 UTC (Grupa KONO, bez cytatu), pełna nazwa „HR KONO S.A.” od 21.12.2026;
     // karta T-20261221-010. Bez wydatków, kosztu leada, nazw klientów końcowych i osób. Każda liczba ma wiersz
     // w tools/rejestr-twierdzen.json. Czas reakcji handlowców, panel kampanii i treści: brak pomiaru przed/po, nie dopisywać.
     'ads-leady-jeden-wlot': {
@@ -389,7 +389,8 @@ export const DOWODY = {
       ],
       takzeNa: [],
       rodzajFirmy: null,
-      nazwaSpolki: 'HR KONO',
+      // Pełna nazwa w podpisie: decyzja właściciela 21.12.2026 (porównanie PR 430 i 431); ujawnienie Grupy KONO zostaje.
+      nazwaSpolki: 'HR KONO S.A.',
       etykietaPowiazania: 'Grupa KONO',
       skala: null,
       jakMierzone: 'Liczbę leadów odczytano z interfejsu API systemu reklamowego i porównano z wierszami zapisanymi przez automat: w pierwszych 72 godzinach po przełączeniu (16–19 października 2026) i w 7 dniach do 3 grudnia 2026. Czas do systemu rekrutacyjnego zmierzono dla 390 leadów kandydatów z okresu 18 września–17 października 2026, od utworzenia leada do zapisu w systemie rekrutacyjnym.',
