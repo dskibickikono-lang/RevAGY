@@ -58,6 +58,12 @@ Decyzje właściciela, po jednej:
   wiersze na końcu listy; rozwiązanie: zachować oba bloki). `src/data/dowody.mjs` i `agentic-web.test.cjs` łączą się same.
 - Na połączeniu: build 73 strony, check:dist 5/5, test:tools 419 (412 pass, 7 pominiętych, 0 fail), eslint 0.
 
+### Aktualizacja po scaleniu PR 431 (21.12.2026)
+- Zlecenie właściciela 17:18 UTC (aktualizacja #430, konflikt, ponowne CI). PR 431 scalony 17:18 UTC (main ecf3b39).
+- Merge main do gałęzi (bez rebase i force push); konflikt w `tools/rejestr-twierdzen.json` rozwiązany z zachowaniem
+  obu bloków (`rv-wlot-*` i `profil-*`): 260 wierszy, ID unikalne, zakresy stron bez zmian.
+- Na połączeniu: build OK, check:dist 5/5, test:tools 419 (412 pass, 7 pominiętych, 0 fail), eslint 0, astro check 0.
+
 ## Testy (Linux, kontener, Node 26.15.1)
 
 - `npm run build`: 73 strony, mapa 70 adresów.

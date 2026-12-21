@@ -166,7 +166,7 @@ export const DOWODY = {
       // Rodzaj firmy, np. 'Agencja pracy'. Do potwierdzenia przez właściciela; bez wartości linia się nie pokazuje.
       rodzajFirmy: null,
       // Nazwa spółki. Tylko po pisemnej zgodzie spółki na nazwę i liczby.
-      nazwaSpolki: null,
+      nazwaSpolki: 'HR KADRA Sp. z o.o.',
       // Etykieta powiązania z grupą. Tekst wpisuje właściciel.
       etykietaPowiazania: null,
       // Skala firmy. Każda liczba wymaga wiersza w tools/rejestr-twierdzen.json.

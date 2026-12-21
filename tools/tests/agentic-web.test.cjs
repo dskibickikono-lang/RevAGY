@@ -198,6 +198,7 @@ test('agentic-web: fakty — dane firmy z MARKA i @id encji organizacji', async 
   const f = pliki['api-static/facts.json'];
   assert.equal(f.zmodyfikowano, ZMODYFIKOWANO);
   assert.equal(f.firma['@id'], 'https://revagy.pl/#organizacja');
+  assert.deepEqual(f.profil, json('src/data/profil.json'));
   assert.equal(f.firma.nazwa, MARKA.nazwa);
   assert.equal(f.firma.url, MARKA.url);
   assert.equal(f.firma.opis, MARKA.opis);

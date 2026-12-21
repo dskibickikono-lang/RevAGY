@@ -3,7 +3,7 @@
    1. Lead Engine, Agent CRM i Agent Ofert: spółka, etykieta „Grupa KONO” (D-055), cytat null, kategorie systemów (D-033).
    2. Agent CRM nie zawiera liczb z porządkowania CRM (LE-00) — to osobne wdrożenie.
    3. Czasy agentów opisane jako techniczne, bez porównania z pracą ręczną (D-063).
-   4. Liczby agenta zakupowego (klient spoza Grupy KONO) nie występują w plikach publicznych do zgody klienta (D-034, D-063).
+   4. Opis agenta zakupowego pozostaje anonimowy po zgodzie na liczby.
    5. Oświadczenie o modelach AI (D-063) i deklaracja braku RPA (D-062) w brzmieniu zatwierdzonym przez właściciela.
    6. Strona /sprzedaz.html pokazuje opis Lead Engine i zdanie ujawnienia z wszystkimi czterema wdrożeniami. */
 const { pominBezBuildu, importuj } = require('./pomoc.cjs');
@@ -58,32 +58,17 @@ test('dowody sprzedaży: czasy agentów to czasy techniczne, bez porównania z p
   }
 });
 
-// Liczby z discovery agenta zakupowego, zablokowane do pisemnej zgody klienta (D-034, D-063).
-const ZAKUPY = [/(?<![\p{L}\p{N}])359(?![\p{L}\p{N}])/u, /(?<![\p{L}\p{N}])295(?![\p{L}\p{N}])/u, /(?<![\p{L}\p{N}])258(?![\p{L}\p{N}])/u, /(?<![\p{L}\p{N}])281(?![\p{L}\p{N}])/u, /67 agencji/u, /4 zapisane raporty/u];
+test('agent zakupowy: wynik zawiera wyłącznie zagregowane dane', () => {
+  const { zakupy } = JSON.parse(czytaj('src/data/profil.json')).wyniki;
+  assert.match(zakupy, /281 wariantów ofert od 67 agencji/);
+  assert.doesNotMatch(zakupy, /@|https?:|Sp\. z o\.o\.|S\.A\./i);
+});
 
-function plikiPubliczne() {
-  const wynik = [];
-  const zbierz = (dir, rozsz) => {
-    const pelny = path.join(ROOT, dir);
-    if (!fs.existsSync(pelny)) return;
-    for (const e of fs.readdirSync(pelny, { withFileTypes: true })) {
-      const rel = path.join(dir, e.name);
-      if (e.isDirectory()) zbierz(rel, rozsz);
-      else if (rozsz.test(e.name)) wynik.push(rel);
-    }
-  };
-  zbierz('src', /\.(astro|mjs|ts)$/);
-  zbierz('tools/scenes', /\.html$/);
-  zbierz('integrations', /\.mjs$/);
-  zbierz('dist', /\.(html|md|txt|json|xml)$/);
-  return wynik;
-}
-
-test('agent zakupowy: liczby z discovery nie trafiają do plików publicznych (D-034)', () => {
-  for (const rel of plikiPubliczne()) {
-    const tekst = czytaj(rel);
-    for (const re of ZAKUPY) assert.ok(!re.test(tekst), `${rel}: liczba agenta zakupowego ${re} (do zgody klienta, D-034)`);
+test('sceny demonstracyjne pokazują neutralne dane firmy', () => {
+  for (const nazwa of ['agent-demo', 'agenci-ai', 'sprzedaz', 'lead-engine', 'marketing-revops', 'obsluga-klienta']) {
+    assert.match(czytaj('tools/scenes/' + nazwa + '.html'), /\bDEMO\b/, nazwa);
   }
+  assert.match(czytaj('src/pages/index.astro'), /class="pc-name">DEMO Sp\. z o\.o\.</);
 });
 
 test('oświadczenie o modelach AI (D-063) i brak RPA (D-062)', async () => {

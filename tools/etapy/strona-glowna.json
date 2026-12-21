@@ -1,10 +1,5 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Dwa nowe linki w grupie menu „Dla działów”: „Marketing i RevOps” (po „Sprzedaż”) i „Obsługa klienta” (po „Kadry i płace”), także w kolumnie „Dla działów” stopki (D-098, #312, #367); panel tej grupy na komputerze ma 6 odnośników w jednym rzędzie. Stopka wyższa o ok. 2 wiersze linków w tej kolumnie. <main> bez zmian.",
-  "sekcje": [
-    {
-      "selektor": "footer",
-      "opis": "kolumna „Dla działów” w stopce ma 6 odnośników zamiast 4 (Marketing i RevOps, Obsługa klienta, D-098); stopka wyższa o ok. 2 wiersze"
-    }
-  ]
+  "wyglad": "Anonimizacja przykładowej firmy na ekranie i w filmie agenta. Nazwa DEMO i inicjały DE.",
+  "sekcje": []
 }

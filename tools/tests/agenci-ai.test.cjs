@@ -3,7 +3,7 @@
    1. Usługa REVAGY Agent AI w src/data/uslugi.mjs i w katalogu ofert strony głównej (KATALOG_OFERT).
    2. Miejsce na film F9 w stanie „kadr” (D-022): wpis w src/config/filmy.mjs bez czasu i daty, scena i kadr 1600×900.
    3. Zbudowana strona (dist): oświadczenie o modelach AI identyczne z src/data/bezpieczenstwo.mjs (D-063), zdanie
-      ujawnienia (D-055), brak wyników integracji kadr przypisanych agentowi i brak liczb agenta zakupowego (D-034).
+      ujawnienia (D-055), brak wyników integracji kadr przypisanych agentowi oraz anonimowe wyniki agenta zakupowego.
    4. Strona główna ma w <main> dokładnie jeden odnośnik do agenci-ai.html (D-060, wyjątek od D-015). Wspólny nagłówek
       i stopka mają po jednym odnośniku do /agenci-ai.html na każdej stronie, także na głównej (D-064, rozszerzenie D-060).
    Testy na dist są pomijane bez builda. */
@@ -51,7 +51,7 @@ test('agenci-ai: film F9 w stanie „kadr”, scena i kadr 1600×900', async () 
 });
 
 const STRONA = path.join(DIST, 'agenci-ai.html');
-test('agenci-ai: oświadczenie D-063, ujawnienie, bez wyników integracji i liczb agenta zakupowego', { skip: pominBezBuildu(!fs.existsSync(STRONA), 'brak builda') }, async () => {
+test('agenci-ai: oświadczenie D-063, ujawnienie, wyniki zakupów bez przypisywania wyników kadr', { skip: pominBezBuildu(!fs.existsSync(STRONA), 'brak builda') }, async () => {
   const { BEZPIECZENSTWO } = await imp('src/data/bezpieczenstwo.mjs');
   const html = encje(fs.readFileSync(STRONA, 'utf8'));
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
@@ -60,7 +60,8 @@ test('agenci-ai: oświadczenie D-063, ujawnienie, bez wyników integracji i licz
   for (const n of ['KONO Sp. z o.o.', 'HR KONO', 'Grupa KONO']) assert.ok(main.includes(n), n);
   for (const z of ['ok. 12 h', 'ok. 90%', 'ok. 12 godzin']) assert.ok(!main.includes(z), `wynik integracji kadr na stronie agentów: ${z}`);
   assert.match(main, /nie mierzyliśmy porównawczo czasu pracy ręcznej/);
-  assert.match(main, /Liczb z tego wdrożenia nie publikujemy/);
+  const profil = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/profil.json'), 'utf8'));
+  for (const wynik of [profil.wyniki.zakupy, profil.wyniki.crm]) assert.ok(main.includes(wynik));
   assert.doesNotMatch(main, /region(?:ie)? UE|Unii Europejskiej|zerow\w* retencj/i, 'niepotwierdzone gwarancje (D-063)');
   for (const id of ['moduly', 'systemy', 'film', 'granice', 'dane', 'wdrozenie', 'kroki', 'pytania', 'wezwanie']) assert.match(main, new RegExp(`id="${id}"`), `sekcja #${id}`);
   for (const href of ['sprzedaz.html#wdrozenie', 'sprzedaz.html#wdrozenie-lead-engine', 'wiedza/porownanie-rozwiazan.html', 'integracja-systemow.html', 'dane-i-bezpieczenstwo.html', 'wiedza/jak-wybrac-pierwszy-proces.html', 'dla-firm.html', 'wiedza/ile-kosztuje-audyt-automatyzacji.html', 'kontakt.html']) {

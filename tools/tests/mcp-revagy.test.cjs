@@ -291,14 +291,14 @@ test('mcp: prepare_consultation_brief — tekst do wysłania przez człowieka, b
   const k = await polaczony();
   try {
     const r = await wywolaj(k, 'prepare_consultation_brief', {
-      firma: 'POLPAK Sp. z o.o.',
+      firma: 'DEMO Sp. z o.o.',
       proces: 'Faktury kosztowe przepisujemy ręcznie z Comarch ERP do arkusza.',
       systemy: ['system ERP', 'Salesforce', 'program kadrowo-płacowy'],
       wolumen: 'ok. 400 faktur miesięcznie',
     });
     const w = r.result.structuredContent;
     assert.equal(w.do, 'kontakt@revagy.pl');
-    assert.match(w.temat, /POLPAK Sp\. z o\.o\./);
+    assert.match(w.temat, /DEMO Sp\. z o\.o\./);
     assert.match(w.tresc, /Faktury kosztowe/);
     assert.match(w.tresc, /system ERP/);
     assert.match(w.tresc, /program kadrowo-płacowy/);

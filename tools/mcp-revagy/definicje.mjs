@@ -55,7 +55,7 @@ export function definicjeNarzedzi(parametry, strony = []) {
     {
       name: 'get_company_facts',
       title: 'Fakty o REVAGY',
-      description: 'Dane firmy REVAGY (nazwa, kontakt, dane rejestrowe), warunki oferty, zasady pracy i kalkulator zwrotu. Treść pliku /api-static/facts.json z tej samej wersji strony.',
+      description: 'Profil REVAGY, założyciel, kompetencje, realizacje, wyniki pomiarów, dane firmy, warunki oferty, zasady pracy i kalkulator zwrotu. Treść pliku /api-static/facts.json z tej samej wersji strony.',
       inputSchema: BEZ_ARGUMENTOW,
       annotations: TYLKO_ODCZYT,
     },
