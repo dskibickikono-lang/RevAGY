@@ -138,6 +138,15 @@
         "best-practices": 95,
         "seo": 100
       }
+    },
+    {
+      "plik": "o-revagy.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "best-practices": 95,
+        "seo": 100
+      }
     }
   ],
   "wiedza": {

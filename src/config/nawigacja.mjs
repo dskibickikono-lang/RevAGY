@@ -52,6 +52,7 @@ export const CTA = Object.freeze({
 export const STOPKA = Object.freeze([
   ...GRUPY.map((g) => Object.freeze({ naglowek: g.etykieta, linki: g.linki })),
   Object.freeze({ naglowek: 'Firma', linki: Object.freeze([
+    link('O REVAGY', '/o-revagy.html'),
     BEZPOSREDNI,
     link('Jak wdrażamy', '/#proces'),
     link('Pakiety', '/#pakiety'),

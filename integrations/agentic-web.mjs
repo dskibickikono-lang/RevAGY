@@ -178,10 +178,12 @@ export function zbierzPodstrony(distDir, pliki = znanePodstronyZRepo()) {
       try { dane = JSON.parse(m[1]); } catch (e) { throw new Error(`agentic-web: ${plik}: niepoprawny JSON-LD (${e.message})`, { cause: e }); }
       wezly.push(...(Array.isArray(dane['@graph']) ? dane['@graph'] : [dane]));
     }
-    const strona = wezly.find((w) => w['@type'] === 'WebPage');
+    const strona = wezly.find((w) => [].concat(w['@type']).includes('WebPage'));
     const usluga = wezly.find((w) => w['@type'] === 'Service');
     const artykul = wezly.find((w) => w['@type'] === 'Article');
     if (!strona) throw new Error(`agentic-web: ${plik}: brak węzła WebPage w danych strukturalnych`);
+    // Strona „O REVAGY” (AboutPage, #323) nie jest usługą ani poradnikiem: nie trafia do danych oferty.
+    if ([].concat(strona['@type']).includes('AboutPage')) return null;
     // Podstrona ofertowa ma Service, poradnik ma Article (T-048, L11); inna strona to błąd.
     if (!usluga && !artykul) throw new Error(`agentic-web: ${plik}: brak węzła Service ani Article w danych strukturalnych`);
     return {
@@ -195,7 +197,7 @@ export function zbierzPodstrony(distDir, pliki = znanePodstronyZRepo()) {
       poradnik: Boolean(artykul),
       systemy: systemyZListy(html),
     };
-  });
+  }).filter(Boolean);
 }
 
 // ——— Wpisy bloga z gotowych stron (#108) ———
