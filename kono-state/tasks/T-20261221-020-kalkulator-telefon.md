@@ -6,7 +6,7 @@ requested_by: owner
 status: w-przegladzie
 created: 2026-12-21
 updated: 2026-12-21
-branch: agent/kalkulator-telefon
+branch: agent/kalkulator-telefon (PR #435)
 base: main (4760232)
 ---
 
