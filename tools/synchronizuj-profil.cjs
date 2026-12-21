@@ -39,8 +39,9 @@ function wyodrebnij(tekst) {
     dane = JSON.parse(fragmenty[1].slice(0, koniec));
   } catch (blad) {
     if (!(blad instanceof SyntaxError)) throw blad;
-    throw Error('Błędny JSON w wydzielonym bloku.');
+    // Komunikat parsera może zawierać treść prywatnego źródła.
   }
+  if (dane === undefined) throw Error('Błędny JSON w wydzielonym bloku.');
   const profil = sprawdzKsztalt(dane, JSON.parse(fs.readFileSync(cel, 'utf8')));
   const bledy = sprawdzJsonTresc({
     dane: profil,

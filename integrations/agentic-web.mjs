@@ -22,7 +22,6 @@
 //   mogły podać własne dane bez builda.
 // Bez zależności zewnętrznych.
 
-import profil from '../src/data/profil.json' with { type: 'json' };
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -255,6 +254,7 @@ export function zbierzWpisyWiedzy(distDir, lustra) {
   return wpisy.sort((a, b) => b.dataPublikacji.localeCompare(a.dataPublikacji) || (a.adres < b.adres ? -1 : a.adres > b.adres ? 1 : 0));
 }
 
+const profil = JSON.parse(fs.readFileSync(new URL('../src/data/profil.json', import.meta.url), 'utf8'));
 const ADRES_LISTINGU_WIEDZY = 'wiedza.html';
 
 // ——— Budowanie obiektów ———
