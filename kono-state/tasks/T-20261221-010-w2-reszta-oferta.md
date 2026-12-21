@@ -3,7 +3,7 @@ id: T-20261221-010
 title: W2 reszta — case study RevOps (#313), O REVAGY (#323), moduły RevOps (#315), profil Google (#329)
 channel: pm-local
 requested_by: owner
-status: plan-do-akceptacji
+status: w-toku
 created: 2026-12-21
 updated: 2026-12-21
 branch: agent/w2-reszta-oferta
@@ -22,16 +22,32 @@ Plan: `kono-state/notes/2026-12-21-plan-w2-reszta.md`. Szkice z danymi spoza rep
 repo projektu AI RevOps) tylko w `/mnt/project-files/w2-reszta/`, nie w repo.
 
 Decyzje właściciela, po jednej:
-1. #313: które liczby wolno opublikować (D-034) — czeka.
-2. #313: nazwa spółki, skala, cytat — czeka.
+1. #313: które liczby wolno opublikować (D-034) — właściciel 21.12.2026 08:39 UTC wybrał „Zestaw A (rekomendacja)” na karcie: 100 z 100 leadów z reklam w 72 h bez błędów, 227 z 227 w 7 dni, mediana 3,1 min do systemu rekrutacyjnego, sytuacja przed: 54 leady niewidoczne przez 9 dni.
+2. #313: podpis — właściciel 21.12.2026 08:50 UTC wybrał „HR KONO, Grupa KONO, bez cytatu” (zdanie ujawnienia D-055, bez skali).
 3. #323: treść, miejsce w stopce, miejsce na film — czeka.
 4. #315: pozycja modułów w ofercie — czeka.
 5. #329: czy profil Google jest założony (adres) — czeka.
 
+3. #313: plan zmian w kodzie — właściciel 21.12.2026 10:46 UTC „Tak, buduj” na karcie (plan
+   `/mnt/project-files/w2-reszta/313-plan-zmian.md`). Zakres plików poza src/ rozszerzył koordynator 08:39 UTC:
+   `tools/rejestr-twierdzen.json`, testy listy wdrożeń w `tools/tests/`.
+
 ## Etap 2: kod
 
-Po zgodach. Każda zmiana rejestru w osobnym PR (merge właściciela).
+### #313 case study (zrobione)
+- `src/data/dowody.mjs`: opis `ads-leady-jeden-wlot` (slug `jeden-wlot-leadow-z-reklam`, dział `marketing`, HR KONO,
+  Grupa KONO, bez cytatu i skali), nowy dział „Marketing i RevOps” w `DZIALY_WDROZEN` (po Sprzedaży, strona
+  `/marketing-revops.html`). Strona `/wdrozenia/jeden-wlot-leadow-z-reklam.html` z szablonu D-099, indeksowana (komplet pól).
+- `tools/rejestr-twierdzen.json`: 9 wierszy `rv-wlot-*`.
+- `tools/tests/agentic-web.test.cjs`: liczba opisów 9 → 10.
+- Bez zmian: `/marketing-revops.html` (bez liczb, D-097), główna, menu, stopka. Rejestr decyzji bez zmian (D-034:
+  liczby wpisuje właściciel, tu przez zgodę na karcie).
 
-## Testy
+## Testy (Linux, kontener, Node 26.15.1)
 
-Brak zmian kodu w etapie 1.
+- `npm run build`: 73 strony, mapa 70 adresów.
+- `npm run check:dist`: 5/5 OK.
+- `npm run test:tools`: 416 testów, 408 pass, 7 pominiętych, 1 fail przed poprawką liczby opisów; po poprawce
+  `agentic-web.test.cjs` 26/26.
+- `eslint` zmienionych plików: 0; `astro check`: 0 błędów.
+- `test:smoke` (REVAGY_BAZA_REF=origin/main): 609 z 610, 0 błędów, 1 pominięty.

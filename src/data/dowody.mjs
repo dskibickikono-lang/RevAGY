@@ -361,6 +361,41 @@ export const DOWODY = {
         { kategoria: 'Komunikator zespołu', droga: 'Interfejs API', kierunek: 'Przyjmuje poranne podsumowanie leadów per handlowiec' },
       ],
     },
+    // Projekt AI RevOps dla marketingu i sprzedaży HR KONO (#313): jeden wlot leadów z formularzy reklamowych.
+    // Liczby zatwierdził właściciel 21.12.2026 08:39 UTC (zestaw A), podpis 08:50 UTC (HR KONO, Grupa KONO, bez cytatu);
+    // karta T-20261221-010. Bez wydatków, kosztu leada, nazw klientów końcowych i osób. Każda liczba ma wiersz
+    // w tools/rejestr-twierdzen.json. Czas reakcji handlowców, panel kampanii i treści: brak pomiaru przed/po, nie dopisywać.
+    'ads-leady-jeden-wlot': {
+      // Strona /wdrozenia/<slug>.html (#314, D-099) jest jedynym miejscem pełnego opisu; /marketing-revops.html bez liczb (D-097).
+      slug: 'jeden-wlot-leadow-z-reklam',
+      // Duże liczby w scenie strony wdrożenia (rejestr twierdzeń).
+      liczby: [
+        { wartosc: '227 z 227', opis: 'leadów z reklam zapisanych w ciągu 7 dni' },
+        { wartosc: '3,1 min', opis: 'mediana czasu od leada do zapisu w systemie rekrutacyjnym' },
+      ],
+      dzial: 'marketing',
+      sytuacja: 'Każdy formularz reklamowy miał osobne połączenie. Nowy formularz albo jego kopia oznaczały, że leady przestawały docierać bez żadnego alarmu: 54 zgłoszenia z jednej kopii formularza przez 9 dni nie trafiły do zespołu. Leady przenoszono do systemu rekrutacyjnego ręcznie.',
+      polaczylismy: 'formularze reklamowe, arkusz kontrolny, system rekrutacyjny i CRM.',
+      dopiski: [],
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'wdrozenia/jeden-wlot-leadow-z-reklam.html',
+      sekcja: 'wynik',
+      tytul: 'Jeden wlot leadów z reklam: 227 z 227 zapisanych',
+      wynik: [
+        'wszystkie formularze reklamowe mają jeden wlot, więc nowy formularz albo jego kopia nie wymagają nowego połączenia',
+        '100 z 100 leadów z reklam w arkuszu w pierwszych 72 godzinach po przełączeniu, bez błędów',
+        '227 z 227 leadów z reklam zapisanych w ciągu 7 dni do 3 grudnia 2026',
+        'lead kandydata jest w systemie rekrutacyjnym w medianie po 3,1 minuty, bez ręcznego przenoszenia',
+      ],
+      takzeNa: [],
+      rodzajFirmy: null,
+      nazwaSpolki: 'HR KONO',
+      etykietaPowiazania: 'Grupa KONO',
+      skala: null,
+      jakMierzone: 'Liczbę leadów odczytano z interfejsu API systemu reklamowego i porównano z wierszami zapisanymi przez automat: w pierwszych 72 godzinach po przełączeniu (16–19 października 2026) i w 7 dniach do 3 grudnia 2026. Czas do systemu rekrutacyjnego zmierzono dla 390 leadów kandydatów z okresu 18 września–17 października 2026, od utworzenia leada do zapisu w systemie rekrutacyjnym.',
+      cytat: null,
+      szczegolyTechniczne: null,
+    },
   },
 
   // Zdanie ujawnienia pod opisami wdrożeń (raz na stronę, komponent Ujawnienie). Tekst wpisuje właściciel.
@@ -412,6 +447,7 @@ export const maWartosc = (v) => v !== null && v !== undefined && v !== false && 
 // Działy listy na /wdrozenia.html w kolejności wyświetlania: klucz pola `dzial`, nazwa, kotwica filtra i strona działu.
 export const DZIALY_WDROZEN = [
   { klucz: 'sprzedaz', nazwa: 'Sprzedaż', kotwica: 'dzial-sprzedaz', strona: '/sprzedaz.html' },
+  { klucz: 'marketing', nazwa: 'Marketing i RevOps', kotwica: 'dzial-marketing', strona: '/marketing-revops.html' },
   { klucz: 'kadry', nazwa: 'Kadry i płace', kotwica: 'dzial-kadry', strona: '/kadry-i-place.html' },
   { klucz: 'finanse', nazwa: 'Finanse i zarząd', kotwica: 'dzial-finanse', strona: '/finanse.html' },
   { klucz: 'produkcja', nazwa: 'Produkcja i logistyka', kotwica: 'dzial-produkcja', strona: '/produkcja-i-logistyka.html' },
