@@ -8,8 +8,8 @@
 // więc strona i /dane-i-bezpieczenstwo.html mówią to samo. Bez obietnic regionu ani retencji u dostawcy modelu.
 // Dowody: Agent CRM i Agent Ofert z KONO Sp. z o.o. (src/data/dowody.mjs, Grupa KONO, zdanie ujawnienia D-055);
 // czasy to czasy techniczne z logów, bez porównania z pracą ręczną. Lead Engine (HR KONO) jako proces bez modelu AI.
-// Trzeci agent (zakupy u klienta produkcyjnego spoza Grupy KONO): tylko anonimowy opis mechanizmu, BEZ LICZB do
-// pisemnej zgody klienta (D-034, D-063). Wyników integracji kadr (ok. 12 h, ok. 90%) tu nie ma: to nie wyniki agenta.
+// Zgoda na wyniki zakupów z 21.12.2026 obejmuje wyłącznie opis anonimowy.
+import profil from '../data/profil.json';
 // Warunki współpracy: D-019, D-025, D-028, D-041, D-061 (1 990 zł netto, wizyta w cenie, discovery i estymacja).
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
@@ -24,7 +24,7 @@ import { BEZPIECZENSTWO } from '../data/bezpieczenstwo.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 import { OFERTA } from '../data/oferta.mjs';
 
-const aktualizacja = '2026-12-19';
+const aktualizacja = '2026-12-21';
 
 const pytania = [
   {
@@ -184,6 +184,7 @@ const pytania = [
     <header class="section-head reveal">
       <h2 class="h2">Co trafia do modelu AI i jak chronimy dane</h2>
       <p class="lead">{BEZPIECZENSTWO.aiNaDanychKlienta}</p>
+      <p>{profil.agenci}</p>
     </header>
     <div class="doc-table doc-table-kv reveal" tabindex="0" role="region" aria-label="Tabela: Co trafia do modelu AI i jak chronimy dane">
       <table>
@@ -215,6 +216,7 @@ const pytania = [
   </section>
 
   <section class="section section-tight wrap" id="wdrozenie-crm">
+    <p>{profil.wyniki.crm}</p>
     <OpisWdrozenia id="sprzedaz-crm" tytul="Agent CRM: wpis w CRM z wiadomości handlowca">
       <ul class="ticks">
         <li>handlowiec pisze albo nagrywa wiadomość głosową w komunikatorze, a agent zakłada w CRM firmę, osobę, leada albo zadanie z terminem i odpowiada numerem wpisu w CRM</li>
@@ -245,7 +247,7 @@ const pytania = [
       <article class="trust reveal" style="--d:80ms">
         <h3 class="h4">Ta sama architektura w zakupach</h3>
         <p>U klienta z branży produkcyjnej spoza Grupy KONO agent obsługuje zakupy usług pracy tymczasowej. Wyszukuje agencje, wysyła zapytania ofertowe pocztą według ustalonych reguł, ponawia je, odczytuje odpowiedzi i załączniki, a potem zestawia stawki i warunki do porównania. Wybór agencji, akceptacja stawek i zobowiązania zostają po stronie klienta.</p>
-        <p>Opis jest anonimowy. Liczb z tego wdrożenia nie publikujemy, dopóki klient nie zgodzi się na to na piśmie.</p>
+        <p>{profil.wyniki.zakupy}</p>
       </article>
     </div>
     <Ujawnienie wdrozenia={['sprzedaz-crm', 'sprzedaz-oferty', 'lead-engine']} />
