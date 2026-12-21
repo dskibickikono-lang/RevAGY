@@ -12,6 +12,7 @@
     { "plik": "lead-engine.html", "film": "lead-engine" },
     { "plik": "sprzedaz.html", "film": "sprzedaz" },
     { "plik": "obsluga-klienta.html", "film": "obsluga-klienta" },
-    { "plik": "marketing-revops.html", "film": "marketing-revops" }
+    { "plik": "marketing-revops.html", "film": "marketing-revops" },
+    { "plik": "o-revagy.html", "film": null }
   ]
 }

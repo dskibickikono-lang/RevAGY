@@ -63,9 +63,12 @@ interface Props {
   // Poziomy pośrednie okruszków i BreadcrumbList dla stron w podkatalogu, np. /wdrozenia/<slug>.html (#314):
   // [{ nazwa: 'Wdrożenia', href: '/wdrozenia.html' }]. Domyślnie brak (2 poziomy).
   posrednie?: { nazwa: string; href: string }[];
+  // Typ węzła strony w JSON-LD (#323). Domyślnie WebPage; AboutPage (strona „O REVAGY”) dostaje about = organizacja.
+  typStrony?: 'WebPage' | 'AboutPage';
 }
 
-const { plik, tytul, opis, okruszek, aktualizacja, usluga, artykul, pytania = [], film, robots, posrednie = [] } = Astro.props;
+const { plik, tytul, opis, okruszek, aktualizacja, usluga, artykul, pytania = [], film, robots, posrednie = [], typStrony = 'WebPage' } = Astro.props;
+if (typStrony === 'AboutPage' && usluga) throw new Error(`PodstronaLayout (${plik}): AboutPage nie łączy się z „usluga”.`);
 if (usluga && artykul) throw new Error(`PodstronaLayout (${plik}): strona ma albo „usluga” (Service), albo „artykul” (Article), nie oba.`);
 
 for (const [pole, wartosc] of Object.entries({ tytul, opis, okruszek })) {
@@ -82,9 +85,12 @@ const obrazUdostepnien = stanMiejscaNaFilm
   : undefined;
 
 const graf: Record<string, unknown>[] = wezlyStrony({
+  // AboutPage jako drugi typ obok WebPage: kontrole i integracje szukają węzła strony po typie WebPage.
+  typ: (typStrony === 'AboutPage' ? ['WebPage', 'AboutPage'] : 'WebPage') as unknown as string,
   // JSDoc wezlyStrony opisuje poziom pośredni jako { nazwa, adres }, a okruszkiStrony przyjmuje { nazwa, href } (jak WiedzaLayout).
   adres, okruszek, tytul, opis, aktualizacja, posrednie: posrednie as unknown as { nazwa: string; adres: string }[],
   poOkruszkach: {
+    ...(typStrony === 'AboutPage' ? { about: organizacja } : {}),
     ...(usluga ? { about: { '@id': `${adres}#usluga` } } : {}),
     ...(artykul ? { mainEntity: { '@id': `${adres}#artykul` } } : {}),
   },

@@ -75,3 +75,20 @@ Decyzje właściciela, po jednej:
   `agentic-web.test.cjs` 26/26.
 - `eslint` zmienionych plików: 0; `astro check`: 0 błędów.
 - `test:smoke` (REVAGY_BAZA_REF=origin/main): 609 z 610, 0 błędów, 1 pominięty.
+
+### #323 O REVAGY (PR 432, 21.12.2026)
+- Zgody właściciela 17:43 UTC: strona ze szkicu v3 + link w stopce „Firma”; „Tak, buduj” na plan zmian.
+- `src/pages/o-revagy.astro`: treść wyłącznie z `src/data/profil.json` (założyciel, historia, kompetencje, agenci,
+  zastosowania, model u klienta, 4 wyniki dosłownie z linkami do opisów z metodą, powiązania), kroki z
+  `SCIEZKA_WSPOLPRACY`, zdanie ujawnienia D-055. Bez wyniku zakupowego, liczników, listy realizacji, roku marki.
+- JSON-LD: `@type: ["WebPage","AboutPage"]`, `about` = organizacja (prop `typStrony` w PodstronaLayout, domyślnie WebPage).
+- Stopka: „O REVAGY” pierwszy w kolumnie „Firma” (`src/config/nawigacja.mjs`); wyjątek geometrii `footer`.
+- Zakres rozszerzony przez koordynatora: `integrations/agentic-web.mjs` (AboutPage nie trafia do danych oferty),
+  `tools/podstrony.json` (wiersz, film null), `tools/lighthouse.json` (progi 90/95/95/100).
+- Porównanie dist przed/po: HTML pozostałych stron różni się tylko linkiem w stopce (0 innych różnic);
+  agent.json, mcp.json, openapi.json, sitemap.xml, llms.txt, llms-full.txt, llms-oferta.txt: tylko dopiski o-revagy;
+  facts.json i dane oferty bez zmian. Znane: llms-oferta.txt 151,9 KB > próg ostrzeżenia 150 KB (strona trafia tam
+  przez `integrations/llms-txt.mjs`, poza zakresem; wykluczenie = osobna zmiana).
+- Testy (Linux, Node 26.15.1): build 74 strony, check:dist 5/5, test:tools 419 (411 pass, 7 pominiętych, 1 fail
+  lighthouse.json → po wpisie lighthouse+agentic-web 57/57), eslint 0, astro check 0 błędów,
+  smoke (REVAGY_BAZA_REF=origin/main) 630 z 632, 0 błędów, 2 pominięte.

@@ -1,5 +1,10 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Anonimizacja przykładowej firmy na ekranie i w filmie agenta. Nazwa DEMO i inicjały DE.",
-  "sekcje": []
+  "wyglad": "Nowy link „O REVAGY” jako pierwszy w kolumnie „Firma” stopki (#323, strona /o-revagy.html). Stopka może być wyższa o jeden wiersz linków w tej kolumnie. <main> i menu bez zmian.",
+  "sekcje": [
+    {
+      "selektor": "footer",
+      "opis": "kolumna „Firma” w stopce ma 6 odnośników zamiast 5 (O REVAGY, #323); stopka może być wyższa o jeden wiersz"
+    }
+  ]
 }

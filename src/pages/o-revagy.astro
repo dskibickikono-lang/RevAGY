@@ -1,0 +1,121 @@
+---
+// #323 (T-20261221-010): strona „O REVAGY”. Zgoda właściciela 21.12.2026 (szkic v3 i plan zmian, link w stopce „Firma”).
+// Treść pochodzi wyłącznie z src/data/profil.json (PR #431); strona czyta zdania z pliku, nie przepisuje ich.
+// Na stronie: droga założyciela od sprzedaży do własnych automatyzacji, kompetencje, przykłady agentów i granice
+// uprawnień, cztery wyniki dosłownie z profil.wyniki (kadry, raport zarządu, marketing, operacje CRM) z linkiem do
+// pełnego opisu z metodą, ścieżka współpracy z src/data/tresc-oferty.mjs i powiązania z ujawnieniem (D-055).
+// Celowo bez: wyniku zakupowego, liczników klientów i projektów, listy realizacji, roku założenia marki (D-014)
+// i danych rejestrowych w <main> (są w stopce). Każda liczba ma wiersz w tools/rejestr-twierdzen.json.
+// JSON-LD: AboutPage z about = organizacja (typStrony w PodstronaLayout).
+import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import BlokKonwersji from '../components/BlokKonwersji.astro';
+import ScenaPodstrony from '../components/ScenaPodstrony.astro';
+import Ujawnienie from '../components/Ujawnienie.astro';
+import PROFIL from '../data/profil.json';
+import { DOWODY } from '../data/dowody.mjs';
+import { SCIEZKA_WSPOLPRACY } from '../data/tresc-oferty.mjs';
+
+const aktualizacja = '2026-12-21';
+
+const stronaWdrozenia = (id: keyof typeof DOWODY.wdrozenia) => `/wdrozenia/${DOWODY.wdrozenia[id].slug}.html`;
+
+// Kolejność i linki według szkicu v3. Wdrożenia z etykietą powiązania trafiają do zdania ujawnienia.
+const wyniki = [
+  { naglowek: 'Kadry', tekst: PROFIL.wyniki.kadry, href: stronaWdrozenia('agencja-pracy-umowy'), link: 'Opis wdrożenia i metoda pomiaru' },
+  { naglowek: 'Raport zarządu', tekst: PROFIL.wyniki.zarzad, href: stronaWdrozenia('stan-zalogi'), link: 'Opis wdrożenia i metoda pomiaru' },
+  { naglowek: 'Marketing', tekst: PROFIL.wyniki.marketing, href: stronaWdrozenia('ads-leady-jeden-wlot'), link: 'Opis wdrożenia i metoda pomiaru' },
+  { naglowek: 'Operacje CRM', tekst: PROFIL.wyniki.crm, href: '/agenci-ai.html', link: 'Agenci AI w praktyce' },
+];
+const wdrozeniaNaStronie = ['agencja-pracy-umowy', 'stan-zalogi', 'ads-leady-jeden-wlot'];
+const kroki = SCIEZKA_WSPOLPRACY.kroki;
+---
+<PodstronaLayout
+  plik="o-revagy.html"
+  tytul="O REVAGY: kto stoi za firmą i jak pracujemy | REVAGY"
+  opis="Założyciel z doświadczeniem w sprzedaży, logistyce i migracjach danych. Automatyzacje, integracje i agenci AI z jasnymi granicami uprawnień, wyniki z metodą pomiaru."
+  okruszek="O REVAGY"
+  aktualizacja={aktualizacja}
+  typStrony="AboutPage"
+>
+<main id="start">
+
+  {/* Kierunek A (D-048): scena tytułowa bez filmu (jedna kolumna). Sekcja bez <header>, jak na innych podstronach. */}
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">O REVAGY</h1>
+      <p class="lead load-in" style="--d:80ms">{PROFIL.zalozyciel}</p>
+      <p class="load-in" style="--d:160ms">{PROFIL.historia}</p>
+      <div class="hero-cta load-in" style="--d:240ms">
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-glass btn-lg" href="#wyniki">Zobacz wyniki</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section wrap" id="co-robimy">
+    <header class="section-head reveal">
+      <h2 class="h2">Co robimy</h2>
+      <p class="lead">Łączymy systemy, na których firma już pracuje, i automatyzujemy powtarzalną pracę zespołów.</p>
+    </header>
+    <ul class="ticks reveal">
+      {PROFIL.kompetencje.map((k) => <li>{k}</li>)}
+    </ul>
+  </section>
+
+  <section class="section wrap" id="agenci">
+    <header class="section-head reveal">
+      <h2 class="h2">Agenci AI: przykłady i granice uprawnień</h2>
+      <p class="lead">{PROFIL.agenci}</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Przykłady zastosowań</h3>
+        <ul class="ticks">
+          {PROFIL.zastosowania.map((z) => <li>{z}</li>)}
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Model u klienta</h3>
+        <p>{PROFIL.lokalneAI}</p>
+        <p><a class="link-btn" href="/agenci-ai.html">Agenci AI</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="wyniki">
+    <header class="section-head reveal">
+      <h2 class="h2">Wyniki z metodą pomiaru</h2>
+      <p class="lead">Każdy wynik ma pełny opis: co było przed wdrożeniem, co połączyliśmy i jak mierzyliśmy.</p>
+    </header>
+    <div class="trio">
+      {wyniki.map((w, i) => (
+        <article class="trust reveal" style={i ? `--d:${i * 80}ms` : undefined}>
+          <h3 class="h4">{w.naglowek}</h3>
+          <p>{w.tekst}</p>
+          <p><a class="link-btn" href={w.href}>{w.link}</a></p>
+        </article>
+      ))}
+    </div>
+    <Ujawnienie wdrozenia={wdrozeniaNaStronie} />
+  </section>
+
+  <section class="section wrap" id="jak-pracujemy">
+    <header class="section-head reveal">
+      <h2 class="h2">Jak pracujemy</h2>
+      <p class="lead">{SCIEZKA_WSPOLPRACY.naglowek}.</p>
+    </header>
+    <ol class="ticks kroki reveal">
+      {kroki.map((k) => <li><strong>{k.nazwa}.</strong> {k.tekst}</li>)}
+    </ol>
+  </section>
+
+  <section class="section wrap" id="powiazania">
+    <header class="section-head reveal">
+      <h2 class="h2">Powiązania</h2>
+      <p class="lead">{PROFIL.powiazania}</p>
+    </header>
+  </section>
+
+  <BlokKonwersji />
+</main>
+</PodstronaLayout>
