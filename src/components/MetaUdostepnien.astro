@@ -16,13 +16,15 @@ interface Props {
   szerokosc?: number;
   wysokosc?: number;
   opisObrazu?: string;
+  // og:locale wersji językowej (src/config/rynki.mjs, D-103); domyślnie polski.
+  locale?: string;
 }
 
-const { adres, tytul, opis, obraz = MARKA.obraz, typ = 'website', obrazTwitter = false, szerokosc = 1200, wysokosc = 630, opisObrazu = tytul } = Astro.props;
+const { adres, tytul, opis, obraz = MARKA.obraz, typ = 'website', obrazTwitter = false, szerokosc = 1200, wysokosc = 630, opisObrazu = tytul, locale = 'pl_PL' } = Astro.props;
 ---
 <meta property="og:type" content={typ}>
 <meta property="og:site_name" content={MARKA.nazwa}>
-<meta property="og:locale" content="pl_PL">
+<meta property="og:locale" content={locale}>
 <meta property="og:url" content={adres}>
 <meta property="og:title" content={tytul}>
 <meta property="og:description" content={opis}>

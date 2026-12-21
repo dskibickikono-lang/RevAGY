@@ -1,0 +1,13 @@
+---
+// Odnośniki do wersji językowych strony (<link rel="alternate" hreflang>, D-103). Lista z src/config/rynki.mjs
+// (alternatywy): strona sama, każda widoczna wersja i x-default. Bez widocznego tłumaczenia komponent nie wypisuje
+// nic, nawet pustej linii, więc polskie strony bez tłumaczeń zostają bajt w bajt (stoi na końcu linii z canonical).
+import { alternatywy } from '../config/rynki.mjs';
+
+interface Props {
+  plik?: string;
+}
+
+const linki = alternatywy(Astro.props.plik);
+---
+{linki.map((l) => <>{'\n'}<link rel="alternate" hreflang={l.hreflang} href={l.href}></>)}

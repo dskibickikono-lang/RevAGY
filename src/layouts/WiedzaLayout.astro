@@ -20,6 +20,8 @@ import { sciezkaZAdresu } from '../config/nawigacja.mjs';
 import { zasob } from '../config/zasoby.mjs';
 import { grafStronyWiedzy } from '../lib/wiedza/schema.mjs';
 import PreloadKrojow from '../components/PreloadKrojow.astro';
+import Alternatywy from '../components/Alternatywy.astro';
+import { rynekPliku } from '../config/rynki.mjs';
 
 interface Pytanie {
   pytanie: string;
@@ -62,6 +64,8 @@ sprawdzDate(aktualizacja, 'aktualizacja');
 if (opublikowano !== undefined) sprawdzDate(opublikowano, 'opublikowano');
 
 const adres = adresStrony(plik);
+// Wersja językowa z katalogu pliku (src/config/rynki.mjs, D-103); blog jest dziś wyłącznie polski.
+const rynek = rynekPliku(plik);
 // Odnośniki alternatywne (T-20261204-007, zgłoszenie z PR #140): kanał RSS istnieje tylko przy ≥1 opublikowanym wpisie
 // (src/pages/wiedza/[rss].xml.ts), lustro .md tylko dla stron z mapy witryny, czyli bez noindex (integrations/llms-txt.mjs).
 const { indeksowany: jestKanalRss } = await wczytajBlog();
@@ -70,18 +74,18 @@ const biezaca = sciezkaZAdresu(adres);
 const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie, tytul, opis, aktualizacja, opublikowano, pytania, artykul: artykul && { ...artykul, obraz }, lista, slownik }));
 ---
 <!doctype html>
-<html lang="pl">
+<html lang={rynek.lang}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{tytul}</title>
 <meta name="description" content={opis}>
-<link rel="canonical" href={adres}>
+<link rel="canonical" href={adres}><Alternatywy plik={plik} />
 {jestKanalRss && <link rel="alternate" type="application/rss+xml" href="/wiedza/rss.xml" title="Wiedza REVAGY: kanał RSS">}
 {lustro && <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">}
 {robots && <meta name="robots" content={robots}>}
 <meta name="theme-color" content="#ffffff">
-<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} obraz={obraz} typ={artykul ? 'article' : 'website'} obrazTwitter />
+<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} locale={rynek.ogLocale} obraz={obraz} typ={artykul ? 'article' : 'website'} obrazTwitter />
 {artykul && opublikowano && <meta property="article:published_time" content={opublikowano}>}
 {artykul && <meta property="article:modified_time" content={aktualizacja}>}
 {artykul && <meta property="article:section" content={artykul.sekcja}>}

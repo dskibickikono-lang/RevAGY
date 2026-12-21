@@ -89,6 +89,22 @@ Scalenie do `main` blokuje ruleset „main” z dwoma wymaganymi checkami: `Typy
 
 Każdy komunikat błędu mówi, który plik poprawić. Jeśli nie mówi, to błąd narzędzia: zgłoś go.
 
+## Wersje językowe (D-103)
+
+Polski jest źródłem i zostaje pod obecnymi adresami. Obce wersje leżą w katalogach rynków na revagy.pl:
+`/en/`, `/de-de/`, `/de-at/`, `/cs-cz/`, `/nl-nl/` (`src/config/rynki.mjs`; zmiana `host` przenosi rynek na inną domenę).
+
+- Strona obcojęzyczna to plik `src/pages/<prefiks>/<nazwa>.astro` z `plik="<prefiks>/<nazwa>.html"` i wpis w
+  `src/i18n/strony.mjs` (bez wpisu build się zatrzyma). `lang`, adres kanoniczny, `og:locale` i `inLanguage` wynikają z katalogu.
+- Wersja `w-budowie` albo rynek z `publiczny: false`: `noindex`, bez lustra Markdown, poza mapą witryny i bez hreflang.
+  Dopiero `zatwierdzone` na publicznym rynku daje wzajemne `hreflang` (strona, wersje, `x-default` = angielska
+  albo polska) w `<head>` i w `sitemap.xml`. Publiczny rynek i zatwierdzenie treści to decyzje właściciela.
+- `de-at` publikujemy tylko z realną różnicą względem `de-de`; identyczny `<main>` zatrzymuje kontrolę.
+- Zmiana polskiego pliku źródłowego tłumaczenia daje ostrzeżenie „do ponownego sprawdzenia” (`tools/check-tlumaczenia.cjs`).
+  Po sprawdzeniu: `node tools/check-tlumaczenia.cjs --zapisz <rynek> <plik pl>`.
+- Bez przekierowań po adresie IP i języku przeglądarki. Brak regresji PL:
+  `node tools/porownaj-dist-pl.cjs --baza=/tmp/baza-dist --dist=dist` (baza z `tools/zbuduj-baze.cjs`).
+
 ## Zasady
 
 - Praca na własnej gałęzi, PR do `main`, bez `--force`.

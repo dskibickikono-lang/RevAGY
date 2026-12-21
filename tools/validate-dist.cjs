@@ -32,6 +32,9 @@ const { sprawdzPodstrone, plikiVideoObject, widocznePytania, porownajPytania } =
 const { sprawdzMarkdown, sekcjeLlmsFull, sprawdzPytaniaLlms } = require('./lib/llms-kontrola.cjs');
 const { czytajMp4 } = require('./lib/mp4.cjs');
 const htmlLib = require('./lib/html.cjs');
+const { opisStrony, sprawdzWersjeJezykowe } = require('./lib/wersje-jezykowe.cjs');
+// Wersje językowe (D-103): lang i adres kanoniczny według rynku katalogu strony (src/config/rynki.mjs).
+const RYNKI = require('../src/config/rynki.mjs');
 
 const VOID_TAGS = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
@@ -979,8 +982,14 @@ function plikiKatalogu(dir, base = '') {
     : [`${base}${e.name}`]));
 }
 /** Strony statyczne: src/pages/<nazwa>.astro → <nazwa>.html (trasy dynamiczne [..] to blog, sprawdza sprawdzBlog). */
+// Wersje językowe (D-103): także src/pages/<prefiks rynku>/<nazwa>.astro → <prefiks>/<nazwa>.html.
 function stronyZrodlowe(root = ROOT_REPO) {
-  return fs.readdirSync(path.join(root, 'src/pages')).filter((f) => f.endsWith('.astro') && !f.startsWith('[')).map((f) => f.replace(/\.astro$/, '.html')).sort();
+  const zKatalogu = (kat, prefiks) => {
+    const dir = path.join(root, 'src/pages', kat);
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir).filter((f) => f.endsWith('.astro') && !f.startsWith('[')).map((f) => prefiks + f.replace(/\.astro$/, '.html'));
+  };
+  return [...zKatalogu('', ''), ...RYNKI.RYNKI_OBCE.flatMap((r) => zKatalogu(r.prefiks, `${r.prefiks}/`))].sort();
 }
 function plikiPubliczne(root = ROOT_REPO) {
   return plikiKatalogu(path.join(root, 'public')).sort();
@@ -991,7 +1000,8 @@ function plikiPubliczne(root = ROOT_REPO) {
 function sprawdzSeoStrony(rel, parsed) {
   const errs = [];
   if (parsed.doctype !== 'html') errs.push(`${rel}: brak <!doctype html>`);
-  if (parsed.htmlLang !== 'pl') errs.push(`${rel}: <html lang> = ${JSON.stringify(parsed.htmlLang)}, oczekiwano "pl"`);
+  const lang = RYNKI.rynekPliku(rel).lang;
+  if (parsed.htmlLang !== lang) errs.push(`${rel}: <html lang> = ${JSON.stringify(parsed.htmlLang)}, oczekiwano "${lang}"`);
   if (!parsed.title || !parsed.title.trim()) errs.push(`${rel}: pusty albo brak <title>`);
   const meta = (n) => parsed.meta.find((m) => (m.name || '').toLowerCase() === n);
   const h1 = parsed.headings.filter((h) => h.tag === 'h1').length;
@@ -1001,7 +1011,7 @@ function sprawdzSeoStrony(rel, parsed) {
     if (!/noindex/i.test((meta('robots') || {}).content || '')) errs.push('404.html: brak meta robots noindex');
     return errs;
   }
-  const oczek = `https://revagy.pl/${rel === 'index.html' ? '' : rel}`;
+  const oczek = RYNKI.adresPliku(rel);
   if (parsed.canonical !== oczek) errs.push(`${rel}: adres kanoniczny ${JSON.stringify(parsed.canonical)}, oczekiwano ${oczek}`);
   if (!((meta('description') || {}).content || '').trim()) errs.push(`${rel}: brak meta description`);
   return errs;
@@ -1271,6 +1281,13 @@ function main() {
       errors.push(`${rel}: ${w.attr}="${w.val}" jest adresem względnym; wewnętrzne adresy muszą zaczynać się od / (#110)`);
     }
   }
+
+  // Wersje językowe (D-103): hreflang wzajemny, x-default, bez noindex w klastrze, de-at różne od de-de.
+  const opisy = new Map();
+  for (const [rel, entry] of actualMap) {
+    if (rel.endsWith('.html') && !publiczne.includes(rel)) opisy.set(rel, opisStrony(fs.readFileSync(entry.full, 'utf8')));
+  }
+  errors.push(...sprawdzWersjeJezykowe(opisy));
 
   errors.push(...checkGeneratedFiles(targetDir, generatedFiles, actualMap));
   errors.push(...sprawdzBlog(targetDir, actualMap));

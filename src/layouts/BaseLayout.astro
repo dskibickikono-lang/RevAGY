@@ -13,6 +13,8 @@ import { sciezkaZAdresu } from '../config/nawigacja.mjs';
 import { zasob } from '../config/zasoby.mjs';
 import { FILMY_GLOWNEJ } from '../config/filmy.mjs';
 import PreloadKrojow from '../components/PreloadKrojow.astro';
+import Alternatywy from '../components/Alternatywy.astro';
+import { adresPliku, robotsRynku, rynekPliku } from '../config/rynki.mjs';
 
 // Nagłówek, stopka i okruszki (T-053, D-064): wspólne komponenty Naglowek, Stopka i Okruszki z jednego źródła
 // src/config/nawigacja.mjs, takie same na wszystkich 17 stronach (strona główna, kontakt, polityka, 404 i podstrony
@@ -46,9 +48,12 @@ interface Props {
   typStrony?: 'WebPage' | 'ContactPage';
 }
 
-const { title, description, plik, robots, variant, hasForm = false, graf, okruszek, aktualizacja, typStrony = 'WebPage' } = Astro.props;
+const { title, description, plik, robots: robotsStrony, variant, hasForm = false, graf, okruszek, aktualizacja, typStrony = 'WebPage' } = Astro.props;
 const isHome = variant === 'home';
-const canonical = plik ? new URL(plik === 'index.html' ? '' : plik, MARKA.url).href : undefined;
+const canonical = plik ? adresPliku(plik) : undefined;
+// Wersja językowa z katalogu pliku (src/config/rynki.mjs, D-103): polski dla stron bez prefiksu i dla strony błędu.
+const rynek = rynekPliku(plik);
+const robots = robotsStrony ?? robotsRynku(plik);
 const is404 = variant === '404';
 // Adresy zasobów od katalogu głównego na wszystkich stronach poza główną (#110); główna bez zmian bajtów (D-015).
 const base = isHome ? '' : '/';
@@ -77,20 +82,20 @@ if (isHome && !graf) throw new Error('BaseLayout: strona główna wymaga właśc
 const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(grafPodstrony) : null;
 ---
 <!doctype html>
-<html lang="pl">
+<html lang={rynek.lang}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 {description && <meta name="description" content={description}>}
-{canonical && <link rel="canonical" href={canonical}>}
+{canonical && <link rel="canonical" href={canonical}>}<Alternatywy plik={plik} />
 {robots && <meta name="robots" content={robots}>}
 <meta name="theme-color" content="#ffffff">
 {isHome && (
   <>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="REVAGY">
-    <meta property="og:locale" content="pl_PL">
+    <meta property="og:locale" content={rynek.ogLocale}>
     <meta property="og:url" content="https://revagy.pl/">
     <meta property="og:title" content={title}>
     <meta property="og:description" content={description}>
@@ -105,7 +110,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
   </>
 )}{/* blok „subpage” w tej samej linii: strona 404 bez dodatkowej pustej linii */}{isSubpage && (
   <>
-    <MetaUdostepnien adres={canonical!} tytul={title} opis={description!} />
+    <MetaUdostepnien adres={canonical!} tytul={title} opis={description!} locale={rynek.ogLocale} />
     <link rel="manifest" href="/site.webmanifest">
     <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">
   </>
