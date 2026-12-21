@@ -24,7 +24,9 @@ repo projektu AI RevOps) tylko w `/mnt/project-files/w2-reszta/`, nie w repo.
 Decyzje właściciela, po jednej:
 1. #313: które liczby wolno opublikować (D-034) — właściciel 21.12.2026 08:39 UTC wybrał „Zestaw A (rekomendacja)” na karcie: 100 z 100 leadów z reklam w 72 h bez błędów, 227 z 227 w 7 dni, mediana 3,1 min do systemu rekrutacyjnego, sytuacja przed: 54 leady niewidoczne przez 9 dni.
 2. #313: podpis — właściciel 21.12.2026 08:50 UTC wybrał „HR KONO, Grupa KONO, bez cytatu” (zdanie ujawnienia D-055, bez skali).
-3. #323: treść, miejsce w stopce, miejsce na film — czeka.
+3. #323: szkic v2 z 21.12.2026 na podstawie profilu z PR 431 @ f80e2a7 (`/mnt/project-files/w2-reszta/323-o-revagy-szkic.md`);
+   karta z 10:58 UTC (szkic v1 + stopka) wycofana bez odpowiedzi. Wznowienie: po scaleniu PR 431 jedna karta do
+   właściciela o miejscu linku i budowie strony z profil.json; bez kodu i stopki przed tą zgodą.
 4. #315: pozycja modułów w ofercie — czeka.
 5. #329: czy profil Google jest założony (adres) — czeka.
 
@@ -50,6 +52,11 @@ Decyzje właściciela, po jednej:
   „HR KONO” → „HR KONO S.A.”. Wcześniejszy zapis decyzji z 08:50 UTC zostaje bez zmian (historia).
 - Sprawdzone w dist: podpis „HR KONO S.A. · Grupa KONO” na stronie i w lustrze .md, `case-studies.json`
   (nazwaSpolki, etykieta, ujawnienie D-055, cytat null), check:dist 5/5, agentic-web + ujawnienie 30/30.
+
+### Próba połączenia z PR 431 (izolowana kopia, bez merge)
+- main d8e0e20 + PR 430 @ ccb6cc1 + PR 431 @ f80e2a7: jeden konflikt w `tools/rejestr-twierdzen.json` (oba PR dopisują
+  wiersze na końcu listy; rozwiązanie: zachować oba bloki). `src/data/dowody.mjs` i `agentic-web.test.cjs` łączą się same.
+- Na połączeniu: build 73 strony, check:dist 5/5, test:tools 419 (412 pass, 7 pominiętych, 0 fail), eslint 0.
 
 ## Testy (Linux, kontener, Node 26.15.1)
 
