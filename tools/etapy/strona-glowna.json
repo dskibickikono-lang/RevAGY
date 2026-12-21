@@ -1,10 +1,10 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Nowy link „O REVAGY” jako pierwszy w kolumnie „Firma” stopki (#323, strona /o-revagy.html). Stopka może być wyższa o jeden wiersz linków w tej kolumnie. <main> i menu bez zmian.",
+  "wyglad": "Kalkulator (T-20261221-020): na telefonie przycisk na całą szerokość panelu i trzy równe pola 40/60/80% w jednym rzędzie; na wszystkich szerokościach cyfry wyników bez rozstrzelenia i krój Onest przy paskach. Teksty i wzór bez zmian.",
   "sekcje": [
     {
-      "selektor": "footer",
-      "opis": "kolumna „Firma” w stopce ma 6 odnośników zamiast 5 (O REVAGY, #323); stopka może być wyższa o jeden wiersz"
+      "selektor": "#kalkulator",
+      "opis": "przy 320 px pola 40/60/80% mieszczą się w jednym rzędzie zamiast dwóch, więc sekcja jest niższa"
     }
   ]
 }
