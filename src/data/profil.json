@@ -1,0 +1,38 @@
+{
+  "zalozyciel": "Dawid Skibicki ma ponad 17 lat doświadczenia biznesowego. Prowadził firmę, pracował w sprzedaży i logistyce oraz zajmował się migracjami danych. Kieruje sprzedażą w KONO i osobiście prowadzi konsultacje REVAGY.",
+  "historia": "REVAGY powstało z doświadczeń w automatyzacji pracy zespołów. Pierwsze narzędzia ułatwiały tworzenie ofert, aktualizowanie CRM i raportowanie.",
+  "powiazania": "Grupa KONO jest klientem REVAGY. Skibi Labs to laboratorium technologiczne założyciela REVAGY. SKOBEN jest jego odrębną marką.",
+  "kompetencje": [
+    "Automatyzacja procesów i integracje systemów",
+    "Automatyzacja prospectingu",
+    "Systemy wyceny i ofertowania CPQ",
+    "Kokpity zarządcze",
+    "Szkolenia AI na zadaniach zespołu",
+    "Firmowe bazy wiedzy AI",
+    "Dedykowane serwery MCP"
+  ],
+  "realizacje": [
+    "KONO OS dla HR KONO",
+    "Marketing RevOps dla HR Brand Sell Sp. z o.o.",
+    "System ofertowy CPQ dla HR KONO S.A., APT Work i KONO Sp. z o.o.",
+    "Lead Engine dla HR KONO S.A.",
+    "Obsługa umów i alerty o terminach zezwoleń dla HR KADRA Sp. z o.o."
+  ],
+  "agenci": "Z klientem ustalamy, komu agent może odpowiadać, z jakiej wiedzy i jakich systemów korzysta, co może wykonać sam i kiedy musi poprosić człowieka o zgodę.",
+  "zastosowania": [
+    "Obsługa CRM",
+    "Przygotowanie ofert",
+    "Porównanie ofert dostawców",
+    "Raportowanie dla zarządu",
+    "Wsparcie marketingu",
+    "Monitoring rynku"
+  ],
+  "lokalneAI": "Jeśli pozwala na to infrastruktura klienta, możemy uruchomić model AI na jego serwerach bez przekazywania danych zewnętrznym dostawcom modeli.",
+  "wyniki": {
+    "kadry": "W HR KADRA odsetek umów wymagających korekty spadł z 20% do ok. 2% w porównaniu czterech tygodni przed wdrożeniem i czterech po nim.",
+    "zarzad": "W HR KONO czas ręcznego przygotowania raportu zarządu spadł z ok. 6 godzin tygodniowo do zera.",
+    "marketing": "W HR KONO S.A. (Grupa KONO) do arkusza trafiło 100 ze 100 zgłoszeń z formularzy reklamowych w ciągu 72 godzin obserwacji od 16 do 19 października 2026 r.",
+    "crm": "Dziennik agenta odnotował 1 221 zakończonych operacji CRM, w tym aktualizacje. Odczyt z 21 grudnia 2026 r.",
+    "zakupy": "Od 6 września do 1 grudnia 2026 r. agent zakupowy zebrał 281 wariantów ofert od 67 agencji. Zestawienie obejmuje 359 agencji w bazie, 295 pierwszych zapytań, 258 wiadomości sklasyfikowanych jako odpowiedzi i 4 zapisane raporty."
+  }
+}

@@ -254,6 +254,7 @@ export function zbierzWpisyWiedzy(distDir, lustra) {
   return wpisy.sort((a, b) => b.dataPublikacji.localeCompare(a.dataPublikacji) || (a.adres < b.adres ? -1 : a.adres > b.adres ? 1 : 0));
 }
 
+const profil = JSON.parse(fs.readFileSync(new URL('../src/data/profil.json', import.meta.url), 'utf8'));
 const ADRES_LISTINGU_WIEDZY = 'wiedza.html';
 
 // ——— Budowanie obiektów ———
@@ -294,6 +295,7 @@ export function zbudujFakty({
       obszarDzialania: 'Polska',
       tematy: marka.tematy,
     },
+    profil,
     segment: Object.fromEntries(Object.entries(segment).map(([k, s]) => [k, wpis(s)])),
     warunkiOferty: warunki.map(wpis),
     zasady: zasady.map(wpis),
@@ -622,6 +624,14 @@ function schematy({ wiedza = false } = {}) {
           adres: obiekt({ ulica: S.tekst, kod: S.tekst, miasto: S.tekst, kraj: S.tekst }),
         }),
         rokZalozenia: S.tekst, profile: { type: 'array', items: S.url }, logo: S.url, obszarDzialania: S.tekst, tematy: S.teksty,
+      }),
+      profil: obiekt({
+        zalozyciel: S.tekst, historia: S.tekst, powiazania: S.tekst,
+        kompetencje: S.teksty, realizacje: S.teksty, agenci: S.tekst,
+        zastosowania: S.teksty, lokalneAI: S.tekst,
+        wyniki: obiekt({
+          kadry: S.tekst, zarzad: S.tekst, marketing: S.tekst, crm: S.tekst, zakupy: S.tekst,
+        }),
       }),
       segment: obiekt({ firmy: ref('WpisSegmentu'), kadryIPlace: ref('WpisSegmentu'), produkcjaILogistyka: ref('WpisSegmentu') }),
       warunkiOferty: { type: 'array', minItems: 1, items: ref('WarunekOferty') },
