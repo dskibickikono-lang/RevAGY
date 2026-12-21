@@ -30,7 +30,7 @@ i `komponenty.md`; tokeny w `public/assets/css/styles.css`. Pochodzenie, wersje 
    nowe palety, kroje i losowanie układu wymagają decyzji właściciela.
 3. Zmiany po przeglądzie skilla według macierzy autonomii w `docs/jak-pracujemy.md`: drobne poprawki od razu
    w PR; nowa strona, menu, większa zmiana strony głównej (D-089) i nowy styl najpierw jako krótki plan do zgody właściciela.
-4. Teksty na stronie po polsku. Nazwy własne systemów tylko na liście `<ul data-nazwy-systemow>` z białej
+4. Teksty na stronie po polsku; wersje obcojęzyczne tylko w katalogach rynków według D-103 (`docs/jak-pracujemy.md`). Nazwy własne systemów tylko na liście `<ul data-nazwy-systemow>` z białej
    listy `tools/nazwy-systemow.json` (D-070) i na taśmie strony głównej (D-050); poza tym kategorie (D-018, D-033).
    Nowej nazwy na białą listę nie dopisujemy bez zgody właściciela.
 5. Nie zapisuj `DESIGN.md` w katalogu głównym (`/impeccable document`, agent documenter) bez zgody
