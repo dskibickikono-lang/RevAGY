@@ -521,16 +521,24 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .calc-result { background: var(--night); color: var(--on-night); padding: clamp(24px, 4.4vw, 60px); display: grid; gap: 22px; align-content: center; justify-items: start; position: relative; overflow: hidden; isolation: isolate; }
 .calc-result::before { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; right: -220px; top: -240px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 70%, transparent), transparent); opacity: .7; animation: drift 14s ease-in-out infinite alternate; }
 .calc-kicker { font-size: var(--fs-small); color: var(--on-night-2); font-weight: 560; }
-.calc-big { font-family: var(--font-display); font-weight: 780; font-size: clamp(4rem, 9vw, 7.5rem); line-height: .9; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.calc-mid { font-family: var(--font-display); font-weight: 720; font-size: clamp(1.5rem, 2.6vw, 2.125rem); letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Bez tabular-nums: w Onest wąska jedynka dostaje wtedy szerokie pole i „104” wygląda jak „1 04”. */
+.calc-big { font-family: var(--font-display); font-weight: 780; font-size: clamp(4rem, 9vw, 7.5rem); line-height: .9; letter-spacing: -.05em; }
+.calc-mid { font-family: var(--font-display); font-weight: 720; font-size: clamp(1.5rem, 2.6vw, 2.125rem); letter-spacing: -.03em; white-space: nowrap; }
 .calc-bars { display: grid; gap: 10px; width: 100%; }
 .bar-row { display: grid; grid-template-columns: 96px 1fr 56px; gap: 12px; align-items: center; font-size: var(--fs-small); color: var(--on-night-2); }
-.bar-row b { color: var(--on-night); font-family: var(--font-mono); font-weight: 500; text-align: right; white-space: nowrap; }
+.bar-row b { color: var(--on-night); font-family: var(--font-display); font-weight: 620; text-align: right; white-space: nowrap; }
 .bar { height: 12px; border-radius: 12px; background: var(--night-3); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 12px; background: var(--on-night-2); transition: width .6s var(--ease); }
 .bar i.hot { background: var(--accent); }
 .calc-split { display: flex; flex-wrap: wrap; gap: 14px 40px; padding-top: 6px; border-top: 1px solid var(--night-line); width: 100%; padding-block: 20px 4px; }
 @media (max-width: 900px) { .calc { grid-template-columns: 1fr; } }
+.calc .seg legend { padding-inline: 0; }
+@media (max-width: 560px) {
+  .calc-result { grid-template-columns: minmax(0, 1fr); }
+  .calc-result .btn { width: 100%; padding-inline: 12px; }
+  .calc .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .calc .seg label { min-width: 0; padding-inline: 8px; }
+}
 
 /* ---------- pasmo: proces ---------- */
 .band { padding-block: clamp(64px, 9vw, 132px); }
