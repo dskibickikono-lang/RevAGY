@@ -3,7 +3,7 @@ id: T-20261221-020
 title: Kalkulator na telefonie — wyrównanie przycisku i dopracowanie liczb
 channel: pm-local
 requested_by: owner
-status: czeka-na-zgode
+status: w-przegladzie
 created: 2026-12-21
 updated: 2026-12-21
 branch: agent/kalkulator-telefon
@@ -13,7 +13,7 @@ base: main (4760232)
 # T-20261221-020 — kalkulator oszczędności na telefonie
 
 Zlecenie: właściciel 21.12.2026 20:31 UTC („Tak nie może być na produkcji”, „Przede wszystkim przycisk nie jest na
-środku i dopieść szczegóły”). Kod dopiero po zgodzie właściciela na plan. Bez wydania, SSH i merge.
+środku i dopieść szczegóły”). Zgoda na plan: karta decyzji 21.12.2026 22:23 UTC, „Tak, wprowadź wszystkie”. Bez wydania, SSH i merge.
 
 ## Ustalenia (produkcja, Chromium, 390 i 320 px)
 
@@ -27,3 +27,11 @@ Zlecenie: właściciel 21.12.2026 20:31 UTC („Tak nie może być na produkcji�
 
 `public/assets/css/styles.css`, sekcja „kalkulator” (plik globalny, przydział koordynatora), oraz deklaracja wyglądu
 w `tools/etapy/strona-glowna.json`. Teksty, wzór i JS bez zmian. Wycofanie: revert jednego commita.
+
+## Wynik
+
+Po zmianie przycisk ma 24 px z obu stron przy 320 i 390 px; nic nie wystaje poza panel także przy wartościach
+maksymalnych (60 osób, 30 h, 250 zł). Przy 768 i 1280 px położenie przycisku bez zmian.
+
+Testy lokalne na Linuksie, Node 26.15.1: build, check:dist (5/5), typecheck i lint bez błędów, test:tools 468/468,
+test dymny 632 z 633 (1 pominięty, 0 błędów), test formularza 25 grup. Zrzuty strony głównej: różnice zadeklarowane.
