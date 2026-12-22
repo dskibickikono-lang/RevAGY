@@ -53,7 +53,8 @@ dowody z produkcji z ujawnieniem powiązań z Grupą KONO (D-054, D-055).
   trafia do luster `*.html.md`, `llms-full.txt` i `api-static/offerings.json` (D-079); poza nią w plikach maszynowych
   nazw nie ma.
 - Nie kopiujemy zasobów, tekstów ani logotypów strony wzorcowej (D-003).
-- Treści i interfejs wyłącznie po polsku, język biznesowy.
+- Treści i interfejs po polsku, język biznesowy. Wyjątek: wersje językowe w katalogach rynków (`/en/` i kolejne),
+  publikowane po zatwierdzeniu treści przez właściciela (D-103).
 
 ## Brand Commitments
 
