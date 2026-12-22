@@ -9,7 +9,7 @@ import MetaUdostepnien from '../components/MetaUdostepnien.astro';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
 import Okruszki from '../components/Okruszki.astro';
-import { sciezkaZAdresu } from '../config/nawigacja.mjs';
+import { NAWIGACJA_RYNKOW, sciezkaZAdresu } from '../config/nawigacja.mjs';
 import { zasob } from '../config/zasoby.mjs';
 import { FILMY_GLOWNEJ } from '../config/filmy.mjs';
 import PreloadKrojow from '../components/PreloadKrojow.astro';
@@ -50,7 +50,8 @@ interface Props {
 
 const { title, description, plik, robots: robotsStrony, variant, hasForm = false, graf, okruszek, aktualizacja, typStrony = 'WebPage' } = Astro.props;
 const isHome = variant === 'home';
-const canonical = plik ? adresPliku(plik) : undefined;
+// Strona błędu rynku (np. en/404.html) podaje plik tylko po to, żeby wybrać język i robots; nie ma adresu kanonicznego.
+const canonical = plik && variant !== '404' ? adresPliku(plik) : undefined;
 // Wersja językowa z katalogu pliku (src/config/rynki.mjs, D-103): polski dla stron bez prefiksu i dla strony błędu.
 const rynek = rynekPliku(plik);
 const robots = robotsStrony ?? robotsRynku(plik);
@@ -112,7 +113,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
   <>
     <MetaUdostepnien adres={canonical!} tytul={title} opis={description!} locale={rynek.ogLocale} />
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">
+    {!robotsRynku(plik) && <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">}
   </>
 )}
 <link rel="icon" href={`${base}favicon.ico`} sizes="32x32">
@@ -135,14 +136,14 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
 {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd}></script>}
 </head>
 <body>
-<a class="skip" href="#start">Przejdź do treści</a>
+<a class="skip" href="#start">{(NAWIGACJA_RYNKOW as Record<string, { etykiety: { przejdz: string } } | undefined>)[rynek.kod]?.etykiety.przejdz ?? 'Przejdź do treści'}</a>
 
-<Naglowek biezaca={biezaca} />
+<Naglowek biezaca={biezaca} rynek={rynek.kod} />
 {isSubpage && <Okruszki nazwa={okruszek!} adres={canonical!} />}
 
 <slot />
 
-<Stopka biezaca={biezaca} />
+<Stopka biezaca={biezaca} rynek={rynek.kod} />
 
 {loadKontaktScript && <script is:inline src={`${base}${zasob('assets/js/kontakt.js')}`} defer></script>}
 <script is:inline src={`${base}${zasob('assets/js/nav.js')}`} defer></script>

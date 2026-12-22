@@ -1,0 +1,133 @@
+---
+// D-103, T-20261221-200 (etap 2, pilotaż EN): tłumaczenie robocze /polityka-prywatnosci.html (wersja z 14.12.2026),
+// do sprawdzenia prawnego przed publikacją. Wiążąca jest wersja polska (zdanie na początku strony).
+// Nazwy przycisków panelu zgód = teksty EN banera w public/assets/js/analytics.js.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { MARKA } from '../../config/marka.mjs';
+import { META_PIXEL_ID } from '../../config/meta';
+---
+<BaseLayout
+  title="Privacy policy | REVAGY"
+  description="How REVAGY processes the data of website and contact form users, how long it keeps it and how to manage your consents."
+  plik="en/privacy-policy.html"
+  variant="subpage"
+  okruszek="Privacy policy"
+  aktualizacja="2026-12-22"
+  typStrony="WebPage"
+>
+<main id="start" class="wrap doc-page">
+  <h1>Privacy policy</h1>
+  <p>This is an English translation for information. The <a href="/polityka-prywatnosci.html" hreflang="pl" lang="pl">Polish version</a> is binding.</p>
+  <p class="lead">In short: we keep visit statistics on our own server (Matomo) and in Microsoft Clarity, and we measure the effectiveness of our ads with the Meta pixel and Conversions API. Each of these tools, including passing a form submission event to Meta, runs only with your separate consent.</p>
+
+  <h2>Who is responsible for your data</h2>
+  <p>The data controller is <strong>Dawid Skibicki</strong>, a sole trader operating under the <strong>REVAGY</strong> brand, ul. Gabriela Narutowicza 7/7, 14-200 Iława, Poland, Tax ID (NIP) 7441749535, REGON 389229155.</p>
+  <p>Contact on data matters: <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a>.</p>
+
+  <h2>What data we collect and why</h2>
+  <div class="doc-table" tabindex="0" role="region" aria-label="Table: What data we collect and why">
+    <table>
+      <thead>
+        <tr><th>Situation</th><th>Data</th><th>Purpose and legal basis</th><th>How long</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>You email us</strong></td>
+          <td>Email address, message content, signature details</td>
+          <td>Replying to your enquiry and preparing an offer: steps taken before entering into a contract and our legitimate interest (Art. 6(1)(b) and (f) GDPR)</td>
+          <td>For the duration of the correspondence and up to 3 years after it ends</td>
+        </tr>
+        <tr>
+          <td><strong>You send the contact form</strong></td>
+          <td>Full name, email, company, phone if you give it, topic, company size, message, entry source from UTM parameters and the referring page</td>
+          <td>Replying to your enquiry: steps taken before entering into a contract and our legitimate interest (Art. 6(1)(b) and (f) GDPR)</td>
+          <td>For as long as we handle it and up to 3 years afterwards. Technical copy in the form gateway: content up to 7 days after delivery to the CRM, intake log 12 months, encrypted backups 14 days</td>
+        </tr>
+        <tr>
+          <td><strong>You book a call or audit</strong> (Google Calendar booking page, opens in a new tab)</td>
+          <td>Full name, email, the chosen meeting time and answers to the booking page questions, if you give them</td>
+          <td>Arranging and holding the call or process audit (Art. 6(1)(b) GDPR)</td>
+          <td>For the duration of the meeting and up to 3 years after the business contact ends</td>
+        </tr>
+        <tr>
+          <td><strong>You open a page</strong> (server logs, always)</td>
+          <td>IP address, date and time, address of the page opened, referring page, browser details (user agent)</td>
+          <td>Server security and diagnostics: our legitimate interest (Art. 6(1)(f) GDPR)</td>
+          <td>90 days</td>
+        </tr>
+        <tr>
+          <td><strong>You consent to statistics</strong> (Matomo, only with consent)</td>
+          <td>IP address, browser and device, entry source, pages and sections visited, clicks, scroll depth, time on page, calculator settings, technical identifier of the form intake (<code>lead_id</code>, without field content)</td>
+          <td>Checking which content is useful and improving the website: your consent (Art. 6(1)(a) GDPR)</td>
+          <td>13 months</td>
+        </tr>
+        <tr>
+          <td><strong>You consent to statistics</strong> (Microsoft Clarity, only with consent)</td>
+          <td>A recording of the visit (cursor movements, clicks, scrolling, pages visited) with typed content and sensitive data masked, click maps, IP address, browser and device, approximate location</td>
+          <td>Checking how visitors use the website and improving its readability: your consent (Art. 6(1)(a) GDPR)</td>
+          <td>Recordings up to 30 days, summaries and click maps up to 13 months (according to Microsoft Clarity settings)</td>
+        </tr>
+        <tr>
+          <td><strong>You consent to ad measurement</strong> (Meta pixel and Conversions API, only with marketing consent)</td>
+          <td>Page views and form submission (PageView and Lead events), address of the page opened, IP address, browser and device, identifiers from the <code>_fbp</code> and <code>_fbc</code> cookies, a technical event identifier (<code>event_id</code>). When you submit the form, our server also passes Meta a SHA-256 hash of your email address and phone number (no plain values, no message content, company name or topic), with the same <code>event_id</code>, so that Meta does not count events twice. Without marketing consent nothing goes to Meta, either from the browser or from the server</td>
+          <td>Measuring the effectiveness of our ads on Meta services: your marketing consent (Art. 6(1)(a) GDPR)</td>
+          <td>We do not store PageView events; form data as above. Cookies up to 90 days. Meta sets the retention period on its side</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Cookies and browser storage</h2>
+  <p>Without consent the website sets no cookies and does not connect to Microsoft Clarity or Meta. After consent to statistics, Matomo and Microsoft Clarity, and after marketing consent the Meta pixel, set their own cookies on the revagy.pl domain:</p>
+  <div class="doc-table" tabindex="0" role="region" aria-label="Table: Cookies and browser storage">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>What it is for</th><th>Lifetime</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>_pk_id.*</code></td><td>Recognises a returning browser</td><td>13 months</td></tr>
+        <tr><td><code>_pk_ses.*</code></td><td>Groups page views into one visit</td><td>30 minutes</td></tr>
+        <tr><td><code>_pk_ref.*</code></td><td>Remembers where the visit came from</td><td>6 months</td></tr>
+        <tr><td><code>_clck</code></td><td>Microsoft Clarity: recognises a returning browser</td><td>1 year</td></tr>
+        <tr><td><code>_clsk</code></td><td>Microsoft Clarity: groups page views into one visit</td><td>1 day</td></tr>
+        <tr><td><code>_fbp</code></td><td>Meta pixel: recognises the browser in ad measurement</td><td>90 days</td></tr>
+        <tr><td><code>_fbc</code></td><td>Meta pixel: remembers a click on a Meta ad (the <code>fbclid</code> parameter)</td><td>90 days</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>We store your choices in browser storage under the keys <code>revagy-zgoda-analityka</code> (statistics) and <code>revagy-zgoda-marketing</code> (Meta ad measurement), so we don't ask on every visit.</p>
+
+  <p>We store the source of your first visit under the key <code>fg_first_touch</code> in <code>sessionStorage</code>, without cookies. It is deleted when you close the tab. Cloudflare Turnstile, which protects the form from spam, loads when the form appears on screen or when you start filling it in.</p>
+
+  <p>After consent to statistics we store the identifier of the last article you visited in <code>sessionStorage</code> under the key <code>revagy-wiedza-ostatni-wpis</code>. It is used only to measure in Matomo whether a form was sent after reading an article. With that event we pass the article identifier, without the content of the form fields. It applies to the current browser tab; we delete it when you withdraw consent, and closing the tab ends its storage. We do not attach it to the enquiry passed to our contact handling system.</p>
+
+  <h2>How to change your mind</h2>
+  <p>You can withdraw consent at any time: <button type="button" class="link-btn" data-consent-open>open the privacy settings</button> and choose “Reject”, or untick a box and click “Save my choice”. We then delete the statistics cookies (Matomo and Microsoft Clarity) from your browser and stop recording visits; Microsoft Clarity will not load on later visits.</p>
+  <p>Marketing consent is separate: it is the second box in the same panel, “Meta ad measurement”{META_PIXEL_ID && <> (<button type="button" class="link-btn" data-zgoda-marketing-open>change consent to Meta ad measurement</button>)</>}. After you withdraw it, we delete the <code>_fbp</code> and <code>_fbc</code> cookies and the Meta pixel stops loading.</p>
+  <p>We remember your choice for 12 months (the <code>revagy-zgoda-meta</code> key in <code>localStorage</code> with the date and panel version). After that time, or when the description of the tools changes, we ask again, and we start none of them until you answer.</p>
+
+  <h2>Who we share data with</h2>
+  <ul>
+    <li>Hetzner Online: server in Germany or Finland.</li>
+    <li>Attio: enquiry and customer relationship management system (CRM).</li>
+    <li>Cloudflare: Turnstile, spam protection for the form.</li>
+    <li>Google: Workspace, that is email, notifications and Google Calendar with the consultation booking page.</li>
+    <li>Microsoft: Microsoft Clarity, statistics and visit recordings, only with consent. Provider: Microsoft Ireland Operations Limited (Ireland) and Microsoft Corporation (USA).</li>
+    <li>Meta: Meta pixel and Conversions API (the PageView and Lead events described above), only with marketing consent. Provider: Meta Platforms Ireland Limited (Ireland) and Meta Platforms, Inc. (USA).</li>
+  </ul>
+  <p>Some recipients may process data outside the European Economic Area (EEA) under standard contractual clauses. Microsoft Corporation may process Microsoft Clarity data in the USA under standard contractual clauses and its certification under the EU-U.S. Data Privacy Framework. Meta Platforms, Inc. may process pixel and Conversions API data in the USA on the same basis (standard contractual clauses and the EU-U.S. Data Privacy Framework).</p>
+  <p>We do not pass Matomo and Microsoft Clarity statistics to advertising companies. Meta receives only the data described above and only with your marketing consent. We make no automated decisions about visitors on the basis of this data.</p>
+
+  <h2>Your rights</h2>
+  <ul>
+    <li>Access to your data and a copy of it.</li>
+    <li>Rectification, erasure or restriction of processing.</li>
+    <li>Objection to processing based on legitimate interest.</li>
+    <li>Withdrawal of consent, without affecting earlier processing.</li>
+    <li>A complaint to the President of the Personal Data Protection Office (UODO) in Poland.</li>
+  </ul>
+  <p>To exercise these rights, write to <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a>.</p>
+
+  <p style="margin-top:44px">Translation of the version of <time datetime="2026-12-14">14 December 2026</time>.</p>
+</main>
+</BaseLayout>

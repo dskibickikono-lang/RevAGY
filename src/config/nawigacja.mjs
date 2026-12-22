@@ -5,6 +5,7 @@
 // Plik .mjs bez zależności Astro, żeby dało się go sprawdzić zwykłym `node`.
 
 import { MARKA } from './marka.mjs';
+import { rynekPliku } from './rynki.mjs';
 
 const link = (etykieta, href) => Object.freeze({ etykieta, href });
 
@@ -85,6 +86,9 @@ export function okruszkiStrony(nazwa, adres, posrednie = []) {
   if (typeof nazwa !== 'string' || !nazwa.trim()) throw new Error('nawigacja: okruszek wymaga nazwy strony.');
   if (!Array.isArray(posrednie)) throw new Error('nawigacja: poziomy pośrednie okruszków muszą być listą.');
   const sciezka = sciezkaZAdresu(adres);
+  const start = startOkruszkow(sciezka);
+  // Strona startowa rynku (np. /en/) ma jeden poziom okruszków: samą siebie.
+  if (start.href === sciezka && !posrednie.length) return [{ ...start, nazwa }];
   const srodek = posrednie.map((p, i) => {
     if (!p || typeof p.nazwa !== 'string' || !p.nazwa.trim() || typeof p.href !== 'string' || !SCIEZKA_POSREDNIA.test(p.href)) {
       throw new Error(`nawigacja: poziom pośredni ${i + 1} musi mieć postać { nazwa: '…', href: '/plik.html' } (jest: ${JSON.stringify(p)}).`);
@@ -93,8 +97,66 @@ export function okruszkiStrony(nazwa, adres, posrednie = []) {
     return { nazwa: p.nazwa, adres: new URL(p.href, MARKA.url).href, href: p.href };
   });
   return [
-    { nazwa: 'Strona główna', adres: MARKA.url, href: '/' },
+    start,
     ...srodek,
     { nazwa, adres, href: sciezka },
   ];
+}
+
+// Wersje językowe (D-103, T-20261221-200): nawigacja stron w katalogu rynku. Polskie GRUPY, STOPKA i CTA zostają
+// bez zmian; strona rynku dostaje własne, krótkie menu tylko ze stron, które mają wersję w jej języku, bez linków do
+// polskiej części serwisu (poza przełącznikiem języka i oznaczonymi pozycjami „in Polish”). Menu EN pilotażu czeka
+// na ocenę właściciela razem z PR (przed publikacją).
+export const NAWIGACJA_RYNKOW = Object.freeze({
+  en: Object.freeze({
+    start: link('Home', '/en/'),
+    logo: 'REVAGY, home page',
+    menu: Object.freeze([
+      link('Marketing and RevOps', '/en/marketing-revops.html'),
+      link('Case study', '/en/case-studies/single-intake-for-ad-leads.html'),
+      link('About', '/en/about.html'),
+    ]),
+    konsultacja: Object.freeze({ etykieta: 'Book a consultation', kompakt: 'Consultation', href: '/en/contact.html' }),
+    etykiety: Object.freeze({
+      nawigacja: 'Main navigation', otworz: 'Open menu', zamknij: 'Close menu', okruszki: 'Breadcrumbs',
+      przelacznik: 'Language', przejdz: 'Skip to content',
+    }),
+    stopka: Object.freeze({
+      opis: 'Process automation and AI implementation for B2B companies.',
+      kolumny: Object.freeze([
+        Object.freeze({ naglowek: 'Company', linki: Object.freeze([
+          link('About REVAGY', '/en/about.html'),
+          link('Marketing and RevOps', '/en/marketing-revops.html'),
+          link('Case study', '/en/case-studies/single-intake-for-ad-leads.html'),
+        ]) }),
+        Object.freeze({ naglowek: 'Contact', linki: Object.freeze([
+          link('Book a consultation', '/en/contact.html'),
+          link(MARKA.email, `mailto:${MARKA.email}`),
+          link(MARKA.telefonCzytelny, `tel:${MARKA.telefon}`),
+          Object.freeze({ etykieta: 'LinkedIn', href: MARKA.profile[0], rel: 'me' }),
+        ]) }),
+      ]),
+      prywatnosc: link('Privacy policy', '/en/privacy-policy.html'),
+      ustawienia: 'Privacy settings',
+      zastrzezenie: 'Screens and company names in the examples are illustrative. System names belong to their owners and show example integration directions.',
+      nip: 'Tax ID (NIP)',
+    }),
+  }),
+});
+
+/** Nawigacja rynku ścieżki ('/en/…' → wpis en) albo null dla polskiej strony. */
+export function nawigacjaRynku(sciezka) {
+  if (typeof sciezka !== 'string' || !sciezka.startsWith('/')) return null;
+  const r = rynekPliku(sciezka.slice(1));
+  if (!r.prefiks) return null;
+  const n = NAWIGACJA_RYNKOW[r.kod];
+  if (!n) throw new Error(`nawigacja: brak nawigacji rynku „${r.kod}” (NAWIGACJA_RYNKOW).`);
+  return n;
+}
+
+// Pierwszy poziom okruszków: strona główna rynku ścieżki (polska: „Strona główna” → /).
+function startOkruszkow(sciezka) {
+  const n = nawigacjaRynku(sciezka);
+  if (!n) return { nazwa: 'Strona główna', adres: MARKA.url, href: '/' };
+  return { nazwa: n.start.etykieta, adres: new URL(n.start.href, MARKA.url).href, href: n.start.href };
 }

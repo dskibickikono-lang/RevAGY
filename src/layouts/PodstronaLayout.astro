@@ -15,7 +15,7 @@ import { META_PIXEL_ATTR } from '../config/meta';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
 import Okruszki from '../components/Okruszki.astro';
-import { sciezkaZAdresu } from '../config/nawigacja.mjs';
+import { NAWIGACJA_RYNKOW, sciezkaZAdresu } from '../config/nawigacja.mjs';
 import { wezlyStrony } from '../config/graf-strony.mjs';
 import MetaUdostepnien from '../components/MetaUdostepnien.astro';
 import { zasob } from '../config/zasoby.mjs';
@@ -173,14 +173,14 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
 <script is:inline type="application/ld+json" set:html={jsonLd}></script>
 </head>
 <body>
-<a class="skip" href="#start">Przejdź do treści</a>
+<a class="skip" href="#start">{(NAWIGACJA_RYNKOW as Record<string, { etykiety: { przejdz: string } } | undefined>)[rynek.kod]?.etykiety.przejdz ?? 'Przejdź do treści'}</a>
 
-<Naglowek biezaca={sciezkaZAdresu(adres)} />
+<Naglowek biezaca={sciezkaZAdresu(adres)} rynek={rynek.kod} />
 <Okruszki nazwa={okruszek} adres={adres} posrednie={posrednie} />
 
 <slot />
 
-<Stopka biezaca={sciezkaZAdresu(adres)} />
+<Stopka biezaca={sciezkaZAdresu(adres)} rynek={rynek.kod} />
 
 <script is:inline src={'/' + zasob('assets/js/nav.js')} defer></script>
 <script is:inline src={'/' + zasob('assets/js/app.js')} defer></script>

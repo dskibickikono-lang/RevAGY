@@ -76,4 +76,54 @@ function sprawdzWersjeJezykowe(strony, r = rynki()) {
   return errs;
 }
 
-module.exports = { opisStrony, sprawdzWersjeJezykowe };
+// Profil kontroli strony rynku według jej polskiego odpowiednika (D-103, etap 2): ta sama rola strony co w PL.
+// Strona startowa rynku (np. en/index.html) to krótka podstrona (PodstronaLayout), nie kopia polskiej głównej.
+const PROFILE_OBCE = { '404.html': '404', 'kontakt.html': 'kontakt', 'polityka-prywatnosci.html': 'dokument-prawny' };
+const profilObcej = (pl) => PROFILE_OBCE[pl] || 'podstrona';
+
+/** Wersje stron rynków z src/i18n/strony.mjs: [{ plik, pl, rynek, status, widoczna, profil }]. */
+function stronyRynkow(r = rynki()) {
+  return r.wpisyRejestru().flatMap((s) => s.wersje.map((w) => ({
+    plik: w.plik, pl: s.pl, rynek: w.rynek.kod, status: w.status, widoczna: r.widoczna(w), profil: profilObcej(s.pl),
+  })));
+}
+
+// Pliki maszynowe, w których nie może być strony w budowie (mapa, llms, dane dla agentów).
+const PLIKI_MASZYNOWE = ['sitemap.xml', 'llms.txt', 'llms-full.txt', 'llms-oferta.txt', 'api-static/facts.json', 'api-static/offerings.json',
+  'api-static/case-studies.json', '.well-known/agent.json', '.well-known/mcp.json', 'openapi.json'];
+
+/**
+ * Strony w katalogach rynków (D-103): każda ma wpis w rejestrze, wersja w budowie ma noindex i nie występuje w mapie
+ * witryny, llms ani danych dla agentów i nie ma lustra Markdown; wersja widoczna ma lustro Markdown.
+ * @param {Set<string>|string[]} plikiDist ścieżki plików w dist/
+ * @param {Map<string, ReturnType<typeof opisStrony>>} opisy opisy stron HTML
+ * @param {(rel: string) => string|null} czytaj treść pliku z dist/ albo null
+ */
+function sprawdzStronyRynkow(plikiDist, opisy, czytaj, r = rynki(), wersje = stronyRynkow(r)) {
+  const errs = [];
+  const pliki = new Set(plikiDist);
+  const znane = new Map(wersje.map((w) => [w.plik, w]));
+  for (const rel of pliki) {
+    if (!rel.endsWith('.html') || r.rynekPliku(rel) === r.RYNEK_ZRODLOWY) continue;
+    if (!znane.has(rel)) errs.push(`${rel}: strona w katalogu rynku ${r.rynekPliku(rel).kod} bez wpisu w src/i18n/strony.mjs`);
+  }
+  const maszynowe = PLIKI_MASZYNOWE.map((f) => [f, czytaj(f)]).filter(([, t]) => t !== null);
+  for (const w of wersje) {
+    if (!pliki.has(w.plik)) { errs.push(`${w.plik}: brak strony z src/i18n/strony.mjs (${w.pl} → ${w.rynek})`); continue; }
+    const opis = opisy.get(w.plik);
+    if (w.widoczna) {
+      if (!pliki.has(`${w.plik}.md`)) errs.push(`${w.plik}: opublikowana wersja bez lustra Markdown ${w.plik}.md`);
+      continue;
+    }
+    if (!opis || !opis.noindex) errs.push(`${w.plik}: wersja ${w.status} bez meta robots noindex`);
+    if (pliki.has(`${w.plik}.md`)) errs.push(`${w.plik}: wersja ${w.status} nie może mieć lustra Markdown (${w.plik}.md)`);
+    const adres = r.adresPliku(w.plik);
+    const sciezka = new URL(adres).pathname;
+    for (const [f, t] of maszynowe) {
+      if (t.includes(adres) || t.includes(`"${sciezka}"`) || t.includes(`(${sciezka})`)) errs.push(`${w.plik}: wersja ${w.status} występuje w ${f}`);
+    }
+  }
+  return errs;
+}
+
+module.exports = { opisStrony, sprawdzWersjeJezykowe, stronyRynkow, sprawdzStronyRynkow, profilObcej, PLIKI_MASZYNOWE };

@@ -6,18 +6,57 @@
 //   sterowanie (popover="manual", role="dialog", inert tła, focus trap). Wygląd zamknięty jest ten sam z JS i bez.
 // - Kompaktowe „Konsultacja” w pasku telefonu i logo z „Zamknij” w nakładce są poza <nav>.
 // - Wszystkie adresy od katalogu głównego, więc nagłówek działa też na zagnieżdżonym adresie 404.
-import { GRUPY, BEZPOSREDNI, CTA } from '../config/nawigacja.mjs';
+import { GRUPY, BEZPOSREDNI, CTA, NAWIGACJA_RYNKOW } from '../config/nawigacja.mjs';
+import { wpisPliku } from '../config/rynki.mjs';
 
 interface Props {
   // Ścieżka bieżącej strony (np. '/finanse.html', '/'); null na stronie błędu.
   biezaca?: string | null;
+  // Kod rynku strony (src/config/rynki.mjs, D-103). Strona obcojęzyczna dostaje menu ze swojego wpisu w NAWIGACJA_RYNKOW
+  // i przełącznik do polskiej wersji tej samej strony; polska bez zmian (żadnego linku do wersji obcych, zgoda D-064).
+  rynek?: string;
 }
 
-const { biezaca = null } = Astro.props;
+const { biezaca = null, rynek = 'pl' } = Astro.props;
+const obca = rynek === 'pl' ? null : NAWIGACJA_RYNKOW[rynek as keyof typeof NAWIGACJA_RYNKOW];
+if (rynek !== 'pl' && !obca) throw new Error(`Naglowek: brak nawigacji rynku „${rynek}”.`);
+// Polska wersja bieżącej strony z rejestru src/i18n/strony.mjs; strona bez wpisu (np. błąd 404) → polska strona główna.
+const wpis = obca && biezaca ? wpisPliku(biezaca === '/' + rynek + '/' ? `${rynek}/index.html` : biezaca.slice(1)) : null;
+const polska = wpis ? '/' + (wpis.pl === 'index.html' ? '' : wpis.pl) : '/';
 const aktualna = (href: string) => (href === biezaca ? 'page' : undefined);
 // Wpisy i huby bloga podświetlają grupę „Wiedza”, choć ich adresu nie ma w grupie (plan 003, D-067).
 const blog = typeof biezaca === 'string' && (biezaca === '/wiedza.html' || biezaca.startsWith('/wiedza/'));
 ---
+{obca ? (
+<header class="site-header" id="top">
+  <div class="wrap header-row">
+    <a class="logo" href={obca.start.href} aria-label={obca.logo}>
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M10 23V9h7.2a4.6 4.6 0 0 1 1.9 8.8L22.5 23h-4l-2.9-4.6H13.5V23zm3.5-7.6h3.3a1.7 1.7 0 0 0 0-3.4h-3.3z" fill="var(--paper)"/></svg>
+      <span class="logo-word">REVAGY</span>
+    </a>
+    <div class="menu-glowne" id="menu-glowne" popover>
+      <div class="menu-gora">
+        <a class="logo" href={obca.start.href} aria-label={obca.logo}>
+          <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M10 23V9h7.2a4.6 4.6 0 0 1 1.9 8.8L22.5 23h-4l-2.9-4.6H13.5V23zm3.5-7.6h3.3a1.7 1.7 0 0 0 0-3.4h-3.3z" fill="var(--paper)"/></svg>
+          <span class="logo-word">REVAGY</span>
+        </a>
+        <button class="menu-zamknij" type="button" popovertarget="menu-glowne" popovertargetaction="hide" aria-label={obca.etykiety.zamknij}><span></span><span></span></button>
+      </div>
+      <nav class="main-nav" aria-label={obca.etykiety.nawigacja}>
+        {obca.menu.map((l) => (<a class="nav-link nav-bezposredni" href={l.href} aria-current={aktualna(l.href)}>{l.etykieta}</a>))}
+      </nav>
+      <div class="menu-cta">
+        <a class="btn btn-ghost" href={polska} hreflang="pl" lang="pl" aria-label="Polska wersja strony">Polski</a>
+        <a class="btn btn-dark" href={obca.konsultacja.href} aria-current={aktualna(obca.konsultacja.href)}>{obca.konsultacja.etykieta}</a>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-dark cta-kompakt" href={obca.konsultacja.href} aria-current={aktualna(obca.konsultacja.href)}>{obca.konsultacja.kompakt}</a>
+      <button class="menu-toggle" type="button" popovertarget="menu-glowne" aria-controls="menu-glowne" aria-label={obca.etykiety.otworz}><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+) : (
 <header class="site-header" id="top">
   <div class="wrap header-row">
     <a class="logo" href="/" aria-label="REVAGY, strona główna">
@@ -56,3 +95,4 @@ const blog = typeof biezaca === 'string' && (biezaca === '/wiedza.html' || bieza
     </div>
   </div>
 </header>
+)}

@@ -1,0 +1,88 @@
+---
+// D-103, T-20261221-200 (etap 2, pilotaż EN): angielska wersja /wdrozenia/jeden-wlot-leadow-z-reklam.html.
+// Tekst zatwierdzony przez właściciela 22.12.2026. Źródło PL: wpis 'ads-leady-jeden-wlot' w src/data/dowody.mjs.
+// Podpis „HR KONO S.A.” + „KONO Group”, bez cytatu (decyzja 21.12.2026). 100/100 (16–19.10) i 227/227 (7 dni do 3.12)
+// to różne okresy: każdy ze swoim okresem, bez sumowania. Każda liczba ma wiersz w tools/rejestr-twierdzen.json (fraza EN).
+import PodstronaLayout from '../../../layouts/PodstronaLayout.astro';
+import ScenaPodstrony from '../../../components/ScenaPodstrony.astro';
+import { KONTAKT_EN, UJAWNIENIE_EN, WARTOSCI_EN } from '../_tekst.mjs';
+
+const aktualizacja = '2026-12-22';
+const naglowek = 'One intake for ad leads: 227 of 227 recorded';
+const liczby = [
+  { wartosc: '227 of 227', opis: 'ad leads recorded within 7 days' },
+  { wartosc: '3.1 min', opis: 'median time from lead to record in the recruitment system' },
+];
+---
+<PodstronaLayout
+  plik="en/case-studies/single-intake-for-ad-leads.html"
+  tytul={`${naglowek} | REVAGY case study`}
+  opis={`${naglowek}. Marketing case study: the situation before, the systems we connected and the result, with how it was measured.`}
+  okruszek={naglowek}
+  aktualizacja={aktualizacja}
+  artykul={{ dzial: 'Case study' }}
+>
+<main id="start">
+
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <p class="step-no load-in">Case study · Marketing</p>
+      <h1 class="display-2 load-in">{naglowek}</h1>
+      <p class="autor load-in" style="--d:80ms">HR KONO S.A. · KONO Group</p>
+      <ul class="scena-liczby scena-liczby-2 load-in" style="--d:160ms">
+        {liczby.map((l) => (<li><span class="stat-num">{l.wartosc}</span> <span class="stat-label">{l.opis}</span></li>))}
+      </ul>
+      <div class="hero-cta load-in" style="--d:240ms">
+        <a class="btn btn-light btn-lg" href={KONTAKT_EN}>Book a free consultation</a>
+        <a class="btn btn-glass btn-lg" href="/en/marketing-revops.html">Marketing and RevOps</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section wrap" id="sytuacja">
+    <header class="section-head left reveal">
+      <h2 class="h2">The situation before</h2>
+      <p class="lead">Each ad lead form had its own connection. A new form, or a copy of one, meant leads stopped arriving with no alert: 54 enquiries from a single form copy did not reach the team for 9 days. Leads were moved into the recruitment system by hand.</p>
+    </header>
+  </section>
+
+  <section class="section section-tight wrap" id="polaczenie">
+    <header class="section-head left reveal">
+      <h2 class="h2">What we connected</h2>
+      <p class="lead">Ad lead forms, a control spreadsheet, the recruitment system and the CRM.</p>
+    </header>
+  </section>
+
+  <section class="section section-tight wrap" id="wynik">
+    <article class="trust dowod reveal">
+      <h2 class="h3">Result</h2>
+      <ul class="ticks">
+        <li>all ad lead forms share one intake, so a new form or a copy of one needs no new connection</li>
+        <li>100 of 100 ad leads in the spreadsheet in the first 72 hours after the switch, with no errors</li>
+        <li>227 of 227 ad leads recorded within the 7 days to 3 December 2026</li>
+        <li>a candidate lead reaches the recruitment system in a median of 3.1 minutes, with no manual transfer</li>
+      </ul>
+      <div class="jak-mierzone-otwarte">
+        <p><strong>How it was measured</strong></p>
+        <p class="autor">The number of leads was read from the ad platform's API and compared with the rows recorded by the automation: in the first 72 hours after the switch (16–19 October 2026) and in the 7 days to 3 December 2026. Time to the recruitment system was measured for 390 candidate leads from 18 September to 17 October 2026, from lead creation to the record in the recruitment system.</p>
+      </div>
+    </article>
+    <p class="autor dowod-ujawnienie">{UJAWNIENIE_EN}</p>
+  </section>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Do you have a similar process?</h2>
+        <p class="lead">You don't have to choose a package straight away. In a free consultation we look at your process and agree a possible direction for automation.</p>
+        <ul class="cta-wartosci" aria-label="What you get">
+          {WARTOSCI_EN.map((w) => <li class="chip chip-glass">{w}</li>)}
+        </ul>
+        <a class="btn btn-light btn-lg" href={KONTAKT_EN}>Book a free consultation</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+</PodstronaLayout>

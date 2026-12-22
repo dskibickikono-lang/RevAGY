@@ -3,15 +3,45 @@
 // aria-level="2": nagłówki kolumn są dla czytników ekranu na poziomie 2, więc po ostatnim h2 w <main> nie ma przeskoku
 // poziomu (T-021). Znacznik h4 zostaje dla stylu .site-footer h4 ze styles.css. Profil LinkedIn z rel="me" (D-011).
 // Dane rejestrowe i adres e-mail z MARKA (src/config/marka.mjs), jedno źródło z JSON-LD i llms.txt (#107, D-007).
-import { STOPKA, KANAL_RSS } from '../config/nawigacja.mjs';
+import { STOPKA, KANAL_RSS, NAWIGACJA_RYNKOW } from '../config/nawigacja.mjs';
 import { MARKA } from '../config/marka.mjs';
 
 interface Props {
   biezaca?: string | null;
+  // Kod rynku strony (D-103): stopka strony obcojęzycznej z NAWIGACJA_RYNKOW (tylko strony z wersją w tym języku).
+  rynek?: string;
 }
 
-const { biezaca = null } = Astro.props;
+const { biezaca = null, rynek = 'pl' } = Astro.props;
+const obca = rynek === 'pl' ? null : NAWIGACJA_RYNKOW[rynek as keyof typeof NAWIGACJA_RYNKOW];
+if (rynek !== 'pl' && !obca) throw new Error(`Stopka: brak nawigacji rynku „${rynek}”.`);
 ---
+{obca ? (
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href={obca.start.href} aria-label={obca.logo}>
+          <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M10 23V9h7.2a4.6 4.6 0 0 1 1.9 8.8L22.5 23h-4l-2.9-4.6H13.5V23zm3.5-7.6h3.3a1.7 1.7 0 0 0 0-3.4h-3.3z" fill="var(--paper)"/></svg>
+          <span class="logo-word">REVAGY</span>
+        </a>
+        <p>{obca.stopka.opis}</p>
+      </div>
+      {obca.stopka.kolumny.map((k) => (
+        <nav aria-label={k.naglowek}>
+          <h4 aria-level="2">{k.naglowek}</h4>
+          {k.linki.map((l) => (<a href={l.href} rel={'rel' in l ? String(l.rel) : undefined} aria-current={l.href === biezaca ? 'page' : undefined}>{l.etykieta}</a>))}
+        </nav>
+      ))}
+    </div>
+    <div class="footer-legal">
+      <p>© 2026 {MARKA.nazwa} · {MARKA.wlasciciel} · {MARKA.adres.ulica}, {MARKA.adres.kod} {MARKA.adres.miasto}, Poland · {obca.stopka.nip} {MARKA.nip} · REGON {MARKA.regon}</p>
+      <p><a href={obca.stopka.prywatnosc.href}>{obca.stopka.prywatnosc.etykieta}</a> · <button type="button" class="link-btn" data-consent-open>{obca.stopka.ustawienia}</button> · <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a></p>
+      <p>{obca.stopka.zastrzezenie}</p>
+    </div>
+  </div>
+</footer>
+) : (
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -36,3 +66,4 @@ const { biezaca = null } = Astro.props;
     </div>
   </div>
 </footer>
+)}

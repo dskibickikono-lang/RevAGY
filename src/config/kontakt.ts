@@ -45,3 +45,31 @@ export const REZERWACJA_TERMINU = 'https://calendar.app.google/E5uMoi8Bxre3qy8Y6
 // Wstępne wypełnienie formularza z odnośnika agenta AI (D-081): ?temat=&wielkosc=&proces=. temat i wielkosc tylko z opcji
 // powyższych list; proces trafia do pola wiadomości jako zwykły tekst, do 500 znaków. Formularz nigdy nie wysyła się sam.
 export const PROCES_Z_ODNOSNIKA_MAX = 500;
+
+// Wersje językowe (D-103, T-20261221-200): teksty formularza dla stron rynku. Wartości pól (temat, wielkość firmy) i wersja
+// informacji (KONTAKT_NOTICE.version) zostają te same co w PL, bo sprawdza je bramka formularza; zmienia się tylko tekst.
+// Tekst informacji EN to tłumaczenie KONTAKT_NOTICE.text (zatwierdzony tekst pilotażu 22.12.2026).
+export const FORMULARZ_RYNKU = {
+  en: {
+    pomoc: 'Fields marked “required” must be filled in.',
+    pola: {
+      name: 'Full name (required)',
+      email: 'Work email (required)',
+      company: 'Company (required)',
+      phone: 'Phone (optional)',
+      topic: 'Topic (required)',
+      company_size: 'How many people work at your company? (optional)',
+      message: 'Message (optional)',
+    },
+    wybierzTemat: 'Choose a topic',
+    niePodaje: 'Prefer not to say',
+    tematy: { audyt: 'Consultation on one process', wdrozenie: 'Implementation', 'kalkulator-roi': 'ROI calculator', inne: 'Other' } as Record<string, string>,
+    skale: { '1-49': '1–49 people', '50-250': '50–250 people', '251-1000': '251–1,000 people', '1001-plus': 'More than 1,000 people' } as Record<string, string>,
+    licznik: '0 / 4000 characters',
+    pulapka: 'Leave this field empty',
+    wyslij: 'Send enquiry',
+    informacja: 'We process the data from this form to reply to your enquiry (Art. 6(1)(b) or (f) GDPR). The controller is Dawid Skibicki, trading as REVAGY. Recipients: Hetzner (server), Attio (CRM), Cloudflare Turnstile (spam protection), Google (email and notifications). Some of them may process data outside the EEA under standard contractual clauses. We keep the enquiry for as long as we handle it and for up to 3 years afterwards. This is not consent to marketing. Details: ',
+    polityka: { href: '/en/privacy-policy.html', tekst: 'https://revagy.pl/en/privacy-policy.html' },
+    bezJs: 'The form needs JavaScript to send. Write to: ',
+  },
+};
