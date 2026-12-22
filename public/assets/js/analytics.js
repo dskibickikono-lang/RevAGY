@@ -14,7 +14,27 @@
   };
 
   const onProduction = CFG.hosts.includes(location.hostname);
-  const policyUrl = '/polityka-prywatnosci.html';
+  // Wersje językowe (D-103, T-20261221-200): na stronie z <html lang="en"> teksty panelu zgód po angielsku. Logika,
+  // kategorie, stany domyślne, klucze zapisu i zdarzenia są te same; bt() zwraca tekst polski, gdy strona jest polska.
+  const EN = document.documentElement.lang === 'en';
+  const TEKSTY_EN = {
+    tytul: 'Privacy and measurement',
+    wstep: 'We start none of these tools without your consent. Details: ',
+    polityka: 'privacy policy',
+    analityka: 'Visit statistics',
+    marketing: 'Meta ad measurement',
+    nie: 'Reject',
+    tak: 'I agree',
+    zapisz: 'Save my choice',
+    szczegoly: 'Details',
+    zwin: 'Hide',
+    tytulStatystyk: 'Visit statistics',
+    wstepStatystyk: 'With your consent we record which sections you view, what you click and for how long, together with your IP address and browser details. We keep statistics on our own server (Matomo) and in Microsoft Clarity. Details: ',
+    opisAnalityka: 'We record which sections you view, what you click and for how long, together with your IP address and browser details. We keep statistics on our own server (Matomo) and in Microsoft Clarity.',
+    opisMarketing: 'We start the Meta pixel (Facebook, Instagram) and Conversions API. Meta receives information about page views and a submitted form (with a SHA-256 hash of your email and phone, without the message content), your IP address, browser details and identifiers from the _fbp and _fbc cookies, so we can measure the effectiveness of our ads. Meta may process this data in the USA.',
+  };
+  const bt = (klucz, pl) => (EN ? TEKSTY_EN[klucz] : pl);
+  const policyUrl = EN ? '/en/privacy-policy.html' : '/polityka-prywatnosci.html';
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   /* ---------- zapis decyzji ---------- */
@@ -358,14 +378,14 @@
     opener = null;
   }
   const OPISY = {
-    analityka: 'Zapisujemy, które sekcje oglądasz, w co klikasz i jak długo, razem z adresem IP i danymi przeglądarki. Statystyki prowadzimy na własnym serwerze (Matomo) i w narzędziu Microsoft Clarity.',
-    marketing: 'Uruchamiamy piksel Meta (Facebook, Instagram) i Conversions API. Meta dostaje informację o odsłonach stron i wysłanym formularzu (ze skrótem SHA-256 e-maila i telefonu, bez treści wiadomości), adres IP, dane przeglądarki i identyfikatory z ciasteczek _fbp i _fbc, żeby mierzyć skuteczność naszych reklam. Meta może przetwarzać te dane w USA.',
+    analityka: bt('opisAnalityka', 'Zapisujemy, które sekcje oglądasz, w co klikasz i jak długo, razem z adresem IP i danymi przeglądarki. Statystyki prowadzimy na własnym serwerze (Matomo) i w narzędziu Microsoft Clarity.'),
+    marketing: bt('opisMarketing', 'Uruchamiamy piksel Meta (Facebook, Instagram) i Conversions API. Meta dostaje informację o odsłonach stron i wysłanym formularzu (ze skrótem SHA-256 e-maila i telefonu, bez treści wiadomości), adres IP, dane przeglądarki i identyfikatory z ciasteczek _fbp i _fbc, żeby mierzyć skuteczność naszych reklam. Meta może przetwarzać te dane w USA.'),
   };
   function opcja(nazwa, etykieta, zaznaczona) {
     return `
         <div class="consent-opcja">
           <label><input type="checkbox" data-zgoda-pole="${nazwa}"${zaznaczona ? ' checked' : ''}> ${etykieta}</label>
-          <button type="button" class="link-btn" data-zgoda-szczegoly aria-expanded="false" aria-controls="consent-opis-${nazwa}">Szczegóły</button>
+          <button type="button" class="link-btn" data-zgoda-szczegoly aria-expanded="false" aria-controls="consent-opis-${nazwa}">${bt('szczegoly', 'Szczegóły')}</button>
           <p id="consent-opis-${nazwa}" hidden>${OPISY[nazwa]}</p>
         </div>`;
   }
@@ -405,20 +425,20 @@
     banner.setAttribute('aria-labelledby', 'consent-title');
     banner.tabIndex = -1;
     banner.innerHTML = meta.enabled ? `
-      <h2 id="consent-title">Prywatność i pomiar</h2>
-      <p>Bez Twojej zgody nie uruchamiamy żadnego z tych narzędzi. Szczegóły: <a href="${policyUrl}">polityka prywatności</a>.</p>
-      <div class="consent-opcje">${opcja('analityka', 'Statystyki odwiedzin', teraz.analityka)}${opcja('marketing', 'Pomiar reklam Meta', teraz.marketing)}
+      <h2 id="consent-title">${bt('tytul', 'Prywatność i pomiar')}</h2>
+      <p>${bt('wstep', 'Bez Twojej zgody nie uruchamiamy żadnego z tych narzędzi. Szczegóły: ')}<a href="${policyUrl}">${bt('polityka', 'polityka prywatności')}</a>.</p>
+      <div class="consent-opcje">${opcja('analityka', bt('analityka', 'Statystyki odwiedzin'), teraz.analityka)}${opcja('marketing', bt('marketing', 'Pomiar reklam Meta'), teraz.marketing)}
       </div>
       <div class="consent-actions">
-        <button type="button" class="btn btn-quiet" data-consent="nie">Odrzucam</button>
-        <button type="button" class="btn btn-accent" data-consent="tak">Zgadzam się</button>
+        <button type="button" class="btn btn-quiet" data-consent="nie">${bt('nie', 'Odrzucam')}</button>
+        <button type="button" class="btn btn-accent" data-consent="tak">${bt('tak', 'Zgadzam się')}</button>
       </div>
-      <button type="button" class="link-btn consent-zapisz" data-consent-zapisz>Zapisz mój wybór</button>` : `
-      <h2 id="consent-title">Statystyki odwiedzin</h2>
-      <p>Za Twoją zgodą zapisujemy, które sekcje oglądasz, w co klikasz i jak długo, razem z adresem IP i danymi przeglądarki. Statystyki prowadzimy na własnym serwerze (Matomo) i w narzędziu Microsoft Clarity. Szczegóły: <a href="${policyUrl}">polityka prywatności</a>.</p>
+      <button type="button" class="link-btn consent-zapisz" data-consent-zapisz>${bt('zapisz', 'Zapisz mój wybór')}</button>` : `
+      <h2 id="consent-title">${bt('tytulStatystyk', 'Statystyki odwiedzin')}</h2>
+      <p>${bt('wstepStatystyk', 'Za Twoją zgodą zapisujemy, które sekcje oglądasz, w co klikasz i jak długo, razem z adresem IP i danymi przeglądarki. Statystyki prowadzimy na własnym serwerze (Matomo) i w narzędziu Microsoft Clarity. Szczegóły: ')}<a href="${policyUrl}">${bt('polityka', 'polityka prywatności')}</a>.</p>
       <div class="consent-actions">
-        <button type="button" class="btn btn-quiet" data-consent="nie">Odrzucam</button>
-        <button type="button" class="btn btn-accent" data-consent="tak">Zgadzam się</button>
+        <button type="button" class="btn btn-quiet" data-consent="nie">${bt('nie', 'Odrzucam')}</button>
+        <button type="button" class="btn btn-accent" data-consent="tak">${bt('tak', 'Zgadzam się')}</button>
       </div>`;
     banner.addEventListener('click', (e) => {
       const szczegoly = e.target.closest('[data-zgoda-szczegoly]');
@@ -426,7 +446,7 @@
         const opis = banner.querySelector(`#${szczegoly.getAttribute('aria-controls')}`);
         const otworz = szczegoly.getAttribute('aria-expanded') !== 'true';
         szczegoly.setAttribute('aria-expanded', String(otworz));
-        szczegoly.textContent = otworz ? 'Zwiń' : 'Szczegóły';
+        szczegoly.textContent = otworz ? bt('zwin', 'Zwiń') : bt('szczegoly', 'Szczegóły');
         if (opis) opis.hidden = !otworz;
         return;
       }

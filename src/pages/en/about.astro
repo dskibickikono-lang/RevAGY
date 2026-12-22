@@ -1,0 +1,125 @@
+---
+// D-103, T-20261221-200 (etap 2, pilotaż EN): angielska wersja /o-revagy.html. Tekst zatwierdzony przez właściciela
+// 22.12.2026. Zdania są tłumaczeniem src/data/profil.json (wycinek zatwierdzony do publikacji) 1:1, bez rozszerzeń.
+// Liczby: wiersze rejestru twierdzeń (frazy EN). Opisy wdrożeń bez wersji EN prowadzą do stron PL z dopiskiem „in Polish”.
+import PodstronaLayout from '../../layouts/PodstronaLayout.astro';
+import ScenaPodstrony from '../../components/ScenaPodstrony.astro';
+import { KONTAKT_EN, KROKI_EN, UJAWNIENIE_EN, WARTOSCI_EN } from './_tekst.mjs';
+
+const aktualizacja = '2026-12-22';
+const kompetencje = [
+  'Process automation and system integration',
+  'Prospecting automation',
+  'CPQ quoting and pricing systems',
+  'Management dashboards',
+  'AI training on the team’s own tasks',
+  'Company AI knowledge bases',
+  'Dedicated MCP servers',
+];
+const zastosowania = ['CRM upkeep', 'Preparing quotes', 'Comparing supplier offers', 'Reporting to the board', 'Supporting marketing', 'Market monitoring'];
+const wyniki = [
+  { naglowek: 'HR', tekst: 'At HR KADRA, the share of contracts needing correction fell from 20% to about 2%, comparing the four weeks before the implementation with the four weeks after it.', href: '/wdrozenia/umowy-bez-przepisywania.html', link: 'Case study and method (in Polish)', pl: true },
+  { naglowek: 'Board report', tekst: 'At HR KONO, the time spent preparing the board report by hand fell from about 6 hours a week to zero.', href: '/wdrozenia/raport-zarzadu-z-kilku-zrodel.html', link: 'Case study and method (in Polish)', pl: true },
+  { naglowek: 'Marketing', tekst: 'At HR KONO S.A. (KONO Group), 100 of 100 enquiries from ad lead forms reached the spreadsheet during 72 hours of observation from 16 to 19 October 2026.', href: '/en/case-studies/single-intake-for-ad-leads.html', link: 'Case study and method', pl: false },
+  { naglowek: 'CRM operations', tekst: 'The agent’s log recorded 1,221 completed CRM operations, including updates. Reading taken on 21 December 2026.', href: '/agenci-ai.html', link: 'AI agents in practice (in Polish)', pl: true },
+];
+---
+<PodstronaLayout
+  plik="en/about.html"
+  tytul="About REVAGY: who is behind the company and how we work | REVAGY"
+  opis="A founder with a background in sales, logistics and data migration. Automation, integrations and AI agents with clear permission limits, and results with a measurement method."
+  okruszek="About REVAGY"
+  aktualizacja={aktualizacja}
+  typStrony="AboutPage"
+>
+<main id="start">
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">About REVAGY</h1>
+      <p class="lead load-in" style="--d:80ms">Dawid Skibicki has more than 17 years of business experience. He has run a company, worked in sales and logistics, and handled data migrations. He leads sales at KONO and personally runs REVAGY consultations.</p>
+      <p class="load-in" style="--d:160ms">REVAGY grew out of experience automating everyday work in companies. The first tools made it easier to prepare quotes, update the CRM and report.</p>
+      <div class="hero-cta load-in" style="--d:240ms">
+        <a class="btn btn-light btn-lg" href={KONTAKT_EN}>Book a free consultation</a>
+        <a class="btn btn-glass btn-lg" href="#wyniki">See the results</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section wrap" id="co-robimy">
+    <header class="section-head reveal">
+      <h2 class="h2">What we do</h2>
+      <p class="lead">We connect the systems a company already works with and automate the repetitive work of its departments.</p>
+    </header>
+    <ul class="ticks reveal">
+      {kompetencje.map((k) => <li>{k}</li>)}
+    </ul>
+  </section>
+
+  <section class="section wrap" id="agenci">
+    <header class="section-head reveal">
+      <h2 class="h2">AI agents: examples and permission limits</h2>
+      <p class="lead">Together with the client we agree who the agent may answer, what knowledge and systems it uses, what it may do on its own and when it must ask a person for approval.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Examples</h3>
+        <ul class="ticks">
+          {zastosowania.map((z) => <li>{z}</li>)}
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">A model on your servers</h3>
+        <p>If the client’s infrastructure allows it, we can run an AI model on the client’s own servers without passing data to external model providers.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="wyniki">
+    <header class="section-head reveal">
+      <h2 class="h2">Results with a measurement method</h2>
+      <p class="lead">Each result has a full description: what things looked like before, what we connected and how we measured it.</p>
+    </header>
+    <div class="trio">
+      {wyniki.map((w, i) => (
+        <article class="trust reveal" style={i ? `--d:${i * 80}ms` : undefined}>
+          <h3 class="h4">{w.naglowek}</h3>
+          <p>{w.tekst}</p>
+          <p><a class="link-btn" href={w.href} hreflang={w.pl ? 'pl' : undefined}>{w.link}</a></p>
+        </article>
+      ))}
+    </div>
+    <p class="autor dowod-ujawnienie">{UJAWNIENIE_EN}</p>
+  </section>
+
+  <section class="section wrap" id="jak-pracujemy">
+    <header class="section-head reveal">
+      <h2 class="h2">How we work</h2>
+      <p class="lead">Four steps from conversation to working automation.</p>
+    </header>
+    <ol class="ticks kroki reveal">
+      {KROKI_EN.map((k) => <li><strong>{k.nazwa}.</strong> {k.tekst}</li>)}
+    </ol>
+  </section>
+
+  <section class="section wrap" id="powiazania">
+    <header class="section-head reveal">
+      <h2 class="h2">Connections</h2>
+      <p class="lead">The KONO Group is a REVAGY client. Skibi Labs is the technology lab of REVAGY’s founder. SKOBEN is his separate brand.</p>
+    </header>
+  </section>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Start with one process.</h2>
+        <p class="lead">You don't have to choose a package straight away. In a free consultation we look at your process and agree a possible direction for automation.</p>
+        <ul class="cta-wartosci" aria-label="What you get">
+          {WARTOSCI_EN.map((w) => <li class="chip chip-glass">{w}</li>)}
+        </ul>
+        <a class="btn btn-light btn-lg" href={KONTAKT_EN}>Book a free consultation</a>
+      </div>
+    </div>
+  </section>
+</main>
+</PodstronaLayout>

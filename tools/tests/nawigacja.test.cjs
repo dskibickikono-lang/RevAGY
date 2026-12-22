@@ -140,7 +140,13 @@ const OCZEKIWANE = [...STRONY_BAZOWE, ...PODSTRONY].sort();
 const stronyDist = (kat, pref = '') => fs.readdirSync(kat, { withFileTypes: true }).flatMap((e) => (e.isDirectory()
   ? stronyDist(path.join(kat, e.name), `${pref}${e.name}/`)
   : e.name.endsWith('.html') ? [`${pref}${e.name}`] : []));
-const strony = fs.existsSync(DIST) ? stronyDist(DIST).sort() : [];
+// Wersje językowe (D-103): strony z katalogów rynków mają własną nawigację (NAWIGACJA_RYNKOW) i osobne testy niżej;
+// polskie strony są sprawdzane tak jak przed etapem 2.
+const PREFIKSY_RYNKOW = ['en/', 'de-de/', 'de-at/', 'cs-cz/', 'nl-nl/'];
+const zRynku = (p) => PREFIKSY_RYNKOW.some((x) => p.startsWith(x));
+const wszystkieStrony = fs.existsSync(DIST) ? stronyDist(DIST).sort() : [];
+const strony = wszystkieStrony.filter((p) => !zRynku(p));
+const stronyEn = wszystkieStrony.filter((p) => p.startsWith('en/'));
 // Strony bloga /wiedza/ powstają z kolekcji wpisów (od pierwszego opublikowanego wpisu), więc nie ma ich w
 // tools/podstrony.json; dopuszczamy je tym samym wzorcem co walidator wydania i sprawdzamy nawigację jak każdą stronę.
 const stronyBloga = strony.filter(jestPlikiemBloga);
@@ -192,6 +198,39 @@ test('dist: D-067 — „Kanał RSS” w stopce każdej strony, grupa „Wiedza�
     const naglowek = html.slice(html.indexOf('<header '), html.indexOf('</header>'));
     const aktywne = [...naglowek.matchAll(/class="nav-link jest-aktywna"[^>]*>([^<]+)</g)].map((m) => m[1]);
     if (jestPlikiemBloga(plik)) assert.deepEqual(aktywne, ['Wiedza'], `${plik}: grupa „Wiedza” podświetlona`);
+  }
+});
+
+test('dist EN (D-103): jeden nagłówek i jedna stopka na wszystkich stronach /en/, odnośniki istnieją, polskie strony bez linku do EN', { skip: pominBezBuildu(!stronyEn.length, 'brak stron EN w buildzie') }, () => {
+  const wytnij = (html, tag) => {
+    const od = html.indexOf(`<${tag} `);
+    return html.slice(od, html.indexOf(`</${tag}>`, od)).replace(/ aria-current="page"/g, '');
+  };
+  const istnieje = (href) => {
+    const czysty = href.split('#')[0];
+    const rel = czysty.endsWith('/') ? `${czysty.slice(1)}index.html` : czysty.slice(1);
+    return rel === '' ? fs.existsSync(path.join(DIST, 'index.html')) : fs.existsSync(path.join(DIST, rel));
+  };
+  const wzor = fs.readFileSync(path.join(DIST, 'en', 'index.html'), 'utf8');
+  for (const plik of stronyEn) {
+    const html = fs.readFileSync(path.join(DIST, plik), 'utf8');
+    assert.match(html, /<html lang="en">/, `${plik}: lang`);
+    assert.match(html, /<a class="skip" href="#start">Skip to content<\/a>/, `${plik}: skip link po angielsku`);
+    for (const tag of ['header', 'footer']) {
+      const fragment = wytnij(html, tag);
+      // Przełącznik języka wskazuje polską wersję danej strony, więc porównujemy bez jego adresu.
+      const bezPrzelacznika = (t) => t.replace(/<a class="btn btn-ghost" href="[^"]*" hreflang="pl"/, '<a class="btn btn-ghost" href="#" hreflang="pl"');
+      assert.equal(bezPrzelacznika(fragment), bezPrzelacznika(wytnij(wzor, tag)), `${plik}: <${tag}> różni się od /en/`);
+      for (const m of fragment.matchAll(/href="(\/[^"]*)"/g)) assert.ok(istnieje(m[1]), `${plik}: <${tag}> martwy odnośnik ${m[1]}`);
+      // Poza przełącznikiem nagłówek i stopka EN prowadzą tylko do stron /en/ (bez polskiej części serwisu).
+      const pl = [...fragment.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).filter((h) => !h.startsWith('/en/'));
+      assert.deepEqual(tag === 'header' ? pl.length <= 1 : pl.length === 0, true, `${plik}: <${tag}> linki poza /en/: ${pl.join(', ')}`);
+    }
+    if (plik !== 'en/index.html' && plik !== 'en/404.html') assert.match(html, /<nav class="okruszki wrap" aria-label="Breadcrumbs">\s*<ol>\s*<li><a href="\/en\/">Home<\/a><\/li>/, `${plik}: okruszki od /en/`);
+  }
+  for (const plik of strony) {
+    const html = fs.readFileSync(path.join(DIST, plik), 'utf8');
+    for (const tag of ['header', 'footer']) assert.doesNotMatch(wytnij(html, tag), /href="\/en\//, `${plik}: <${tag}> z linkiem do wersji EN (zmiana menu wymaga zgody, D-064)`);
   }
 });
 

@@ -183,6 +183,7 @@ function sprawdzRejestr(rejestr) {
     if (!('zrodlo' in t)) bledy.push(`${gdzie}: brak pola "zrodlo"`);
     // #364: od 19.12.2026 błąd, nie ostrzeżenie. Opis działania bez zmierzonej liczby ma rodzaj "fakt".
     if (t.rodzaj === 'wynik-wdrozenia' && !t.jakMierzone) bledy.push(`${gdzie}: wynik wdrożenia bez opisu „jak mierzone” (jakMierzone)`);
+    bledy.push(...sprawdzTlumaczeniaWpisu(t.tlumaczenia, gdzie));
   });
   return { bledy, ostrzezenia };
 }
@@ -278,11 +279,44 @@ function sprawdzFilm(doc, film) {
   return bledy;
 }
 
+// Wersje językowe (D-103, T-20261221-200): wiersz rejestru może mieć pole "tlumaczenia": { "<kod rynku>": { "fraza",
+// "strony" } }. Fraza tłumaczenia obowiązuje tylko na wymienionych stronach z katalogu tego rynku; status, źródło
+// i metoda są wspólne z wierszem polskim (to samo twierdzenie, ta sama zgoda). Strona rynku nie korzysta z fraz PL.
+const rynki = () => require('../../src/config/rynki.mjs');
+function sprawdzTlumaczeniaWpisu(tlumaczenia, gdzie) {
+  if (tlumaczenia === undefined) return [];
+  if (!tlumaczenia || typeof tlumaczenia !== 'object' || Array.isArray(tlumaczenia)) return [`${gdzie}: "tlumaczenia" musi być obiektem { "<kod rynku>": { fraza, strony } }`];
+  const r = rynki();
+  const bledy = [];
+  for (const [kod, w] of Object.entries(tlumaczenia)) {
+    const ryn = r.RYNKI_OBCE.find((x) => x.kod === kod);
+    if (!ryn) { bledy.push(`${gdzie}: "tlumaczenia.${kod}": nieznany rynek obcy (src/config/rynki.mjs)`); continue; }
+    if (!w || typeof w.fraza !== 'string' || !w.fraza.trim()) bledy.push(`${gdzie}: "tlumaczenia.${kod}.fraza" musi być niepustym tekstem`);
+    if (!Array.isArray(w && w.strony) || !w.strony.length) bledy.push(`${gdzie}: "tlumaczenia.${kod}.strony" musi być niepustą listą plików`);
+    else for (const st of w.strony) {
+      if (typeof st !== 'string' || !st.startsWith(`${ryn.prefiks}/`) || !st.endsWith('.html')) bledy.push(`${gdzie}: "tlumaczenia.${kod}.strony": „${st}” nie jest stroną z katalogu ${ryn.prefiks}/`);
+    }
+  }
+  return bledy;
+}
+/** Wpisy rejestru dla strony: polskie frazy dla stron PL, frazy tłumaczeń dla strony z katalogu rynku. */
+function wpisyStrony(wpisy, plik) {
+  const r = rynki().rynekPliku(plik);
+  if (!r.prefiks) {
+    return wpisy.filter((t) => t && typeof t.fraza === 'string' && t.fraza.trim()
+      && Array.isArray(t.strony) && (t.strony.includes('*') || t.strony.includes(plik)));
+  }
+  return wpisy.flatMap((t) => {
+    const w = t && t.tlumaczenia && t.tlumaczenia[r.kod];
+    if (!w || typeof w.fraza !== 'string' || !w.fraza.trim() || !Array.isArray(w.strony) || !w.strony.includes(plik)) return [];
+    return [{ ...t, fraza: w.fraza, strony: w.strony }];
+  });
+}
+
 /** Pokrycie liczb frazami z rejestru. Zwraca błędy dla liczb bez potwierdzonego wpisu. */
 function sprawdzLiczby(segmenty, wpisy, plik) {
   const bledy = [];
-  const dotyczy = wpisy.filter((t) => t && typeof t.fraza === 'string' && t.fraza.trim()
-    && Array.isArray(t.strony) && (t.strony.includes('*') || t.strony.includes(plik)));
+  const dotyczy = wpisyStrony(wpisy, plik);
   for (const seg of segmenty) {
     const tekst = spacje(seg);
     const zakresy = [];

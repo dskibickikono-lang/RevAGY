@@ -1,0 +1,75 @@
+---
+// D-103, T-20261221-200 (etap 2, pilotaż EN): krótka angielska strona startowa katalogu /en/ (nowa, nie tłumaczenie
+// polskiej strony głównej, której nie zmieniamy, D-089). Tekst zatwierdzony przez właściciela 22.12.2026.
+import PodstronaLayout from '../../layouts/PodstronaLayout.astro';
+import ScenaPodstrony from '../../components/ScenaPodstrony.astro';
+import { KONTAKT_EN, KROKI_EN, WARTOSCI_EN } from './_tekst.mjs';
+
+// Przy build.format 'file' plik en/index.astro dałby en.html; parametr 'index' daje dist/en/index.html (adres /en/).
+export function getStaticPaths() {
+  return [{ params: { start: 'index' } }];
+}
+---
+<PodstronaLayout
+  plik="en/index.html"
+  tytul="Automation and AI for B2B companies, built on the systems you already use | REVAGY"
+  opis="REVAGY connects the systems your company already works with and automates repetitive work in marketing, sales and operations. Start with a free 25-minute consultation in English."
+  okruszek="Home"
+  aktualizacja="2026-12-22"
+>
+<main id="start">
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Automation and AI on the systems you already use</h1>
+      <p class="lead load-in" style="--d:80ms">REVAGY automates processes and deploys AI in B2B companies by connecting the systems they already work with. We start with one process, and you know the scope and price before you sign.</p>
+      <div class="hero-cta load-in" style="--d:160ms">
+        <a class="btn btn-light btn-lg" href={KONTAKT_EN}>Book a free consultation</a>
+        <a class="btn btn-glass btn-lg" href="/en/marketing-revops.html">See what we automate in marketing</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section wrap" id="start-en">
+    <header class="section-head reveal">
+      <h2 class="h2">Where we start in English</h2>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Marketing and RevOps</h3>
+        <p>Leads from forms, ads and email go into your CRM with their campaign and straight to the right person.</p>
+        <p><a class="link-btn" href="/en/marketing-revops.html">Marketing and RevOps</a></p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">A real example</h3>
+        <p>One intake for all ad leads, with how we measured it.</p>
+        <p><a class="link-btn" href="/en/case-studies/single-intake-for-ad-leads.html">Case study</a></p>
+      </article>
+    </div>
+    <p class="lead uwaga reveal">The rest of our website is in Polish. The consultation is in English.</p>
+  </section>
+
+  <section class="section wrap" id="jak-pracujemy">
+    <header class="section-head reveal">
+      <h2 class="h2">How we work</h2>
+      <p class="lead">Four steps from conversation to working automation.</p>
+    </header>
+    <ol class="ticks kroki reveal">
+      {KROKI_EN.map((k) => <li><strong>{k.nazwa}.</strong> {k.tekst}</li>)}
+    </ol>
+  </section>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Start with one process.</h2>
+        <p class="lead">You don't have to choose a package straight away. In a free consultation we look at your process and agree a possible direction for automation.</p>
+        <ul class="cta-wartosci" aria-label="What you get">
+          {WARTOSCI_EN.map((w) => <li class="chip chip-glass">{w}</li>)}
+        </ul>
+        <a class="btn btn-light btn-lg" href={KONTAKT_EN}>Book a free consultation</a>
+      </div>
+    </div>
+  </section>
+</main>
+</PodstronaLayout>

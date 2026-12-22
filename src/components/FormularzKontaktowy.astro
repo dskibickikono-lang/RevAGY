@@ -4,66 +4,75 @@
 // Listy tematów i skali z src/config/kontakt.ts; skrypt sprawdza wybraną wartość z opcjami tego <select>.
 // data-clarity-mask (#86): Clarity maskuje cały formularz niezależnie od ustawień panelu (polityka prywatności obiecuje maskowanie).
 // Wcięcia wierszy odpowiadają miejscu wstawienia (10 spacji), żeby HTML strony głównej się nie zmienił (D-015).
-import { TURNSTILE_SITEKEY, KONTAKT_NOTICE, TEMATY_KONTAKTU, SKALE_KONTAKTU } from '../config/kontakt';
+import { TURNSTILE_SITEKEY, KONTAKT_NOTICE, TEMATY_KONTAKTU, SKALE_KONTAKTU, FORMULARZ_RYNKU } from '../config/kontakt';
 import { MARKA } from '../config/marka.mjs';
 
 // Każda opcja w osobnym wierszu, jak w HTML przed wydzieleniem komponentu.
 const WCIECIE_OPCJI = '\n' + ' '.repeat(18);
+
+// Wersje językowe (D-103): `jezyk="en"` bierze teksty z FORMULARZ_RYNKU; bez propu formularz jest polski, bajt w bajt
+// jak przed zmianą. Identyfikatory, nazwy i wartości pól są wspólne (czyta je kontakt.js i bramka formularza).
+interface Props { jezyk?: 'pl' | 'en'; }
+const { jezyk = 'pl' } = Astro.props;
+const t = jezyk === 'pl' ? null : FORMULARZ_RYNKU[jezyk];
+const tematy = t ? TEMATY_KONTAKTU.map((x) => ({ ...x, etykieta: t.tematy[x.wartosc] })) : TEMATY_KONTAKTU;
+const skale = t ? SKALE_KONTAKTU.map((x) => ({ ...x, etykieta: t.skale[x.wartosc] })) : SKALE_KONTAKTU;
+for (const x of [...tematy, ...skale]) if (!x.etykieta) throw new Error(`FormularzKontaktowy: brak tłumaczenia opcji „${x.wartosc}”.`);
 ---
 <form id="kontakt-form" class="kontakt-form" action="/api/kontakt" method="post" novalidate data-clarity-mask="true" data-notice-version={KONTAKT_NOTICE.version} data-sitekey={TURNSTILE_SITEKEY}>
-            <p class="kontakt-help">Pola oznaczone „wymagane” trzeba uzupełnić.</p>
+            <p class="kontakt-help">{t ? t.pomoc : 'Pola oznaczone „wymagane” trzeba uzupełnić.'}</p>
             <div class="kontakt-grid">
               <div class="kontakt-field">
-                <label for="kontakt-name">Imię i nazwisko (wymagane)</label>
+                <label for="kontakt-name">{t ? t.pola.name : 'Imię i nazwisko (wymagane)'}</label>
                 <input id="kontakt-name" name="name" type="text" autocomplete="name" maxlength="120" minlength="2" required aria-required="true" aria-describedby="kontakt-name-error" aria-invalid="false">
                 <span id="kontakt-name-error" class="kontakt-error"></span>
               </div>
               <div class="kontakt-field">
-                <label for="kontakt-email">Służbowy e-mail (wymagane)</label>
+                <label for="kontakt-email">{t ? t.pola.email : 'Służbowy e-mail (wymagane)'}</label>
                 <input id="kontakt-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-required="true" aria-describedby="kontakt-email-error" aria-invalid="false">
                 <span id="kontakt-email-error" class="kontakt-error"></span>
               </div>
               <div class="kontakt-field">
-                <label for="kontakt-company">Firma (wymagane)</label>
+                <label for="kontakt-company">{t ? t.pola.company : 'Firma (wymagane)'}</label>
                 <input id="kontakt-company" name="company" type="text" autocomplete="organization" maxlength="160" required aria-required="true" aria-describedby="kontakt-company-error" aria-invalid="false">
                 <span id="kontakt-company-error" class="kontakt-error"></span>
               </div>
               <div class="kontakt-field">
-                <label for="kontakt-phone">Telefon (opcjonalnie)</label>
+                <label for="kontakt-phone">{t ? t.pola.phone : 'Telefon (opcjonalnie)'}</label>
                 <input id="kontakt-phone" name="phone" type="tel" autocomplete="tel" maxlength="32" minlength="6" pattern="[+0-9 \(\)\-]{6,32}" aria-describedby="kontakt-phone-error" aria-invalid="false">
                 <span id="kontakt-phone-error" class="kontakt-error"></span>
               </div>
               <div class="kontakt-field">
-                <label for="kontakt-topic">Temat (wymagane)</label>
+                <label for="kontakt-topic">{t ? t.pola.topic : 'Temat (wymagane)'}</label>
                 <select id="kontakt-topic" name="topic" required aria-required="true" aria-describedby="kontakt-topic-error" aria-invalid="false">
-                  <option value="">Wybierz temat</option>
-                  {TEMATY_KONTAKTU.map((t, i) => <>{i > 0 && WCIECIE_OPCJI}<option value={t.wartosc}>{t.etykieta}</option></>)}
+                  <option value="">{t ? t.wybierzTemat : 'Wybierz temat'}</option>
+                  {tematy.map((t, i) => <>{i > 0 && WCIECIE_OPCJI}<option value={t.wartosc}>{t.etykieta}</option></>)}
                 </select>
                 <span id="kontakt-topic-error" class="kontakt-error"></span>
               </div>
               <div class="kontakt-field">
-                <label for="kontakt-company_size">Ile osób pracuje w Twojej firmie? (opcjonalnie)</label>
+                <label for="kontakt-company_size">{t ? t.pola.company_size : 'Ile osób pracuje w Twojej firmie? (opcjonalnie)'}</label>
                 <select id="kontakt-company_size" name="company_size" aria-describedby="kontakt-company_size-error" aria-invalid="false">
-                  <option value="">Nie podaję</option>
-                  {SKALE_KONTAKTU.map((t, i) => <>{i > 0 && WCIECIE_OPCJI}<option value={t.wartosc}>{t.etykieta}</option></>)}
+                  <option value="">{t ? t.niePodaje : 'Nie podaję'}</option>
+                  {skale.map((t, i) => <>{i > 0 && WCIECIE_OPCJI}<option value={t.wartosc}>{t.etykieta}</option></>)}
                 </select>
                 <span id="kontakt-company_size-error" class="kontakt-error"></span>
               </div>
             </div>
             <div class="kontakt-field">
-              <label for="kontakt-message">Wiadomość (opcjonalnie)</label>
+              <label for="kontakt-message">{t ? t.pola.message : 'Wiadomość (opcjonalnie)'}</label>
               <textarea id="kontakt-message" name="message" rows="6" maxlength="4000" aria-describedby="kontakt-message-count kontakt-message-error" aria-invalid="false"></textarea>
-              <span id="kontakt-message-count">0 / 4000 znaków</span>
+              <span id="kontakt-message-count">{t ? t.licznik : '0 / 4000 znaków'}</span>
               <span id="kontakt-message-error" class="kontakt-error"></span>
             </div>
             <div class="kontakt-honeypot" aria-hidden="true">
-              <label for="kontakt-website">Zostaw to pole puste</label>
+              <label for="kontakt-website">{t ? t.pulapka : 'Zostaw to pole puste'}</label>
               <input id="kontakt-website" name="website" type="text" tabindex="-1" autocomplete="off">
             </div>
             <div id="kontakt-challenge" aria-describedby="kontakt-challenge-error"></div>
             <p id="kontakt-challenge-error" class="kontakt-error"></p>
-            <button class="btn btn-accent btn-lg" type="submit" disabled aria-busy="false">Wyślij zapytanie</button>
-            <p class="kontakt-notice">{KONTAKT_NOTICE.text}<a href="/polityka-prywatnosci.html">{KONTAKT_NOTICE.url}</a></p>
+            <button class="btn btn-accent btn-lg" type="submit" disabled aria-busy="false">{t ? t.wyslij : 'Wyślij zapytanie'}</button>
+            <p class="kontakt-notice">{t ? t.informacja : KONTAKT_NOTICE.text}<a href={t ? t.polityka.href : '/polityka-prywatnosci.html'}>{t ? t.polityka.tekst : KONTAKT_NOTICE.url}</a></p>
             <p class="kontakt-status" data-status role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
-            <noscript><p>Do wysłania formularza potrzebna jest obsługa JavaScript. Napisz: <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a>.</p></noscript>
+            <noscript><p>{t ? t.bezJs : 'Do wysłania formularza potrzebna jest obsługa JavaScript. Napisz: '}<a href={`mailto:${MARKA.email}`}>{MARKA.email}</a>.</p></noscript>
           </form>

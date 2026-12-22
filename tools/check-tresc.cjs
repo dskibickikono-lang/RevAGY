@@ -90,6 +90,28 @@ function main(argv = process.argv.slice(2)) {
         strony.push({ plik: `wdrozenia/${f}`, film: null, tryb: 'podstrona', wdrozenie: true });
       }
     }
+    // Wersje językowe (D-103, T-20261221-200): strony z katalogów rynków z rejestru src/i18n/strony.mjs, tryb kontroli
+    // według roli polskiego odpowiednika (podstrona, kontakt, dokument prawny; 404 bez profilu jak 404.html). Liczby
+    // sprawdza fraza tłumaczenia z rejestru twierdzeń. Wersja w budowie nie ma lustra .md ani sekcji w llms-full.txt;
+    // opublikowana (widoczna) ma te same wymagania co strona PL. Plik HTML w katalogu rynku bez wpisu to błąd.
+    if (!tylkoWiedza && !argv.includes('--tylko-podstrony') && fs.existsSync(dist)) {
+      const { stronyRynkow } = require('./lib/wersje-jezykowe.cjs');
+      const RYNKI = require('../src/config/rynki.mjs');
+      const wersje = stronyRynkow();
+      const zRejestru = new Set(wersje.map((w) => w.plik));
+      for (const r of RYNKI.RYNKI_OBCE) {
+        const kat = path.join(dist, r.prefiks);
+        if (!fs.existsSync(kat)) continue;
+        const html = (d, baza) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? html(path.join(d, e.name), `${baza}${e.name}/`) : e.name.endsWith('.html') ? [`${baza}${e.name}`] : []));
+        for (const f of html(kat, `${r.prefiks}/`)) if (!zRejestru.has(f)) bledyRejestru.push(`${f}: strona w katalogu rynku bez wpisu w src/i18n/strony.mjs (brak kontroli treści)`);
+      }
+      // Obecność stron z rejestru w dist/ sprawdza walidator (validate-dist: brak pliku = błąd); tu katalog rynku
+      // nieobecny w dist/ (np. katalog testowy) nie dodaje stron do kontroli treści.
+      for (const w of wersje) {
+        if (w.profil === '404' || !fs.existsSync(path.join(dist, w.plik.split('/')[0]))) continue;
+        strony.push({ plik: w.plik, film: null, tryb: w.profil, rynek: w.rynek, widoczna: w.widoczna });
+      }
+    }
     if (!strony.length && !tylkoWiedza) {
       console.log('check-tresc: lista podstron w tools/podstrony.json jest pusta — nie ma czego sprawdzać.');
       return 0;
@@ -134,7 +156,8 @@ function main(argv = process.argv.slice(2)) {
     for (const s of strony) {
       const argumenty = { tryb: s.tryb, plikStrony: s.plik, nazwy, frazy, rejestr, dopuszczone };
       // Strona wdrożenia z noindex (niepełny opis) nie ma lustra Markdown ani sekcji w llms-full.txt.
-      const bezIndeksu = s.wdrozenie && /<meta name="robots" content="[^"]*noindex/i.test(fs.readFileSync(path.join(dist, s.plik), 'utf8'));
+      const bezIndeksu = (s.wdrozenie && /<meta name="robots" content="[^"]*noindex/i.test(fs.readFileSync(path.join(dist, s.plik), 'utf8')))
+        || (s.rynek !== undefined && !s.widoczna);
       const lustro = path.join(dist, `${s.plik}.md`);
       if (bezIndeksu) { /* pomijamy */ } else if (!fs.existsSync(lustro)) bledy.push(`${s.plik}.md: brak lustra Markdown w ${dist}`);
       else {
@@ -142,7 +165,7 @@ function main(argv = process.argv.slice(2)) {
         if (!w.length) console.log(`OK: ${s.plik}.md (${s.tryb})`);
         bledy.push(...w.map((b) => `${s.plik}.md: ${b}`));
       }
-      const adres = s.plik === 'index.html' ? 'https://revagy.pl/' : `https://revagy.pl/${s.plik}`;
+      const adres = s.rynek !== undefined ? require('../src/config/rynki.mjs').adresPliku(s.plik) : s.plik === 'index.html' ? 'https://revagy.pl/' : `https://revagy.pl/${s.plik}`;
       if (fs.existsSync(fullPath) && !bezIndeksu) {
         if (!sekcje.has(adres)) bledy.push(`llms-full.txt: brak sekcji strony ${adres}`);
         else bledy.push(...sprawdzMarkdownTresc({ tekst: sekcje.get(adres), ...argumenty }).map((b) => `llms-full.txt (${s.plik}): ${b}`));

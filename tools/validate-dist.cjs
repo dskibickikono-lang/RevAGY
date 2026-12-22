@@ -32,7 +32,7 @@ const { sprawdzPodstrone, plikiVideoObject, widocznePytania, porownajPytania } =
 const { sprawdzMarkdown, sekcjeLlmsFull, sprawdzPytaniaLlms } = require('./lib/llms-kontrola.cjs');
 const { czytajMp4 } = require('./lib/mp4.cjs');
 const htmlLib = require('./lib/html.cjs');
-const { opisStrony, sprawdzWersjeJezykowe } = require('./lib/wersje-jezykowe.cjs');
+const { opisStrony, sprawdzWersjeJezykowe, stronyRynkow, sprawdzStronyRynkow } = require('./lib/wersje-jezykowe.cjs');
 // Wersje językowe (D-103): lang i adres kanoniczny według rynku katalogu strony (src/config/rynki.mjs).
 const RYNKI = require('../src/config/rynki.mjs');
 
@@ -469,6 +469,8 @@ function resolveLocalRef(targetDir, pageRel, refVal) {
   let relPath;
   if (clean.startsWith('/')) {
     relPath = clean === '/' ? 'index.html' : clean.slice(1);
+    // Katalog strony startowej rynku (D-103): /en/ → en/index.html (tylko prefiksy rynków z src/config/rynki.mjs).
+    if (/^[a-z-]+\/$/.test(relPath) && RYNKI.RYNKI_OBCE.some((r) => `${r.prefiks}/` === relPath)) relPath += 'index.html';
   } else if (clean === './') {
     relPath = 'index.html';
   } else {
@@ -989,7 +991,10 @@ function stronyZrodlowe(root = ROOT_REPO) {
     if (!fs.existsSync(dir)) return [];
     return fs.readdirSync(dir).filter((f) => f.endsWith('.astro') && !f.startsWith('[')).map((f) => prefiks + f.replace(/\.astro$/, '.html'));
   };
-  return [...zKatalogu('', ''), ...RYNKI.RYNKI_OBCE.flatMap((r) => zKatalogu(r.prefiks, `${r.prefiks}/`))].sort();
+  // Strony rynków z rejestru src/i18n/strony.mjs (także w podkatalogach i z tras dynamicznych); plik .astro w katalogu
+  // rynku bez wpisu zatrzymuje build (robotsRynku), a plik HTML bez wpisu jest „nadmiarowy”.
+  const zRejestru = root === ROOT_REPO ? stronyRynkow().map((w) => w.plik) : [];
+  return [...new Set([...zKatalogu('', ''), ...RYNKI.RYNKI_OBCE.flatMap((r) => zKatalogu(r.prefiks, `${r.prefiks}/`)), ...zRejestru])].sort();
 }
 function plikiPubliczne(root = ROOT_REPO) {
   return plikiKatalogu(path.join(root, 'public')).sort();
@@ -1006,9 +1011,10 @@ function sprawdzSeoStrony(rel, parsed) {
   const meta = (n) => parsed.meta.find((m) => (m.name || '').toLowerCase() === n);
   const h1 = parsed.headings.filter((h) => h.tag === 'h1').length;
   if (h1 !== 1) errs.push(`${rel}: oczekiwano jednego <h1>, jest ${h1}`);
-  if (rel === '404.html') {
-    if (parsed.canonical) errs.push('404.html: strona błędu nie może mieć adresu kanonicznego');
-    if (!/noindex/i.test((meta('robots') || {}).content || '')) errs.push('404.html: brak meta robots noindex');
+  // Strona błędu rynku (np. en/404.html, D-103) ma te same reguły co 404.html.
+  if (rel === '404.html' || (RYNKI.rynekPliku(rel) !== RYNKI.RYNEK_ZRODLOWY && rel.endsWith('/404.html'))) {
+    if (parsed.canonical) errs.push(`${rel}: strona błędu nie może mieć adresu kanonicznego`);
+    if (!/noindex/i.test((meta('robots') || {}).content || '')) errs.push(`${rel}: brak meta robots noindex`);
     return errs;
   }
   const oczek = RYNKI.adresPliku(rel);
@@ -1185,6 +1191,24 @@ function main() {
     'polityka-prywatnosci.html': defaultPageScripts,
     ...podstrony.map,
   };
+  // Wersje językowe (D-103): strona rynku dostaje skrypty i reguły danych strukturalnych swojej roli (profilu)
+  // z polskiego odpowiednika: podstrona → PodstronaLayout (sprawdzPodstrone), kontakt i dokument prawny → kontrakt
+  // strony PL, 404 → jak 404.html. Formularz: te same pola, nazwy i wartości co formularz PL (tekst przetłumaczony).
+  const obce = new Map(stronyRynkow().map((w) => [w.plik, w]));
+  const { SKRYPTY_PODSTRONY } = require('./lib/dane.cjs');
+  for (const [plik, w] of obce) {
+    expectedScripts[plik] = w.profil === 'podstrona' ? SKRYPTY_PODSTRONY : w.profil === '404' ? expectedScripts['404.html'] : defaultPageScripts;
+  }
+  const podstronyObce = [...obce.values()].filter((w) => w.profil === 'podstrona').map((w) => w.plik);
+  const ksztaltFormularza = (html) => {
+    const f = /<form\b[\s\S]*?<\/form>/.exec(html);
+    if (!f) return null;
+    return [...f[0].matchAll(/<(input|select|textarea|option|button|form)\b([^>]*)>/g)]
+      .map((m) => `${m[1]} ${[...m[2].matchAll(/\s(id|name|type|value|required|maxlength|minlength|pattern|autocomplete|action|method|data-notice-version|aria-describedby)(?:="([^"]*)")?/g)].map((a) => `${a[1]}=${a[2] ?? ''}`).join(' ')}`)
+      .join('\n');
+  };
+  const kontaktPl = actualMap.get('kontakt.html');
+  const formularzPl = kontaktPl ? ksztaltFormularza(fs.readFileSync(kontaktPl.full, 'utf8')) : null;
 
   for (const pageRel of strony) {
     const entry = actualMap.get(pageRel);
@@ -1195,6 +1219,15 @@ function main() {
     const parsed = extractHtmlContract(html);
     let pageScripts = expectedScripts[pageRel] || defaultPageScripts;
     const cmp = pageComparison(pageRel, html);
+    const obca = obce.get(pageRel);
+    if (obca && /<form\b/.test(html)) {
+      const formularze = (html.match(/<form\b/g) || []).length;
+      if (obca.profil !== 'kontakt') errors.push(`${pageRel}: formularz tylko na stronie kontaktu rynku`);
+      if (formularze !== 1) errors.push(`${pageRel}: oczekiwano jednego formularza`);
+      if (!/<form\b[^>]*data-sitekey="[^"]+"/.test(html)) errors.push(`${pageRel}: formularz bez klucza witryny`);
+      if (ksztaltFormularza(html) !== formularzPl) errors.push(`${pageRel}: pola formularza (id, name, wartości, ograniczenia) różnią się od formularza kontakt.html`);
+      pageScripts = [`/${contract.contactForm.script.replace(/^\//, '')}`, ...pageScripts];
+    }
     if (cmp.hasForm) {
       if (cmp.formCount !== 1) errors.push(`${pageRel}: oczekiwano jednego formularza`);
       if (!cmp.sitekeyOk) errors.push(`${pageRel}: formularz bez klucza witryny`);
@@ -1235,9 +1268,9 @@ function main() {
     }
 
     // Dane strukturalne JSON-LD: tylko na stronach z kontraktu, poprawny JSON, zgodne z marką
-    const ldSpec = (contract.structuredData || {})[pageRel];
+    const ldSpec = (contract.structuredData || {})[obca && obca.profil !== 'podstrona' ? obca.pl : pageRel];
     // Podstrony z tools/podstrony.json mają własne reguły danych strukturalnych (niżej, tools/lib/podstrona.cjs).
-    if (!ldSpec && parsed.jsonLd.length && !podstrony.pliki.includes(pageRel)) errors.push(`${pageRel}: nieoczekiwany blok JSON-LD`);
+    if (!ldSpec && parsed.jsonLd.length && !podstrony.pliki.includes(pageRel) && !podstronyObce.includes(pageRel)) errors.push(`${pageRel}: nieoczekiwany blok JSON-LD`);
     if (ldSpec) {
       if (parsed.jsonLd.length !== 1) errors.push(`${pageRel}: oczekiwano 1 bloku JSON-LD, jest ${parsed.jsonLd.length}`);
       else errors.push(...checkJsonLd(pageRel, parsed.jsonLd[0], ldSpec, actualMap));
@@ -1262,11 +1295,13 @@ function main() {
 
   // Nowe podstrony: jeden blok danych strukturalnych, jeden adres strony, FAQPage = widoczne pytania,
   // VideoObject tylko przy <video>, style tylko --d:<liczba>ms. Działa także przed wpisaniem strony do kontraktu.
-  for (const plik of podstrony.pliki) {
+  for (const plik of [...podstrony.pliki, ...podstronyObce]) {
     const entry = actualMap.get(plik);
     if (!entry) { errors.push(`${plik}: brak strony wymienionej w tools/podstrony.json`); continue; }
     const htmlPodstrony = fs.readFileSync(entry.full, 'utf8');
-    errors.push(...sprawdzPodstrone(plik, htmlPodstrony).map((b) => `${plik}: ${b}`));
+    // Adres strony startowej rynku to katalog (en/index.html → https://revagy.pl/en/), więc reguły dostają ścieżkę adresu.
+    const sciezkaAdresu = obce.has(plik) ? new URL(RYNKI.adresPliku(plik)).pathname.slice(1) : plik;
+    errors.push(...sprawdzPodstrone(sciezkaAdresu, htmlPodstrony).map((b) => `${plik}: ${b}`));
     // Stan „film”: kadr startowy i plik filmu wskazane w VideoObject muszą istnieć w dist/ (D-022).
     for (const v of plikiVideoObject(htmlPodstrony)) {
       if (v.rel === null) errors.push(`${plik}: VideoObject.${v.pole} nie jest adresem URL (${v.adres})`);
@@ -1288,6 +1323,7 @@ function main() {
     if (rel.endsWith('.html') && !publiczne.includes(rel)) opisy.set(rel, opisStrony(fs.readFileSync(entry.full, 'utf8')));
   }
   errors.push(...sprawdzWersjeJezykowe(opisy));
+  errors.push(...sprawdzStronyRynkow(actualMap.keys(), opisy, (rel) => (actualMap.has(rel) ? fs.readFileSync(actualMap.get(rel).full, 'utf8') : null)));
 
   errors.push(...checkGeneratedFiles(targetDir, generatedFiles, actualMap));
   errors.push(...sprawdzBlog(targetDir, actualMap));

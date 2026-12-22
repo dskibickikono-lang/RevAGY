@@ -6,8 +6,8 @@ requested_by: owner
 status: w-przegladzie
 created: 2026-12-21
 updated: 2026-12-22
-branch: agent/revagy-international-rdzen
-base: main (930ad2b)
+branch: agent/revagy-international-pilotaz-en
+base: main (0258ca1)
 ---
 
 # T-20261221-200 — REVAGY International
@@ -39,6 +39,24 @@ Bez wydania, domen, DNS, serwera i Matomo. Plan i inwentaryzacja: prywatne pliki
   typecheck 0 błędów, lint 0.
 - Próba z atrapą strony EN (niecommitowana): hreflang wzajemny, x-default, sitemap z xhtml:link, de-de w budowie z noindex.
 
-## Następny etap (osobna zgoda)
-Treść pilotażu EN; rejestracja stron rynków w `tools/podstrony.json`; dane maszynowe (llms, facts, MCP) per język;
-formularz i potwierdzenie po angielsku.
+Etap 1 scalony 22.12.2026 (#436, D-103 w #437), niewydany.
+
+## Etap 2: pilotaż EN (noindex, w budowie)
+Zgoda właściciela 22.12.2026 09:24 (czas lokalny): „Tak, buduj strony EN” na tekst z prywatnego pliku projektu.
+- 7 stron w `src/pages/en/` (start, marketing-revops, case study 100/100, about, contact, privacy-policy, 404),
+  wpisy `w-budowie` w `src/i18n/strony.mjs`. Bez linku do EN na stronach PL (menu PL bez zmian).
+- Nagłówek, stopka, okruszki i menu EN tylko na `/en/` (`NAWIGACJA_RYNKOW.en`); PL bajt w bajt.
+- Formularz i baner zgód: teksty EN wybierane przez `lang="en"`; logika, pola, wersja informacji, zdarzenia bez zmian.
+- Rejestr twierdzeń: frazy EN (`tlumaczenia.en`) przy istniejących ID, tylko na stronach EN.
+- Kontrole: strony rynków z rejestru w validate-dist i check-tresc (noindex, poza sitemap/llms/facts/MCP, formularz
+  jak PL), testy `tools/tests/strony-rynkow.test.cjs` (testy negatywne każdej reguły).
+
+## Wynik testów etapu 2 (Linux, Node 26.15.1, kontener)
+- dist PL = main 0258ca1 poza `?v=` analytics.js/kontakt.js w 74 plikach; sitemap, llms, facts, MCP bez zmian.
+- build OK, check:dist 6/6, test:tools 440/447 (7 pominiętych: przeglądarka), typecheck 0 błędów, lint 0,
+  test:form 25/25. Formularz i zgody PL+EN na atrapach: zero żądań przed zgodą i po odmowie, po zgodzie 1× odsłona,
+  1× Formularz/Przyjęty.
+
+## Otwarte (osobne zgody)
+Adres `/en/` na serwerze (nginx), link do EN na stronach PL, e-mail potwierdzenia i strona rezerwacji po angielsku,
+llms/facts/MCP dla EN przy publikacji, przegląd prawny tłumaczenia polityki.
