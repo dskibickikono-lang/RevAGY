@@ -10,6 +10,7 @@ import Pytania from '../components/Pytania.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import { OFERTA, maWartosc, zKropka, cenaPakietu } from '../data/oferta.mjs';
 import { SEGMENT, SCIEZKA_WSPOLPRACY, pakiet, wdrozenieDlaFirm } from '../data/tresc-oferty.mjs';
+import { adresWdrozenia, wdrozenie } from '../data/dowody.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 
 const aktualizacja = '2026-12-12';
@@ -130,7 +131,7 @@ const pytania = [
         </tbody>
       </table>
     </div>
-    <p class="lead uwaga reveal">Jak to wygląda w działających wdrożeniach, opisujemy na stronie <a class="link-btn" href="/wdrozenia.html">wdrożeń</a>.</p>
+    <p class="lead uwaga reveal">Zobacz to w działających wdrożeniach: <a class="link-btn" href={adresWdrozenia(wdrozenie('stan-zalogi'))}>raport zarządu z kilku źródeł</a> i <a class="link-btn" href={adresWdrozenia(wdrozenie('ads-leady-jeden-wlot'))}>jeden wlot leadów z reklam</a>. Pozostałe opisy są na stronie <a class="link-btn" href="/wdrozenia.html">wdrożeń</a>.</p>
   </section>
 
   <section class="section" id="jak-zaczac">

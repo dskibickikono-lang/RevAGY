@@ -16,6 +16,7 @@ import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 import { OFERTA } from '../data/oferta.mjs';
 import { warunek } from '../data/tresc-oferty.mjs';
 import { BEZPIECZENSTWO } from '../data/bezpieczenstwo.mjs';
+import { adresWdrozenia, wdrozenie } from '../data/dowody.mjs';
 import { zasob } from '../config/zasoby.mjs';
 
 const aktualizacja = '2026-12-19';
@@ -116,6 +117,7 @@ const pytania = [
           <li>Kanał pozyskania w jednym polu, takim samym dla wszystkich źródeł.</li>
           <li>Przydział do osób po kolei albo według regionu, z potwierdzeniem dla zgłaszającego.</li>
         </ul>
+        <p><a class="link-btn" href={adresWdrozenia(wdrozenie('ads-leady-jeden-wlot'))}>Opis wdrożenia: jeden wlot leadów z reklam</a></p>
       </article>
       <article class="trust reveal" style="--d:160ms">
         <h3 class="h4">Co zostaje człowiekowi</h3>
