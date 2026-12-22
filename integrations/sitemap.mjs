@@ -7,6 +7,7 @@
 // - Plik .html skopiowany bez zmian z public/ (np. weryfikacja Google) pomijany (#114).
 // - Strona bez noindex, bez adresu kanonicznego albo bez poprawnej daty (RRRR-MM-DD istniejącej w kalendarzu)
 //   zatrzymuje build. Adres spoza MARKA.url też.
+// - Wersje językowe (D-103): strona z <link rel="alternate" hreflang> dostaje te same odnośniki jako xhtml:link.
 // - Kolejność: strona główna, podstrony w kolejności tools/podstrony.json, pozostałe strony alfabetycznie, na końcu
 //   blog /wiedza/ (T-20261204-007): listing, huby w kolejności klastrów, strona o redakcji, wpisy alfabetycznie.
 //   Szkic i hub poniżej progu mają noindex, więc nie trafiają do mapy (plan 002, sekcja 8).
@@ -55,7 +56,11 @@ export function wpisStrony(plik, html, m = MARKA) {
   if (daty.size !== 1) throw new Error(`sitemap: ${plik}: oczekiwano jednej daty dateModified strony w danych strukturalnych, jest ${daty.size} (${[...daty].join(', ')})`);
   const [lastmod] = daty;
   if (!jestDataKalendarzowa(lastmod)) throw new Error(`sitemap: ${plik}: dateModified „${lastmod}” nie jest datą RRRR-MM-DD istniejącą w kalendarzu`);
-  return { adres, lastmod };
+  // Wersje językowe (D-103): te same odnośniki hreflang co w <head> strony; bez nich wpis jak dotąd.
+  const alternatywy = znaczniki(html, 'link')
+    .filter((a) => (a.get('rel') || '').toLowerCase() === 'alternate' && a.get('hreflang'))
+    .map((a) => ({ hreflang: a.get('hreflang'), href: a.get('href') }));
+  return alternatywy.length ? { adres, lastmod, alternatywy } : { adres, lastmod };
 }
 
 // Blog /wiedza/: listing, huby (kolejność klastrów), strona o redakcji, wpisy (alfabetycznie).
@@ -78,10 +83,15 @@ export function zbudujSitemap(wpisy) {
     if (adresy.has(w.adres)) throw new Error(`sitemap: zdublowany adres kanoniczny ${w.adres}`);
     adresy.add(w.adres);
   }
+  // Przestrzeń xhtml tylko przy wersjach językowych: bez tłumaczeń plik zostaje bajt w bajt jak wcześniej.
+  const zWersjami = wpisy.some((w) => w.alternatywy?.length);
+  const linki = (w) => (w.alternatywy || []).map((a) => `<xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href}"/>`).join('');
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...wpisy.map((w) => `  <url><loc>${w.adres}</loc><lastmod>${w.lastmod}</lastmod></url>`),
+    zWersjami
+      ? '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+      : '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...wpisy.map((w) => `  <url><loc>${w.adres}</loc><lastmod>${w.lastmod}</lastmod>${linki(w)}</url>`),
     '</urlset>',
     '',
   ].join('\n');

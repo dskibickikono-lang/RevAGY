@@ -20,6 +20,8 @@ import { wezlyStrony } from '../config/graf-strony.mjs';
 import MetaUdostepnien from '../components/MetaUdostepnien.astro';
 import { zasob } from '../config/zasoby.mjs';
 import PreloadKrojow from '../components/PreloadKrojow.astro';
+import Alternatywy from '../components/Alternatywy.astro';
+import { adresPliku, robotsRynku, rynekPliku } from '../config/rynki.mjs';
 
 interface Pytanie {
   pytanie: string;
@@ -67,7 +69,7 @@ interface Props {
   typStrony?: 'WebPage' | 'AboutPage';
 }
 
-const { plik, tytul, opis, okruszek, aktualizacja, usluga, artykul, pytania = [], film, robots, posrednie = [], typStrony = 'WebPage' } = Astro.props;
+const { plik, tytul, opis, okruszek, aktualizacja, usluga, artykul, pytania = [], film, robots: robotsStrony, posrednie = [], typStrony = 'WebPage' } = Astro.props;
 if (typStrony === 'AboutPage' && usluga) throw new Error(`PodstronaLayout (${plik}): AboutPage nie łączy się z „usluga”.`);
 if (usluga && artykul) throw new Error(`PodstronaLayout (${plik}): strona ma albo „usluga” (Service), albo „artykul” (Article), nie oba.`);
 
@@ -76,7 +78,13 @@ for (const [pole, wartosc] of Object.entries({ tytul, opis, okruszek })) {
 }
 sprawdzDate(aktualizacja, 'aktualizacja');
 
-const adres = adresStrony(plik);
+adresStrony(plik); // kontrola nazwy pliku
+// Adres i wersja językowa z katalogu pliku (src/config/rynki.mjs, D-103); polskie strony bez zmian.
+const adres = adresPliku(plik);
+const rynek = rynekPliku(plik);
+// Wersja w budowie (noindex z rynku) nie ma lustra Markdown: llms-txt tworzy lustra tylko stron z mapy witryny.
+const robotsZRynku = robotsRynku(plik);
+const robots = robotsStrony ?? robotsZRynku;
 const organizacja = { '@id': `${MARKA.url}#organizacja` };
 const stanMiejscaNaFilm = film ? stanFilmu(film) : null;
 // Podgląd linku (og:image) z kadru filmu strony zamiast wspólnego og.jpg (#128): plakat w stanie „film”, kadr w stanie „kadr”.
@@ -116,7 +124,7 @@ if (artykul) {
     headline: tytul,
     description: opis,
     articleSection: artykul.dzial,
-    inLanguage: 'pl-PL',
+    inLanguage: rynek.inLanguage,
     url: adres,
     mainEntityOfPage: { '@id': `${adres}#strona` },
     dateModified: aktualizacja,
@@ -130,7 +138,7 @@ if (pytania.length) {
     '@type': 'FAQPage',
     '@id': `${adres}#pytania`,
     isPartOf: { '@id': `${adres}#strona` },
-    inLanguage: 'pl-PL',
+    inLanguage: rynek.inLanguage,
     mainEntity: pytania.map((q) => ({
       '@type': 'Question',
       name: q.pytanie,
@@ -144,17 +152,17 @@ if (wideo) graf.push(wideo);
 const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf });
 ---
 <!doctype html>
-<html lang="pl">
+<html lang={rynek.lang}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{tytul}</title>
 <meta name="description" content={opis}>
-<link rel="canonical" href={adres}>
+<link rel="canonical" href={adres}><Alternatywy plik={plik} />
 {robots && <meta name="robots" content={robots}>}
 <meta name="theme-color" content="#ffffff">
-<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} {...(obrazUdostepnien ? { obraz: obrazUdostepnien, szerokosc: WYMIARY_KADRU.szerokosc, wysokosc: WYMIARY_KADRU.wysokosc } : {})} />
-<link rel="alternate" type="text/markdown" href={`/${plik}.md`} title="Treść strony w Markdown">
+<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} locale={rynek.ogLocale} {...(obrazUdostepnien ? { obraz: obrazUdostepnien, szerokosc: WYMIARY_KADRU.szerokosc, wysokosc: WYMIARY_KADRU.wysokosc } : {})} />
+{!robotsZRynku && <link rel="alternate" type="text/markdown" href={`/${plik}.md`} title="Treść strony w Markdown">}
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">

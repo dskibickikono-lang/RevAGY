@@ -8,6 +8,8 @@
    4. tools/check-tresc.cjs --dist=<dist>           (jeśli plik istnieje)
    5. tools/lib/daty-kontrole.cjs --dist=<dist>     (jeśli plik istnieje; daty zmian stron vs git, Expires w security.txt,
                                                     wiek stanu prawnego wpisów — #324, #341, #327; ostrzeżenia nie zatrzymują)
+   6. tools/check-tlumaczenia.cjs                   (jeśli plik istnieje; świeżość tłumaczeń, D-103; zmienione źródło PL
+                                                    = ostrzeżenie, nie zatrzymuje)
    Testy narzędzi (node --test tools/tests/) uruchamia osobno `npm run test:tools` (w CI osobny krok),
    więc tu ich nie ma (wcześniej szły w CI dwa razy).
 
@@ -37,6 +39,7 @@ function main(args = process.argv.slice(2), root = ROOT) {
     { name: 'check-podstrony-css', file: 'tools/check-podstrony-css.cjs', argv: ['tools/check-podstrony-css.cjs'] },
     { name: 'check-tresc', file: 'tools/check-tresc.cjs', argv: ['tools/check-tresc.cjs', `--dist=${dist}`] },
     { name: 'daty', file: 'tools/lib/daty-kontrole.cjs', argv: ['tools/lib/daty-kontrole.cjs', `--dist=${dist}`] },
+    { name: 'tlumaczenia', file: 'tools/check-tlumaczenia.cjs', argv: ['tools/check-tlumaczenia.cjs'] },
   ];
 
   const wyniki = [];
