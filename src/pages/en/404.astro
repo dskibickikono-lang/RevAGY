@@ -1,0 +1,25 @@
+---
+// D-103, T-20261221-200 (etap 2, pilotaż EN): strona błędu katalogu /en/. Plik podaje tylko język i robots (bez adresu
+// kanonicznego). Serwer musi wskazać ją dla brakujących adresów pod /en/: zmiana nginx tylko za osobną zgodą właściciela.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { MARKA } from '../../config/marka.mjs';
+---
+<BaseLayout
+  title="Page not found | REVAGY"
+  plik="en/404.html"
+  robots="noindex"
+  variant="404"
+>
+<main id="start" class="lost-outer">
+  <div class="lost">
+    <div class="cta-glow" aria-hidden="true"></div>
+    <p class="lost-code">ERROR 404</p>
+    <h1 class="display-2">This page isn't in our system</h1>
+    <p class="lead">The address is wrong or the page has moved. Go back to the home page or write and tell us what you're looking for.</p>
+    <div class="lost-actions">
+      <a class="btn btn-light btn-lg" href="/en/">Home page</a>
+      <a class="btn btn-glass btn-lg" href={`mailto:${MARKA.email}`}>{MARKA.email}</a>
+    </div>
+  </div>
+</main>
+</BaseLayout>

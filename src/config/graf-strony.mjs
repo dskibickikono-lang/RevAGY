@@ -2,7 +2,8 @@
 // PodstronaLayout i stron bloga (src/lib/wiedza/schema.mjs) (#109). Dodatkowe pola strony wchodzą w dwóch miejscach,
 // żeby kolejność kluczy w JSON-LD była taka jak dotąd: `przedData` przed dateModified, `poOkruszkach` na końcu.
 import { MARKA } from './marka.mjs';
-import { okruszkiStrony } from './nawigacja.mjs';
+import { okruszkiStrony, sciezkaZAdresu } from './nawigacja.mjs';
+import { rynekPliku } from './rynki.mjs';
 
 /**
  * @param {object} s
@@ -26,7 +27,7 @@ export function wezlyStrony({ typ = 'WebPage', adres, okruszek, tytul, opis, akt
       name: okruszek,
       headline: tytul,
       description: opis,
-      inLanguage: 'pl-PL',
+      inLanguage: rynekPliku(String(sciezkaZAdresu(adres)).slice(1)).inLanguage,
       isPartOf: { '@id': `${MARKA.url}#strona` },
       publisher: { '@id': `${MARKA.url}#organizacja` },
       ...przedData,

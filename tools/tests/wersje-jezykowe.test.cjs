@@ -36,7 +36,14 @@ test('rynki: polski bez prefiksu, obce w katalogach; adres, lang i x-default', a
   assert.deepEqual(r.RYNKI_OBCE.map((x) => x.prefiks), ['en', 'de-de', 'de-at', 'cs-cz', 'nl-nl']);
   assert.equal(r.KOD_X_DEFAULT, 'en');
   assert.ok(r.RYNKI_OBCE.every((x) => x.publiczny === false), 'żaden rynek nie jest jeszcze publiczny (etap 1)');
-  assert.deepEqual(r.wpisyRejestru().length, 0, 'etap 1: rejestr wersji pusty');
+  // Etap 2 (pilotaż EN): w rejestrze tylko wersje en, wszystkie w budowie, więc bez hreflang i z noindex.
+  const wersje = r.wpisyRejestru().flatMap((s) => s.wersje);
+  assert.ok(wersje.length > 0);
+  assert.ok(wersje.every((w) => w.rynek.kod === 'en' && w.status === 'w-budowie'), 'etap 2: tylko en w budowie');
+  for (const w of wersje) {
+    assert.deepEqual(r.alternatywy(w.plik), [], `${w.plik}: bez hreflang`);
+    assert.equal(r.robotsRynku(w.plik), 'noindex', `${w.plik}: noindex`);
+  }
 });
 
 test('rynki: bez widocznego tłumaczenia polska strona nie dostaje hreflang ani noindex', async () => {
@@ -184,7 +191,7 @@ test('porównanie dist PL: zmiana, dodanie i usunięcie poza katalogami rynków 
 test('tłumaczenia: rejestr src/i18n/strony.mjs = moduł z danymi JSON; --zapisz zachowuje nagłówek', () => {
   const { czytajRejestr, main } = require('../check-tlumaczenia.cjs');
   const { dane } = czytajRejestr();
-  assert.deepEqual(dane, { strony: [] }, 'etap 1: bez tłumaczeń');
+  assert.ok(dane.strony.every((s) => Object.values(s.wersje).every((w) => w.status === 'w-budowie')), 'etap 2: tłumaczenia tylko w budowie');
   const dir = tmp('revagy-tlumaczenia-');
   zapisz(dir, 'src/pages/a.astro', 'A\n');
   zapisz(dir, 'src/i18n/strony.mjs', `// nagłówek\nexport default ${JSON.stringify({ strony: [{ pl: 'a.html', wersje: { en: { plik: 'a.html', status: 'w-budowie', zrodla: { 'src/pages/a.astro': '' } } } }] })};\n`);

@@ -6,6 +6,33 @@
   const status = form.querySelector('[data-status]');
   const button = form.querySelector('[type="submit"]');
   if (!status || !button) return;
+  // Wersje językowe (D-103, T-20261221-200): na stronie z <html lang="en"> komunikaty po angielsku. Logika, pola,
+  // zdarzenia i dane wysyłane do bramki są te same; tx() zwraca tekst polski bez zmian, gdy strona jest polska.
+  const EN = document.documentElement.lang === 'en';
+  const TEKSTY_EN = {
+    "Ta przeglądarka nie może wysłać formularza. Napisz:": "This browser can't send the form. Write to:",
+    "Nie udało się wysłać. Spróbuj ponownie albo napisz:": "Sending failed. Try again or write to:",
+    "Ochrona przed spamem nie załadowała się, więc formularz może nie zadziałać. Możesz też napisać:": "Spam protection didn't load, so the form may not work. You can also write to:",
+    "Nie udało się uruchomić ochrony przed spamem.": "Spam protection could not start.",
+    "Podaj imię i nazwisko: od 2 do 120 znaków, w jednym wierszu.": "Enter your full name: 2 to 120 characters, on one line.",
+    "Podaj poprawny służbowy adres e-mail, do 254 znaków.": "Enter a valid work email address, up to 254 characters.",
+    "Podaj nazwę firmy: do 160 znaków, w jednym wierszu.": "Enter your company name: up to 160 characters, on one line.",
+    "Podaj od 6 do 32 znaków: cyfry, spacje, +, nawiasy lub myślnik.": "Enter 6 to 32 characters: digits, spaces, +, brackets or a hyphen.",
+    "Wybierz temat zapytania.": "Choose a topic for your enquiry.",
+    "Wybierz jedną z podanych wielkości lub „Nie podaję”.": "Choose one of the sizes listed or “Prefer not to say”.",
+    "Wiadomość może mieć najwyżej 4000 znaków.": "Your message can be up to 4,000 characters.",
+    "Sprawdź zaznaczone pola.": "Please check the highlighted fields.",
+    "Sprawdzamy ochronę przed spamem…": "Checking spam protection…",
+    "Potwierdź, że nie jesteś botem, i wyślij ponownie.": "Confirm you're not a bot and send again.",
+    "Wiadomość jest za długa.": "Your message is too long.",
+    "Wysyłanie…": "Sending…",
+    "Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail. Termin rozmowy możesz też wybrać od razu:": "Thank you, your enquiry has arrived. We'll reply within one working day. We'll send a confirmation to the email address you gave. You can also pick a call time right away:",
+    "Wybierz termin": "Pick a time",
+    "Odśwież stronę i wyślij ponownie — zaktualizowaliśmy informację o danych. Przed odświeżeniem skopiuj treść wiadomości: po odświeżeniu formularz może być pusty.": "Refresh the page and send again: we've updated the data notice. Copy your message before refreshing, as the form may be empty afterwards.",
+    "Wyślij zapytanie ponownie. Wpisana treść została zachowana.": "Send your enquiry again. What you typed has been kept.",
+    "Za dużo prób. Spróbuj za minutę albo napisz:": "Too many attempts. Try again in a minute or write to:"
+  };
+  const tx = (pl) => (EN && TEKSTY_EN[pl]) || pl;
 
   let statusFromChallenge = false;
   function say(text, mail = false) {
@@ -20,7 +47,7 @@
     }
   }
   if (!window.fetch || !window.crypto || !window.AbortController || typeof window.TextEncoder !== 'function' || typeof Object.fromEntries !== 'function') {
-    say('Ta przeglądarka nie może wysłać formularza. Napisz:', true);
+    say(tx('Ta przeglądarka nie może wysłać formularza. Napisz:'), true);
     return;
   }
   button.disabled = false;
@@ -30,8 +57,8 @@
   const hasField = (name) => Object.prototype.hasOwnProperty.call(fields, name);
   // Niepuste wartości opcji listy <select> (pusta opcja to „nie wybrano”).
   const opcjePola = (name) => (fields[name] && fields[name].options ? Array.from(fields[name].options, (o) => o.value).filter(Boolean) : []);
-  const genericError = 'Nie udało się wysłać. Spróbuj ponownie albo napisz:';
-  const preloadError = 'Ochrona przed spamem nie załadowała się, więc formularz może nie zadziałać. Możesz też napisać:';
+  const genericError = tx('Nie udało się wysłać. Spróbuj ponownie albo napisz:');
+  const preloadError = tx('Ochrona przed spamem nie załadowała się, więc formularz może nie zadziałać. Możesz też napisać:');
   // Brak miejsca na komunikat ochrony w HTML nie może przerwać wysyłki: wtedy komunikat trafia do elementu poza stroną (#115).
   const challengeError = document.getElementById('kontakt-challenge-error') || document.createElement('p');
   const started = Date.now();
@@ -117,7 +144,7 @@
     return out;
   }
   function challengeUnavailable() {
-    challengeError.textContent = 'Nie udało się uruchomić ochrony przed spamem.';
+    challengeError.textContent = tx('Nie udało się uruchomić ochrony przed spamem.');
     // Komunikat o nieudanej wysyłce tylko wtedy, gdy użytkownik faktycznie wysyła formularz.
     // Przy samym ładowaniu ochrony (przewinięcie, wejście w pole) informujemy, że formularz może nie zadziałać,
     // i podajemy adres e-mail; tego samego tekstu nie wpisujemy drugi raz, żeby czytnik ekranu go nie powtarzał.
@@ -150,7 +177,7 @@
     }
     widgetId = window.turnstile.render('#kontakt-challenge', {
       sitekey: form.dataset.sitekey,
-      action: 'kontakt-revagy', language: 'pl', appearance: 'interaction-only',
+      action: 'kontakt-revagy', language: EN ? 'en' : 'pl', appearance: 'interaction-only',
       theme: 'dark', size: 'compact',
       callback: (tok) => {
         challengeErrored = false;
@@ -276,13 +303,13 @@
   }
 
   const errors = {
-    name: 'Podaj imię i nazwisko: od 2 do 120 znaków, w jednym wierszu.',
-    email: 'Podaj poprawny służbowy adres e-mail, do 254 znaków.',
-    company: 'Podaj nazwę firmy: do 160 znaków, w jednym wierszu.',
-    phone: 'Podaj od 6 do 32 znaków: cyfry, spacje, +, nawiasy lub myślnik.',
-    topic: 'Wybierz temat zapytania.',
-    company_size: 'Wybierz jedną z podanych wielkości lub „Nie podaję”.',
-    message: 'Wiadomość może mieć najwyżej 4000 znaków.',
+    name: tx('Podaj imię i nazwisko: od 2 do 120 znaków, w jednym wierszu.'),
+    email: tx('Podaj poprawny służbowy adres e-mail, do 254 znaków.'),
+    company: tx('Podaj nazwę firmy: do 160 znaków, w jednym wierszu.'),
+    phone: tx('Podaj od 6 do 32 znaków: cyfry, spacje, +, nawiasy lub myślnik.'),
+    topic: tx('Wybierz temat zapytania.'),
+    company_size: tx('Wybierz jedną z podanych wielkości lub „Nie podaję”.'),
+    message: tx('Wiadomość może mieć najwyżej 4000 znaków.'),
   };
   function markError(name) {
     if (!hasField(name)) return false;
@@ -301,7 +328,7 @@
     if (firstBad) firstBad.focus();
   }
   function updateCount() {
-    document.getElementById('kontakt-message-count').textContent = `${fields.message.value.length} / 4000 znaków`;
+    document.getElementById('kontakt-message-count').textContent = `${fields.message.value.length} / 4000 ${EN ? 'characters' : 'znaków'}`;
   }
   fields.message.addEventListener('input', updateCount);
 
@@ -347,7 +374,7 @@
     names.forEach((name) => { body[name] = fields[name].value; });
     // Weryfikacja CR/LF następuje przed trim, aby nie ukrywać niepoprawnej treści.
     if (!validate(body)) {
-      say('Sprawdź zaznaczone pola.');
+      say(tx('Sprawdź zaznaczone pola.'));
       focusError();
       return;
     }
@@ -370,7 +397,7 @@
     form.setAttribute('aria-busy', 'true');
     let timeout;
     try {
-      say('Sprawdzamy ochronę przed spamem…');
+      say(tx('Sprawdzamy ochronę przed spamem…'));
       const hadChallengeError = challengeErrored;
       if (!await loadChallenge()) return;
       if (hadChallengeError) resetChallenge();
@@ -381,13 +408,13 @@
       if (!token) {
         if (challengeErrored) challengeUnavailable();
         else {
-          challengeError.textContent = 'Potwierdź, że nie jesteś botem, i wyślij ponownie.';
+          challengeError.textContent = tx('Potwierdź, że nie jesteś botem, i wyślij ponownie.');
           say(challengeError.textContent, true);
         }
         return;
       }
       if (token.length > 2048 || /[\r\n]/.test(token)) {
-        challengeError.textContent = 'Potwierdź, że nie jesteś botem, i wyślij ponownie.';
+        challengeError.textContent = tx('Potwierdź, że nie jesteś botem, i wyślij ponownie.');
         say(challengeError.textContent);
         return;
       }
@@ -397,8 +424,8 @@
       if (!key) { key = uuid4(); capi = capiFields(); }
       Object.assign(body, capi);
       const json = JSON.stringify(body);
-      if (new TextEncoder().encode(json).length > 16384) { key = null; say('Wiadomość jest za długa.'); return; }
-      say('Wysyłanie…');
+      if (new TextEncoder().encode(json).length > 16384) { key = null; say(tx('Wiadomość jest za długa.')); return; }
+      say(tx('Wysyłanie…'));
       const controller = new AbortController();
       timeout = setTimeout(() => controller.abort(), 20000);
       const response = await fetch('/api/kontakt', {
@@ -413,7 +440,7 @@
         form.reset();
         updateCount();
         resetChallenge();
-        say('Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail. Termin rozmowy możesz też wybrać od razu:');
+        say(tx('Dziękujemy, zapytanie dotarło. Odpiszemy w ciągu jednego dnia roboczego. Potwierdzenie wyślemy na podany adres e-mail. Termin rozmowy możesz też wybrać od razu:'));
         // Strona rezerwacji Google (D-082): najpierw zgłoszenie trafia do CRM, potem wybór terminu. Adres jak
         // REZERWACJA_TERMINU w src/config/kontakt.ts; skrypt z public/ nie importuje konfiguracji builda.
         const termin = document.createElement('a');
@@ -421,7 +448,7 @@
         termin.target = '_blank';
         termin.rel = 'noopener';
         termin.dataset.track = 'Formularz: Wybierz termin';
-        termin.textContent = 'Wybierz termin';
+        termin.textContent = tx('Wybierz termin');
         status.append(' ', termin);
         status.focus();
         const detail = capi && capi.event_id ? { lead_id: data.lead_id, event_id: capi.event_id } : { lead_id: data.lead_id };
@@ -431,18 +458,18 @@
         if (code === 400 && data && data.error === 'validation') {
           const rejected = Array.isArray(data && data.fields) ? data.fields : [];
           rejected.forEach(markError);
-          say(rejected.some(hasField) ? 'Sprawdź zaznaczone pola.' : genericError, !rejected.some(hasField));
+          say(rejected.some(hasField) ? tx('Sprawdź zaznaczone pola.') : genericError, !rejected.some(hasField));
           focusError();
         } else if (code === 400 && data && data.error === 'challenge_failed') {
-          say('Potwierdź, że nie jesteś botem, i wyślij ponownie.');
+          say(tx('Potwierdź, że nie jesteś botem, i wyślij ponownie.'));
         } else if (code === 409 && data && data.error === 'notice_outdated') {
           // Strona nie zapisuje treści formularza (bez sessionStorage z danymi osobowymi), więc komunikat nie obiecuje jej zachowania (#115).
-          say('Odśwież stronę i wyślij ponownie — zaktualizowaliśmy informację o danych. Przed odświeżeniem skopiuj treść wiadomości: po odświeżeniu formularz może być pusty.');
+          say(tx('Odśwież stronę i wyślij ponownie — zaktualizowaliśmy informację o danych. Przed odświeżeniem skopiuj treść wiadomości: po odświeżeniu formularz może być pusty.'));
         } else if (code === 409 && data && data.error === 'idempotency_conflict') {
           key = null;
-          say('Wyślij zapytanie ponownie. Wpisana treść została zachowana.');
-        } else if (code === 413) say('Wiadomość jest za długa.');
-        else if (code === 429) say('Za dużo prób. Spróbuj za minutę albo napisz:', true);
+          say(tx('Wyślij zapytanie ponownie. Wpisana treść została zachowana.'));
+        } else if (code === 413) say(tx('Wiadomość jest za długa.'));
+        else if (code === 429) say(tx('Za dużo prób. Spróbuj za minutę albo napisz:'), true);
         else say(genericError, true);
       }
     } catch (_) {

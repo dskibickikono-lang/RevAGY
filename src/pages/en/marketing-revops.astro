@@ -1,0 +1,258 @@
+---
+// D-103, T-20261221-200 (etap 2, pilotaż EN): angielska wersja /marketing-revops.html. Tekst zatwierdzony przez
+// właściciela 22.12.2026. Źródło PL: src/pages/marketing-revops.astro (zmiana źródła = przegląd tłumaczenia,
+// tools/check-tlumaczenia.cjs). Bez filmu, schematów i poradników (napisy po polsku); bez liczb (D-097).
+import PodstronaLayout from '../../layouts/PodstronaLayout.astro';
+import Pytania from '../../components/Pytania.astro';
+import ScenaPodstrony from '../../components/ScenaPodstrony.astro';
+import { AUDYT_EUR, KONTAKT_EN, KROKI_EN, WARTOSCI_EN } from './_tekst.mjs';
+
+const aktualizacja = '2026-12-22';
+
+const pytania = [
+  {
+    pytanie: 'Do we have to change our CRM or ad platform?',
+    odpowiedz: 'No. We connect the systems you already use: your website form, ad accounts, CRM, spreadsheets and team chat.',
+  },
+  {
+    pytanie: 'Does our ad agency have to go?',
+    odpowiedz: 'No. You can take campaigns over gradually, or leave them with the agency and have your own measurement showing which campaigns bring sales leads.',
+  },
+  {
+    pytanie: 'Who publishes content and changes campaigns?',
+    odpowiedz: 'Always someone from your team. The assistant prepares a draft or a campaign change, but publishes nothing and changes no budget without approval.',
+  },
+  {
+    pytanie: 'Does lead data go into an AI model?',
+    odpowiedz: 'It depends on the implementation. Sending leads to the CRM, merging duplicates and assigning them to people follow fixed rules. Lead Engine and rule-based integrations run without language models. In conversational agents, the model processes the instructions and the data needed for the agreed task. We set the scope of data, providers, processing region, retention and training terms for each implementation.',
+  },
+  {
+    pytanie: 'What about form data and consents?',
+    odpowiedz: 'Consents and the purpose of processing stay as they are on your website. Ad measurement starts only after the visitor consents, and we sign the data processing agreement before work starts.',
+  },
+  {
+    pytanie: 'How much does it cost?',
+    odpowiedz: `The consultation is free. The audit costs ${AUDYT_EUR} and is fully credited against the implementation. The implementation price is fixed: we quote it after the audit, before the contract is signed, and it does not increase during the work.`,
+  },
+  {
+    pytanie: 'Where is the best place to start?',
+    odpowiedz: 'With the one lead source you re-type by hand the most today. In the consultation we check where leads come from, where campaign information gets lost and who calls the customer first.',
+  },
+];
+---
+<PodstronaLayout
+  plik="en/marketing-revops.html"
+  tytul="Marketing and RevOps without manual re-typing | REVAGY"
+  opis="Leads from forms and ads arrive in your CRM with their channel and campaign, campaigns are measured down to sales leads, response times stay under control and content is approved by a person."
+  okruszek="Marketing and RevOps"
+  aktualizacja={aktualizacja}
+  usluga={{ nazwa: 'Marketing and RevOps automation', opis: 'Leads from forms and ads arrive in the CRM with their channel and campaign, campaign measurement down to the sales lead, lead response time and content approved by a person.' }}
+  pytania={pytania}
+>
+<main id="start">
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Marketing and RevOps without manual re-typing</h1>
+      <p class="lead load-in" style="--d:80ms">A lead from a form, an ad or a job post reaches your CRM with the campaign it came from, and goes straight to the person who should handle it. You see which campaigns bring sales leads, not just clicks. Content and visuals are produced faster, and a person always publishes them.</p>
+      <p class="load-in" style="--d:160ms">REVAGY is a company that automates processes and deploys AI in B2B companies by connecting the systems they already work with.</p>
+      <div class="hero-cta load-in" style="--d:240ms">
+        <a class="btn btn-light btn-lg" href={KONTAKT_EN}>Book a free consultation</a>
+        <a class="btn btn-glass btn-lg" href="#leady">See what we automate</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section wrap" id="przeplyw">
+    <header class="section-head reveal">
+      <h2 class="h2">From ad to sales call, without re-typing</h2>
+      <p class="lead">A lead from every source lands in one place, then in the CRM and with the next person in line. The campaign it came from travels with it.</p>
+      <ul class="ticks">
+        <li>Website forms, lead-form ads and email all go into one intake.</li>
+        <li>Duplicates are merged, and each lead gets the channel and campaign it came from.</li>
+        <li>The lead goes into the CRM and to the next person in the queue.</li>
+        <li>No contact within the agreed time triggers a reminder.</li>
+      </ul>
+    </header>
+  </section>
+
+  <section class="section wrap" id="leady">
+    <header class="section-head reveal">
+      <h2 class="h2">One lead intake into the CRM</h2>
+      <p class="lead">Every lead in one place, with no re-typing and no duplicates.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Today</h3>
+        <p>Leads from forms, ads and email end up in several places. Someone re-types them into the CRM, some are duplicated and some wait until the next day.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">After implementation</h3>
+        <ul class="ticks">
+          <li>One intake for all sources: website forms, lead-form ads and email.</li>
+          <li>Duplicates merged with earlier enquiries from the same person or company.</li>
+          <li>Acquisition channel in one field, the same for every source.</li>
+          <li>Assignment in turn or by region, with a confirmation for the person who enquired.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">What stays with people</h3>
+        <p>The conversation with the lead and the decision whether it is a sales opportunity. You set the assignment rules and can change them.</p>
+      </article>
+    </div>
+    <p class="lead uwaga reveal"><a class="link-btn" href="/en/case-studies/single-intake-for-ad-leads.html">Case study: one intake for ad leads</a></p>
+  </section>
+
+  <section class="section wrap" id="pomiar">
+    <header class="section-head reveal">
+      <h2 class="h2">Campaign measurement down to the sales lead</h2>
+      <p class="lead">You see which campaigns bring sales opportunities, not just clicks and form fills.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Today</h3>
+        <p>The ad platform counts clicks and its own conversions, while the CRM does not know which campaign a customer came from. The cost-per-lead report is pieced together by hand from several spreadsheets.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">After implementation</h3>
+        <ul class="ticks">
+          <li>Source and campaign recorded on the first visit and passed to the CRM with the lead.</li>
+          <li>A CRM report that links campaign spend to leads and sales opportunities.</li>
+          <li>One dashboard for marketing and sales.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">What stays with people</h3>
+        <p>Decisions on budget, pausing or scaling a campaign.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="czas-reakcji">
+    <header class="section-head reveal">
+      <h2 class="h2">Lead response time</h2>
+      <p class="lead">You know how long a lead waits for first contact, before the customer has to call a second time.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Today</h3>
+        <p>Nobody sees how long a lead waits for first contact. The problem only shows when the customer chases you or picks a competitor.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">After implementation</h3>
+        <ul class="ticks">
+          <li>Time from enquiry to first contact measured for each person and channel.</li>
+          <li>A reminder when a lead waits longer than you agreed.</li>
+          <li>A weekly report for marketing and sales.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">What stays with people</h3>
+        <p>The contact itself and setting the threshold after which the reminder fires.</p>
+      </article>
+    </div>
+    <p class="lead uwaga reveal">Campaign measurement and lead response time are part of the Scale package. We quote the price after the audit.</p>
+  </section>
+
+  <section class="section wrap" id="tresci">
+    <header class="section-head reveal">
+      <h2 class="h2">Content approved by a person</h2>
+      <p class="lead">A draft is ready quickly, and someone from your team always publishes it.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Today</h3>
+        <p>Posts, job ads and campaign copy are written from scratch, and the brand rules live in two people's heads.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">After implementation</h3>
+        <ul class="ticks">
+          <li>Drafts that follow your written brand and tone rules.</li>
+          <li>End customers' data left out of public content.</li>
+          <li>Every piece waits for approval by someone in marketing.</li>
+          <li>Published only after the word “approve”.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">What stays with people</h3>
+        <p>Approval, edits and publishing.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="kampanie">
+    <header class="section-head reveal">
+      <h2 class="h2">Campaigns run by your team</h2>
+      <p class="lead">Your team runs the campaigns, and the assistant prepares changes for approval.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">Today</h3>
+        <p>An agency runs the campaigns, and the team sees a report once a month.</p>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">After implementation</h3>
+        <ul class="ticks">
+          <li>Campaign data read in your own ad account.</li>
+          <li>Budget and creative changes prepared by the assistant and carried out only after approval by someone in marketing.</li>
+          <li>A workshop for the marketing team.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">What stays with people</h3>
+        <p>Every change to campaigns and budgets.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="studio">
+    <header class="section-head reveal">
+      <h2 class="h2">SPOTKAJ STUDIO: graphics, reels and videos for your content</h2>
+      <p class="lead">SPOTKAJ STUDIO is the REVAGY team responsible for visuals: AI-generated videos, reels, graphics, visualisations, motion video and graphic design. The studio produces material for clients, also as part of a marketing implementation, and supports REVAGY projects.</p>
+      <ul class="ticks">
+        <li>Visual material goes through the same approval as text: someone from your team publishes it.</li>
+        <li>Videos with an AI-generated avatar or voice are labelled as synthetic content.</li>
+      </ul>
+      <p><a class="btn btn-dark" href={KONTAKT_EN}>Ask about SPOTKAJ STUDIO material</a></p>
+    </header>
+  </section>
+
+  <section class="section wrap" id="kroki">
+    <header class="section-head reveal">
+      <h2 class="h2">How we start</h2>
+      <p class="lead">We start with one lead source. You know the scope and price before you sign the contract.</p>
+    </header>
+    <ol class="ticks kroki reveal">
+      {KROKI_EN.map((k) => <li><strong>{k.nazwa}.</strong> {k.tekst}</li>)}
+    </ol>
+  </section>
+
+  <section class="section wrap" id="dane">
+    <header class="section-head reveal">
+      <h2 class="h2">Lead data and the data processing agreement</h2>
+      <p class="lead">We sign a data processing agreement before work starts and state in it where the data is processed. Each integration gets the minimum access it needs, and every write to the CRM is logged.</p>
+    </header>
+  </section>
+
+  <section class="section wrap faq-section" id="pytania">
+    <header class="section-head left reveal">
+      <h2 class="h2">Questions from marketing departments</h2>
+      <p class="lead">Not seeing yours? Ask it in the consultation; it's free.</p>
+    </header>
+    <Pytania pytania={pytania} />
+  </section>
+
+  <section class="section" id="wezwanie">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h2 class="display-2">Show us one lead source you re-type by hand today</h2>
+        <p class="lead">You don't have to choose a package straight away. In a free consultation we look at one lead source and agree a possible direction for automation.</p>
+        <ul class="cta-wartosci" aria-label="What you get">
+          {WARTOSCI_EN.map((w) => <li class="chip chip-glass">{w}</li>)}
+        </ul>
+        <a class="btn btn-light btn-lg" href={KONTAKT_EN}>Book a free consultation</a>
+      </div>
+    </div>
+  </section>
+</main>
+</PodstronaLayout>
