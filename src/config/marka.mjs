@@ -9,9 +9,9 @@
 export const MARKA = {
   nazwa: 'REVAGY',
   url: 'https://revagy.pl/',
-  // Słowa właściciela z profilu LinkedIn (opis + hasło, D-014) — trzymaj oba miejsca identyczne.
+  // Słowa właściciela z profilu LinkedIn (opis + hasło, D-014, hasło skrócone w D-105) — trzymaj oba miejsca identyczne.
   opis:
-    'Procesy, które robią się same. W REVAGY projektujemy i wdrażamy automatyzacje procesów oraz agentów AI dla firm B2B. ' +
+    'Procesy robią się same. W REVAGY projektujemy i wdrażamy automatyzacje procesów oraz agentów AI dla firm B2B. ' +
     'Łączymy Twój CRM, ERP i skrzynki w jeden obieg, a powtarzalną pracę oddajemy agentom AI.',
   email: 'kontakt@revagy.pl',
   telefon: '+48504037538',
