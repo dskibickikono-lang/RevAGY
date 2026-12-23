@@ -12,8 +12,8 @@ https://developer.matomo.org/api-reference/api (lista metod). Ściąga metod i m
 ## Zasady bezpieczeństwa (bezwzględne)
 
 1. Sekrety tylko z `.env` w katalogu repo, czytane przez skrypt w czasie działania:
-   `MATOMO_API_KEY` (token_auth) oraz `MATOMO_BASIC_USER` / `MATOMO_BASIC_PASSWORD` (bramka nginx
-   „REVAGY statystyki”, ta sama co do `/logi/`; obejmuje też API). Nie wypisuj, nie cytuj, nie loguj,
+   `MATOMO_API_KEY` (token_auth) oraz, opcjonalnie, `MATOMO_BASIC_USER` / `MATOMO_BASIC_PASSWORD` (bramka nginx;
+   zbędne po wgraniu T-20261224-010 na serwer, potem chroni już tylko `/logi/`). Nie wypisuj, nie cytuj, nie loguj,
    nie zapisuj ich wartości nigdzie (pliki, commit, odpowiedź, URL, argumenty poleceń). Nie rób `cat .env`.
    Sprawdzając `.env`, pokazuj tylko nazwy zmiennych.
 2. Tylko odczyt: wyłącznie metody `Moduł.get…` (skrypt odrzuca resztę). Żadnych `add/update/delete/set/
@@ -22,7 +22,7 @@ https://developer.matomo.org/api-reference/api (lista metod). Ściąga metod i m
 4. Dane osobowe: nie pobieraj `Live.getLastVisitsDetails` z IP ani identyfikatorów odwiedzających do raportu
    dla ludzi; analizuj agregaty. Ruch jest liczony tylko po zgodzie (baner), więc liczby są zaniżone wobec
    logów serwera — mów o tym przy wnioskach.
-5. Brak danych bramki albo 401 → zgłoś właścicielowi, nie zgaduj haseł i nie proponuj obejścia bramki.
+5. Odpowiedź 401 → zgłoś właścicielowi, nie zgaduj haseł i nie proponuj obejścia bramki.
 
 ## Narzędzie
 

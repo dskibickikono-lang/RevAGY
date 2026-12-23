@@ -1,4 +1,5 @@
-# fail2ban: blokada zgadywania hasła Basic Auth na stats.revagy.pl (panel Matomo, /logi/) i podglad.revagy.pl (#89).
+# fail2ban: blokada zgadywania hasła Basic Auth na stats.revagy.pl/logi/ i podglad.revagy.pl (#89).
+# Panel Matomo nie ma Basic Auth (T-20261224-010): próby logowania ogranicza nginx (limit) i samo Matomo.
 # Instalacja (za zgodą właściciela): /etc/fail2ban/jail.d/revagy-nginx-auth.local, potem
 #   fail2ban-client -t && systemctl reload fail2ban && fail2ban-client status revagy-nginx-auth
 # Wycofanie: usunąć plik, systemctl reload fail2ban.

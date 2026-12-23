@@ -11,7 +11,7 @@ współdzielonym hoście. Odczyt przez SSH zawsze za zgodą właściciela w wąt
 | SSH | bez root, bez haseł, tylko klucze, lista kont | `permitrootlogin no`, `passwordauthentication no`, `kbdinteractiveauthentication no`, `maxauthtries 3`, `AllowUsers` ustawione, `x11forwarding no` |
 | Zapora | domyślnie `deny` na wejściu | ufw aktywny, `deny (incoming)`, otwarte tylko 22/tcp, 80/tcp, 443/tcp (443/udp HTTP/3 przez Caddy) |
 | Porty usług | tylko `127.0.0.1` | nginx 8092–8094, Matomo 8090 (docker-proxy), pozostałe usługi lokalnie; publicznie tylko sshd i Caddy |
-| fail2ban | aktywny | jail `sshd` (ok. 300 blokad od startu); brak jaila na Basic Auth → `deploy/fail2ban/` |
+| fail2ban | aktywny | jail `sshd` (ok. 300 blokad od startu); jail na Basic Auth (`deploy/fail2ban/`) obejmuje `/logi/` i `podglad`, nie logowanie do Matomo |
 | Łatki | automatyczne łatki bezpieczeństwa | `unattended-upgrades` włączony i aktywny (`noble-security`); 34 pakiety bezpieczeństwa czekały, restart wymagany (jądro, libc, dbus) |
 | Matomo | przypięta wersja, limit logów | 5.14.2 i MariaDB 11.4.13; logi kontenerów już limitowane (override), obrazy w repo przypięte od #88 |
 | Caddy | konfiguracja w repo | 2.6.2; bloki REVAGY zgodne z `deploy/caddy/` poza nagłówkiem `Server` (#84) |
