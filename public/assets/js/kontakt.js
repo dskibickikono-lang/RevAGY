@@ -317,11 +317,9 @@
     document.getElementById(`kontakt-${name}-error`).textContent = errors[name];
     return true;
   }
-  function clearErrors() {
-    names.forEach((name) => {
-      fields[name].setAttribute('aria-invalid', 'false');
-      document.getElementById(`kontakt-${name}-error`).textContent = '';
-    });
+  function clearError(name) {
+    fields[name].setAttribute('aria-invalid', 'false');
+    document.getElementById(`kontakt-${name}-error`).textContent = '';
   }
   function focusError() {
     const firstBad = form.querySelector('[aria-invalid="true"]');
@@ -350,7 +348,7 @@
       }
     }
   }
-  function validate(body) {
+  function invalidFields(body) {
     const invalid = new Set();
     names.filter((n) => n !== 'message').forEach((n) => { if (/[\r\n]/.test(body[n] || '')) invalid.add(n); });
     if (body.name.trim().length < 2 || body.name.length > 120) invalid.add('name');
@@ -362,18 +360,34 @@
     if (!opcjePola('topic').includes(body.topic)) invalid.add('topic');
     if (body.company_size && !opcjePola('company_size').includes(body.company_size)) invalid.add('company_size');
     if (body.message.length > 4000) invalid.add('message');
-    invalid.forEach(markError);
-    return invalid.size === 0;
+    return invalid;
   }
+  const fieldValues = () => Object.fromEntries(names.map((name) => [name, fields[name].value]));
+  // Poprawione pole traci oznaczenie od razu, bez ponownego „Wyślij”. Nowych błędów w trakcie pisania nie pokazujemy.
+  function clearIfFixed(name) {
+    if (!hasField(name) || fields[name].getAttribute('aria-invalid') !== 'true') return;
+    if (invalidFields(fieldValues()).has(name)) return;
+    clearError(name);
+    if (!form.querySelector('[aria-invalid="true"]') && status.textContent === tx('Sprawdź zaznaczone pola.')) say('');
+  }
+  form.addEventListener('input', (event) => clearIfFixed(event.target.name));
+  // Odnośnik na stronie może podpowiedzieć temat (data-kontakt-temat); wyboru klienta nie zmieniamy.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-kontakt-temat]');
+    if (!link || fields.topic.value || !opcjePola('topic').includes(link.dataset.kontaktTemat)) return;
+    fields.topic.value = link.dataset.kontaktTemat;
+    clearIfFixed('topic');
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (sending) return;
-    clearErrors();
-    const body = Object.assign({ schema_version: 'lead.v2' }, firstTouch);
-    names.forEach((name) => { body[name] = fields[name].value; });
+    names.forEach(clearError);
+    const body = Object.assign({ schema_version: 'lead.v2' }, firstTouch, fieldValues());
     // Weryfikacja CR/LF następuje przed trim, aby nie ukrywać niepoprawnej treści.
-    if (!validate(body)) {
+    const invalid = invalidFields(body);
+    if (invalid.size) {
+      invalid.forEach(markError);
       say(tx('Sprawdź zaznaczone pola.'));
       focusError();
       return;

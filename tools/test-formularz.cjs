@@ -472,6 +472,35 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
       assert.equal(await t.page.locator('#kontakt-name').inputValue(), 'Osoba Testowa');
       ok('#124: lead.v2 — 4 przedziały wielkości firmy i „Nie podaję” (bez klucza), bez volume, odrzucenie company_size przez bramkę');
     }
+    // T-20261223-030: na zbudowanych stronach (PL i EN) poprawione pole traci oznaczenie bez ponownego wysłania,
+    // a przejście z kalkulatora ustawia pusty temat na kalkulator-roi.
+    {
+      for (const [adres, komunikat] of [['/', 'Sprawdź zaznaczone pola.'], ['/kontakt.html', 'Sprawdź zaznaczone pola.'], ['/en/contact.html', 'Please check the highlighted fields.']]) {
+        const t = await setup();
+        await t.page.goto(harness.tlsBase + adres);
+        const email = t.page.locator('#kontakt-email');
+        const topic = t.page.locator('#kontakt-topic');
+        const stan = t.page.locator('#kontakt-form [data-status]');
+        await t.page.locator('#kontakt-form [type=submit]').click();
+        assert.equal(await stan.textContent(), komunikat, adres);
+        assert.equal(await email.getAttribute('aria-invalid'), 'true', adres);
+        await email.fill('test@example.com');
+        assert.equal(await email.getAttribute('aria-invalid'), 'false', adres);
+        assert.equal(await t.page.locator('#kontakt-email-error').textContent(), '', adres);
+        await t.page.locator('#kontakt-name').fill('Osoba Testowa');
+        await t.page.locator('#kontakt-company').fill('Firma Testowa');
+        assert.equal(await topic.inputValue(), '', adres);
+        if (adres === '/') await t.page.locator('#kalkulator a[href="#kontakt"]').click();
+        else await topic.selectOption('kalkulator-roi');
+        assert.equal(await topic.inputValue(), 'kalkulator-roi', adres);
+        assert.equal(await topic.getAttribute('aria-invalid'), 'false', adres);
+        assert.equal(await stan.textContent(), '', adres);
+        assert.equal(t.requests.length, 0, adres);
+        assert.deepEqual(t.errors, [], adres);
+        await t.context.close();
+      }
+      ok('T-20261223-030: poprawione pole bez błędu od razu (główna, kontakt, EN), temat z kalkulatora');
+    }
     // D-082 i D-081 (karta T-20261212-044): odnośnik „Wybierz termin” na /kontakt.html i wstępne wypełnienie formularza
     // z odnośnika agenta AI (?temat=&wielkosc=&proces=): tylko wartości z list, proces jako tekst do 500 znaków, bez wysyłki.
     {
