@@ -3,7 +3,7 @@ id: T-20261223-060
 title: Blog, wpis „Komu zlecić automatyzację procesów w firmie” i trzy nowe wstępy
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie (PR #448)
 created: 2026-12-23
 updated: 2026-12-23
 branch: skibiai/project-thread-le4utu
@@ -37,6 +37,7 @@ Bez zmian: rejestr decyzji i twierdzeń, oferta, ceny, menu, stopka, strona gł�
 Revert jednego PR.
 
 ## Wynik (Linux, Node 26.15.1, kontener)
+- PR #448, commit wpisu 5ac5e52.
 - Build OK, `check:dist` 6/6, `typecheck` i `lint` OK, `test:tools` 440/447 (0 błędów, 7 pominiętych), smoke 630/632 (0 błędów, 2 pominięte).
 - Kontrola dat zmian pominięta lokalnie (płytka historia git), Lighthouse tylko w CI.
 - Obejrzane przy 390 i 1280 px: brak przewijania strony w bok, tabela przewija się wewnątrz ramki.
