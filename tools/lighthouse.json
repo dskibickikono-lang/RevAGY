@@ -147,6 +147,15 @@
         "best-practices": 95,
         "seo": 100
       }
+    },
+    {
+      "plik": "wycieki-pieniedzy.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "best-practices": 95,
+        "seo": 100
+      }
     }
   ],
   "wiedza": {
