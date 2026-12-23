@@ -3,15 +3,16 @@
 # datePublished = pierwszy commit strony, dateModified bez zmian. Stary adres: 301 w deploy/nginx/revagy.pl.conf.
 # Wzór i wartości domyślne z kalkulatora strony głównej (stawka D-024); przykład liczbowy poglądowy i tak opisany;
 # przykład z wdrożenia: HR KADRA Sp. z o.o. (D-054, T-036). Każda liczba ma wiersz w tools/rejestr-twierdzen.json.
+# 23.12.2026: nowy wstęp z odpowiedzią w pierwszych zdaniach (T-20261223-060).
 tytul: "Ile kosztuje ręczne przepisywanie danych i jak to policzyć"
 tytulSeo: "Ile kosztuje ręczne przepisywanie danych?"
 opis: "Policz, ile kosztuje ręczne przepisywanie danych: osoby × godziny × 4,33 tygodnia × udział pracy do automatyzacji. Wzór, przykład i jak zmierzyć dane."
-lead: "Przepisywanie tych samych danych z jednego systemu do drugiego kosztuje czas, poprawki i ryzyko błędu, który wychodzi dopiero u klienta albo przy wypłacie. Ten tekst daje wzór, którym policzysz ten koszt w swojej firmie, i pokazuje przykład z prawdziwego wdrożenia."
+lead: "Koszt ręcznego przepisywania to godziny, które zespół spędza na nim w miesiącu, pomnożone przez koszt godziny pracy. Do tego dolicz czas poprawek. Automatyzacja odzyska tylko część tej kwoty, bo wyjątki i decyzje zostają u ludzi."
 klaster: integracje-i-agenci-ai
 usluga: /integracja-systemow.html
 powiazane: [jak-wybrac-pierwszy-proces, porownanie-rozwiazan, ile-kosztuje-audyt-automatyzacji]
 datePublished: "2026-12-01"
-dateModified: "2026-12-01"
+dateModified: "2026-12-23"
 fraza: "koszt ręcznego przepisywania danych"
 intencja: informacyjna
 teza:

@@ -3,15 +3,16 @@
 # datePublished = pierwszy commit strony, dateModified bez zmian. Stare adresy /porownanie-rozwiazan.html i /porownanie.html: 301.
 # Odpowiedź o automatach ekranowych: deklaracja właściciela z 01.12.2026 (D-062, decyzja 11), wcześniej w src/data/poradniki.mjs.
 # Porównujemy kategorie rozwiązań, nie marki (D-033). Każda liczba ma wiersz w tools/rejestr-twierdzen.json.
+# 23.12.2026: nowy wstęp z odpowiedzią w pierwszych zdaniach (T-20261223-060).
 tytul: "Jak skończyć z przepisywaniem danych? Cztery drogi i ich granice"
 tytulSeo: "Integracja, automat czy nowy system? Porównanie"
 opis: "Cztery sposoby na przepisywanie danych między systemami: kiedy każdy ma sens, gdzie się kończy, co robi po aktualizacji. Umów bezpłatną konsultację."
-lead: "Dane, które ktoś przepisuje z jednego systemu do drugiego, można połączyć, oddać automatowi klikającemu po ekranie, przenieść do nowego systemu albo zostawić ludziom. Porównujemy te drogi bez nazw dostawców: kiedy każda ma sens, czego wymaga i gdzie przestaje działać."
+lead: "Zacznij od połączenia systemów, jeśli mają interfejs API, eksport plików albo zgodę dostawcy na odczyt danych. Gdy żadnego z tych wejść nie ma, zostaje automat klikający po ekranie. Nowy system wybierz, gdy obecny blokuje firmę także w innych sprawach, a rzadkie przypadki zostaw ludziom."
 klaster: integracje-i-agenci-ai
 usluga: /integracja-systemow.html
 powiazane: [jak-wybrac-pierwszy-proces, koszt-recznego-przepisywania-danych, ile-kosztuje-audyt-automatyzacji]
 datePublished: "2026-11-22"
-dateModified: "2026-12-01"
+dateModified: "2026-12-23"
 fraza: "integracja systemów czy nowy system"
 intencja: porownawcza
 teza:
@@ -110,3 +111,5 @@ W tych przypadkach odradzamy współpracę.
 2. Sprawdź w dokumentacji i licencji, czy systemy mają interfejs API albo eksport i czy dostawca pozwala korzystać z danych.
 3. Sprawdź, czy któryś z tych systemów ma zaplanowaną wymianę.
 4. Wybierz drogę z tabeli albo zostaw proces ludziom i zapisz, kiedy wrócisz do tej decyzji.
+
+Gdy wiesz już, którą drogą iść, sprawdź, [komu zlecić automatyzację procesów](/wiedza/komu-zlecic-automatyzacje-procesow.html).
