@@ -1,0 +1,205 @@
+---
+// T-20261223-080: „Automatyzacja z REVAGY: co warto wiedzieć przed decyzją”. Materiał, który osoba po stronie klienta
+// przekazuje zarządowi, finansom, IT i kierownikowi procesu. Tekst zatwierdzony przez właściciela 23.12.2026.
+// JSON-LD: AboutPage z about = organizacja, bo strona opisuje współpracę z REVAGY, a nie osobną usługę.
+// Kierunek A (D-048): scena tytułowa bez filmu. Bez nazw systemów i produktów (D-018, D-033).
+// Ceny z src/data/oferta.mjs, firmy i etykiety powiązań z src/data/dowody.mjs (D-034, D-055).
+// Tabele jako doc-table-kv: na telefonie wiersze układają się w bloki bez nagłówków kolumn, więc każda komórka ma być zrozumiała sama.
+// Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json. Menu, stopka i strona główna bez zmian.
+import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import BlokKonwersji from '../components/BlokKonwersji.astro';
+import Pytania from '../components/Pytania.astro';
+import ScenaPodstrony from '../components/ScenaPodstrony.astro';
+import Ujawnienie from '../components/Ujawnienie.astro';
+import { OFERTA, cenaPakietu } from '../data/oferta.mjs';
+import { adresWdrozenia, wdrozenie } from '../data/dowody.mjs';
+
+const aktualizacja = '2026-12-23';
+
+const wyniki = [
+  {
+    id: 'agencja-pracy-umowy',
+    zmiana: 'Umowy wymagające korekty: z 20% do ok. 2%. Do tego ok. 12 godzin pracy kadr tygodniowo mniej.',
+    pomiar: '4 tygodnie przed wdrożeniem i 4 po nim',
+  },
+  {
+    id: 'stan-zalogi',
+    zmiana: 'Ręczne przygotowanie raportu zarządu: z ok. 6 godzin tygodniowo do zera.',
+    pomiar: '10 cykli raportu przed automatyzacją i 10 po niej',
+  },
+  {
+    id: 'ads-leady-jeden-wlot',
+    zmiana: '227 z 227 leadów z reklam zapisanych w ciągu 7 dni.',
+    pomiar: 'Porównanie systemu reklamowego z zapisami automatu, do 3 grudnia 2026',
+  },
+].map((w) => {
+  const opis = wdrozenie(w.id);
+  return { ...w, firma: [opis.nazwaSpolki, opis.etykietaPowiazania].filter(Boolean).join(', '), href: adresWdrozenia(opis) };
+});
+
+const pytania = [
+  {
+    pytanie: 'Z kim będziemy pracować?',
+    odpowiedz: 'Z Dawidem Skibickim, założycielem REVAGY. Ma ponad 17 lat doświadczenia biznesowego, między innymi w sprzedaży, logistyce i migracjach danych. Osoba, z którą rozmawiacie na konsultacji, potem projektuje i wdraża automatyzację.',
+    odnosnik: { href: '/o-revagy.html', tekst: 'O REVAGY' },
+  },
+  {
+    pytanie: 'Kto przejmuje sprawę, gdy Dawid jest niedostępny?',
+    odpowiedz: 'Zgłoszenie przyjmuje Wojtek, lider SPOTKAJ STUDIO, zespołu REVAGY, i przekazuje je Cezaremu Powłoce, osobie technicznej. Nasz agent AI przekazuje jej kontekst sprawy, żeby nie zaczynała od zera. Dostęp do Waszych danych mają tylko osoby REVAGY wskazane w umowie powierzenia.',
+  },
+  {
+    pytanie: 'Skąd będziemy wiedzieć, że to działa?',
+    odpowiedz: 'Przed wdrożeniem zapisujemy kryterium odbioru: poprawny wynik w systemie, czas obsługi, odsetek korekt i zasady dla wyjątków.',
+  },
+  {
+    pytanie: 'Co, jeśli automat albo AI się pomyli?',
+    odpowiedz: 'Sprawy niepewne trafiają do człowieka. Każde działanie jest w dzienniku, więc błąd da się odnaleźć i poprawić.',
+  },
+  {
+    pytanie: 'Co, jeśli dostawca zmieni system?',
+    odpowiedz: 'Monitoring w ramach opieki wykrywa, że przepływ przestał działać poprawnie, a my poprawiamy połączenie. Zakres monitoringu i czas reakcji są w umowie.',
+  },
+  {
+    pytanie: 'Czy uzależnimy się od REVAGY?',
+    odpowiedz: 'Pracujecie dalej na swoich systemach. Pakiet Start obejmuje dokumentację i testy. W umowie warto od razu zapisać, co przekazujemy na koniec współpracy: dokumentację, dostęp do dziennika i konta techniczne.',
+  },
+  {
+    pytanie: 'Czy musimy od razu wybierać pakiet?',
+    odpowiedz: 'Nie. Najpierw sprawdzamy jeden proces, a zakres i stałą cenę poznajecie po audycie.',
+  },
+];
+---
+<PodstronaLayout
+  plik="przed-decyzja.html"
+  tytul="Automatyzacja: co wiedzieć przed decyzją | REVAGY"
+  opis="Koszt, ryzyko, dostęp do danych i praca zespołu przy automatyzacji z REVAGY. Jedna strona dla zarządu, finansów, IT i kierownika procesu."
+  okruszek="Przed decyzją"
+  aktualizacja={aktualizacja}
+  typStrony="AboutPage"
+  pytania={pytania}
+>
+<main id="start">
+
+  {/* Sekcja bez <header>: analityka przypisuje kliknięcie do najbliższego <header>, a przyciski mają należeć do „wstep”. */}
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">Automatyzacja z REVAGY: co warto wiedzieć przed decyzją</h1>
+      <p class="lead load-in" style="--d:80ms">Zaczynacie od jednego procesu i bezpłatnej rozmowy. Po każdym kroku macie konkretny wynik i sami decydujecie, czy iść dalej.</p>
+      <p class="load-in" style="--d:160ms">REVAGY łączy systemy, na których Wasza firma już pracuje, i przejmuje powtarzalną pracę: przepisywanie danych, składanie raportów, przekazywanie zapytań. Wyjątki i decyzje zostają u Waszych ludzi. Pracujemy przede wszystkim z firmami 50–250 osób.</p>
+      <div class="hero-cta load-in" style="--d:240ms">
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-glass btn-lg" href="#zarzad">Zobacz koszt i ryzyko</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section wrap" id="zarzad">
+    <header class="section-head reveal">
+      <h2 class="h2">Dla zarządu: ile ryzykujecie na każdym kroku</h2>
+      <p class="lead">Pierwsza automatyzacja działa w {OFERTA.terminPierwszejAutomatyzacji}. Cały dział to najczęściej 6–10 tygodni.</p>
+    </header>
+    <div class="doc-table doc-table-kv reveal" tabindex="0" role="region" aria-label="Tabela: koszt, rezultat i wycofanie na każdym kroku">
+      <table>
+        <thead>
+          <tr><th scope="col">Krok</th><th scope="col">Koszt</th><th scope="col">Co dostajecie</th><th scope="col">Jak możecie się wycofać</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Konsultacja jednego procesu, 25 minut</th><td>Bezpłatna</td><td>Jednostronicowa karta procesu</td><td>Nic nie płacicie, a karta zostaje u Was</td></tr>
+          <tr><th scope="row">Audyt, 3–5 dni roboczych, z wizytą u Was</th><td>{OFERTA.cenaAudytu}, w całości wliczane we wdrożenie</td><td>Opis procesu, szacunek oszczędności, kryterium odbioru i stała cena wdrożenia</td><td>Pełny zwrot do dnia wizyty, najpóźniej 14 dni od zapłaty. Po wizycie zwrotu nie ma</td></tr>
+          <tr><th scope="row">Wdrożenie</th><td>Stała cena podana po audycie</td><td>Działająca automatyzacja, sprawdzona według ustalonego kryterium</td><td>Możecie przerwać po każdym etapie i płacicie tylko za etapy wykonane</td></tr>
+          <tr><th scope="row">Stała opieka</th><td>Opłata miesięczna</td><td>Monitoring, poprawki i raport</td><td>Miesięczne wypowiedzenie na koniec miesiąca, bez minimalnego okresu</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap" id="finanse">
+    <header class="section-head reveal">
+      <h2 class="h2">Dla finansów: ile to kosztuje i jak sprawdzić, czy się opłaca</h2>
+      <p class="lead">Nie obiecujemy z góry kwoty oszczędności. W audycie liczymy, ile przypadków macie w tygodniu, ile minut zajmują i ile wraca do poprawki. Po wdrożeniu mierzymy to samo w ten sam sposób, więc wynik porównacie na własnych liczbach.</p>
+    </header>
+    <div class="doc-table doc-table-kv reveal" tabindex="0" role="region" aria-label="Tabela: ceny pakietów Start i Scale">
+      <table>
+        <thead>
+          <tr><th scope="col">Pakiet</th><th scope="col">Dla kogo</th><th scope="col">Wdrożenie</th><th scope="col">Stała opieka</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Start</th><td>Jeden proces od początku do końca, do 3 integracji</td><td>{cenaPakietu(OFERTA.cenaStartOd)} za wdrożenie</td><td>{cenaPakietu(OFERTA.cenaOpiekiStartOd)}/mies. za opiekę</td></tr>
+          <tr><th scope="row">Scale</th><td>Cały dział, do 5 procesów i agent AI</td><td>{cenaPakietu(OFERTA.cenaScaleOd)} za wdrożenie</td><td>{cenaPakietu(OFERTA.cenaOpiekiScaleOd)}/mies. za opiekę</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lead uwaga reveal">Cena wdrożenia podana po audycie nie rośnie w trakcie prac. Osobno rozliczamy integracje niestandardowe, licencje, hosting i zużycie API. <a class="link-btn" href="/dla-firm.html#pakiety">Co obejmują pakiety</a></p>
+  </section>
+
+  <section class="section wrap" id="it">
+    <header class="section-head reveal">
+      <h2 class="h2">Dla IT i ochrony danych: kto ma dostęp i do czego</h2>
+    </header>
+    <ul class="ticks reveal">
+      <li><strong>Systemy zostają.</strong> Łączymy je przez interfejs API, wymianę plików albo bazę danych za zgodą dostawcy. Z bazy tylko czytamy.</li>
+      <li><strong>Dostęp jest minimalny.</strong> Każda integracja widzi tylko uzgodnione pola.</li>
+      <li><strong>Każdy zapis ma ślad.</strong> Dziennik pokazuje, co się zmieniło, skąd przyszło, kiedy i jaka była poprzednia wartość.</li>
+      <li><strong>Umowę powierzenia podpisujemy przed startem prac.</strong> Wskazujemy w niej miejsce przetwarzania danych.</li>
+      <li><strong>AI nie jest obowiązkowe.</strong> Integracje oparte na regułach działają bez modeli językowych. Gdy używamy agenta AI, zakres danych, dostawcę, region, czas przechowywania i zasady trenowania ustalamy dla danego wdrożenia.</li>
+      <li><strong>Mamy ubezpieczenie odpowiedzialności zawodowej na 1 mln zł.</strong></li>
+    </ul>
+    <p class="reveal"><a class="link-btn" href="/dane-i-bezpieczenstwo.html">Dane i bezpieczeństwo</a></p>
+  </section>
+
+  <section class="section wrap" id="zespol">
+    <header class="section-head reveal">
+      <h2 class="h2">Dla kierownika procesu: czego potrzebujemy od zespołu</h2>
+      <p class="lead">Automat przejmuje powtarzalne kroki. Sprawę niepewną albo powyżej ustalonego progu przekazuje człowiekowi.</p>
+    </header>
+    <ol class="ticks kroki reveal">
+      <li><strong>Na konsultację:</strong> osoby, która zna proces.</li>
+      <li><strong>W audycie:</strong> czasu ludzi, którzy ten proces wykonują. Patrzymy na niego przy ich stanowisku.</li>
+      <li><strong>Do wdrożenia:</strong> kogoś, kto nada dostęp do systemów, i osoby, która zatwierdza wyjątki.</li>
+    </ol>
+  </section>
+
+  <section class="section wrap" id="wyniki">
+    <header class="section-head reveal">
+      <h2 class="h2">Co już działa u innych</h2>
+      <p class="lead">Te wyniki nie są obietnicą dla Waszej firmy. Pokazują, co i jak zmierzyliśmy.</p>
+    </header>
+    <div class="doc-table doc-table-kv reveal" tabindex="0" role="region" aria-label="Tabela: wyniki wdrożeń i sposób pomiaru">
+      <table>
+        <thead>
+          <tr><th scope="col">Firma</th><th scope="col">Co się zmieniło</th><th scope="col">Jak to zmierzono</th></tr>
+        </thead>
+        <tbody>
+          {wyniki.map((w) => <tr><th scope="row"><a class="link-btn" href={w.href}>{w.firma}</a></th><td>{w.zmiana}</td><td>{w.pomiar}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <Ujawnienie wdrozenia={wyniki.map((w) => w.id)} />
+    <p class="autor">Założyciel REVAGY kieruje też sprzedażą w KONO.</p>
+    <p class="reveal"><a class="link-btn" href="/wdrozenia.html">Wszystkie wdrożenia z opisem</a></p>
+  </section>
+
+  <section class="section wrap" id="kiedy-nie">
+    <header class="section-head reveal">
+      <h2 class="h2">Kiedy odradzamy start</h2>
+      <p class="lead">Jeśli systemów nie da się połączyć, mówimy to na bezpłatnej konsultacji, zanim zapłacicie za audyt.</p>
+    </header>
+    <ul class="ticks reveal">
+      <li>Proces zdarza się rzadko, na przykład raz w roku.</li>
+      <li>Większość przypadków to wyjątki, o których musi decydować człowiek.</li>
+      <li>Zasady właśnie się zmieniają albo wymieniacie system.</li>
+      <li>Dane są w programie bez eksportu, a dostawca nie zgadza się na dostęp.</li>
+    </ul>
+  </section>
+
+  <section class="section wrap faq-section" id="pytania">
+    <header class="section-head left reveal">
+      <h2 class="h2">Pytania, które zwykle padają przed decyzją</h2>
+    </header>
+    <Pytania pytania={pytania} />
+  </section>
+
+  <BlokKonwersji naglowek="Na wewnętrznym spotkaniu wystarczy jedna decyzja" opis="Wybierzcie proces, który pokażecie na bezpłatnej konsultacji. Najlepszy jest częsty, powtarzalny i taki, którego dzisiejszy koszt da się policzyć." />
+
+</main>
+</PodstronaLayout>
