@@ -3,7 +3,7 @@ id: T-20261221-200
 title: REVAGY International — wersje językowe (en, de-DE, de-AT, cs-CZ, nl-NL); etap 1 rdzeń i ochrona PL
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (etap 3, PR #441, wydanie T-20261223-010)
 created: 2026-12-21
 updated: 2026-12-23
 branch: agent/revagy-international-publikacja-en
@@ -82,3 +82,6 @@ według planu?” → „Tak, z linkiem w stopce PL”. Plan: prywatny plik proj
 ## Wynik testów etapu 3 (Linux, Node 26.15.1, kontener)
 - build OK, check:dist 6/6 (baza main 18ea1a9), test:tools 440/447 (7 pominiętych: przeglądarka), typecheck 0 błędów,
   lint OK, smoke 632/633 (1 pominięty), zrzuty strony głównej: różnica tylko w stopce (zadeklarowana).
+
+Etap 3 scalony 23.12.2026 (#441, b5e22ee), wydany 23.12.2026 10:53 (T-20261223-010). Otwarte osobne zgody: IndexNow i Google,
+e-mail potwierdzenia po angielsku; przegląd prawny polityki EN po stronie właściciela.
