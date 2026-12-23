@@ -2,15 +2,16 @@
 # Migracja poradnika /jak-wybrac-pierwszy-proces.html (karta T-20261204-012, plan 002 sekcja 10): treść 1:1,
 # datePublished = pierwszy commit strony, dateModified bez zmian. Stary adres: 301 w deploy/nginx/revagy.pl.conf.
 # Każda liczba ma wiersz w tools/rejestr-twierdzen.json.
+# 23.12.2026: nowy wstęp z odpowiedzią w pierwszych zdaniach (T-20261223-060).
 tytul: "Jak wybrać pierwszy proces do automatyzacji"
 tytulSeo: "Jak wybrać pierwszy proces do automatyzacji"
 opis: "Kryteria wyboru pierwszego procesu, pomiar stanu wyjściowego przed startem i co przygotować. Umów bezpłatną konsultację jednego procesu."
-lead: "Pierwszy proces decyduje, czy automatyzacja obroni się w liczbach. Ten tekst pomaga go wybrać, zmierzyć jego dzisiejszy koszt i przygotować się do konsultacji."
+lead: "Na początek wybierz proces, który powtarza się co tydzień, przebiega według stałych reguł i korzysta z danych, do których możesz dać dostęp. Jego dzisiejszy koszt musi dać się policzyć. Nie zaczynaj od procesu rzadkiego albo pełnego wyjątków, nawet jeśli najbardziej przeszkadza."
 klaster: automatyzacja-procesow
 usluga: /dla-firm.html
 powiazane: [koszt-recznego-przepisywania-danych, przygotowanie-do-wdrozenia-automatyzacji, ile-kosztuje-audyt-automatyzacji]
 datePublished: "2026-11-22"
-dateModified: "2026-12-01"
+dateModified: "2026-12-23"
 fraza: "jak wybrać proces do automatyzacji"
 intencja: informacyjna
 teza:
@@ -125,3 +126,5 @@ Jeśli żadna droga łączenia nie jest możliwa, mówimy to na konsultacji.
 2. Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł, jest w całości wliczany we wdrożenie i daje pełny zwrot przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty.
 3. Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do systemów.
 4. Monitoring i czas reakcji po wdrożeniu zapisujemy w umowie.
+
+Jeśli porównujesz wykonawców, przeczytaj też, [komu zlecić automatyzację procesów](/wiedza/komu-zlecic-automatyzacje-procesow.html).
