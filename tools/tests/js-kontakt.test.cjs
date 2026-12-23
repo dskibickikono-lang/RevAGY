@@ -119,6 +119,68 @@ test('kontakt.js i wejscie.js: walidacja, wypełnienie z odnośnika, wysyłka, o
     await page.context().close();
   });
 
+  await t.test('poprawione pole traci oznaczenie od razu, bez ponownego wysłania; podsumowanie znika po ostatnim', async () => {
+    const { page, wyslane, bledy } = await stronaFormularza(browser);
+    await page.fill('#kontakt-email', 'zly');
+    assert.deepEqual(await bledne(page), [], 'przed wysłaniem nie pokazujemy błędów w trakcie pisania');
+    await page.click('[type="submit"]');
+    assert.deepEqual(await bledne(page), ['name', 'email', 'company', 'topic']);
+    await page.focus('#kontakt-email');
+    await page.keyboard.press('End');
+    await page.keyboard.type('@');
+    assert.deepEqual(await bledne(page), ['name', 'email', 'company', 'topic'], 'wartość nadal błędna');
+    await page.keyboard.type('firma.pl');
+    assert.deepEqual(await bledne(page), ['name', 'company', 'topic']);
+    assert.equal(await page.textContent('#kontakt-email-error'), '');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'kontakt-email', 'fokus zostaje w polu');
+    await page.fill('#kontakt-name', 'Jan Test');
+    await page.fill('#kontakt-company', 'Firma');
+    assert.equal(await status(page), 'Sprawdź zaznaczone pola.');
+    await page.selectOption('#kontakt-topic', 'audyt');
+    assert.deepEqual(await bledne(page), []);
+    assert.equal(await status(page), '');
+    await page.fill('#kontakt-email', 'zly');
+    assert.deepEqual(await bledne(page), [], 'nowy błąd dopiero przy wysłaniu');
+    assert.deepEqual(wyslane, []);
+    assert.deepEqual(bledy, []);
+    await page.context().close();
+  });
+
+  await t.test('pole odrzucone przez bramkę traci oznaczenie po zmianie; inny komunikat statusu zostaje', async () => {
+    const odpowiedzi = [{ status: 400, json: { error: 'validation', fields: ['company'] } }];
+    const { page } = await stronaFormularza(browser, { odpowiedzi });
+    await wypelnij(page);
+    await page.click('[type="submit"]');
+    await czekajNaStatus(page, 'Sprawdź zaznaczone pola.');
+    assert.deepEqual(await bledne(page), ['company']);
+    await page.evaluate(() => { document.querySelector('[data-status]').textContent = 'Inny komunikat'; });
+    await page.fill('#kontakt-company', 'Firma Druga');
+    assert.deepEqual(await bledne(page), []);
+    assert.equal(await status(page), 'Inny komunikat');
+    await page.context().close();
+  });
+
+  await t.test('odnośnik z data-kontakt-temat: ustawia pusty temat z listy, nie zmienia wyboru klienta', async () => {
+    const { page, wyslane, bledy } = await stronaFormularza(browser);
+    await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `<a id="zwykly" href="#kontakt">a</a>
+      <a id="obcy" href="#kontakt" data-kontakt-temat="hack">b</a><a id="kalk" href="#kontakt" data-kontakt-temat="kalkulator-roi"><b>c</b></a>`));
+    const temat = () => page.inputValue('#kontakt-topic');
+    await page.click('[type="submit"]');
+    await page.click('#zwykly');
+    await page.click('#obcy');
+    assert.equal(await temat(), '');
+    await page.click('#kalk b');
+    assert.equal(await temat(), 'kalkulator-roi');
+    assert.deepEqual(await bledne(page), ['name', 'email', 'company'], 'błąd tematu znika');
+    await page.selectOption('#kontakt-topic', 'inne');
+    await page.focus('#kalk');
+    await page.keyboard.press('Enter');
+    assert.equal(await temat(), 'inne');
+    assert.deepEqual(wyslane, []);
+    assert.deepEqual(bledy, []);
+    await page.context().close();
+  });
+
   await t.test('licznik znaków wiadomości', async () => {
     const { page } = await stronaFormularza(browser);
     await page.fill('#kontakt-message', 'Dzień dobry');
