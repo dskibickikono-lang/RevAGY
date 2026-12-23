@@ -35,21 +35,32 @@ test('rynki: polski bez prefiksu, obce w katalogach; adres, lang i x-default', a
   assert.equal(r.adresPliku('nl-nl/wdrozenia/x.html'), 'https://revagy.pl/nl-nl/wdrozenia/x.html');
   assert.deepEqual(r.RYNKI_OBCE.map((x) => x.prefiks), ['en', 'de-de', 'de-at', 'cs-cz', 'nl-nl']);
   assert.equal(r.KOD_X_DEFAULT, 'en');
-  assert.ok(r.RYNKI_OBCE.every((x) => x.publiczny === false), 'żaden rynek nie jest jeszcze publiczny (etap 1)');
-  // Etap 2 (pilotaż EN): w rejestrze tylko wersje en, wszystkie w budowie, więc bez hreflang i z noindex.
+  // Publikacja pilotażu EN (D-103, decyzja właściciela 23.12.2026): publiczny tylko rynek en; pozostałe ukryte.
+  assert.deepEqual(r.RYNKI_OBCE.filter((x) => x.publiczny).map((x) => x.kod), ['en'], 'publiczny tylko en');
+  // W rejestrze tylko wersje en: zatwierdzone mają pełny hreflang (pl, en, x-default = en) i bez noindex;
+  // strona 404 zostaje w budowie (noindex, bez hreflang).
   const wersje = r.wpisyRejestru().flatMap((s) => s.wersje);
   assert.ok(wersje.length > 0);
-  assert.ok(wersje.every((w) => w.rynek.kod === 'en' && w.status === 'w-budowie'), 'etap 2: tylko en w budowie');
+  assert.ok(wersje.every((w) => w.rynek.kod === 'en'), 'tylko en');
   for (const w of wersje) {
-    assert.deepEqual(r.alternatywy(w.plik), [], `${w.plik}: bez hreflang`);
-    assert.equal(r.robotsRynku(w.plik), 'noindex', `${w.plik}: noindex`);
+    if (w.plik === 'en/404.html') {
+      assert.equal(w.status, 'w-budowie', '404 w budowie');
+      assert.deepEqual(r.alternatywy(w.plik), [], `${w.plik}: bez hreflang`);
+      assert.equal(r.robotsRynku(w.plik), 'noindex', `${w.plik}: noindex`);
+      continue;
+    }
+    assert.equal(w.status, 'zatwierdzone', `${w.plik}: zatwierdzona`);
+    assert.deepEqual(r.alternatywy(w.plik).map((a) => a.hreflang), ['pl', 'en', 'x-default'], `${w.plik}: hreflang`);
+    assert.equal(r.alternatywy(w.plik).at(-1).href, r.adresPliku(w.plik), `${w.plik}: x-default = wersja en`);
+    assert.equal(r.robotsRynku(w.plik), undefined, `${w.plik}: bez noindex`);
   }
 });
 
 test('rynki: bez widocznego tłumaczenia polska strona nie dostaje hreflang ani noindex', async () => {
   const r = await rynki();
-  assert.deepEqual(r.alternatywy('marketing-revops.html'), []);
-  assert.equal(r.robotsRynku('marketing-revops.html'), undefined);
+  // dla-firm.html nie ma wersji językowej w rejestrze.
+  assert.deepEqual(r.alternatywy('dla-firm.html'), []);
+  assert.equal(r.robotsRynku('dla-firm.html'), undefined);
   const { wpisy } = await rejestr([{ pl: 'marketing-revops.html', wersje: { en: { plik: 'marketing-revops.html', status: 'w-budowie' } } }]);
   assert.deepEqual(r.alternatywy('marketing-revops.html', wpisy), []);
   assert.equal(r.robotsRynku('en/marketing-revops.html', wpisy), 'noindex');
@@ -191,7 +202,8 @@ test('porównanie dist PL: zmiana, dodanie i usunięcie poza katalogami rynków 
 test('tłumaczenia: rejestr src/i18n/strony.mjs = moduł z danymi JSON; --zapisz zachowuje nagłówek', () => {
   const { czytajRejestr, main } = require('../check-tlumaczenia.cjs');
   const { dane } = czytajRejestr();
-  assert.ok(dane.strony.every((s) => Object.values(s.wersje).every((w) => w.status === 'w-budowie')), 'etap 2: tłumaczenia tylko w budowie');
+  // Publikacja pilotażu EN: wszystkie wersje zatwierdzone poza stroną 404 (zostaje w budowie, noindex).
+  assert.ok(dane.strony.every((s) => Object.values(s.wersje).every((w) => w.status === (s.pl === '404.html' ? 'w-budowie' : 'zatwierdzone'))), 'publikacja EN: zatwierdzone poza 404');
   const dir = tmp('revagy-tlumaczenia-');
   zapisz(dir, 'src/pages/a.astro', 'A\n');
   zapisz(dir, 'src/i18n/strony.mjs', `// nagłówek\nexport default ${JSON.stringify({ strony: [{ pl: 'a.html', wersje: { en: { plik: 'a.html', status: 'w-budowie', zrodla: { 'src/pages/a.astro': '' } } } }] })};\n`);

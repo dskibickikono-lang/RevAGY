@@ -5,7 +5,7 @@
 // Plik .mjs bez zależności Astro, żeby dało się go sprawdzić zwykłym `node`.
 
 import { MARKA } from './marka.mjs';
-import { rynekPliku } from './rynki.mjs';
+import { RYNKI_OBCE, rynekPliku, wpisPliku, widoczna } from './rynki.mjs';
 
 const link = (etykieta, href) => Object.freeze({ etykieta, href });
 
@@ -38,6 +38,14 @@ export const GRUPY = Object.freeze([
 
 // Kanał RSS bloga: odnośnik w dolnym wierszu stopki (D-067).
 export const KANAL_RSS = link('Kanał RSS', '/wiedza/rss.xml');
+
+// Wersje językowe w stopce stron polskich (D-103, decyzja właściciela 23.12.2026 „Tak, z linkiem w stopce PL”):
+// jeden odnośnik na publiczny rynek, którego strona startowa jest zatwierdzona. Etykieta w języku rynku.
+export const WERSJE_STOPKI = Object.freeze(RYNKI_OBCE.filter((r) => {
+  const plik = `${r.prefiks}/index.html`;
+  const w = wpisPliku(plik)?.wersje.find((x) => x.plik === plik);
+  return Boolean(w && widoczna(w));
+}).map((r) => Object.freeze({ etykieta: r.nazwa, href: `/${r.prefiks}/`, hreflang: r.lang, lang: r.lang })));
 
 // Link bezpośredni w pasku (poza grupami).
 export const BEZPOSREDNI = link('Przykłady wdrożeń', '/wdrozenia.html');

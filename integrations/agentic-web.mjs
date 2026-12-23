@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { MARKA } from '../src/config/marka.mjs';
 import { DOWODY, maWartosc } from '../src/data/dowody.mjs';
 import { jestDataKalendarzowa } from '../src/config/daty.mjs';
+import { RYNKI_OBCE, adresPliku as adresPlikuRynku, widoczna, wpisyRejestru } from '../src/config/rynki.mjs';
 import { OFERTA, cenaPakietu, zKropka, BEZ_CENY_PILOTA } from '../src/data/oferta.mjs';
 import {
   WARUNKI_OFERTY, SEGMENT, ZASADY, DROGI_LACZENIA, KALKULATOR_STRONY, PAKIETY, SCIEZKA_WSPOLPRACY, PILOT,
@@ -266,6 +267,24 @@ const adresZrodla = (strona, kotwica, m = MARKA) => {
   return kotwica ? `${baza}#${kotwica}` : baza;
 };
 
+// Wersje językowe (D-103, T-20261221-200): publiczne rynki obce z zatwierdzonymi stronami. Waluta według kraju
+// klienta, nie języka strony (D-103 pkt 9). Bez zatwierdzonych stron lista jest pusta.
+export function wersjeJezykowe(wpisy = wpisyRejestru()) {
+  return RYNKI_OBCE.map((r) => {
+    const strony = wpisy.flatMap((s) => s.wersje.filter((w) => w.rynek === r && widoczna(w)).map((w) => ({ pl: adresPlikuRynku(s.pl), adres: adresPlikuRynku(w.plik) })));
+    if (!strony.length) return null;
+    return {
+      jezyk: r.lang,
+      nazwa: r.nazwa,
+      start: new URL(`${r.prefiks}/`, r.host).href,
+      llms: new URL(`${r.prefiks}/llms.txt`, r.host).href,
+      strony,
+      ceny: 'Klienci spoza Polski płacą te same kwoty w EUR netto; o walucie decyduje kraj klienta, nie język strony. Klienci z Polski płacą w PLN.',
+      decyzje: ['D-103'],
+    };
+  }).filter(Boolean);
+}
+
 const sprawdzDate = (zmodyfikowano) => {
   if (!jestDataKalendarzowa(zmodyfikowano)) {
     throw new Error(`agentic-web: data modyfikacji musi mieć postać RRRR-MM-DD (jest: ${JSON.stringify(zmodyfikowano)})`);
@@ -275,6 +294,7 @@ const sprawdzDate = (zmodyfikowano) => {
 
 export function zbudujFakty({
   zmodyfikowano, marka = MARKA, warunki = WARUNKI_OFERTY, segment = SEGMENT, zasady = ZASADY, drogi = DROGI_LACZENIA, kalkulator = KALKULATOR,
+  wersje = wersjeJezykowe(),
 } = {}) {
   sprawdzDate(zmodyfikowano);
   const wpis = ({ strona, kotwica, ...reszta }) => ({ ...reszta, zrodlo: adresZrodla(strona, kotwica, marka) });
@@ -312,6 +332,7 @@ export function zbudujFakty({
       parametry: kalkulator.parametry,
       przykladDomyslny: { wejscie: domyslne, wynik: obliczRoi(domyslne, kalkulator.stale) },
     },
+    wersjeJezykowe: wersje,
   };
 }
 
@@ -637,6 +658,15 @@ function schematy({ wiedza = false } = {}) {
       }),
       segment: obiekt({ firmy: ref('WpisSegmentu'), kadryIPlace: ref('WpisSegmentu'), produkcjaILogistyka: ref('WpisSegmentu') }),
       warunkiOferty: { type: 'array', minItems: 1, items: ref('WarunekOferty') },
+      wersjeJezykowe: {
+        type: 'array',
+        description: 'Zatwierdzone wersje językowe strony: adresy stron, plik llms rynku i zasada waluty.',
+        items: obiekt({
+          jezyk: S.tekst, nazwa: S.tekst, start: S.url, llms: S.url,
+          strony: { type: 'array', items: obiekt({ pl: S.url, adres: S.url }) },
+          ceny: S.tekst, decyzje: { type: 'array', items: { type: 'string', pattern: '^D-\\d{3}$' } },
+        }),
+      },
       zasady: { type: 'array', items: obiekt({ id: S.tekst, nazwa: S.tekst, tekst: S.tekst, zrodlo: S.url }) },
       drogiLaczenia: obiekt({
         tekst: S.tekst, zrodlo: S.url,

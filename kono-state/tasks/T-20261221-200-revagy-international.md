@@ -5,9 +5,9 @@ channel: pm-local
 requested_by: owner
 status: w-przegladzie
 created: 2026-12-21
-updated: 2026-12-22
-branch: agent/revagy-international-pilotaz-en
-base: main (0258ca1)
+updated: 2026-12-23
+branch: agent/revagy-international-publikacja-en
+base: main (18ea1a9)
 ---
 
 # T-20261221-200 — REVAGY International
@@ -60,3 +60,25 @@ Zgoda właściciela 22.12.2026 09:24 (czas lokalny): „Tak, buduj strony EN” 
 ## Otwarte (osobne zgody)
 Adres `/en/` na serwerze (nginx), link do EN na stronach PL, e-mail potwierdzenia i strona rezerwacji po angielsku,
 llms/facts/MCP dla EN przy publikacji, przegląd prawny tłumaczenia polityki.
+
+Etap 2 scalony 22.12.2026 (#438), wydany 22.12 21:36 (ukryty, noindex). Menu i baner EN zatwierdzone 22.12 23:01.
+
+## Etap 3: publikacja EN (ten PR)
+Decyzja właściciela 23.12.2026 01:25 (czas lokalny), karta „Publikujemy wersję angielską razem z częścią dla agentów
+według planu?” → „Tak, z linkiem w stopce PL”. Plan: prywatny plik projektu „plan-publikacji-en.md”.
+- `src/config/rynki.mjs` (en publiczny), `src/i18n/strony.mjs` (6 stron zatwierdzonych, 404 w budowie): indeksowanie,
+  hreflang pl↔en + x-default, wpisy w mapie strony (bez zmian `integrations/sitemap.mjs`, zajęty przez PR 226).
+- Część dla agentów: `integrations/llms-txt.mjs` (lustra EN, `en/llms.txt`, `en/llms-full.txt`, linia „Wersje
+  językowe” w `llms.txt`; polskie llms-full i llms-oferta bez stron EN), `integrations/agentic-web.mjs` (facts.json
+  `wersjeJezykowe`, schemat OpenAPI; MCP i karta agenta z lustrami EN z mapy), `src/config/marka.mjs`
+  (`availableLanguage: ['pl', 'en']`), oferta audytu w EUR netto w JSON-LD `src/pages/en/marketing-revops.astro`.
+  Źródła facts.json i OpenAPI: `integrations/agentic-web.mjs`.
+- Stopka PL: link „English” w wierszu prawnym (`src/components/Stopka.astro`, `WERSJE_STOPKI` w
+  `src/config/nawigacja.mjs`), deklaracja `tools/etapy/strona-glowna.json`.
+- Kontrole: `tools/validate-dist.cjs`, `tools/lib/wersje-jezykowe.cjs` (pliki maszynowe rynku), `tools/check-tresc.cjs`
+  (sekcje EN w `en/llms-full.txt`), testy `nawigacja` i `wersje-jezykowe`; `tools/smoke-test.cjs`: serwer testowy
+  podaje index.html katalogu jak nginx (katalog bez index.html = 404).
+
+## Wynik testów etapu 3 (Linux, Node 26.15.1, kontener)
+- build OK, check:dist 6/6 (baza main 18ea1a9), test:tools 440/447 (7 pominiętych: przeglądarka), typecheck 0 błędów,
+  lint OK, smoke 632/633 (1 pominięty), zrzuty strony głównej: różnica tylko w stopce (zadeklarowana).

@@ -18,7 +18,7 @@ export const RYNEK_ZRODLOWY = Object.freeze({
 // Kolejność = kolejność w przełączniku i w hreflang. `bazowy`: rynek, z którego wariant dziedziczy treść
 // (de-at tylko z różnicami względem de-de, bez stron identycznych).
 export const RYNKI_OBCE = Object.freeze([
-  { kod: 'en', nazwa: 'English', prefiks: 'en', host: MARKA.url, lang: 'en', hreflang: ['en'], ogLocale: 'en_GB', inLanguage: 'en', publiczny: false },
+  { kod: 'en', nazwa: 'English', prefiks: 'en', host: MARKA.url, lang: 'en', hreflang: ['en'], ogLocale: 'en_GB', inLanguage: 'en', publiczny: true },
   { kod: 'de-de', nazwa: 'Deutsch', prefiks: 'de-de', host: MARKA.url, lang: 'de-DE', hreflang: ['de-DE', 'de'], ogLocale: 'de_DE', inLanguage: 'de-DE', publiczny: false },
   { kod: 'de-at', nazwa: 'Deutsch (Österreich)', prefiks: 'de-at', host: MARKA.url, lang: 'de-AT', hreflang: ['de-AT'], ogLocale: 'de_AT', inLanguage: 'de-AT', publiczny: false, bazowy: 'de-de' },
   { kod: 'cs-cz', nazwa: 'Čeština', prefiks: 'cs-cz', host: MARKA.url, lang: 'cs-CZ', hreflang: ['cs-CZ', 'cs'], ogLocale: 'cs_CZ', inLanguage: 'cs-CZ', publiczny: false },

@@ -19,6 +19,18 @@ export function dniEn(dniPl) {
 
 export const AUDYT_EUR = kwotaEur(OFERTA.kwotaAudytu);
 
+/** Oferta audytu w JSON-LD (Service.offers) dla klientów spoza Polski: ta sama liczba co AUDYT_EUR, w EUR netto (D-103 pkt 9). */
+export function ofertaAudytuEur(adres) {
+  const kwota = Number(AUDYT_EUR.replace(/^EUR ([\d,]+) net$/, '$1').replace(/,/g, ''));
+  if (!Number.isFinite(kwota) || kwota <= 0) throw new Error(`ofertaAudytuEur: nie odczytano kwoty z „${AUDYT_EUR}”.`);
+  return {
+    '@type': 'Offer',
+    name: 'Process audit',
+    url: adres,
+    priceSpecification: { '@type': 'UnitPriceSpecification', price: kwota, priceCurrency: 'EUR', valueAddedTaxIncluded: false },
+  };
+}
+
 export const KONTAKT_EN = '/en/contact.html';
 
 export const KROKI_EN = [

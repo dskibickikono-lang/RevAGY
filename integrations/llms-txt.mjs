@@ -27,11 +27,12 @@ import { fileURLToPath } from 'node:url';
 import { MARKA } from '../src/config/marka.mjs';
 import { jestDataKalendarzowa } from '../src/config/daty.mjs';
 
+import { RYNEK_ZRODLOWY, RYNKI_OBCE, rynekPliku, wpisyRejestru } from '../src/config/rynki.mjs';
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const POMIJANE = new Set(['script', 'style', 'svg', 'template', 'noscript', 'form', 'video', 'audio', 'canvas', 'button', 'select', 'textarea', 'iframe', 'nav', 'aside']);
 const BLOKOWE = new Set(['p', 'div', 'section', 'article', 'header', 'footer', 'main', 'address', 'figure', 'figcaption', 'details', 'dl', 'dt', 'dd', 'fieldset', 'legend', 'hr']);
 // Strony pomocnicze: w llms.txt trafiają do sekcji „Opcjonalne”
-const OPCJONALNE = new Set(['polityka-prywatnosci.html']);
+const OPCJONALNE = new Set(['polityka-prywatnosci.html', 'en/privacy-policy.html']);
 // Blog /wiedza/ (T-20261204-007): listing, huby, strona o redakcji i wpisy trafiają do osobnej sekcji „Wiedza”
 // (kolejność z sitemap.xml), a nie do „Strony”. Szkic i hub poniżej progu mają noindex, więc ich tu nie ma.
 export const jestWiedza = (plik) => plik === 'wiedza.html' || plik.startsWith('wiedza/');
@@ -441,7 +442,7 @@ export const SCIEZKA_RSS = 'wiedza/rss.xml';
  * @param {{ tytul: string, sciezka: string }[]} zasobyAgentow pliki dla agentów i narzędzi (ścieżki względem MARKA.url)
  * @param {{ rss?: boolean }} opcje rss: kanał RSS bloga jest w dist/ (wiersz w sekcji „Wiedza”)
  */
-export function zbudujLlmsTxt(strony, m = MARKA, zasobyAgentow = [], { rss = false } = {}) {
+export function zbudujLlmsTxt(strony, m = MARKA, zasobyAgentow = [], { rss = false, wersje = [] } = {}) {
   const wiersz = (s) => `- [${s.tytul}](${s.adres})${s.opis ? `: ${s.opis}` : ''}`;
   const wiedza = strony.filter((s) => s.wiedza && !s.opcjonalna);
   return [
@@ -471,6 +472,12 @@ export function zbudujLlmsTxt(strony, m = MARKA, zasobyAgentow = [], { rss = fal
       ...zasobyAgentow.map((z) => `- [${z.tytul}](${new URL(z.sciezka, m.url).href})`),
     ] : []),
     '',
+    ...(wersje.length ? [
+      '## Wersje językowe',
+      '',
+      ...wersje.map((w) => `- [${w.nazwa}](${w.adres}): ${w.opis}`),
+      '',
+    ] : []),
     '## Optional',
     '',
     ...strony.filter((s) => s.opcjonalna).map(wiersz),
@@ -519,6 +526,131 @@ export function zbudujLustro(s, m = MARKA) {
   ].join('\n');
 }
 
+// ——— Wersje językowe (D-103, T-20261221-200) ———
+// Każdy publiczny rynek obcy ma własne <prefiks>/llms.txt i <prefiks>/llms-full.txt z jego stronami (widoczne w mapie
+// witryny, czyli zatwierdzone). Polskie llms.txt, llms-full.txt i llms-oferta.txt zostają tylko z polskimi stronami;
+// polskie llms.txt wskazuje plik rynku jedną linią w sekcji „Wersje językowe”.
+// Teksty plików rynku: TEKSTY_RYNKOW[kod]; rynek bez tekstów zatrzymuje build, gdy ma widoczne strony.
+export const TEKSTY_RYNKOW = Object.freeze({
+  en: Object.freeze({
+    opisWersji: 'English version: selected pages for international B2B clients, prices in EUR net for clients outside Poland.',
+    opis: 'REVAGY automates processes and deploys AI in B2B companies by connecting the systems they already work with. Consultations in English; clients outside Poland pay the same amounts in EUR net.',
+    strona: 'Website',
+    encja: 'Entity identifier',
+    kontakt: 'Contact',
+    tel: 'phone',
+    firma: 'Company',
+    kraj: 'Poland',
+    nip: 'Tax ID (NIP)',
+    od: 'since',
+    profil: 'Profile',
+    strony: 'Pages',
+    lustra: 'Markdown mirrors',
+    lustraOpis: 'Each page above is also available as Markdown at its own address with the `Accept: text/markdown` header. The llms files and mirrors allow CORS (GET, HEAD).',
+    polska: 'Polish version (full offer, case studies and knowledge base)',
+    pelna: 'Full text of the English pages in one file',
+    adres: 'Address',
+    lustro: 'Markdown mirror',
+    aktualizacja: 'Updated',
+    pelnaWitryny: 'Full text of the English pages',
+  }),
+});
+
+/** Strony z llms/zbierzStrony podzielone na polskie i rynki obce (po katalogu pliku). */
+export function podzielStrony(strony) {
+  const pl = strony.filter((s) => rynekPliku(s.plik) === RYNEK_ZRODLOWY);
+  // Strony rynku w kolejności rejestru wersji (src/i18n/strony.mjs): start, usługa, wdrożenie, O REVAGY, kontakt.
+  const kolejnosc = wpisyRejestru().flatMap((s) => s.wersje.map((w) => w.plik));
+  const ranga = (plik) => (kolejnosc.includes(plik) ? kolejnosc.indexOf(plik) : kolejnosc.length);
+  const rynki = RYNKI_OBCE.map((r) => ({ rynek: r, strony: strony.filter((s) => rynekPliku(s.plik) === r).sort((a, b) => ranga(a.plik) - ranga(b.plik)) }))
+    .filter((x) => x.strony.length);
+  for (const { rynek: r } of rynki) {
+    if (!TEKSTY_RYNKOW[r.kod]) throw new Error(`llms-txt: rynek ${r.kod} ma widoczne strony, a nie ma tekstów w TEKSTY_RYNKOW`);
+  }
+  return { pl, rynki };
+}
+
+const plikRynkuLlms = (r, nazwa) => `${r.prefiks}/${nazwa}`;
+
+function naglowekRynku(r, m) {
+  const t = TEKSTY_RYNKOW[r.kod];
+  const a = m.adres;
+  return [
+    `# ${m.nazwa}`,
+    '',
+    `> ${t.opis}`,
+    '',
+    `- ${t.strona}: ${new URL(`${r.prefiks}/`, r.host).href}`,
+    `- ${t.encja}: ${m.url}#organizacja`,
+    `- ${t.kontakt}: ${m.email} · ${t.tel} ${m.telefonCzytelny}`,
+    `- ${t.firma}: ${m.nazwa}, ${m.wlasciciel}, ${a.ulica}, ${a.kod} ${a.miasto}, ${t.kraj} · ${t.nip} ${m.nip} · REGON ${m.regon} · ${t.od} ${m.rokZalozenia}`,
+    ...m.profile.map((p) => `- ${t.profil}: ${p}`),
+  ];
+}
+
+/** Wiersz sekcji „Wersje językowe” polskiego llms.txt dla rynku z widocznymi stronami. */
+export function wersjaRynku(r) {
+  return { nazwa: r.nazwa, adres: new URL(plikRynkuLlms(r, 'llms.txt'), r.host).href, opis: TEKSTY_RYNKOW[r.kod].opisWersji };
+}
+
+/** <prefiks>/llms.txt: strony rynku, ich lustra, odnośnik do polskiego llms.txt i do pełnej treści rynku. */
+export function zbudujLlmsTxtRynku(r, strony, m = MARKA) {
+  const t = TEKSTY_RYNKOW[r.kod];
+  const wiersz = (s) => `- [${s.tytul}](${s.adres})${s.opis ? `: ${s.opis}` : ''}`;
+  return [
+    ...naglowekRynku(r, m),
+    '',
+    `## ${t.strony}`,
+    '',
+    ...strony.filter((s) => !s.opcjonalna).map(wiersz),
+    '',
+    `## ${t.lustra}`,
+    '',
+    t.lustraOpis,
+    '',
+    ...strony.map((s) => `- [${s.tytul}](${adresLustra(s.adres, m)})`),
+    '',
+    '## Optional',
+    '',
+    ...strony.filter((s) => s.opcjonalna).map(wiersz),
+    `- [${t.pelna}](${new URL(plikRynkuLlms(r, 'llms-full.txt'), r.host).href})`,
+    `- [${t.polska}](${new URL('llms.txt', m.url).href})`,
+    '',
+  ].join('\n');
+}
+
+/** <prefiks>/llms-full.txt: pełna treść stron rynku, ten sam układ co llms-full.txt. */
+export function zbudujLlmsFullRynku(r, strony, m = MARKA) {
+  const t = TEKSTY_RYNKOW[r.kod];
+  const czesci = [...naglowekRynku(r, m), ''];
+  for (const s of strony) {
+    czesci.push('---', '', `## ${s.tytul}`, '', `${t.adres}: ${s.adres}`, `${t.aktualizacja}: ${s.aktualizacja}`, '');
+    if (s.opis) czesci.push(`> ${s.opis}`, '');
+    czesci.push(s.tekst.replace(/^(#{1,6}) /gm, (_, h) => `${'#'.repeat(Math.min(6, h.length + 1))} `), '');
+  }
+  return czesci.join('\n');
+}
+
+/** Lustro Markdown strony rynku: nagłówek w języku rynku, odnośnik do pełnej treści rynku. */
+export function zbudujLustroRynku(r, s, m = MARKA) {
+  const t = TEKSTY_RYNKOW[r.kod];
+  return [
+    `# ${s.tytul}`,
+    '',
+    ...(s.opis ? [`> ${s.opis}`, ''] : []),
+    `- ${t.adres}: ${s.adres}`,
+    `- ${t.lustro}: ${adresLustra(s.adres, m)}`,
+    `- ${t.encja}: ${m.url}#organizacja`,
+    `- ${t.aktualizacja}: ${s.aktualizacja}`,
+    `- ${t.pelnaWitryny}: ${new URL(plikRynkuLlms(r, 'llms-full.txt'), r.host).href}`,
+    '',
+    '---',
+    '',
+    s.tekst,
+    '',
+  ].join('\n');
+}
+
 /** @param {{ zasobyAgentow?: { tytul: string, sciezka: string }[] }} opcje */
 export default function llmsTxt(opcje = {}) {
   return {
@@ -526,18 +658,24 @@ export default function llmsTxt(opcje = {}) {
     hooks: {
       'astro:build:done': ({ dir, logger }) => {
         const distDir = fileURLToPath(dir);
-        const strony = zbierzStrony(distDir);
-        const zapisz = (rel, tresc) => fs.writeFileSync(path.join(distDir, rel), tresc, { encoding: 'utf8', mode: 0o644 });
+        const { pl: strony, rynki } = podzielStrony(zbierzStrony(distDir));
+        const zapisz = (rel, tresc) => {
+          fs.mkdirSync(path.dirname(path.join(distDir, rel)), { recursive: true });
+          fs.writeFileSync(path.join(distDir, rel), tresc, { encoding: 'utf8', mode: 0o644 });
+        };
         const rss = fs.existsSync(path.join(distDir, SCIEZKA_RSS));
-        zapisz('llms.txt', zbudujLlmsTxt(strony, MARKA, opcje.zasobyAgentow || [], { rss }));
+        zapisz('llms.txt', zbudujLlmsTxt(strony, MARKA, opcje.zasobyAgentow || [], { rss, wersje: rynki.map((x) => wersjaRynku(x.rynek)) }));
         zapisz('llms-full.txt', zbudujLlmsFull(strony));
         zapisz(PLIK_OFERTY, zbudujLlmsOferta(strony));
-        for (const s of strony) {
-          const rel = `${plikDlaAdresu(s.adres)}.md`;
-          fs.mkdirSync(path.dirname(path.join(distDir, rel)), { recursive: true });
-          zapisz(rel, zbudujLustro(s));
+        for (const s of strony) zapisz(`${plikDlaAdresu(s.adres)}.md`, zbudujLustro(s));
+        let obce = 0;
+        for (const { rynek: r, strony: sr } of rynki) {
+          zapisz(plikRynkuLlms(r, 'llms.txt'), zbudujLlmsTxtRynku(r, sr));
+          zapisz(plikRynkuLlms(r, 'llms-full.txt'), zbudujLlmsFullRynku(r, sr));
+          for (const s of sr) zapisz(`${plikDlaAdresu(s.adres)}.md`, zbudujLustroRynku(r, s));
+          obce += sr.length;
         }
-        logger.info(`llms.txt, llms-full.txt, ${PLIK_OFERTY} i ${strony.length} luster Markdown`);
+        logger.info(`llms.txt, llms-full.txt, ${PLIK_OFERTY} i ${strony.length} luster Markdown; wersje językowe: ${rynki.map((x) => x.rynek.kod).join(', ') || 'brak'} (${obce} luster)`);
       },
     },
   };

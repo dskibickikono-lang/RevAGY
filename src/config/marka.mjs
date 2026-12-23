@@ -76,7 +76,7 @@ function organizacja(m, katalog) {
       contactType: 'sales',
       email: m.email,
       telephone: m.telefon,
-      availableLanguage: ['pl'],
+      availableLanguage: ['pl', 'en'],
     },
     sameAs: m.profile,
     ...(katalog ? { hasOfferCatalog: katalog } : {}),

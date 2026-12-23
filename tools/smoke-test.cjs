@@ -106,7 +106,8 @@ function startLocalHarness(dirPath, { bazaHtml = null } = {}) {
       return;
     }
 
-    if (pathname === '/') pathname = '/index.html';
+    // Katalog → jego index.html, jak nginx na produkcji ('/' i np. '/en/', D-103). Katalog bez index.html daje 404.
+    if (pathname.endsWith('/')) pathname += 'index.html';
     const candidate = path.resolve(rootDir, '.' + pathname);
     let filePath = candidate;
     let status = 200;

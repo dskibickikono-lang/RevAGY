@@ -153,6 +153,32 @@ function main(argv = process.argv.slice(2)) {
         if (m) sekcje.set(m[1], sekcja);
       }
     } else bledy.push(`llms-full.txt: brak pliku w ${dist}`);
+    // Wersje językowe (D-103): opublikowana strona rynku ma sekcję w <prefiks>/llms-full.txt (etykiety w języku
+    // rynku, tools/lib/wersje-jezykowe.cjs ETYKIETY_LLMS), nie w polskim llms-full.txt. Wiersze nagłówka lustra
+    // i sekcji w języku rynku (adres, data, identyfikator) to metadane, nie treść: pomijane jak polskie.
+    const { ETYKIETY_LLMS } = require('./lib/wersje-jezykowe.cjs');
+    const RYNKI_TRESC = require('../src/config/rynki.mjs');
+    const sekcjeRynku = new Map();
+    const naglowekRynku = (kod) => {
+      const e = ETYKIETY_LLMS[kod] || ETYKIETY_LLMS.pl;
+      const pola = [e.adres, e.lustro, e.encja, e.aktualizacja, e.pelna].map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+      return new RegExp(`^(?:- (?:${pola})|${e.adres}|${e.aktualizacja}): .*$`, 'gm');
+    };
+    const plikFullRynku = (kod) => {
+      if (sekcjeRynku.has(kod)) return sekcjeRynku.get(kod);
+      const r = RYNKI_TRESC.rynek(kod);
+      const f = path.join(dist, r.prefiks, 'llms-full.txt');
+      const e = ETYKIETY_LLMS[kod] || ETYKIETY_LLMS.pl;
+      const mapa = fs.existsSync(f) ? new Map() : null;
+      if (mapa) {
+        for (const sekcja of fs.readFileSync(f, 'utf8').split(/^---$/m)) {
+          const m = sekcja.match(new RegExp(`^${e.adres}: (\\S+)$`, 'm'));
+          if (m) mapa.set(m[1], sekcja);
+        }
+      }
+      sekcjeRynku.set(kod, mapa);
+      return mapa;
+    };
     for (const s of strony) {
       const argumenty = { tryb: s.tryb, plikStrony: s.plik, nazwy, frazy, rejestr, dopuszczone };
       // Strona wdrożenia z noindex (niepełny opis) nie ma lustra Markdown ani sekcji w llms-full.txt.
@@ -161,12 +187,19 @@ function main(argv = process.argv.slice(2)) {
       const lustro = path.join(dist, `${s.plik}.md`);
       if (bezIndeksu) { /* pomijamy */ } else if (!fs.existsSync(lustro)) bledy.push(`${s.plik}.md: brak lustra Markdown w ${dist}`);
       else {
-        const w = sprawdzMarkdownTresc({ tekst: fs.readFileSync(lustro, 'utf8'), ...argumenty });
+        const tekstLustra = fs.readFileSync(lustro, 'utf8');
+        const w = sprawdzMarkdownTresc({ tekst: s.rynek !== undefined ? tekstLustra.replace(naglowekRynku(s.rynek), '') : tekstLustra, ...argumenty });
         if (!w.length) console.log(`OK: ${s.plik}.md (${s.tryb})`);
         bledy.push(...w.map((b) => `${s.plik}.md: ${b}`));
       }
       const adres = s.rynek !== undefined ? require('../src/config/rynki.mjs').adresPliku(s.plik) : s.plik === 'index.html' ? 'https://revagy.pl/' : `https://revagy.pl/${s.plik}`;
-      if (fs.existsSync(fullPath) && !bezIndeksu) {
+      if (s.rynek !== undefined && !bezIndeksu) {
+        const mapa = plikFullRynku(s.rynek);
+        const rel = `${RYNKI_TRESC.rynek(s.rynek).prefiks}/llms-full.txt`;
+        if (!mapa) bledy.push(`${rel}: brak pliku w ${dist}`);
+        else if (!mapa.has(adres)) bledy.push(`${rel}: brak sekcji strony ${adres}`);
+        else bledy.push(...sprawdzMarkdownTresc({ tekst: mapa.get(adres).replace(naglowekRynku(s.rynek), ''), ...argumenty }).map((b) => `${rel} (${s.plik}): ${b}`));
+      } else if (fs.existsSync(fullPath) && !bezIndeksu) {
         if (!sekcje.has(adres)) bledy.push(`llms-full.txt: brak sekcji strony ${adres}`);
         else bledy.push(...sprawdzMarkdownTresc({ tekst: sekcje.get(adres), ...argumenty }).map((b) => `llms-full.txt (${s.plik}): ${b}`));
       }
