@@ -149,6 +149,15 @@
       }
     },
     {
+      "plik": "wycieki-pieniedzy.html",
+      "progi": {
+        "performance": 90,
+        "accessibility": 95,
+        "best-practices": 95,
+        "seo": 100
+      }
+    },
+    {
       "plik": "przed-decyzja.html",
       "progi": {
         "performance": 90,

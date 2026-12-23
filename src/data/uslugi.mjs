@@ -75,6 +75,12 @@ export const USLUGI = {
     opis: 'Jeden wlot leadów z formularzy, reklam i poczty do CRM, pomiar kampanii do leada sprzedażowego, kontrola czasu reakcji na leady i treści z akceptacją człowieka. Warstwę wizualną (grafiki, rolki, filmy) robi SPOTKAJ STUDIO, zespół REVAGY. Systemy zostają, decyzje o budżecie i publikacji zostają w zespole.',
     rodzaj: 'Automatyzacja procesów',
   },
+  // T-20261223-050 (D-104): strona dla zarządu. Poza KATALOG_OFERT, bo strona główna zostaje bez zmian.
+  'wycieki-pieniedzy.html': {
+    nazwa: 'Szukanie wycieków pieniędzy w danych firmy',
+    opis: 'Połączenie danych z systemów, na których firma już pracuje, w jeden ekran zarządu. AI wskazuje miejsca, w których dane się nie zgadzają, kwoty liczą sprawdzalne reguły, a decyzje zostają w zarządzie.',
+    rodzaj: 'Automatyzacja procesów',
+  },
 };
 
 // Podstrony ofertowe w katalogu ofert strony głównej (OfferCatalog), w kolejności od usługi wejściowej.

@@ -13,7 +13,7 @@ import { SEGMENT, SCIEZKA_WSPOLPRACY, pakiet, wdrozenieDlaFirm } from '../data/t
 import { adresWdrozenia, wdrozenie } from '../data/dowody.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 
-const aktualizacja = '2026-12-12';
+const aktualizacja = '2026-12-23';
 
 // Treść oferty z jednego źródła (src/data/tresc-oferty.mjs, #108): te same stałe czytają strona główna i pliki dla agentów.
 // Cztery kroki: nagłówek sekcji mówi o czterech, a każdy krok stoi w osobnym wierszu HTML (jak przed #108).
@@ -127,7 +127,7 @@ const pytania = [
           <tr><th scope="row">Marketing</th><td>Leady z reklam trafiają prosto do CRM. Raport kosztu pozyskania jest gotowy co rano, segmenty odświeżają się automatycznie.</td></tr>
           <tr><th scope="row">Logistyka</th><td>Zamówienia z PDF i e-maili trafiają do ERP. Awizacje i listy przewozowe przygotowują się same, a braki i opóźnienia dają znać alertem.</td></tr>
           <tr><th scope="row">HR i operacje</th><td>Nowa osoba dostaje dostępy pierwszego dnia. Wnioski i akceptacje są w jednym miejscu, a baza wiedzy odpowiada na pytania z pomocą AI.</td></tr>
-          <tr><th scope="row">Raporty dla zarządu</th><td>Dane ze sprzedaży, finansów i magazynu spotykają się w jednym pulpicie, bez eksportów do arkuszy.</td></tr>
+          <tr><th scope="row">Raporty dla zarządu</th><td>Dane ze sprzedaży, finansów i magazynu spotykają się w jednym pulpicie, bez eksportów do arkuszy. <a class="link-btn" href="/wycieki-pieniedzy.html">Jak szukamy wycieków pieniędzy</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -146,6 +146,7 @@ const pytania = [
       <li><strong>{kroki[2].nazwa}.</strong> {kroki[2].tekst}</li>
       <li><strong>{kroki[3].nazwa}.</strong> {kroki[3].tekst}</li>
     </ol>
+    <p class="lead uwaga reveal">Decydujesz razem z zarządem, finansami albo IT? Prześlij im jedną stronę: <a class="link-btn" href="/przed-decyzja.html">co warto wiedzieć przed decyzją</a>.</p>
     </div>
     <div id="film">
       <MiejsceNaFilm nazwa="dla-firm" />
