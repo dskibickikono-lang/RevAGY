@@ -8,6 +8,7 @@ created: 2026-12-24
 updated: 2026-12-24
 branch: skibiai/project-thread-b5fubw
 base: main (16e985c)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/453
 ---
 
 # T-20261224-010 — panel Matomo bez Basic Auth
