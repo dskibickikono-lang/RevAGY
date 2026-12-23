@@ -12,25 +12,29 @@ base: main
 
 # T-20261223-020 — agent „REVAGY UI/UX Reviewer & Product Designer”
 
-Zlecenie: właściciel 23.12.2026 14:19 UTC w wątku projektu: utworzyć na platform.openai.com agenta, który codziennie
-dostarcza jedną poprawkę UI/UX strony revagy.pl i panelu klienta, z poziomem revolut.com jako wzorcem jakości.
+Zlecenie: właściciel 23.12.2026 w wątku projektu: utworzyć na platform.openai.com agenta, który codziennie
+dostarcza jedną poprawkę UI/UX strony revagy.pl, z poziomem revolut.com jako wzorcem jakości. Panelu klienta nie ma,
+więc zakres to sama strona (doprecyzowanie właściciela 23.12).
 
-## Stan
+## Stan (23.12.2026, 22:20 czasu lokalnego)
 
-- Definicja agenta zapisana na platformie OpenAI (organizacja REVAGY, Build → Agents), model domyślny platformy,
-  narzędzie: wyszukiwarka. Bez sesji, bez harmonogramu, bez podłączonych kont i bez kosztów.
+- Agent zapisany na platformie OpenAI (organizacja REVAGY, Build → Agents), model gpt-6.2-sol (wybór właściciela),
+  narzędzie: wyszukiwarka. Środowisko z pełną siecią (zgoda właściciela), przeglądarka Chromium przez Playwright.
+- Dwie próby 23.12: pierwsza bez przeglądarki (ok. 0,17 USD), druga z przeglądarką, 8 zrzutów przy 390 i 1440 px
+  (0,41 USD). Szacunek: ok. 13 USD miesięcznie przy jednym przebiegu dziennie, budżet organizacji 100 USD.
+- Harmonogram: codziennie 7:00 Europe/Warsaw, nowa sesja na każdy przebieg. Uruchomił go właściciel własnym kluczem
+  (status „active”); klucz nie przeszedł przez czat, pliki ani repo. Raporty: platforma, Agents → Sessions.
 - Agent tylko czyta i proponuje. Wdrożenie każdej poprawki idzie zwykłą drogą: plan, zgoda, PR, merge właściciela.
 - W instrukcji agenta: granice z rejestru (D-048, D-089, gradient, film w hero, taśma logotypów), zakaz wysyłania
-  formularzy i tworzenia zdarzeń analityki, rytm tygodnia, pamięć poprawek, karta ocen, radar trendów,
-  miesięczne zestawienie przed/po.
+  formularzy i tworzenia zdarzeń analityki, rytm tygodnia, karta ocen, radar trendów, miesięczne zestawienie.
+- Zgłoszone poprawki z prób (obie potwierdzone w kodzie, wdrożenie w osobnym wątku po zgodzie właściciela):
+  oznaczenie błędu pola formularza znika dopiero przy ponownej wysyłce; przejście z kalkulatora nie ustawia tematu
+  „Kalkulator zwrotu (ROI)”.
 
-## Otwarte (decyzje właściciela)
+## Otwarte
 
-1. Pierwsza próbna sesja na revagy.pl (koszt z salda platformy).
-2. Codzienny harmonogram: platforma uruchamia go przez API (zapisany harmonogram cron), do czego potrzebny jest
-   klucz API utworzony przez właściciela.
-3. Przeglądarka: środowisko platformy z pulpitem i dostępem do sieci ograniczonym do wskazanych domen.
-4. Panel klienta: adres środowiska testowego i konto demonstracyjne; bez danych prawdziwych klientów.
-5. Gdzie agent trzyma pamięć między dniami i gdzie trafia raport dnia.
+1. Pamięć agenta między dniami i miejsce raportu dnia (dziś każda sesja startuje bez historii).
+2. Sprawdzenie pierwszego przebiegu 24.12 o 7:00 i jego kosztu.
 
-Testy: nie dotyczy (brak zmian w kodzie strony). Wycofanie: usunięcie agenta na platformie.
+Testy: nie dotyczy (brak zmian w kodzie strony). Wycofanie: wstrzymanie lub usunięcie harmonogramu i agenta na
+platformie.
