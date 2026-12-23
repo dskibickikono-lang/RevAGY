@@ -3,7 +3,7 @@ id: T-20261223-030
 title: Formularz kontaktowy — błąd znika po poprawieniu pola, temat z kalkulatora
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (PR #445, 6ec3e86, wydanie T-20261223-040)
 created: 2026-12-23
 updated: 2026-12-23
 branch: agent/formularz-bledy-pol (PR #445)
