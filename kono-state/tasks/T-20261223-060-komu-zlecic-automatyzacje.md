@@ -22,6 +22,7 @@ a nie, komu to zlecić.
 - `src/content/wiedza/komu-zlecic-automatyzacje-procesow.md` (nowy) i obraz `public/assets/img/wiedza/komu-zlecic-automatyzacje-procesow.jpg`.
 - Nowe wstępy (`lead`) i `dateModified`: `jak-wybrac-pierwszy-proces`, `koszt-recznego-przepisywania-danych`, `porownanie-rozwiazan`;
   w pierwszym i trzecim odnośnik do nowego wpisu.
+- `src/pages/dla-firm.astro`: jedno zdanie z odnośnikiem w sekcji „jak zacząć” (po scaleniu PR #447, main a5af809).
 - `kono-state/notes/2026-12-19-kalendarz-bloga.md`: zamiana tematu tygodnia 3. Ta karta.
 
 Bez zmian: rejestr decyzji i twierdzeń, oferta, ceny, menu, stopka, strona główna.
@@ -29,9 +30,6 @@ Bez zmian: rejestr decyzji i twierdzeń, oferta, ceny, menu, stopka, strona gł�
 ## Zasady zachowane
 - Porównanie typów wykonawców, bez nazw firm i systemów (D-018, D-033). Jawnie: REVAGY jest jedną z porównywanych opcji.
 - Warunki oferty tylko zatwierdzone: D-025, D-028, D-041, D-052, D-061, D-071, D-077. Bez nowych liczb.
-
-## Dalej
-- Odnośnik z `/dla-firm.html` po scaleniu PR #447 (ten sam plik).
 
 ## Wycofanie
 Revert jednego PR.
@@ -42,3 +40,4 @@ Revert jednego PR.
 - Kontrola dat zmian pominięta lokalnie (płytka historia git), Lighthouse tylko w CI.
 - Obejrzane przy 390 i 1280 px: brak przewijania strony w bok, tabela przewija się wewnątrz ramki.
 - Po zgodzie zmienione jedno wyrażenie: „wkrótce wymieniasz” → „planujesz wymienić” (słowo na liście zakazanych fraz).
+- Po dołączeniu main a5af809 i dodaniu odnośnika na „Dla firm”: build OK, `check:dist` 6/6, `typecheck` i `lint` OK, `test:tools` 440/447 (0 błędów, 7 pominiętych), smoke 653/655 (0 błędów, 2 pominięte).
