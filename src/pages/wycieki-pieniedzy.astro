@@ -1,0 +1,167 @@
+---
+// T-20261223-050 (D-104): podstrona dla zarządu „AI szuka wycieków, a każdą złotówkę liczą sprawdzalne reguły”.
+// Kierunek A (D-048): scena tytułowa bez filmu. Bez nazw systemów i produktów (D-018, D-033).
+// AI wskazujące odchylenia to usługa, a nie opis gotowego wdrożenia: przykład z Grupy KONO działa na regułach, bez AI,
+// i strona mówi to wprost. Nie dopisywać wyników tej usługi, dopóki nie ma ich w src/data/dowody.mjs.
+// Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json. Menu, stopka i strona główna bez zmian.
+import PodstronaLayout from '../layouts/PodstronaLayout.astro';
+import BlokKonwersji from '../components/BlokKonwersji.astro';
+import Pytania from '../components/Pytania.astro';
+import ScenaPodstrony from '../components/ScenaPodstrony.astro';
+import Ujawnienie from '../components/Ujawnienie.astro';
+import { usluga } from '../data/uslugi.mjs';
+import { OFERTA } from '../data/oferta.mjs';
+import { adresWdrozenia, wdrozenie } from '../data/dowody.mjs';
+
+const aktualizacja = '2026-12-23';
+const raport = wdrozenie('stan-zalogi');
+
+const pytania = [
+  {
+    pytanie: 'Czy obiecujecie konkretny wzrost zysku?',
+    odpowiedz: 'Nie. Nie wiemy z góry, ile traci Wasza firma. Pokazujemy miejsca, kwoty, które da się policzyć, i sposób liczenia. Wynik zależy od tego, co z tym zrobicie.',
+  },
+  {
+    pytanie: 'Czy musimy wymieniać systemy?',
+    odpowiedz: 'Nie. Łączymy te, na których pracujecie. Jeśli do któregoś nie da się dostać, mówimy to na konsultacji, przed audytem.',
+  },
+  {
+    pytanie: 'Czy nasze dane trafią do modelu AI?',
+    odpowiedz: 'Tylko te, które są potrzebne do uzgodnionego zadania. Zakres danych, dostawcę, miejsce przetwarzania i czas przechowywania ustalamy przed startem. Jeśli nie chcecie używać AI, odchylenia mogą wskazywać same reguły.',
+    odnosnik: { href: '/dane-i-bezpieczenstwo.html', tekst: 'Dane i bezpieczeństwo' },
+  },
+  {
+    pytanie: 'Czy trzeba czekać na raport roczny?',
+    odpowiedz: 'Nie. Wystarczy ostatni raport roczny albo miesięczny.',
+  },
+  {
+    pytanie: 'Czym to się różni od pulpitu z wykresami?',
+    odpowiedz: 'Pulpit pokazuje liczby. Tutaj dostajecie też listę spraw, w których liczby do siebie nie pasują, razem z powodem.',
+  },
+  {
+    pytanie: 'Kto zobaczy dane finansowe?',
+    odpowiedz: 'Osoby, które wskażecie. Każda integracja dostaje minimalny zakres dostępu, a umowę powierzenia podpisujemy przed startem prac.',
+  },
+];
+---
+<PodstronaLayout
+  plik="wycieki-pieniedzy.html"
+  tytul="AI szuka wycieków pieniędzy w firmie | REVAGY"
+  opis="Łączymy dane z systemów firmy, AI wskazuje miejsca, w których uciekają pieniądze, a kwoty liczą sprawdzalne reguły. Umów bezpłatną konsultację."
+  okruszek="Wycieki pieniędzy"
+  aktualizacja={aktualizacja}
+  usluga={usluga('wycieki-pieniedzy.html')}
+  pytania={pytania}
+>
+<main id="start">
+
+  {/* Sekcja bez <header>: analityka przypisuje kliknięcie do najbliższego <header>, a przyciski mają należeć do „wstep”. */}
+  <section class="hero-outer" id="wstep">
+    <ScenaPodstrony>
+      <h1 class="display-2 load-in">AI szuka wycieków, a każdą złotówkę liczą sprawdzalne reguły</h1>
+      <p class="lead load-in" style="--d:80ms">Sprzedaż ma swoje liczby, produkcja swoje, a księgowość swoje. Wyciek widać dopiero wtedy, gdy się je zestawi. Łączymy dane z systemów, na których już pracujecie, i pokazujemy zarządowi, gdzie firma traci pieniądze.</p>
+      <p class="load-in" style="--d:160ms">Dla właściciela, zarządu i dyrektora finansowego firmy 50–250 osób.</p>
+      <div class="hero-cta load-in" style="--d:240ms">
+        <a class="btn btn-light btn-lg" href="/kontakt.html">Umów bezpłatną konsultację</a>
+        <a class="btn btn-glass btn-lg" href="#wycieki">Zobacz, czego szukamy</a>
+      </div>
+    </ScenaPodstrony>
+  </section>
+
+  <section class="section wrap" id="wycieki">
+    <header class="section-head reveal">
+      <h2 class="h2">Gdzie najczęściej warto zajrzeć</h2>
+      <p class="lead">Pojedynczy system rzadko to pokaże. Widać to po zestawieniu danych z kilku źródeł.</p>
+    </header>
+    <div class="doc-table doc-table-kv reveal" tabindex="0" role="region" aria-label="Tabela: Gdzie najczęściej warto zajrzeć">
+      <table>
+        <thead>
+          <tr><th scope="col">Miejsce</th><th scope="col">Co sprawdzamy</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Praca bez faktury</th><td>Zlecenie wykonane, a w fakturach go nie ma albo jest tylko część.</td></tr>
+          <tr><th scope="row">Klient, który nie zarabia</th><td>Sprzedaż rośnie, ale po doliczeniu godzin, transportu i poprawek nic nie zostaje.</td></tr>
+          <tr><th scope="row">Opłacone, a nieużywane</th><td>Maszyny, auta, powierzchnia i licencje kosztują co miesiąc, choć nikt z nich nie korzysta.</td></tr>
+          <tr><th scope="row">Pieniądze po terminie</th><td>Faktury czekają na zapłatę, a nikt nie widzi całej kwoty.</td></tr>
+          <tr><th scope="row">Zamówienie wykonane w części</th><td>Klient zamówił więcej, niż dostał, i nikt nie wie, na którym etapie to zginęło.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap" id="jak-to-robimy">
+    <header class="section-head reveal">
+      <h2 class="h2">Jak to robimy</h2>
+      <p class="lead">Od ostatniego raportu do listy spraw, o których zarząd może zdecydować.</p>
+    </header>
+    <ol class="ticks kroki reveal">
+      <li><strong>Mapa: skąd idą dane i do kogo.</strong> Bierzemy ostatni raport roczny albo miesięczny i cofamy się po śladach: kto przysłał liczbę, z jakiego systemu, co poprawił ręcznie. Potem sprawdzamy zwykły dzień pracy. Rezultat: mapa przepływu danych i lista miejsc, w których liczby się rozchodzą.</li>
+      <li><strong>Wybór: które liczby decydują o wyniku.</strong> Ustalamy z zarządem kilka najważniejszych liczb. Każda ma jedną definicję, jedno źródło i osobę odpowiedzialną. Rezultat: krótka lista zamiast kolejnych tabel.</li>
+      <li><strong>Połączenie: jeden ekran zarządu.</strong> Dane spływają same. Przy liczbie widać, skąd pochodzi i z którego dnia. Gdy czegoś brakuje, ekran mówi o tym wprost. Rezultat: kokpit bez wymiany systemów.</li>
+      <li><strong>AI: gdzie szukać straty.</strong> AI czyta umowy, maile i raporty, zestawia je z danymi z systemów i wskazuje, co się nie zgadza. Kwotę liczą reguły ustalone z Wami. Rezultat: lista spraw do decyzji, każda z powodem i źródłem.</li>
+    </ol>
+  </section>
+
+  <section class="section wrap" id="podzial">
+    <header class="section-head reveal">
+      <h2 class="h2">Kto za co odpowiada</h2>
+      <p class="lead">Dlaczego AI nie liczy pieniędzy? Model językowy może się pomylić w rachunku. Reguła dla tych samych danych daje zawsze ten sam wynik i można ją sprawdzić.</p>
+    </header>
+    <div class="trio">
+      <article class="trust reveal">
+        <h3 class="h4">AI</h3>
+        <ul class="ticks">
+          <li>Czyta dokumenty i wskazuje odchylenia.</li>
+          <li>Wyjaśnia prostym językiem, co się nie zgadza.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:80ms">
+        <h3 class="h4">Reguły</h3>
+        <ul class="ticks">
+          <li>Liczą kwoty, zawsze w ten sam sposób.</li>
+          <li>Pokazują, z jakich danych powstał wynik.</li>
+        </ul>
+      </article>
+      <article class="trust reveal" style="--d:160ms">
+        <h3 class="h4">Ludzie</h3>
+        <ul class="ticks">
+          <li>Ustalają definicje i progi.</li>
+          <li>Decydują, co zrobić.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="przyklad">
+    <header class="section-head reveal">
+      <h2 class="h2">Jak wygląda połączenie danych w praktyce</h2>
+      <p class="lead">W {raport.nazwaSpolki} ({raport.etykietaPowiazania}) dane kadrowe i operacyjne trafiają do jednego raportu dla zarządu. To przykład połączenia danych i jednego ekranu. To wdrożenie działa na stałych regułach, bez AI.</p>
+      <p class="lead"><a class="link-btn" href={adresWdrozenia(raport)}>Opis wdrożenia: raport zarządu z kilku źródeł</a></p>
+    </header>
+    <Ujawnienie wdrozenia={['stan-zalogi']} />
+  </section>
+
+  <section class="section wrap" id="kroki">
+    <header class="section-head reveal">
+      <h2 class="h2">Od czego zacząć</h2>
+      <p class="lead">Od jednego raportu, który dziś składacie ręcznie.</p>
+    </header>
+    <ol class="ticks kroki reveal">
+      <li>Bezpłatna konsultacja, 25 minut. Pokazujecie jeden raport, a po rozmowie dostajecie jednostronicową kartę procesu, która zostaje u Was.</li>
+      <li>Audyt tego raportu, 3–5 dni roboczych, {OFERTA.cenaAudytu}, w całości wliczane we wdrożenie, pełny zwrot przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty. Rezultat: zakres i stała cena wdrożenia.</li>
+      <li>Wdrożenie. Zaczynamy od jednego obszaru, a następne dokładamy, gdy pierwszy działa.</li>
+    </ol>
+  </section>
+
+  <section class="section wrap faq-section" id="pytania">
+    <header class="section-head left reveal">
+      <h2 class="h2">Pytania zarządu</h2>
+      <p class="lead">Nie ma tu Waszego? Zadajcie je na konsultacji, jest bezpłatna.</p>
+    </header>
+    <Pytania pytania={pytania} />
+  </section>
+
+  <BlokKonwersji naglowek="Pokażcie nam jeden raport, który składacie ręcznie" opis="Sprawdzimy, skąd biorą się w nim dane i gdzie warto szukać strat." />
+
+</main>
+</PodstronaLayout>
