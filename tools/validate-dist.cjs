@@ -32,7 +32,15 @@ const { sprawdzPodstrone, plikiVideoObject, widocznePytania, porownajPytania } =
 const { sprawdzMarkdown, sekcjeLlmsFull, sprawdzPytaniaLlms } = require('./lib/llms-kontrola.cjs');
 const { czytajMp4 } = require('./lib/mp4.cjs');
 const htmlLib = require('./lib/html.cjs');
-const { opisStrony, sprawdzWersjeJezykowe, stronyRynkow, sprawdzStronyRynkow } = require('./lib/wersje-jezykowe.cjs');
+const { opisStrony, sprawdzWersjeJezykowe, stronyRynkow, sprawdzStronyRynkow, ETYKIETY_LLMS, kodRynku, plikiMaszynoweRynkow } = require('./lib/wersje-jezykowe.cjs');
+
+// Adres z mapy witryny → plik w dist/ ('/' → index.html, katalog '/en/' → en/index.html).
+function plikZAdresu(adres) {
+  const p = decodeURIComponent(new URL(adres).pathname);
+  if (p === '/' || p === '') return 'index.html';
+  const rel = p.slice(1);
+  return rel.endsWith('/') ? `${rel}index.html` : rel;
+}
 // Wersje językowe (D-103): lang i adres kanoniczny według rynku katalogu strony (src/config/rynki.mjs).
 const RYNKI = require('../src/config/rynki.mjs');
 
@@ -549,12 +557,17 @@ function checkGeneratedFiles(targetDir, spec, actualMap) {
   const errs = [];
   if (!Object.keys(spec).length) return errs;
   const sitemapPath = path.join(targetDir, 'sitemap.xml');
-  const sitemapUrls = fs.existsSync(sitemapPath)
+  const wszystkieAdresy = fs.existsSync(sitemapPath)
     ? [...fs.readFileSync(sitemapPath, 'utf8').matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1])
     : [];
+  // D-103: polskie pliki llms opisują tylko polskie strony z mapy, pliki rynku (reguła „rynek”) tylko strony rynku.
+  const kodAdresu = (u) => kodRynku(plikZAdresu(u));
   for (const [rel, rules] of Object.entries(spec)) {
     const entry = actualMap.get(rel);
     if (!entry) continue;
+    const sitemapUrls = wszystkieAdresy.filter((u) => kodAdresu(u) === (rules.rynek || 'pl'));
+    const etykietaAdresu = ETYKIETY_LLMS[rules.rynek || 'pl'].adres;
+    const sekcjeAdresow = (txt) => [...txt.matchAll(new RegExp(`^${etykietaAdresu}: (\\S+)$`, 'gm'))].map((m) => m[1]);
     const buf = fs.readFileSync(entry.full);
     const txt = buf.toString('utf8');
     if (!Buffer.from(txt, 'utf8').equals(buf)) { errs.push(`${rel}: plik nie jest poprawnym UTF-8`); continue; }
@@ -572,19 +585,19 @@ function checkGeneratedFiles(targetDir, spec, actualMap) {
     if (rel.endsWith('.txt') || rel.endsWith('.md')) {
       for (const b of sprawdzMarkdown(txt, { istnieje: (r) => actualMap.has(r) })) errs.push(`${rel}: ${b}`);
     }
-    if (rules.faqParity) errs.push(...sprawdzFaqLlms(rel, txt, targetDir, sitemapUrls));
+    if (rules.faqParity) errs.push(...sprawdzFaqLlms(rel, txt, targetDir, sitemapUrls, etykietaAdresu));
     if (rules.json) {
       try { JSON.parse(txt); } catch (e) { errs.push(`${rel}: niepoprawny JSON (${e.message})`); }
       if (!txt.endsWith('\n')) errs.push(`${rel}: brak znaku nowej linii na końcu pliku`);
     }
-    if (rules.lustro) errs.push(...sprawdzLustro(rel, txt, targetDir));
+    if (rules.lustro) errs.push(...sprawdzLustro(rel, txt, targetDir, ETYKIETY_LLMS[kodRynku(rel)] || ETYKIETY_LLMS.pl));
     if (rules.linksMatchSitemap) {
       const links = [...txt.matchAll(/\]\((https:\/\/revagy\.pl\/[^)\s]*)\)/g)].map((m) => m[1]);
       // Pliki maszynowe (.txt, .md, .json, .xml, np. kanał RSS bloga) nie są stronami z mapy witryny.
       const pageLinks = links.filter((u) => !/\.(txt|md|json|xml)$/.test(u));
       // Lustra Markdown (T-048): dokładnie jedno na każdą stronę z mapy witryny
       const lustra = links.filter((u) => u.endsWith('.md'));
-      const oczekiwaneLustra = sitemapUrls.map((u) => `${new URL(`${new URL(u).pathname === '/' ? 'index.html' : new URL(u).pathname.slice(1)}.md`, 'https://revagy.pl/').href}`);
+      const oczekiwaneLustra = sitemapUrls.map((u) => new URL(`${plikZAdresu(u)}.md`, 'https://revagy.pl/').href);
       const brakLustra = oczekiwaneLustra.filter((u) => !lustra.includes(u));
       const obceLustra = lustra.filter((u) => !oczekiwaneLustra.includes(u));
       if (brakLustra.length) errs.push(`${rel}: brak luster Markdown: ${brakLustra.join(', ')}`);
@@ -600,7 +613,7 @@ function checkGeneratedFiles(targetDir, spec, actualMap) {
     }
     // Oferta bez bloga: sekcja dla każdej strony z mapy witryny spoza /wiedza/ (poza pominieteStrony) i żadnej z bloga.
     if (rules.sekcjeBezBloga) {
-      const addrs = [...txt.matchAll(/^Adres: (\S+)$/gm)].map((m) => m[1]);
+      const addrs = sekcjeAdresow(txt);
       const blog = (u) => /^https:\/\/revagy\.pl\/wiedza(\.html|\/)/.test(u);
       const pominiete = new Set(rules.pominieteStrony || []);
       const oczekiwane = sitemapUrls.filter((u) => !blog(u) && !pominiete.has(u));
@@ -611,7 +624,7 @@ function checkGeneratedFiles(targetDir, spec, actualMap) {
       if (addrs.length !== new Set(addrs).size) errs.push(`${rel}: zdublowane sekcje stron`);
     }
     if (rules.sectionsMatchSitemap) {
-      const addrs = [...txt.matchAll(/^Adres: (\S+)$/gm)].map((m) => m[1]);
+      const addrs = sekcjeAdresow(txt);
       const missing = sitemapUrls.filter((u) => !addrs.includes(u));
       const extra = addrs.filter((u) => !sitemapUrls.includes(u));
       if (missing.length) errs.push(`${rel}: brak sekcji dla stron: ${missing.join(', ')}`);
@@ -642,12 +655,14 @@ function pytaniaStrony(html) {
 }
 
 // Parytet 1:1 pytań i odpowiedzi FAQ: widoczny HTML ↔ FAQPage ↔ sekcja strony w llms-full.txt (T-047).
-function sprawdzFaqLlms(rel, txt, targetDir, sitemapUrls) {
+function sprawdzFaqLlms(rel, txt, targetDir, sitemapUrls, etykietaAdresu = 'Adres') {
   const errs = [];
-  const sekcje = sekcjeLlmsFull(txt);
+  // Plik rynku (D-103): sekcje z etykietą adresu w języku rynku, ten sam podział „---” co sekcjeLlmsFull.
+  const sekcje = etykietaAdresu === 'Adres' ? sekcjeLlmsFull(txt) : new Map(String(txt).split(/^---$/m)
+    .map((sekcja) => [(sekcja.match(new RegExp(`^${etykietaAdresu}: (\\S+)$`, 'm')) || [])[1], sekcja]).filter(([a]) => a));
   let razem = 0;
   for (const adres of sitemapUrls) {
-    const plik = new URL(adres).pathname === '/' ? 'index.html' : decodeURIComponent(new URL(adres).pathname.slice(1));
+    const plik = plikZAdresu(adres);
     const p = path.join(targetDir, plik);
     if (!fs.existsSync(p)) continue;
     const { widoczne, faq } = pytaniaStrony(fs.readFileSync(p, 'utf8'));
@@ -767,7 +782,7 @@ function sprawdzGrafGlownej(targetDir, actualMap) {
 }
 
 // Lustro Markdown strony (dist/<plik>.md, T-048): nagłówek zgodny ze stroną i mapą witryny, pytania FAQ 1:1.
-function sprawdzLustro(rel, txt, targetDir) {
+function sprawdzLustro(rel, txt, targetDir, e = ETYKIETY_LLMS.pl) {
   const errs = [];
   const plik = rel.replace(/\.md$/, '');
   const p = path.join(targetDir, plik);
@@ -775,16 +790,17 @@ function sprawdzLustro(rel, txt, targetDir) {
   const html = fs.readFileSync(p, 'utf8');
   const parsed = extractHtmlContract(html);
   const pole = (nazwa) => ((txt.match(new RegExp(`^- ${nazwa}: (.+)$`, 'm')) || [])[1]) || null;
-  if (pole('Adres') !== parsed.canonical) errs.push(`${rel}: „- Adres:” ${pole('Adres')} różni się od adresu kanonicznego strony ${parsed.canonical}`);
+  if (pole(e.adres) !== parsed.canonical) errs.push(`${rel}: „- ${e.adres}:” ${pole(e.adres)} różni się od adresu kanonicznego strony ${parsed.canonical}`);
   const tytul = (txt.match(/^# (.+)$/m) || [])[1];
   if (tytul !== parsed.title) errs.push(`${rel}: tytuł „${tytul}” różni się od <title> strony`);
   const sitemapPath = path.join(targetDir, 'sitemap.xml');
   const sm = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf8') : '';
-  const wpis = [...sm.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod><\/url>/g)].find((m) => m[1] === parsed.canonical);
+  // Wpis może mieć po <lastmod> odnośniki xhtml:link wersji językowych (D-103).
+  const wpis = [...sm.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>(?:<xhtml:link [^>]*\/>)*<\/url>/g)].find((m) => m[1] === parsed.canonical);
   if (!wpis) errs.push(`${rel}: strony ${parsed.canonical} nie ma w sitemap.xml`);
-  else if (pole('Aktualizacja') !== wpis[2]) errs.push(`${rel}: „- Aktualizacja:” ${pole('Aktualizacja')}, a <lastmod> w sitemap.xml ${wpis[2]}`);
+  else if (pole(e.aktualizacja) !== wpis[2]) errs.push(`${rel}: „- ${e.aktualizacja}:” ${pole(e.aktualizacja)}, a <lastmod> w sitemap.xml ${wpis[2]}`);
   const lustro = new URL(`${plik}.md`, 'https://revagy.pl/').href;
-  if (pole('Lustro Markdown') !== lustro) errs.push(`${rel}: „- Lustro Markdown:” ${pole('Lustro Markdown')}, oczekiwano ${lustro}`);
+  if (pole(e.lustro) !== lustro) errs.push(`${rel}: „- ${e.lustro}:” ${pole(e.lustro)}, oczekiwano ${lustro}`);
   const link = parsed.links.find((l) => l.rel === 'alternate' && l.type === 'text/markdown');
   // Strona główna: adres względny (bajty zamrożone); pozostałe strony od / (#110).
   const oczekiwany = plik === 'index.html' ? `${plik}.md` : `/${plik}.md`;
@@ -1107,7 +1123,8 @@ function main() {
 
   const { files, errors, actualMap, manifestLines } = collectFiles(targetDir);
 
-  const generatedFiles = contract.generatedFiles || {};
+  // Pliki maszynowe rynków z widocznymi stronami (D-103) dochodzą do kontraktu z rejestru wersji językowych.
+  const generatedFiles = { ...(contract.generatedFiles || {}), ...plikiMaszynoweRynkow() };
   const publiczne = plikiPubliczne();
   const strony = stronyZrodlowe();
   const expectedAll = new Set([...publiczne, ...strony, ...Object.keys(generatedFiles)]);

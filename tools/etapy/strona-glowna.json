@@ -1,10 +1,5 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Kalkulator (T-20261221-020): na telefonie przycisk na całą szerokość panelu i trzy równe pola 40/60/80% w jednym rzędzie; na wszystkich szerokościach cyfry wyników bez rozstrzelenia i krój Onest przy paskach. Teksty i wzór bez zmian.",
-  "sekcje": [
-    {
-      "selektor": "#kalkulator",
-      "opis": "przy 320 px pola 40/60/80% mieszczą się w jednym rzędzie zamiast dwóch, więc sekcja jest niższa"
-    }
-  ]
+  "wyglad": "Stopka (D-103, decyzja właściciela 23.12.2026): w wierszu prawnym stopki dochodzi jeden odnośnik „English” do wersji angielskiej (/en/), między „Kanał RSS” a „Ustawienia prywatności”. Kolumny stopki, menu i treść strony bez zmian.",
+  "sekcje": []
 }

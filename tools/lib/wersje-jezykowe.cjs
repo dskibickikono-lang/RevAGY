@@ -126,4 +126,47 @@ function sprawdzStronyRynkow(plikiDist, opisy, czytaj, r = rynki(), wersje = str
   return errs;
 }
 
-module.exports = { opisStrony, sprawdzWersjeJezykowe, stronyRynkow, sprawdzStronyRynkow, profilObcej, PLIKI_MASZYNOWE };
+// Etykiety pól w plikach llms i lustrach Markdown według rynku (integrations/llms-txt.mjs, TEKSTY_RYNKOW).
+const ETYKIETY_LLMS = Object.freeze({
+  pl: Object.freeze({ adres: 'Adres', lustro: 'Lustro Markdown', aktualizacja: 'Aktualizacja', encja: 'Identyfikator encji', nip: 'NIP', pelna: 'Pełna treść witryny' }),
+  en: Object.freeze({ adres: 'Address', lustro: 'Markdown mirror', aktualizacja: 'Updated', encja: 'Entity identifier', nip: 'Tax ID (NIP)', pelna: 'Full text of the English pages' }),
+});
+
+/** Kod rynku pliku z dist/ ('pl' dla stron i plików polskich). */
+function kodRynku(rel, r = rynki()) {
+  return r.rynekPliku(rel).kod;
+}
+
+/**
+ * Wymagane pliki maszynowe rynków z widocznymi stronami (D-103): <prefiks>/llms.txt, <prefiks>/llms-full.txt i lustro
+ * każdej widocznej strony. Reguły jak dla polskich plików z tools/dom-contract.json, w języku rynku.
+ */
+function plikiMaszynoweRynkow(r = rynki(), wersje = stronyRynkow(r)) {
+  const spec = {};
+  const widoczne = wersje.filter((w) => w.widoczna);
+  for (const kod of [...new Set(widoczne.map((w) => w.rynek))]) {
+    const ryn = r.rynek(kod);
+    const e = ETYKIETY_LLMS[kod];
+    if (!e) throw new Error(`wersje-jezykowe: brak etykiet llms dla rynku ${kod} (ETYKIETY_LLMS)`);
+    const pelna = new URL(`${ryn.prefiks}/llms-full.txt`, ryn.host).href;
+    const encja = `- ${e.encja}: https://revagy.pl/#organizacja`;
+    spec[`${ryn.prefiks}/llms.txt`] = {
+      startsWith: '# REVAGY\n\n> ', minBytes: 500, maxBytes: 50000, rynek: kod,
+      mustContain: ['## Optional', `${e.nip} 7441749535`, encja, `(${pelna})`, '(https://revagy.pl/llms.txt)'],
+      linksMatchSitemap: true,
+    };
+    spec[`${ryn.prefiks}/llms-full.txt`] = {
+      startsWith: '# REVAGY\n\n> ', minBytes: 2000, maxBytes: 500000, rynek: kod,
+      mustContain: [`${e.nip} 7441749535`, encja, `\n${e.aktualizacja}: `], sectionsMatchSitemap: true, faqParity: true,
+    };
+    for (const w of widoczne.filter((x) => x.rynek === kod)) {
+      spec[`${w.plik}.md`] = { startsWith: '# ', minBytes: 300, maxBytes: 400000, rynek: kod, mustContain: [encja, '\n---\n'], lustro: true };
+    }
+  }
+  return spec;
+}
+
+module.exports = {
+  opisStrony, sprawdzWersjeJezykowe, stronyRynkow, sprawdzStronyRynkow, profilObcej, PLIKI_MASZYNOWE,
+  ETYKIETY_LLMS, kodRynku, plikiMaszynoweRynkow,
+};

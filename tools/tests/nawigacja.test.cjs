@@ -163,7 +163,8 @@ test('dist: strony bazowe + tools/podstrony.json (i 404.html pod zagnieżdżonym
   assert.deepEqual(strony.filter((p) => !jestPlikiemBloga(p) && !jestStronaWdrozenia(p)), OCZEKIWANE);
   const glowna = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   const idsGlownej = [...glowna.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
-  const istnieje = (p) => { const rel = p === '/' ? 'index.html' : decodeURIComponent(p.slice(1)); const f = path.join(DIST, rel); return fs.existsSync(f) && fs.statSync(f).isFile(); };
+  // Katalog (np. /en/, D-103) → jego index.html.
+  const istnieje = (p) => { const rel = p === '/' ? 'index.html' : decodeURIComponent(p.slice(1)).replace(/\/$/, '/index.html'); const f = path.join(DIST, rel); return fs.existsSync(f) && fs.statSync(f).isFile(); };
   const problemy = [];
   for (const plik of strony) {
     const html = fs.readFileSync(path.join(DIST, plik), 'utf8');
@@ -201,7 +202,7 @@ test('dist: D-067 — „Kanał RSS” w stopce każdej strony, grupa „Wiedza�
   }
 });
 
-test('dist EN (D-103): jeden nagłówek i jedna stopka na wszystkich stronach /en/, odnośniki istnieją, polskie strony bez linku do EN', { skip: pominBezBuildu(!stronyEn.length, 'brak stron EN w buildzie') }, () => {
+test('dist EN (D-103): jeden nagłówek i jedna stopka na wszystkich stronach /en/, odnośniki istnieją; polskie strony: tylko link „English” w stopce', { skip: pominBezBuildu(!stronyEn.length, 'brak stron EN w buildzie') }, () => {
   const wytnij = (html, tag) => {
     const od = html.indexOf(`<${tag} `);
     return html.slice(od, html.indexOf(`</${tag}>`, od)).replace(/ aria-current="page"/g, '');
@@ -228,9 +229,16 @@ test('dist EN (D-103): jeden nagłówek i jedna stopka na wszystkich stronach /e
     }
     if (plik !== 'en/index.html' && plik !== 'en/404.html') assert.match(html, /<nav class="okruszki wrap" aria-label="Breadcrumbs">\s*<ol>\s*<li><a href="\/en\/">Home<\/a><\/li>/, `${plik}: okruszki od /en/`);
   }
+  // Decyzja właściciela 23.12.2026 („Tak, z linkiem w stopce PL”): polskie strony mają dokładnie jeden odnośnik do
+  // wersji EN, w wierszu prawnym stopki; menu (nagłówek) i kolumny stopki bez zmian (D-064).
   for (const plik of strony) {
     const html = fs.readFileSync(path.join(DIST, plik), 'utf8');
-    for (const tag of ['header', 'footer']) assert.doesNotMatch(wytnij(html, tag), /href="\/en\//, `${plik}: <${tag}> z linkiem do wersji EN (zmiana menu wymaga zgody, D-064)`);
+    assert.doesNotMatch(wytnij(html, 'header'), /href="\/en\//, `${plik}: <header> z linkiem do wersji EN (zmiana menu wymaga zgody, D-064)`);
+    const stopka = wytnij(html, 'footer');
+    const linki = [...stopka.matchAll(/<a href="\/en\/[^"]*"[^>]*>[^<]*<\/a>/g)].map((m) => m[0]);
+    assert.deepEqual(linki, ['<a href="/en/" hreflang="en" lang="en">English</a>'], `${plik}: stopka ma jeden link „English” do /en/`);
+    const grid = stopka.slice(stopka.indexOf('<div class="footer-grid">'), stopka.indexOf('<div class="footer-legal">'));
+    assert.doesNotMatch(grid, /href="\/en\//, `${plik}: link EN poza kolumnami stopki`);
   }
 });
 

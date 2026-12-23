@@ -14,7 +14,7 @@ export default {
       "wersje": {
         "en": {
           "plik": "index.html",
-          "status": "w-budowie",
+          "status": "zatwierdzone",
           "zrodla": {
             "src/data/oferta.mjs": "84c63df1ed3c7affb7dbbf19a11d263845611aa88584e00b6aff9c7d6c76c975",
             "src/data/tresc-oferty.mjs": "29a15bb459abe4593286f1dadacb106e9ab4ecf6dcee77899df9c6b2dc091b71"
@@ -27,7 +27,7 @@ export default {
       "wersje": {
         "en": {
           "plik": "marketing-revops.html",
-          "status": "w-budowie",
+          "status": "zatwierdzone",
           "zrodla": {
             "src/pages/marketing-revops.astro": "bc5ed44d229a3a57ec2da9e9b008a79b478ec7140a14ef6a3dddaccfc7635155",
             "src/data/bezpieczenstwo.mjs": "276897f8fa72fa1243e015f52e3ea6e311132151d3fc2d42b581f904a3452b58",
@@ -42,7 +42,7 @@ export default {
       "wersje": {
         "en": {
           "plik": "case-studies/single-intake-for-ad-leads.html",
-          "status": "w-budowie",
+          "status": "zatwierdzone",
           "zrodla": {
             "src/data/dowody.mjs": "f1c2599b5271b5ac4b783c6b5151ca596d0690e3fd9f161881dc29cb92631f38"
           }
@@ -54,7 +54,7 @@ export default {
       "wersje": {
         "en": {
           "plik": "about.html",
-          "status": "w-budowie",
+          "status": "zatwierdzone",
           "zrodla": {
             "src/pages/o-revagy.astro": "fc75d30fcac381144924fee05eef56a2be14cf44b63382db9e53037846680d44",
             "src/data/profil.json": "f6a7b39e65a4e1645070d7942721c1c5b4100419c2ddb1baac9107888af5ae67",
@@ -68,7 +68,7 @@ export default {
       "wersje": {
         "en": {
           "plik": "contact.html",
-          "status": "w-budowie",
+          "status": "zatwierdzone",
           "zrodla": {
             "src/pages/kontakt.astro": "35bbd883afbd048c617f2e328ac7c86f6d49929712beb5ee18423c8882605be7",
             "src/config/kontakt.ts": "9394558e071c33ae39acabdf980b7a0d071cc22348dae4968655e5963dd25896",
@@ -83,7 +83,7 @@ export default {
       "wersje": {
         "en": {
           "plik": "privacy-policy.html",
-          "status": "w-budowie",
+          "status": "zatwierdzone",
           "zrodla": {
             "src/pages/polityka-prywatnosci.astro": "2802b6bd320a0c741a01dd49dc7a8fe15cc717690999d90bd9ba473f69899af6"
           }

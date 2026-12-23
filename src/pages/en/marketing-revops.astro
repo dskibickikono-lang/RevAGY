@@ -5,7 +5,8 @@
 import PodstronaLayout from '../../layouts/PodstronaLayout.astro';
 import Pytania from '../../components/Pytania.astro';
 import ScenaPodstrony from '../../components/ScenaPodstrony.astro';
-import { AUDYT_EUR, KONTAKT_EN, KROKI_EN, WARTOSCI_EN } from './_tekst.mjs';
+import { AUDYT_EUR, KONTAKT_EN, KROKI_EN, WARTOSCI_EN, ofertaAudytuEur } from './_tekst.mjs';
+import { adresPliku } from '../../config/rynki.mjs';
 
 const aktualizacja = '2026-12-22';
 
@@ -46,7 +47,7 @@ const pytania = [
   opis="Leads from forms and ads arrive in your CRM with their channel and campaign, campaigns are measured down to sales leads, response times stay under control and content is approved by a person."
   okruszek="Marketing and RevOps"
   aktualizacja={aktualizacja}
-  usluga={{ nazwa: 'Marketing and RevOps automation', opis: 'Leads from forms and ads arrive in the CRM with their channel and campaign, campaign measurement down to the sales lead, lead response time and content approved by a person.' }}
+  usluga={{ oferty: [ofertaAudytuEur(adresPliku('en/marketing-revops.html'))], nazwa: 'Marketing and RevOps automation', opis: 'Leads from forms and ads arrive in the CRM with their channel and campaign, campaign measurement down to the sales lead, lead response time and content approved by a person.' }}
   pytania={pytania}
 >
 <main id="start">
