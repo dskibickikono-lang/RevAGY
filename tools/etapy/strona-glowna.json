@@ -1,5 +1,5 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Stopka (D-103, decyzja właściciela 23.12.2026): w wierszu prawnym stopki dochodzi jeden odnośnik „English” do wersji angielskiej (/en/), między „Kanał RSS” a „Ustawienia prywatności”. Kolumny stopki, menu i treść strony bez zmian.",
-  "sekcje": []
+  "wyglad": "Nowe hasło marki (D-105, decyzja właściciela 23.12.2026): nagłówek hero „Procesy robią się same” zamiast „Procesy, które robią się same”, a w stopce to samo hasło pogrubione nad dotychczasowym opisem usług. Reszta strony bez zmian.",
+  "sekcje": [{ "selektor": "footer", "opis": "hasło w stopce dodaje jeden wiersz (D-105)" }]
 }
