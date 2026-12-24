@@ -1,6 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { MARKA } from '../config/marka.mjs';
+import { GRUPY, BEZPOSREDNI, CTA } from '../config/nawigacja.mjs';
+
+// Najczęstsze cele zamiast ślepego zaułka (#343). Etykiety i adresy z nawigacji; brak strony w menu zatrzymuje build.
+const zMenu = (href: string) => {
+  const link = GRUPY.flatMap((g) => g.linki).find((l) => l.href === href);
+  if (!link) throw new Error(`404: ${href} nie ma w src/config/nawigacja.mjs`);
+  return link;
+};
+const PROPOZYCJE = [
+  zMenu('/dla-firm.html'),
+  zMenu('/integracja-systemow.html'),
+  BEZPOSREDNI,
+  zMenu('/wiedza.html'),
+  CTA.konsultacja,
+];
 ---
 <BaseLayout
   title="Nie ma takiej strony | REVAGY"
@@ -17,6 +32,10 @@ import { MARKA } from '../config/marka.mjs';
       <a class="btn btn-light btn-lg" href="/">Strona główna</a>
       <a class="btn btn-glass btn-lg" href={`mailto:${MARKA.email}`}>{MARKA.email}</a>
     </div>
+    <p class="lead" id="propozycje">Możesz też przejść od razu do jednej z&nbsp;tych stron:</p>
+    <ul class="lost-actions" aria-labelledby="propozycje">
+      {PROPOZYCJE.map((l) => <li><a class="link-btn" href={l.href}>{l.etykieta}</a></li>)}
+    </ul>
   </div>
 </main>
 </BaseLayout>
