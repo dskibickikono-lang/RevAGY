@@ -1449,8 +1449,8 @@ if (require.main === module) (async () => {
       }
     });
 
-    /* ---------- 8c2. Etykieta i przycisk pauzy w hero strony głównej (T-20261224-020) ---------- */
-    await sekcja('8c2', 'Etykieta i przycisk pauzy w hero strony głównej (T-20261224-020)', async () => {
+    /* ---------- 8c2. Etykieta i przycisk pauzy w hero strony głównej (T-20261224-456) ---------- */
+    await sekcja('8c2', 'Etykieta i przycisk pauzy w hero strony głównej (T-20261224-456)', async () => {
       // Przycisk stoi na wysokości etykiety nad h1. Etykieta ma być cała w hero, z tekstem w swoim tle, i nie bliżej niż 12 px od przycisku.
       for (const [szer, wys] of [[320, 568], [360, 640], [390, 844], [410, 800], [411, 800], [844, 390], [1440, 900]]) {
         const { context: ctx, page: pg } = await newPage(browser, { width: szer, height: wys }, { reducedMotion: 'reduce' }, { enforceIsolation });

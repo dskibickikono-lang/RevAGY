@@ -1,5 +1,5 @@
 ---
-id: T-20261224-020
+id: T-20261224-456
 title: Strona główna na telefonie — przycisk pauzy nie zachodzi na etykietę w hero
 channel: pm-local
 requested_by: owner
@@ -11,7 +11,7 @@ base: main (e42b789)
 sha: fdcbd72 (kod i testy)
 ---
 
-# T-20261224-020 — przycisk pauzy i etykieta w hero na telefonie
+# T-20261224-456 — przycisk pauzy i etykieta w hero na telefonie
 
 Zlecenie: właściciel 24.12.2026 (praca bez czekania), zakres od koordynatora. Podstawa: D-089 pkt 2 (drobna poprawka błędu).
 Źródło: raport agenta UI/UX z 24.12.2026. Bez merge, wydania i SSH.
@@ -44,4 +44,4 @@ i przycisk są ucięte z prawej o ok. 16 px. Było tak przed zmianą. Podstrony 
 
 ## Wycofanie
 
-Revert commita fdcbd72. Bez zmian konfiguracji i danych.
+Revert commita fdcbd72 (kod i testy). Pierwszy commit ma w tytule stary numer karty T-20261224-020, zajęty przez PR #454. Bez zmian konfiguracji i danych.
