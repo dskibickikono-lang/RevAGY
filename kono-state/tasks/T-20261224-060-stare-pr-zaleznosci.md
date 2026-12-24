@@ -22,7 +22,7 @@ sha: 8cabc8c (zmiana)
 | PR | Co to jest | Decyzja | Powód |
 |---|---|---|---|
 | 226 | strona „Zespół REVAGY” z 07.12 | zamknięty 24.12.2026 bez scalania, gałąź zostaje | zastąpiona przez `/o-revagy.html` (D-101); konflikty, widoczne ramki „do uzupełnienia”, zajęty numer D-072 |
-| 419 | astro 7.5.2, eslint 10.17.0, lighthouse 13.9.0, playwright 1.66.0 | zastąpiony przez PR tej karty | padał 1 test: `tools/lighthouse.json` miał starą wersję Lighthouse (#105) |
+| 419 | astro 7.5.2, eslint 10.17.0, lighthouse 13.9.0, playwright 1.66.0 | zastąpiony przez PR tej karty, bez Lighthouse | padał 1 test (#105), a sam Lighthouse 13.9.0 zatrzymałby CI (niżej) |
 | 420 | @babel/parser 8.1.8 | do scalenia po PR tej karty | CI zielone; parser używany tylko w `tools/test-formularz.cjs` |
 | 421 | typescript 7.0.2 | odłożyć | `npm ci` kończy się ERESOLVE: `@astrojs/check` 0.9.12 (najnowszy) dopuszcza TypeScript 5 i 6; po wymuszeniu `astro check` odmawia pracy z 7.0 |
 
@@ -31,8 +31,16 @@ do potwierdzenia przez właściciela.
 
 ## Zmiana w tym PR
 
-- Commit Dependabota z 419 (`package.json`, `package-lock.json`).
-- `tools/lighthouse.json`: `wersja` 13.6.0 → 13.9.0. README: wersje Astro i Playwrighta.
+- Commit Dependabota z 419 (`package.json`, `package-lock.json`): astro, eslint, playwright. Lighthouse zostaje na 13.6.0.
+- README: wersje Astro i Playwrighta.
+
+## Dlaczego Lighthouse zostaje na 13.6.0
+
+Pierwszy przebieg CI (0f961a0) z Lighthouse 13.9.0: `kontakt.html` SEO 92 przy progu 100. Nowa wersja audytu `link-text` nie
+zalicza odnośnika, którego tekstem jest pełny adres. Taki odnośnik do polityki prywatności jest w informacji RODO przy
+formularzu (`/kontakt.html`, `/`, `/en/contact.html`). Ta informacja ma wersję zgodną z bramką formularza
+(`src/config/kontakt.ts`, `KONTAKT_NOTICE`), więc jej zmiana to osobna decyzja właściciela. Progów nie obniżono.
+Na 13.6.0 obie polskie strony mają SEO 100 (1 przebieg lokalnie).
 
 ## Alert Dependabota nr 4 (domutils, GHSA-qx47-vpjg-465w)
 
@@ -48,7 +56,7 @@ do potwierdzenia przez właściciela.
 |---|---|---|
 | build | ta gałąź oraz ta gałąź + 420 | `dist/` 313 plików identycznych z main e42b789 |
 | typecheck, lint, check:dist | ta gałąź | OK (6 z 6 kroków check:dist) |
-| test:tools | ta gałąź | 499 z 499 |
+| test:tools | ta gałąź | 499 z 499, powtórzone po cofnięciu Lighthouse |
 | test:smoke | ta gałąź + 420 | 675 z 677, 0 błędów, 2 pominięte |
 | zrzuty strony głównej | ta gałąź + 420 | 4 szerokości, 0 różnic |
 | test:form | ta gałąź + 420 | 26 grup OK, uruchomiony osobno |

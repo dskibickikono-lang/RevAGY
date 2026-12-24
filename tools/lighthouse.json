@@ -1,6 +1,6 @@
 {
   "opis": "Progi Lighthouse dla podstron (tools/lighthouse.cjs, job „Lighthouse podstron” w .github/workflows/ci.yml). Pomiar na buildzie z CI podawanym lokalnie pod nazwą hosta produkcji (TLS z certyfikatem samopodpisanym, gzip), żeby adres kanoniczny zgadzał się z badanym adresem; tryb telefonu z symulowanym łączem, mediana z kilku przebiegów. To nie jest pomiar produkcji. Próg niespełniony zatrzymuje zmianę. W PR blog jest mierzony próbką (wiedza.probka: lista, hub, najdłuższy wpis z tabelami, wpis bez tabeli, redakcja) i wpisami zmienionymi w PR; pełny zestaw nocą i przy uruchomieniu ręcznym (#356). Kategoria best-practices (#357): próg 95 na stronach z listy „strony” (pomiar 20.12.2026: 100 na wszystkich 15), blog bez progu.",
-  "wersja": "13.9.0",
+  "wersja": "13.6.0",
   "host": "revagy.pl",
   "przebiegi": 3,
   "strony": [
