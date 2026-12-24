@@ -168,6 +168,16 @@
         $('#res-year').textContent = pl.format(Math.round(shown.year / 1000) * 1000);
         $('#res-fte').textContent = shown.fte.toFixed(1).replace('.', ',');
       };
+      // Odnośnik pod wynikiem niesie policzony proces do pola wiadomości formularza (#368, kontakt.js). Tylko po zmianie
+      // suwaka lub udziału: wartości startowe nie są danymi odwiedzającego. Te same zaokrąglenia co na ekranie.
+      const cta = $('#kalkulator a[data-kontakt-temat]');
+      const opisz = (n, h, r, share, target) => {
+        if (!cta) return;
+        const liczba = (x) => pl.format(x).replace(/\s/g, ' ');
+        cta.dataset.kontaktWiadomosc = `Z kalkulatora: osoby: ${n}, godziny tygodniowo na osobę: ${h}, koszt godziny: ${r} zł, `
+          + `automatyzacja: ${Math.round(share * 100)}% tej pracy. Szacunek: ${liczba(Math.round(target.hours))} h miesięcznie, `
+          + `${liczba(Math.round(target.year / 1000) * 1000)} zł rocznie.`;
+      };
       const update = (instant) => {
         const n = Number(people.value);
         const h = Number(hours.value);
@@ -176,6 +186,7 @@
         const now = n * h * 4.33;
         const saved = now * share;
         const target = { hours: saved, year: saved * 12 * r, fte: saved / 160 };
+        if (!instant) opisz(n, h, r, share, target);
 
         $('#out-people').textContent = pl.format(n);
         $('#out-hours').textContent = `${h} h`;

@@ -490,7 +490,15 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
         await t.page.locator('#kontakt-name').fill('Osoba Testowa');
         await t.page.locator('#kontakt-company').fill('Firma Testowa');
         assert.equal(await topic.inputValue(), '', adres);
-        if (adres === '/') await t.page.locator('#kalkulator a[href="#kontakt"]').click();
+        if (adres === '/') {
+          // #368: wynik zmieniony suwakiem przechodzi do wiadomości; bez zmiany ustawień pole zostaje puste.
+          const kalk = t.page.locator('#kalkulator a[href="#kontakt"]');
+          await kalk.click();
+          assert.equal(await t.page.locator('#kontakt-message').inputValue(), '');
+          await t.page.locator('#calc-people').fill('20');
+          await kalk.click();
+          assert.match(await t.page.locator('#kontakt-message').inputValue(), /^Z kalkulatora: osoby: 20, .+ h miesięcznie, .+ zł rocznie\.$/);
+        }
         else await topic.selectOption('kalkulator-roi');
         assert.equal(await topic.inputValue(), 'kalkulator-roi', adres);
         assert.equal(await topic.getAttribute('aria-invalid'), 'false', adres);
@@ -499,7 +507,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
         assert.deepEqual(t.errors, [], adres);
         await t.context.close();
       }
-      ok('T-20261223-030: poprawione pole bez błędu od razu (główna, kontakt, EN), temat z kalkulatora');
+      ok('T-20261223-030: poprawione pole bez błędu od razu (główna, kontakt, EN), temat i wynik z kalkulatora (#368)');
     }
     // D-082 i D-081 (karta T-20261212-044): odnośnik „Wybierz termin” na /kontakt.html i wstępne wypełnienie formularza
     // z odnośnika agenta AI (?temat=&wielkosc=&proces=): tylko wartości z list, proces jako tekst do 500 znaków, bez wysyłki.

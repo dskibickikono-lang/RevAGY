@@ -181,6 +181,31 @@ test('kontakt.js i wejscie.js: walidacja, wypełnienie z odnośnika, wysyłka, o
     await page.context().close();
   });
 
+  await t.test('odnośnik z data-kontakt-wiadomosc (#368): wypełnia pustą wiadomość jako tekst, nie rusza tekstu klienta', async () => {
+    const { page, wyslane, bledy } = await stronaFormularza(browser);
+    await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin',
+      '<a id="kalk" href="#kontakt" data-kontakt-temat="kalkulator-roi">c</a>'));
+    const podpowiedz = (tekst) => page.evaluate((w) => { document.getElementById('kalk').dataset.kontaktWiadomosc = w; }, tekst);
+    const wiadomosc = () => page.inputValue('#kontakt-message');
+    await page.click('#kalk');
+    assert.equal(await wiadomosc(), '', 'bez podpowiedzi pole zostaje puste');
+    await podpowiedz('Z kalkulatora: <b>12</b>');
+    await page.click('#kalk');
+    assert.equal(await wiadomosc(), 'Z kalkulatora: <b>12</b>');
+    assert.equal(await page.textContent('#kontakt-message-count'), '24 / 4000 znaków');
+    assert.equal(await page.inputValue('#kontakt-topic'), 'kalkulator-roi');
+    await podpowiedz('Z kalkulatora: 20');
+    await page.click('#kalk');
+    assert.equal(await wiadomosc(), 'Z kalkulatora: 20', 'nietknięta podpowiedź dostaje nowszy wynik');
+    await page.fill('#kontakt-message', 'Z kalkulatora: 20 i mój opis');
+    await podpowiedz('Z kalkulatora: 30');
+    await page.click('#kalk');
+    assert.equal(await wiadomosc(), 'Z kalkulatora: 20 i mój opis', 'tekst klienta zostaje');
+    assert.deepEqual(wyslane, []);
+    assert.deepEqual(bledy, []);
+    await page.context().close();
+  });
+
   await t.test('licznik znaków wiadomości', async () => {
     const { page } = await stronaFormularza(browser);
     await page.fill('#kontakt-message', 'Dzień dobry');
