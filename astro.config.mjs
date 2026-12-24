@@ -19,6 +19,9 @@ export default defineConfig({
       // Publiczne ID piksela Meta (docs/meta-capi.md). Brak albo pusta wartość = bez piksela i zgody marketingowej;
       // format sprawdza src/config/meta.ts. Token Conversions API nigdy nie trafia do builda strony.
       PUBLIC_META_PIXEL_ID: envField.string({ context: 'client', access: 'public', optional: true, max: 32 }),
+      // Włącz po uruchomieniu trasy Forms Gateway i odbiorze treści informacji.
+      CHECKLISTA_FORM_ENABLED: envField.boolean({ context: 'server', access: 'public', default: false }),
+      CHECKLISTA_MARKETING_CLAUSE_VERSION: envField.string({ context: 'server', access: 'public', optional: true, max: 64 }),
     },
   },
   // Kolejność ma znaczenie (T-048): sitemap() tworzy dist/sitemap.xml ze zbudowanych stron, llmsTxt() czyta go

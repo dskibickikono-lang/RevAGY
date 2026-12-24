@@ -353,7 +353,7 @@ function sprawdzStrone({ plik, html, strona = {}, nazwy = [], frazy = [], rejest
   const pomin = {
     podstrona: () => false,
     glowna: (e) => e.name === 'form' || e.name === 'time' || e.attrs['aria-hidden'] === 'true' || has(e, 'data-llms-ignore') || hasClass(e, 'marquee'),
-    kontakt: (e) => e.attrs.id === 'kontakt-form' || e.name === 'time',
+    kontakt: (e) => e.attrs.id === 'kontakt-form' || e.attrs.id === 'checklista-form' || e.name === 'time',
     'dokument-prawny': () => false,
   }[t];
   // Lista nazw systemów (D-059 Wariant 1) ma własną, ścisłą kontrolę; reszta strony podlega D-033 bez zmian.
