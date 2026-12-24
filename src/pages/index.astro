@@ -7,6 +7,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Pytania from '../components/Pytania.astro';
 import { TURNSTILE_SITEKEY } from '../config/kontakt';
 import FormularzKontaktowy from '../components/FormularzKontaktowy.astro';
+import Referencje from '../components/Referencje.astro';
 import { zasob } from '../config/zasoby.mjs';
 import { MARKA, grafStronyGlownej } from '../config/marka.mjs';
 import { FILMY_GLOWNEJ, videoObject } from '../config/filmy.mjs';
@@ -481,6 +482,9 @@ const graf = grafStronyGlownej({
       </div>
     </div>
   </section>
+
+  {/* Referencje klientów (T-20261224-020): puste, dopóki src/data/referencje.mjs nie ma treści i zgód */}
+  <Referencje miejsce="glowna" />
 
   <!-- PAKIETY -->
   <section class="section wrap" id="pakiety">
