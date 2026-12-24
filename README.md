@@ -8,8 +8,8 @@ Analityka (własne Matomo na `stats.revagy.pl` oraz Microsoft Clarity) włącza 
 ## Wymagania
 
 - Node.js 26 LTS (wersja w `.nvmrc`; `engines` w `package.json` wymaga `>=26.15.0`, D-010)
-- Astro `^7.4.12` (dokładna wersja w `package-lock.json`)
-- Playwright `1.65.1` (devDependency dla testu dymnego, testu formularza oraz skryptów renderujących media)
+- Astro `^7.5.2` (dokładna wersja w `package-lock.json`)
+- Playwright `1.66.0` (devDependency dla testu dymnego, testu formularza oraz skryptów renderujących media)
 
 ## Zanim zaczniesz
 
