@@ -52,7 +52,7 @@ const serveArg = args.find((a) => a.startsWith('--serve='))
 const sekcjeArg = args.find((a) => a.startsWith('--sekcje='));
 const wybraneSekcje = sekcjeArg ? new Set(sekcjeArg.slice('--sekcje='.length).split(',').map((s) => s.trim()).filter(Boolean)) : null;
 const powtorzBledy = args.includes('--powtorz-bledy');
-const SEKCJE = ['1', '2', '3', '4', '5', '6', '7', '8', '8b', '8c', '8d', '9'];
+const SEKCJE = ['1', '2', '3', '4', '5', '6', '7', '8', '8b', '8c', '8c2', '8d', '9'];
 if (wybraneSekcje) {
   const nieznane = [...wybraneSekcje].filter((s) => !SEKCJE.includes(s));
   if (nieznane.length || !wybraneSekcje.size) {
@@ -1446,6 +1446,31 @@ if (require.main === module) (async () => {
           if (zbanerem.length) console.log(`UWAGA     ${p} (${szer}×${h}): baner zgody zasłania przycisk ${zbanerem.join(' i ')} (znana pozycja P0, T-026; nie jest błędem tego testu)`);
           await ctx.close();
         }
+      }
+    });
+
+    /* ---------- 8c2. Etykieta i przycisk pauzy w hero strony głównej (T-20261224-020) ---------- */
+    await sekcja('8c2', 'Etykieta i przycisk pauzy w hero strony głównej (T-20261224-020)', async () => {
+      // Przycisk stoi na wysokości etykiety nad h1. Etykieta ma być cała w hero, z tekstem w swoim tle, i nie bliżej niż 12 px od przycisku.
+      for (const [szer, wys] of [[320, 568], [360, 640], [390, 844], [410, 800], [411, 800], [844, 390], [1440, 900]]) {
+        const { context: ctx, page: pg } = await newPage(browser, { width: szer, height: wys }, { reducedMotion: 'reduce' }, { enforceIsolation });
+        await pg.goto(`${base}/`, { waitUntil: 'load' });
+        await poZaladowaniu(pg);
+        const m = await pg.evaluate(() => {
+          const e = document.querySelector('.hero-content > .chip');
+          const zakres = document.createRange();
+          zakres.selectNodeContents(e);
+          const [chip, btn, hero, tekst] = [e, document.querySelector('.hero-toggle'), document.querySelector('.hero'), zakres].map((x) => x.getBoundingClientRect());
+          return {
+            poziomo: Math.round(btn.left - chip.right), pionowo: Math.round(Math.max(btn.top - chip.bottom, chip.top - btn.bottom)),
+            wHero: chip.left >= hero.left && chip.right <= hero.right,
+            tekstWTle: tekst.top >= chip.top && tekst.bottom <= chip.bottom && tekst.left >= chip.left && tekst.right <= chip.right,
+            przycisk: Math.round(Math.min(btn.width, btn.height)),
+          };
+        });
+        check(`/ (${szer}×${wys}): etykieta w hero czytelna i co najmniej 12 px od przycisku pauzy`,
+          Math.max(m.poziomo, m.pionowo) >= 12 && m.wHero && m.tekstWTle && m.przycisk >= 44, JSON.stringify(m));
+        await ctx.close();
       }
     });
 
