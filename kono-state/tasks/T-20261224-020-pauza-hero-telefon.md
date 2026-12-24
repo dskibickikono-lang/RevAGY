@@ -3,11 +3,12 @@ id: T-20261224-020
 title: Strona główna na telefonie — przycisk pauzy nie zachodzi na etykietę w hero
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (PR #456)
 created: 2026-12-24
 updated: 2026-12-24
 branch: skibiai/project-thread-m6z92h
 base: main (e42b789)
+sha: fdcbd72 (kod i testy)
 ---
 
 # T-20261224-020 — przycisk pauzy i etykieta w hero na telefonie
@@ -43,4 +44,4 @@ i przycisk są ucięte z prawej o ok. 16 px. Było tak przed zmianą. Podstrony 
 
 ## Wycofanie
 
-Revert jednego commita. Bez zmian konfiguracji i danych.
+Revert commita fdcbd72. Bez zmian konfiguracji i danych.
