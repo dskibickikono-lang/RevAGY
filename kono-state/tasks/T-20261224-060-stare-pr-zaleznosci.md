@@ -9,6 +9,8 @@ updated: 2026-12-24
 branch: skibiai/project-thread-95xvx1
 base: main (e42b789)
 depends_on: brak
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/461
+sha: 8cabc8c (zmiana)
 ---
 
 # T-20261224-060 — stare PR-y
@@ -19,7 +21,7 @@ depends_on: brak
 
 | PR | Co to jest | Decyzja | Powód |
 |---|---|---|---|
-| 226 | strona „Zespół REVAGY” z 07.12 | do zamknięcia bez scalania, gałąź zostaje | zastąpiona przez `/o-revagy.html` (D-101); konflikty, widoczne ramki „do uzupełnienia”, zajęty numer D-072 |
+| 226 | strona „Zespół REVAGY” z 07.12 | zamknięty 24.12.2026 bez scalania, gałąź zostaje | zastąpiona przez `/o-revagy.html` (D-101); konflikty, widoczne ramki „do uzupełnienia”, zajęty numer D-072 |
 | 419 | astro 7.5.2, eslint 10.17.0, lighthouse 13.9.0, playwright 1.66.0 | zastąpiony przez PR tej karty | padał 1 test: `tools/lighthouse.json` miał starą wersję Lighthouse (#105) |
 | 420 | @babel/parser 8.1.8 | do scalenia po PR tej karty | CI zielone; parser używany tylko w `tools/test-formularz.cjs` |
 | 421 | typescript 7.0.2 | odłożyć | `npm ci` kończy się ERESOLVE: `@astrojs/check` 0.9.12 (najnowszy) dopuszcza TypeScript 5 i 6; po wymuszeniu `astro check` odmawia pracy z 7.0 |
