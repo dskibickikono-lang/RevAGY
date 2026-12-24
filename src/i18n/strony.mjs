@@ -16,7 +16,7 @@ export default {
           "plik": "index.html",
           "status": "zatwierdzone",
           "zrodla": {
-            "src/data/oferta.mjs": "84c63df1ed3c7affb7dbbf19a11d263845611aa88584e00b6aff9c7d6c76c975",
+            "src/data/oferta.mjs": "13627828f0a4745ad381349868954a0e15474c493cbaee00ee085d1456712ad4",
             "src/data/tresc-oferty.mjs": "29a15bb459abe4593286f1dadacb106e9ab4ecf6dcee77899df9c6b2dc091b71"
           }
         }

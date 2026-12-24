@@ -13,7 +13,7 @@ import { SEGMENT, SCIEZKA_WSPOLPRACY, pakiet, wdrozenieDlaFirm } from '../data/t
 import { adresWdrozenia, wdrozenie } from '../data/dowody.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 
-const aktualizacja = '2026-12-23';
+const aktualizacja = '2026-12-24';
 
 // Treść oferty z jednego źródła (src/data/tresc-oferty.mjs, #108): te same stałe czytają strona główna i pliki dla agentów.
 // Cztery kroki: nagłówek sekcji mówi o czterech, a każdy krok stoi w osobnym wierszu HTML (jak przed #108).
@@ -176,7 +176,7 @@ const pytania = [
         <p><strong>Stała opieka</strong></p>
         <ul class="ticks m-opieka">{start.stalaOpieka.map((t) => <li>{t}</li>)}</ul>
         {opiekaStart && <p>{opiekaStart}</p>}
-        <a class="btn btn-outline" href="/kontakt.html">Zapytaj o Start</a>
+        <a class="btn btn-outline" href="/kontakt.html?temat=wdrozenie&amp;proces=Pakiet%20Start">Zapytaj o Start</a>
       </article>
       <article class="plan plan-featured reveal" style="--d:80ms">
         <span class="plan-flag">Najczęściej wybierany</span>
@@ -188,7 +188,7 @@ const pytania = [
         <p><strong>Stała opieka</strong></p>
         <ul class="ticks m-opieka">{scale.stalaOpieka.map((t) => <li>{t}</li>)}</ul>
         {opiekaScale && <p>{opiekaScale}</p>}
-        <a class="btn btn-accent" href="/kontakt.html">Zapytaj o Scale</a>
+        <a class="btn btn-accent" href="/kontakt.html?temat=wdrozenie&amp;proces=Pakiet%20Scale">Zapytaj o Scale</a>
       </article>
     </div>
   </section>
@@ -202,7 +202,7 @@ const pytania = [
 
   <section class="section wrap faq-section" id="pytania">
     <header class="section-head left reveal">
-      <h2 class="h2">Pytania, które zadaje mała firma</h2>
+      <h2 class="h2">Pytania przed pierwszym wdrożeniem</h2>
     </header>
     <Pytania pytania={pytania} />
   </section>
