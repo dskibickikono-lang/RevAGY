@@ -1,11 +1,11 @@
 ---
-id: T-20261224-060
+id: T-20261224-080
 title: Porządek w starych PR-ach (226, 419, 420, 421) i alert domutils
 channel: pm-local
 requested_by: owner
 status: w-przegladzie
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 branch: skibiai/project-thread-95xvx1
 base: main (e42b789)
 depends_on: brak
@@ -13,7 +13,9 @@ pr: https://github.com/dskibickikono-lang/RevAGY/pull/461
 sha: 8cabc8c (zmiana)
 ---
 
-# T-20261224-060 — stare PR-y
+# T-20261224-080 — stare PR-y
+
+Do 25.12.2026 karta miała numer T-20261224-060 i tak występuje w starszych commitach PR 461. Numer 060 ma karta z PR 457.
 
 **Zlecenie:** właściciel, 24.12.2026 14:51 czasu lokalnego („te stare PR-y ogarnij”). Bez scalania; main zostaje na e42b789 do wydania.
 
