@@ -8,7 +8,7 @@ created: 2026-12-25
 updated: 2026-12-25
 branch: skibiai/project-thread-a0e6vz
 base: main (dfcf7eb)
-pr: (link po otwarciu)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/468, https://github.com/dskibickikono-lang/LUK-kono-os/pull/714
 ---
 
 # T-20261225-040 — Pliki do testów RevAGY na własnym serwerze (bez instalacji)
@@ -25,7 +25,7 @@ w LUK-kono-os z tą samą blokadą. Instalacja, SSH, token, próba na prywatnej 
 - `tools/tests/ci-runner.test.cjs`: 16 testów na atrapach, zielone; shellcheck czysty.
 - Obraz (bez programu runnera, niedostępnego w środowisku sesji) uruchomiony poza serwerem z limitami z launchera
   (2 CPU, 3 GB, bez uprawnień): 14 kroków CI przeszło, w tym build, `test:tools` 522/522, test dymny 675 z 677
-  (2 pominięte, 233 s), formularz, nginx, kopia, typy i lint. Zabić z braku pamięci nie było.
+  (2 pominięte, 233 s), formularz, nginx, kopia, typy i lint. Żaden krok nie został przerwany z braku pamięci.
 - Test formularza padł przy ustawionych zmiennych proxy środowiska sesji (`ERR_CONNECTION_RESET`, 2 z 2 prób), bez nich
   przeszedł w całości. Serwer nie ma takiego proxy.
 - Zapora: kontener w sieci `revagy-ci` nie łączy się z hostem ani z 169.254.169.254, w zwykłej sieci Dockera z hostem tak.
