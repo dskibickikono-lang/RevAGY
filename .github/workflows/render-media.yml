@@ -41,7 +41,7 @@ permissions:
 jobs:
   render:
     name: Kadr albo film ze sceny
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.REVAGY_CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","revagy-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,6 +59,7 @@ jobs:
         id: plan
         env:
           EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
           AKCJA: ${{ github.event.action }}
           IN_SCENA: ${{ inputs.scena }}
           IN_TRYB: ${{ inputs.tryb }}
@@ -72,14 +73,14 @@ jobs:
             node tools/media-plan.cjs --scena="$IN_SCENA" --tryb="$IN_TRYB" > "$plik"
           else
             # Płytki klon: pobieramy sam commit bazowy i porównujemy drzewa (historia nie jest potrzebna).
-            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            sh tools/ci/pobierz-commit.sh "$BASE_SHA"
             git diff --name-only "$BASE_SHA" HEAD > "$RUNNER_TEMP/zmienione.txt"
             echo "Zmienione pliki objęte zadaniem:"
             grep -E '^(tools/scenes/|tools/render-(kadr|videos)\.cjs$|tools/media-plan\.cjs$|src/config/filmy\.mjs$|\.github/workflows/render-media\.yml$)' "$RUNNER_TEMP/zmienione.txt" || true
             # Zmiany od poprzedniego wypchnięcia gałęzi (tylko „synchronize”); bez nich film renderuje się zawsze.
             odpop=""
             if [ "$AKCJA" = "synchronize" ] && [ -n "$PRZED_SHA" ] \
-              && git fetch --no-tags --depth=1 origin "$PRZED_SHA" "$HEAD_SHA" 2>/dev/null \
+              && sh tools/ci/pobierz-commit.sh "$PRZED_SHA" "$HEAD_SHA" 2>/dev/null \
               && git diff --name-only "$PRZED_SHA" "$HEAD_SHA" > "$RUNNER_TEMP/od-poprzedniego.txt" 2>/dev/null; then
               odpop="--zmienione-od-poprzedniego=$RUNNER_TEMP/od-poprzedniego.txt"
               echo "Zmienione od poprzedniego wypchnięcia:"; cat "$RUNNER_TEMP/od-poprzedniego.txt"
@@ -91,12 +92,16 @@ jobs:
           if [ -s "$plik" ]; then echo "jest=1" >> "$GITHUB_OUTPUT"; else echo "jest=" >> "$GITHUB_OUTPUT"; fi
           echo "plik=$plik" >> "$GITHUB_OUTPUT"
 
-      - name: Chromium
-        if: steps.plan.outputs.jest != ''
+      - name: Chromium (maszyna GitHuba)
+        if: steps.plan.outputs.jest != '' && runner.environment == 'github-hosted'
         run: npx playwright install --with-deps chromium
 
-      - name: ffmpeg (instalacja tylko przy braku)
-        if: steps.plan.outputs.jest != ''
+      - name: Chromium (własny runner, biblioteki systemowe są w obrazie)
+        if: steps.plan.outputs.jest != '' && runner.environment != 'github-hosted'
+        run: npx playwright install chromium
+
+      - name: ffmpeg (instalacja tylko przy braku, maszyna GitHuba)
+        if: steps.plan.outputs.jest != '' && runner.environment == 'github-hosted'
         run: |
           if command -v ffmpeg >/dev/null 2>&1; then
             echo "ffmpeg jest w obrazie"
@@ -105,7 +110,11 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
-          ffmpeg -version | head -1
+
+      # Brak ffmpeg = błąd, nie pominięcie.
+      - name: Wersja ffmpeg
+        if: steps.plan.outputs.jest != ''
+        run: ffmpeg -version
 
       - name: Render
         if: steps.plan.outputs.jest != ''
@@ -161,4 +170,4 @@ jobs:
           name: media-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/media/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: ${{ vars.REVAGY_CI_RUNNER == 'self' && 5 || 30 }}

@@ -10,10 +10,11 @@ on:
     branches: [main]
     paths-ignore: ['kono-state/**', 'README.md']
   workflow_dispatch:
-  # #356: pełny zestaw Lighthouse (wszystkie strony bloga) co noc na main, 02:30 UTC = 03:30 czasu polskiego zimą.
+  # #356: pełny zestaw Lighthouse (wszystkie strony bloga) co noc na main, 22:30 UTC = 23:30 czasu polskiego zimą
+  # (przed nocnymi kopiami na serwerze, od 02:00 czasu polskiego).
   # W PR Lighthouse mierzy próbkę bloga (wiedza.probka w tools/lighthouse.json) i wpisy zmienione w PR.
   schedule:
-    - cron: '30 2 * * *'
+    - cron: '30 22 * * *'
 
 # PR: nowszy push anuluje starszy przebieg tej samej gałęzi. main i ręczne uruchomienia: grupa per SHA
 # i bez anulowania, żeby każde scalenie miało własny artefakt wydania revagy-dist-<sha> (#104).
@@ -31,7 +32,7 @@ env:
 jobs:
   zakres:
     name: Zakres zmian
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.REVAGY_CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","revagy-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       pelne: ${{ steps.zakres.outputs.pelne }}
@@ -43,6 +44,7 @@ jobs:
         id: zakres
         env:
           ZDARZENIE: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -eu
@@ -52,7 +54,7 @@ jobs:
             exit 0
           fi
           # Płytki klon: pobieramy sam commit bazowy i porównujemy drzewa (historia nie jest potrzebna).
-          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          sh tools/ci/pobierz-commit.sh "$BASE_SHA"
           git diff --name-only "$BASE_SHA" HEAD > "$RUNNER_TEMP/zmienione.txt"
           echo "Zmienione pliki:"
           cat "$RUNNER_TEMP/zmienione.txt"
@@ -68,11 +70,11 @@ jobs:
     name: Build, testy i artefakt wydania
     needs: zakres
     if: needs.zakres.outputs.pelne == '1'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.REVAGY_CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","revagy-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 20
     steps:
       # Bez tokenu w .git/config: ten job buduje artefakt wydania, a kroki npm/node nie potrzebują zapisu do repo.
-      # Repo jest publiczne, więc późniejszy `git fetch` bazy porównań działa bez poświadczeń (#87).
+      # Commity bazy porównań pobiera tools/ci/pobierz-commit.sh z tokenem tylko w tym jednym kroku (#87).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -104,6 +106,7 @@ jobs:
           PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY }}
           PUBLIC_META_PIXEL_ID: ${{ vars.PUBLIC_META_PIXEL_ID }}
           ZDARZENIE: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
           GALAZ_BAZY: ${{ github.base_ref }}
           PRZED: ${{ github.event.before }}
         run: |
@@ -111,7 +114,7 @@ jobs:
           if [ "$ZDARZENIE" = "pull_request" ]; then REF="$GALAZ_BAZY";
           elif [ "$ZDARZENIE" = "push" ] && [ -n "$PRZED" ] && [ "$PRZED" != "0000000000000000000000000000000000000000" ]; then REF="$PRZED";
           else echo "Brak bazy porównań dla zdarzenia $ZDARZENIE: porównania strony głównej pominięte."; exit 0; fi
-          git fetch --no-tags --depth=1 origin "$REF"
+          sh tools/ci/pobierz-commit.sh "$REF"
           umask 022
           node tools/zbuduj-baze.cjs FETCH_HEAD --wyjscie="$RUNNER_TEMP/baza-dist"
           echo "REVAGY_BAZA_DIST=$RUNNER_TEMP/baza-dist" >> "$GITHUB_ENV"
@@ -125,8 +128,13 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       # Przed testami narzędzi: test sceny og-wpis potrzebuje przeglądarki, a w CI jej brak jest błędem (#100).
-      - name: Chromium dla testów narzędzi i testu dymnego
+      - name: Chromium dla testów narzędzi i testu dymnego (maszyna GitHuba)
+        if: runner.environment == 'github-hosted'
         run: npx playwright install --with-deps chromium
+
+      - name: Chromium dla testów narzędzi i testu dymnego (własny runner)
+        if: runner.environment != 'github-hosted'
+        run: npx playwright install chromium
 
       # Testy narzędzi po buildzie. REVAGY_WYMAGAJ_DIST=1 (i CI=true): brak dist/, przeglądarki albo astro
       # to błąd testu, nie ciche pominięcie (#100, tools/tests/pomoc.cjs).
@@ -149,14 +157,15 @@ jobs:
         if: env.REVAGY_BAZA_DIST != ''
         run: node tools/zrzuty-glownej.cjs --baza="$REVAGY_BAZA_DIST" --dist=dist --wyniki="$RUNNER_TEMP/podglad/strona-glowna"
 
+      # Na własnym runnerze zrzuty tylko po błędzie: prywatne repo ma 1 GB na wszystkie artefakty konta.
       - name: Zrzuty strony do podglądu
-        if: always()
+        if: always() && (runner.environment == 'github-hosted' || failure())
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: podglad-${{ github.sha }}
           path: ${{ runner.temp }}/podglad/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: ${{ vars.REVAGY_CI_RUNNER == 'self' && 1 || 14 }}
 
       - name: Test formularza kontaktowego
         run: npm run test:form
@@ -164,12 +173,17 @@ jobs:
       - name: Testy deploy/wydanie.sh
         run: npm run test:deploy
 
-      - name: Wzorce nginx (składnia i żądania kontrolne)
+      - name: nginx z modułem brotli (maszyna GitHuba)
+        if: runner.environment == 'github-hosted'
         run: |
-          # Moduł brotli jak na hoście (#121): bez niego test-nginx.sh pomija sprawdzenia br.
           sudo apt-get update
           command -v nginx >/dev/null 2>&1 || sudo apt-get install -y --no-install-recommends nginx
           sudo apt-get install -y --no-install-recommends libnginx-mod-http-brotli-filter
+
+      - name: Wzorce nginx (składnia i żądania kontrolne)
+        run: |
+          # Moduł brotli jak na hoście (#121): bez niego test-nginx.sh pomija sprawdzenia br, więc brak to błąd.
+          test -f /usr/lib/nginx/modules/ngx_http_brotli_filter_module.so || { echo "Brak modułu brotli" >&2; exit 1; }
           npm run test:nginx
 
       # #355: statyczna kontrola skryptów uruchamianych na serwerze (wydanie.sh działa jako root) i ich testów.
@@ -209,7 +223,7 @@ jobs:
           name: revagy-dist-${{ github.sha }}
           path: ${{ runner.temp }}/release/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: ${{ vars.REVAGY_CI_RUNNER == 'self' && (github.event_name == 'pull_request' && 2 || 5) || 30 }}
 
       - name: Katalog dist przy błędzie (do odtworzenia kontraktu)
         if: failure()
@@ -218,7 +232,7 @@ jobs:
           name: dist-roboczy-${{ github.sha }}
           path: dist/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: ${{ vars.REVAGY_CI_RUNNER == 'self' && 1 || 7 }}
 
   # Lighthouse podstron (dawniej osobny workflow lighthouse.yml, #103): mierzy dokładnie paczkę wydania
   # revagy-dist-<sha> z joba wyżej, bez drugiego builda. Progi w tools/lighthouse.json (tools/lighthouse.cjs).
@@ -234,8 +248,13 @@ jobs:
   lighthouse:
     name: Lighthouse podstron (${{ matrix.grupa }}/2)
     needs: [zakres, build-test-package]
-    if: github.event_name != 'push' && needs.zakres.outputs.pelne == '1'
-    runs-on: ubuntu-latest
+    # Własny runner robi jedno zadanie naraz, więc Lighthouse idzie tam co noc, ręcznie i w PR z etykietą `lighthouse`
+    # (nadaną przed wypchnięciem zmian).
+    if: >-
+      github.event_name != 'push' && needs.zakres.outputs.pelne == '1' &&
+      (vars.REVAGY_CI_RUNNER != 'self' || github.event_name != 'pull_request' ||
+      contains(github.event.pull_request.labels.*.name, 'lighthouse'))
+    runs-on: ${{ vars.REVAGY_CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","revagy-ci"]') || 'ubuntu-latest' }}
     # 30 min: pełny zestaw nocą to ok. 25 stron na grupę (~15 min); próbka w PR ~5 min.
     timeout-minutes: 30
     strategy:
@@ -250,13 +269,14 @@ jobs:
       - name: Zestaw stron
         env:
           ZDARZENIE: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -eu
           : > "$RUNNER_TEMP/zmienione.txt"
           if [ "$ZDARZENIE" = "pull_request" ]; then
             # Jak w jobie „Zakres zmian”: płytki klon, sam commit bazowy, porównanie drzew.
-            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            sh tools/ci/pobierz-commit.sh "$BASE_SHA"
             git diff --name-only "$BASE_SHA" HEAD > "$RUNNER_TEMP/zmienione.txt"
             echo "LH_ZESTAW=probka" >> "$GITHUB_ENV"
           else
@@ -293,8 +313,13 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Chromium dla Lighthouse
+      - name: Chromium dla Lighthouse (maszyna GitHuba)
+        if: runner.environment == 'github-hosted'
         run: npx playwright install --with-deps chromium
+
+      - name: Chromium dla Lighthouse (własny runner)
+        if: runner.environment != 'github-hosted'
+        run: npx playwright install chromium
 
       - name: Pomiar Lighthouse
         env:
@@ -313,13 +338,13 @@ jobs:
 
       - name: Raporty Lighthouse
         # Także po niespełnionym progu albo błędzie, ale nie po anulowaniu.
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && (runner.environment == 'github-hosted' || failure()) }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse-${{ github.sha }}-${{ matrix.grupa }}
           path: ${{ runner.temp }}/lighthouse/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: ${{ vars.REVAGY_CI_RUNNER == 'self' && 1 || 14 }}
 
   # #95 pkt 1: atestacja pochodzenia paczki wydania (SLSA build provenance, Sigstore). Osobny job tylko po
   # push do main: uprawnienia id-token/attestations ma wyłącznie ten krótki job bez npm i bez kodu z repo,
@@ -330,8 +355,9 @@ jobs:
   atestacja:
     name: Atestacja paczki wydania
     needs: build-test-package
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    # Prywatne repo na GitHub Pro nie ma atestacji: job jest wtedy pominięty, zostają SHA256SUMS i manifest.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ${{ vars.REVAGY_CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","revagy-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -364,7 +390,7 @@ jobs:
   # Bez komentarzy w PR i bez artefaktu SARIF (repo publiczne: wynik tylko w logu joba, wartości zredagowane).
   sekrety:
     name: Sekrety (Gitleaks)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.REVAGY_CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","revagy-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -390,7 +416,7 @@ jobs:
     name: CI gotowe
     needs: [zakres, sekrety, build-test-package, lighthouse]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.REVAGY_CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","revagy-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions: {}
     steps:

@@ -128,6 +128,8 @@ Job `CI gotowe` zbiera wynik jobów z `needs` (zakres zmian, sekrety, build i te
 
 Job `Sekrety (Gitleaks)` skanuje commity PR-a i pusha na `main` w poszukiwaniu sekretów (reguły domyślne Gitleaks, wyjątki w `.gitleaks.toml`); znalezisko czerwieni `CI gotowe`. Ręczne uruchomienie workflow skanuje całą historię. Lokalnie przed commitem (opcjonalnie, narzędzie poza `package.json`): `gitleaks git --staged --config .gitleaks.toml` albo `gitleaks git --config .gitleaks.toml` dla całej historii.
 
+Maszynę dla testów wybiera zmienna repo `REVAGY_CI_RUNNER`: brak albo inna wartość niż `self` to maszyna GitHuba, `self` to własny runner z etykietą `revagy-ci`. Własnego runnera **nie wolno podłączać, dopóki repo jest publiczne**: PR z forka mógłby uruchomić na nim swój kod. Na własnym runnerze Lighthouse biegnie co noc, ręcznie i w PR z etykietą `lighthouse` nadaną przed wypchnięciem zmian, a artefakty żyją najwyżej 5 dni. Commity bazy porównań pobiera `tools/ci/pobierz-commit.sh` z tokenem joba, więc CI działa też w prywatnym repo. `Kontrola produkcji` zawsze biegnie na maszynie GitHuba.
+
 Pozostałe workflow:
 - `.github/workflows/jakosc-kodu.yml` — `astro check` i ESLint w PR; błąd typów albo lintu zatrzymuje PR (job `Typy i lint`, #102). PR tylko z `kono-state/` albo `README.md` ma ten job pominięty.
 - `.github/workflows/kontrola-produkcji.yml` — uruchamiany ręcznie po wydaniu: nagłówki produkcji, opcjonalnie test dymny przeciwko `https://revagy.pl` i zgłoszenie do IndexNow adresów zmienionych w ostatnich 7 dniach (#342).
