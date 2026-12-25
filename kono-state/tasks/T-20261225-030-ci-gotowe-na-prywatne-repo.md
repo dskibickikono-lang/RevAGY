@@ -8,7 +8,7 @@ created: 2026-12-25
 updated: 2026-12-25
 branch: skibiai/project-thread-a0e6vz
 base: main (f9d4838)
-pr: (uzupełniane po otwarciu)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/467
 ---
 
 # T-20261225-030 — CI gotowe na prywatne repo i własny runner
