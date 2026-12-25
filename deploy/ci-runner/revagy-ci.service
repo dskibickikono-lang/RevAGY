@@ -1,0 +1,29 @@
+# Runner testów RevAGY na skibiai (deploy/ci-runner/README.md). Instalacja tylko po zgodzie właściciela.
+# Nie uruchamiać, dopóki repo jest publiczne (launcher i tak odmówi rejestracji).
+[Unit]
+Description=REVAGY: runner testow CI (jeden kontener na job)
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+User=revagy-ci
+Group=revagy-ci
+Environment=REVAGY_CI_REPO=dskibickikono-lang/RevAGY
+Environment=REVAGY_CI_CPUS=2
+Environment=REVAGY_CI_MEMORY=3g
+Environment=REVAGY_CI_MIN_FREE_GB=15
+Environment=REVAGY_CI_KILL_FREE_GB=8
+Environment=REVAGY_CI_MIN_MEM_MB=4096
+Environment=REVAGY_CI_WORK_SIZE=6G
+LoadCredential=pat:/etc/revagy-ci/pat
+ExecStartPre=+/opt/revagy-ci-runner/firewall.sh
+ExecStartPre=+/opt/revagy-ci-runner/workdisk.sh
+ExecStartPre=+/opt/revagy-ci-runner/blokada.sh
+ExecStart=/opt/revagy-ci-runner/launcher.sh
+ExecStopPost=-/usr/bin/docker rm -f revagy-ci-job
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

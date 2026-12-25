@@ -71,7 +71,8 @@ jobs:
     needs: zakres
     if: needs.zakres.outputs.pelne == '1'
     runs-on: ${{ vars.REVAGY_CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","revagy-ci"]') || 'ubuntu-latest' }}
-    timeout-minutes: 20
+    # Własny runner ma 2 CPU (maszyna GitHuba 4), więc dostaje dwa razy więcej czasu.
+    timeout-minutes: ${{ vars.REVAGY_CI_RUNNER == 'self' && 40 || 20 }}
     steps:
       # Bez tokenu w .git/config: ten job buduje artefakt wydania, a kroki npm/node nie potrzebują zapisu do repo.
       # Commity bazy porównań pobiera tools/ci/pobierz-commit.sh z tokenem tylko w tym jednym kroku (#87).
@@ -256,7 +257,7 @@ jobs:
       contains(github.event.pull_request.labels.*.name, 'lighthouse'))
     runs-on: ${{ vars.REVAGY_CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","revagy-ci"]') || 'ubuntu-latest' }}
     # 30 min: pełny zestaw nocą to ok. 25 stron na grupę (~15 min); próbka w PR ~5 min.
-    timeout-minutes: 30
+    timeout-minutes: ${{ vars.REVAGY_CI_RUNNER == 'self' && 60 || 30 }}
     strategy:
       fail-fast: false
       matrix:

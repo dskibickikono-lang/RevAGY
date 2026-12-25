@@ -3,7 +3,7 @@ id: T-20261225-030
 title: CI gotowe na prywatne repo i własny runner
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane
 created: 2026-12-25
 updated: 2026-12-25
 branch: skibiai/project-thread-a0e6vz
@@ -27,6 +27,8 @@ repo i zmiana D-051 to osobne zgody.
 
 ## Testy
 - `tools/tests/ci-prywatne-repo.test.cjs` (7 testów). Pełny przebieg: CI w PR.
+
+Wynik: CI na `c148290` zielone. Scalone przez właściciela 25.12.2026 jako `dfcf7eb`.
 
 ## Wycofanie
 Revert PR. Zmian na serwerze nie ma.
