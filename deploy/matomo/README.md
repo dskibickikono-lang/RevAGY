@@ -41,7 +41,8 @@ Hasło `proba` dotyczy wyłącznie kontenera tymczasowego, który po próbie zni
 1. Postaw kontenery z `docker-compose.yml` (plik `.env` z hasłami jest tylko na serwerze).
 2. Wczytaj ostatnią kopię: `gunzip -c <kopia> | docker compose exec -T db sh -c 'exec mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"'`.
 3. Pliki Matomo (wolumen `matomo`) odtwarza obraz; plik `config/config.ini.php` trzeba odtworzyć z kopii
-   albo przejść instalator za blokadą z `deploy/nginx/revagy.pl.conf`. Kopia tego pliku zawiera hasło bazy,
+   albo przejść instalator. Panel nie ma hasła nginx (T-20261224-010), więc na czas instalacji najpierw dodać
+   `auth_basic` w `location = /index.php` i `location /` vhosta stats, inaczej instalator jest publiczny. Kopia tego pliku zawiera hasło bazy,
    więc nie trafia do repozytorium.
 
 ## Czego ta kopia nie obejmuje

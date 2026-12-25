@@ -295,10 +295,36 @@ ma "security.txt jako text/plain UTF-8" "$H" "^content-type: text/plain; charset
 ma "security.txt: nosniff" "$H" "^x-content-type-options: nosniff"
 oczekuj "plik ukryty /.git/README.md nadal zablokowany" 403 "$(kod revagy.pl GET /.git/README.md)"
 nie_ma "strona główna bez CORS" "$(naglowki revagy.pl /)" "^access-control-allow-origin"
-oczekuj "statystyki: panel bez hasła" 401 "$(kod stats.revagy.pl GET /)"
-oczekuj "statystyki: index.php bez hasła" 401 "$(kod stats.revagy.pl GET '/index.php?module=Login')"
+# Panel Matomo bez Basic Auth (T-20261224-010): żądanie dochodzi do Matomo (502 = brak usługi w teście).
+oczekuj "statystyki: panel bez Basic Auth dochodzi do Matomo" 502 "$(kod stats.revagy.pl GET /)"
+oczekuj "statystyki: index.php dochodzi do Matomo" 502 "$(kod stats.revagy.pl GET '/index.php?module=Login')"
+nie_ma "statystyki: panel bez okienka hasła" "$(naglowki stats.revagy.pl /)" "^www-authenticate"
+for U in /plugins/Morpheus/images/logo.svg /plugins/CoreHome/javascripts/broadcast.js /misc/user/logo.png; do
+    oczekuj "statystyki: zasób panelu $U dochodzi do Matomo" 502 "$(kod stats.revagy.pl GET "$U")"
+done
+for U in /config/config.ini.php /config/ /tmp/logs/matomo.log /core/Version.php /lang/pl.json /vendor/autoload.php \
+    /misc/cron/archive.php /misc/user/x.php /piwik.php /LegacyAutoloader.php /js/tracker.php /plugins/Login/Login.php \
+    /index.php/x /matomo.php/x /.git/config /plugins/.htaccess /console /README.md //config/config.ini.php \
+    /plugins/%2e%2e/config/config.ini.php /%63onfig/config.ini.php; do
+    oczekuj "statystyki: plik wewnętrzny $U zablokowany" 403 "$(kod stats.revagy.pl GET "$U")"
+done
 oczekuj "statystyki: tracker matomo.js bez hasła dochodzi do Matomo" 502 "$(kod stats.revagy.pl GET /matomo.js)"
 oczekuj "statystyki: tracker matomo.php bez hasła dochodzi do Matomo" 502 "$(kod stats.revagy.pl POST /matomo.php)"
+# Limit prób logowania: 30 na minutę z zapasem 20. Przy 40 szybkich próbach część musi dostać 429,
+# a raporty (module=API) i tracker nie mogą dostać go nigdy.
+ile429() { # metoda ścieżka
+    i=0; L429=0
+    while [ "$i" -lt 40 ]; do
+        [ "$(kod stats.revagy.pl "$1" "$2")" = "429" ] && L429=$((L429 + 1))
+        i=$((i + 1))
+    done
+    echo "$L429"
+}
+L="$(ile429 POST '/index.php?module=Login')"
+[ "$L" -ge 10 ] && ok "statystyki: limit logowania, $L z 40 prób dostało 429" || zle "statystyki: limit logowania, tylko $L z 40 prób dostało 429"
+oczekuj "statystyki: po limicie strona logowania (GET) działa" 502 "$(kod stats.revagy.pl GET '/index.php?module=Login')"
+oczekuj "statystyki: raporty bez limitu (liczba 429)" 0 "$(ile429 POST '/index.php?module=API&method=API.getBulkRequest')"
+oczekuj "statystyki: tracker bez limitu (liczba 429)" 0 "$(ile429 POST /matomo.php)"
 oczekuj "statystyki: raport z logów bez hasła" 401 "$(kod stats.revagy.pl GET /logi/)"
 # #91: bloki z własnym add_header nie dziedziczą nagłówków z server, więc mają je powtórzone
 H="$(naglowki stats.revagy.pl /logi/)"
@@ -432,7 +458,7 @@ if command -v caddy >/dev/null 2>&1; then
     ma "Caddy → nginx: CSP z nginx przechodzi" "$H" "^content-security-policy: default-src 'self'"
     [ "$(printf '%s' "$H" | grep -ci '^strict-transport-security')" = "1" ] && ok "Caddy → nginx: HSTS dokładnie raz" || zle "Caddy → nginx: HSTS brak albo powtórzony"
     nie_ma "Caddy → nginx: 404 bez nagłówka Server" "$(nagl_c revagy.pl /nie-ma.html)" "^server:"
-    oczekuj "Caddy → nginx: statystyki za hasłem" 401 "$(kod_c stats.revagy.pl /)"
+    oczekuj "Caddy → nginx: panel statystyk bez Basic Auth" 502 "$(kod_c stats.revagy.pl /)"
     ma "Caddy → nginx: www → domena główna" "$(nagl_c www.revagy.pl /)" "^location: https://revagy.pl/"
     # #359 i #121: negocjacja Markdown i kompresja nginx przechodzą przez Caddy bez zmian
     ma "Caddy → nginx: Accept markdown" "$(curl -s -o /dev/null -m 10 -D - -H 'Host: revagy.pl' -H 'Accept: text/markdown' "http://127.0.0.1:$CPORT/agenci-ai.html" || true)" "^content-type: text/markdown"

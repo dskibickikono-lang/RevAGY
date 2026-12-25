@@ -33,6 +33,23 @@ Przed włączeniem formularza na produkcji usługa `forms-gateway` (`forms_gatew
 
 Dzięki temu ponowne próby po przekroczeniu czasu odpowiedzi bramki (gateway timeout) wysłane z odświeżonym tokenem Turnstile (i nowym `t_ms`) nigdy nie utworzą duplikatu leada.
 
+## Panel Matomo bez Basic Auth (T-20261224-010)
+
+Zmiana w `revagy.pl.conf`, część `stats.revagy.pl`; zastępuje opis panelu z T-029 niżej:
+
+- panel nie ma już hasła nginx, chroni go logowanie Matomo (blokada prób w Matomo, zalecane 2FA);
+- pliki wewnętrzne (`config`, `tmp`, `core`, `lang`, `vendor`, `misc` poza `misc/user`, pliki ukryte) i każdy PHP poza
+  `/index.php` i `/matomo.php` dają `403`;
+- próby logowania: 30 na minutę na adres IP z zapasem 20, potem `429`. Raporty (`module=API` w adresie) i tracker bez limitu;
+- `/logi/` nadal za hasłem z `/etc/nginx/revagy-logi.htpasswd`, `podglad.revagy.pl` bez zmian.
+
+Przed wgraniem sprawdzić w `config.ini.php` Matomo wiersz `proxy_client_headers[] = "HTTP_X_FORWARDED_FOR"`. Bez niego
+Matomo widzi wszystkich pod jednym adresem i obce próby logowania zablokują też właściciela.
+
+Wdrożenie: porównać plik na hoście z repo, zrobić kopię, wgrać, `nginx -t`, `systemctl reload nginx`.
+Kontrola: `https://stats.revagy.pl/` i `/matomo.js` = `200`, `/logi/` = `401`, `/config/config.ini.php` = `403`.
+Wycofanie: kopia poprzedniego pliku, `nginx -t`, `systemctl reload nginx`.
+
 ## Panel Matomo za hasłem, HSTS na przekierowaniach, wersja nginx ukryta (T-029)
 
 Zmiany w `revagy.pl.conf` (D-03, D-12, D-13 z audytu T-028), do instalacji przez właściciela:
@@ -44,7 +61,7 @@ Zmiany w `revagy.pl.conf` (D-03, D-12, D-13 z audytu T-028), do instalacji przez
 - `server_tokens off`: nagłówek `Server` bez numeru wersji.
 
 Wdrożenie: skopiować `revagy.pl.conf` do `/etc/nginx/sites-available/`, `nginx -t`, `systemctl reload nginx`.
-Kontrola: `curl -s -o /dev/null -w '%{http_code}\n' https://stats.revagy.pl/` ma dać `401`,
+Kontrola: `curl -s -o /dev/null -w '%{http_code}\n' https://stats.revagy.pl/` ma dać `401` (od T-20261224-010 `200`),
 `https://stats.revagy.pl/matomo.js` ma dać `200`, a statystyki po zgodzie mają dalej trafiać do Matomo.
 Rollback: poprzedni plik vhosta, `nginx -t`, `systemctl reload nginx`.
 

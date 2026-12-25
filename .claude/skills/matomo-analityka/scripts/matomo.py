@@ -3,7 +3,7 @@
 
 Sekrety bierze w czasie działania z pliku .env w katalogu repo (albo ze zmiennych środowiska):
   MATOMO_API_KEY         token_auth (wymagany)
-  MATOMO_BASIC_USER      login do bramki nginx „REVAGY statystyki” (wymagany, bo bramka obejmuje API)
+  MATOMO_BASIC_USER      login do bramki nginx „REVAGY statystyki” (opcjonalny, zbędny po wgraniu T-20261224-010)
   MATOMO_BASIC_PASSWORD  hasło do tej bramki
   MATOMO_URL             opcjonalnie, domyślnie https://stats.revagy.pl/
   MATOMO_SITE_ID         opcjonalnie, domyślnie 1
@@ -66,7 +66,7 @@ class Klient:
         self.token = konf.get("MATOMO_API_KEY", "")
         if not self.token:
             raise BladMatomo("Brak MATOMO_API_KEY w .env.")
-        self.url = konf.get("MATOMO_URL", DOMYSLNY_URL).rstrip("/") + "/index.php"
+        self.url = konf.get("MATOMO_URL", DOMYSLNY_URL).rstrip("/") + "/index.php?module=API"  # w adresie, bo nginx limituje POST bez module=API jak logowanie
         self.id_site = konf.get("MATOMO_SITE_ID", "1")
         self.naglowki = {"User-Agent": "revagy-matomo-skill/1.0", "Accept": "application/json"}
         uzytkownik, haslo = konf.get("MATOMO_BASIC_USER", ""), konf.get("MATOMO_BASIC_PASSWORD", "")
