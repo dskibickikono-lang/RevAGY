@@ -3,9 +3,9 @@ id: T-20261223-080
 title: Podstrona „Co warto wiedzieć przed decyzją” (/przed-decyzja.html)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (e42b789, 25.12.2026)
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-25
 branch: skibiai/project-thread-5bxsjm
 base: main (a5af809)
 depends_on: PR 447 (scalony, a5af809)
