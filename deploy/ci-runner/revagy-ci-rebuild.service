@@ -1,0 +1,12 @@
+# Cotygodniowa przebudowa obrazu testów (poprawki systemu). Wersję runnera podbija PR (ARG RUNNER_VERSION).
+[Unit]
+Description=REVAGY: przebudowa obrazu testow CI
+
+[Service]
+Type=oneshot
+User=revagy-ci
+Group=revagy-ci
+Nice=10
+ExecStart=/usr/bin/docker build --pull --label revagy-ci=1 -t revagy-ci-runner:latest /opt/revagy-ci-runner
+# Tylko własne stare obrazy, także po nieudanej budowie.
+ExecStopPost=-/usr/bin/docker image prune -f --filter label=revagy-ci=1
