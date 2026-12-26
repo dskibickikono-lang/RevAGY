@@ -498,6 +498,12 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
           await t.page.locator('#calc-people').fill('20');
           await kalk.click();
           assert.match(await t.page.locator('#kontakt-message').inputValue(), /^Z kalkulatora: osoby: 20, .+ h miesięcznie, .+ zł rocznie\.$/);
+          // #472: pakiet ze strony głównej wpisuje to samo co odnośnik z /dla-firm.html; potem wracamy do kalkulatora.
+          for (const pakiet of ['Start', 'Scale']) {
+            await t.page.getByRole('link', { name: `Zapytaj o ${pakiet}`, exact: true }).click();
+            assert.deepEqual([await topic.inputValue(), await t.page.locator('#kontakt-message').inputValue()], ['wdrozenie', `Pakiet ${pakiet}`]);
+          }
+          await kalk.click();
         }
         else await topic.selectOption('kalkulator-roi');
         assert.equal(await topic.inputValue(), 'kalkulator-roi', adres);
