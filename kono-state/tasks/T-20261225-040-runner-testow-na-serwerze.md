@@ -3,9 +3,9 @@ id: T-20261225-040
 title: Pliki do testów RevAGY na własnym serwerze (bez instalacji)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #468 e39412d)
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 branch: skibiai/project-thread-a0e6vz
 base: main (dfcf7eb)
 pr: https://github.com/dskibickikono-lang/RevAGY/pull/468, https://github.com/dskibickikono-lang/LUK-kono-os/pull/714

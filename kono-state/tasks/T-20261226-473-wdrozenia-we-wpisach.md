@@ -3,7 +3,7 @@ id: T-20261226-473
 title: Karta podobnego wdrożenia we wpisach bloga (#473)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #481 fe1e678)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/wdrozenia-we-wpisach-473

@@ -3,7 +3,7 @@ id: T-20261226-340
 title: Notatki wydania z historii PR (#340)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #487 841e771)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/notatki-wydania-340

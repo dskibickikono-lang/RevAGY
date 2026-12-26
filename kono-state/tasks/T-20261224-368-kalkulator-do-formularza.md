@@ -3,9 +3,9 @@ id: T-20261224-368
 title: Wynik kalkulatora przechodzi do wiadomości w formularzu (#368)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #458 ff42fcb)
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-26
 branch: agent/kalkulator-do-formularza-368
 base: main (e42b789)
 ---

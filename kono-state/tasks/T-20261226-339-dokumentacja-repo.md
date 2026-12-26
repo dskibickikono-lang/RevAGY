@@ -3,7 +3,7 @@ id: T-20261226-339
 title: Dokumentacja repo: CLAUDE.md, README, szablony, SECURITY.md, spis notatek
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #484 88fe512)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/dokumentacja-repo-339

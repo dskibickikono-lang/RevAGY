@@ -3,9 +3,9 @@ id: T-20261224-080
 title: Porządek w starych PR-ach (226, 419, 420, 421) i alert domutils
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #461 99067a7, PR #483 2f8b416)
 created: 2026-12-24
-updated: 2026-12-25
+updated: 2026-12-26
 branch: skibiai/project-thread-95xvx1
 base: main (e42b789)
 depends_on: brak

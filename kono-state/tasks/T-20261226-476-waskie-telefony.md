@@ -3,7 +3,7 @@ id: T-20261226-476
 title: Treść nie wychodzi poza ekran przy 320 px (#476)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #486 3fb3bf5)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/waskie-telefony-476
