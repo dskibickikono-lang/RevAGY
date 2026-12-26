@@ -3,7 +3,7 @@
   "name": "pl.revagy/mcp",
   "title": "REVAGY",
   "description": "Fakty, oferta, wdrożenia i kalkulator zwrotu REVAGY z revagy.pl. Tylko do odczytu.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "websiteUrl": "https://revagy.pl/",
   "repository": {
     "url": "https://github.com/dskibickikono-lang/RevAGY",
