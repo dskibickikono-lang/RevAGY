@@ -242,11 +242,23 @@
   const labelOf = (el) => (el.dataset.track || el.getAttribute('aria-label') || el.textContent || el.value || '')
     .replace(/\s+/g, ' ').trim().slice(0, 80) || el.tagName.toLowerCase();
 
+  // Host strony rezerwacji jak REZERWACJA_TERMINU w src/config/kontakt.ts (skrypt z public/ nie importuje konfiguracji).
+  const HOST_REZERWACJI = 'calendar.app.google';
+  function drogaKontaktu(link) {
+    if (!link) return null;
+    if (link.protocol === 'tel:') return 'Telefon';
+    if (link.protocol === 'mailto:') return 'E-mail';
+    return link.hostname === HOST_REZERWACJI ? 'Termin' : null;
+  }
+
   function instrument() {
     // 1. Każde kliknięcie w link, przycisk lub kontrolkę: gdzie i w co
     document.addEventListener('click', (e) => {
       const el = e.target.closest('a, button, label, summary, [data-track]');
       if (el) track('Klik', sectionName(el), labelOf(el));
+      // Droga kontaktu poza formularzem (#332): osobne zdarzenie obok „Klik”, nazwa = sekcja, bez adresu i numeru.
+      const droga = drogaKontaktu(e.target.closest('a[href]'));
+      if (droga) track('Kontakt', droga, sectionName(el));
     }, true);
 
     // 2. Sekcje: pierwsze zobaczenie i łączny czas w kadrze

@@ -999,6 +999,33 @@ function plikiKatalogu(dir, base = '') {
     ? plikiKatalogu(path.join(dir, e.name), `${base}${e.name}/`)
     : [`${base}${e.name}`]));
 }
+// Podgląd linku (#477): strona z mapy witryny ma własny obraz udostępnienia. Wspólny og.jpg zostaje tylko stronie głównej
+// (jej podgląd to plansza marki) i stronom z noindex. Obraz z assets/img/og/: JPEG do 150 kB, użyty przez stronę.
+const WSPOLNY_OBRAZ = 'https://revagy.pl/assets/img/og.jpg';
+const STRONY_ZE_WSPOLNYM_OBRAZEM = new Set(['index.html']);
+const OBRAZ_STRONY = /^assets\/img\/og\/[a-z0-9-]+\.jpg$/;
+function sprawdzObrazyUdostepnien(actualMap) {
+  const errs = [];
+  const uzyte = new Set();
+  for (const [rel, entry] of actualMap) {
+    if (!rel.endsWith('.html')) continue;
+    const { canonical, meta } = extractHtmlContract(fs.readFileSync(entry.full, 'utf8'));
+    const og = meta.find((x) => x.property === 'og:image');
+    if (og) uzyte.add(og.content);
+    if (!canonical || meta.some((x) => x.name === 'robots' && /noindex/i.test(x.content || '')) || STRONY_ZE_WSPOLNYM_OBRAZEM.has(rel)) continue;
+    if (!og) errs.push(`${rel}: brak og:image`);
+    else if (og.content === WSPOLNY_OBRAZ) errs.push(`${rel}: wspólny obraz udostępnienia og.jpg; dodaj wiersz w src/config/obrazy-stron.mjs i uruchom npm run render:obrazy-stron -- --plik=${rel} (#477)`);
+  }
+  for (const [rel, entry] of actualMap) {
+    if (!OBRAZ_STRONY.test(rel)) continue;
+    const buf = fs.readFileSync(entry.full);
+    if (!(buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff)) errs.push(`${rel}: plik nie jest JPEG`);
+    if (entry.size > MAKS_OBRAZ_WPISU) errs.push(`${rel}: za duży (${entry.size} B > ${MAKS_OBRAZ_WPISU} B)`);
+    if (!uzyte.has(`https://revagy.pl/${rel}`)) errs.push(`${rel}: obraz udostępnienia, którego nie używa żadna strona`);
+  }
+  return errs;
+}
+
 /** Strony statyczne: src/pages/<nazwa>.astro → <nazwa>.html (trasy dynamiczne [..] to blog, sprawdza sprawdzBlog). */
 // Wersje językowe (D-103): także src/pages/<prefiks rynku>/<nazwa>.astro → <prefiks>/<nazwa>.html.
 function stronyZrodlowe(root = ROOT_REPO) {
@@ -1344,6 +1371,7 @@ function main() {
 
   errors.push(...checkGeneratedFiles(targetDir, generatedFiles, actualMap));
   errors.push(...sprawdzBlog(targetDir, actualMap));
+  errors.push(...sprawdzObrazyUdostepnien(actualMap));
   errors.push(...sprawdzDatySitemapy(targetDir, actualMap));
   errors.push(...sprawdzGrafGlownej(targetDir, actualMap));
 
@@ -1371,5 +1399,5 @@ function main() {
 if (require.main === module) {
   main();
 } else {
-  module.exports = { readPodstronyScripts, parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, jestStronaWdrozenia, sprawdzBlog, bezPoradnikow, sprawdzPoradnikiUslug, sprawdzSeoStrony, stronyZrodlowe };
+  module.exports = { readPodstronyScripts, parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, jestStronaWdrozenia, sprawdzBlog, sprawdzObrazyUdostepnien, bezPoradnikow, sprawdzPoradnikiUslug, sprawdzSeoStrony, stronyZrodlowe };
 }

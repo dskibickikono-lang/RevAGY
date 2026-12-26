@@ -6,6 +6,7 @@ lead: "Raport sprzedaży składa się sam, gdy dane pobiera automat prosto z sys
 klaster: sprzedaz
 usluga: /sprzedaz.html
 powiazane: [lead-z-formularza-w-crm, ile-kosztuje-audyt-automatyzacji, jak-wybrac-pierwszy-proces]
+wdrozenie: raport-zarzadu-z-kilku-zrodel
 datePublished: "2026-12-10"
 dateModified: "2026-12-10"
 fraza: "automatyczny raport sprzedaży z CRM"

@@ -6,6 +6,7 @@ lead: "Raport zmianowy nie musi powstawaÄ‡ z kilku arkuszy przepisywanych po kaÅ
 klaster: produkcja-i-logistyka
 usluga: /produkcja-i-logistyka.html
 powiazane: [arkusz-jako-system-w-produkcji, dokumenty-wysylkowe-bez-przepisywania, raport-zarzadczy-bez-recznego-skladania]
+wdrozenie: raport-zmianowy-w-zakladzie
 datePublished: "2026-12-11"
 dateModified: "2026-12-11"
 fraza: "raport zmianowy produkcja"

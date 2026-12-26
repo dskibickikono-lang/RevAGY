@@ -8,6 +8,8 @@
    Tekst przycięty w obrazie = błąd. --szkice renderuje także szkice do katalogu tymczasowego (podgląd; nie do public/).
    Huby klastrów (#326): --wiedza --huby zapisuje public/assets/img/wiedza/<klaster>.jpg dla każdego klastra z co najmniej
    PROG_HUBA opublikowanymi wpisami (hub indeksowany); ta sama scena: pigułka „Poradniki” i nagłówek huba (H1 strony huba), bez kolumny tezy.
+   Strony bez filmu (#477): --strony [--plik=<plik.html>] zapisuje public/assets/img/og/<nazwa>.jpg dla listy OBRAZY_STRON
+   (src/config/obrazy-stron.mjs), ta sama scena bez kolumny tezy.
    Bez ffmpeg (JPEG z Chromium). Chromium spoza Playwright: zmienna CHROMIUM_PATH (np. /opt/pw-browsers/chromium). */
 const { chromium } = require('playwright');
 const { ffmpeg } = require('./lib/ffmpeg.cjs');
@@ -68,6 +70,28 @@ async function obrazyHubow() {
   if (bledy.length) throw new Error(`obrazy hubów:\n- ${bledy.join('\n- ')}`);
 }
 
+// Jednoliterowe słowa („z”, „i”, „w”) nie zostają na końcu wiersza.
+const bezSierot = (t) => t.replace(/(^| )([aiouwz]) /gi, '$1$2\u00a0');
+
+async function obrazyStron() {
+  const { OBRAZY_STRON, sciezkaObrazuStrony } = await import(pathToFileURL(path.join(ROOT, 'src', 'config', 'obrazy-stron.mjs')).href);
+  const plik = (ARGS.find((a) => a.startsWith('--plik=')) || '').slice('--plik='.length);
+  const strony = Object.entries(OBRAZY_STRON).filter(([p]) => !plik || p === plik);
+  if (!strony.length) throw new Error(`brak strony „${plik}” w src/config/obrazy-stron.mjs`);
+  fs.mkdirSync(path.join(IMG, 'og'), { recursive: true });
+  const browser = await uruchom();
+  const bledy = [];
+  for (const [p, w] of strony) {
+    const rel = sciezkaObrazuStrony(p);
+    const cel = path.join(ROOT, 'public', rel);
+    const stan = await zapiszObraz(browser, { klaster: w.dzial, tytul: bezSierot(w.tytul), marka: 'REVAGY', adres: 'revagy.pl' }, cel);
+    if (stan.tytulPrzyciety) bledy.push(`${p}: tytuł nie mieści się w 3 wierszach obrazu`);
+    console.log(`${(fs.statSync(cel).size / 1024).toFixed(0).padStart(5)} kB  ${rel}`);
+  }
+  await browser.close();
+  if (bledy.length) throw new Error(`obrazy stron:\n- ${bledy.join('\n- ')}`);
+}
+
 async function obrazyWiedzy() {
   const { pathToFileURL: doUrl } = require('node:url');
   const { klasterPoSlugu } = await import(doUrl(path.join(ROOT, 'src', 'lib', 'wiedza', 'klastry.mjs')).href);
@@ -99,7 +123,9 @@ async function obrazyWiedzy() {
   if (bledy.length) throw new Error(`obrazy wpisów:\n- ${bledy.join('\n- ')}`);
 }
 
-if (ARGS.includes('--wiedza') && ARGS.includes('--huby')) {
+if (ARGS.includes('--strony')) {
+  obrazyStron().catch((e) => { console.error(e.message || e); zakoncz(1); });
+} else if (ARGS.includes('--wiedza') && ARGS.includes('--huby')) {
   obrazyHubow().catch((e) => { console.error(e.message || e); zakoncz(1); });
 } else if (ARGS.includes('--wiedza')) {
   obrazyWiedzy().catch((e) => { console.error(e.message || e); zakoncz(1); });

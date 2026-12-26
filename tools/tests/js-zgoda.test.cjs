@@ -7,6 +7,9 @@
    Prawdziwe Chromium, strona testowa pod https://revagy.pl bez sieci (js-pomoc.cjs). */
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { REPO } = require('./pomoc.cjs');
 const { OPCJE_TESTU, przegladarka, otworz } = require('./js-pomoc.cjs');
 
 const KLUCZ = 'revagy-zgoda-analityka';
@@ -99,6 +102,39 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
     }, LEAD);
     assert.deepEqual((await zdarzenia(page)).filter((c) => c[1] === 'Formularz'), [['trackEvent', 'Formularz', 'Przyjęty', `revagy / ${LEAD}`]]);
     await page.context().close();
+  });
+
+  await t.test('telefon, e-mail i „Wybierz termin” (#332): zdarzenie „Kontakt” raz na kliknięcie, bez adresu; bez zgody nic', async () => {
+    const odnosniki = `<div id="proba"><a id="tel" href="tel:+48000000000">Zadzwoń</a><a id="mail" href="mailto:test@example.com"><b>test@example.com</b></a>
+      <a id="termin" href="https://calendar.app.google/test" target="_blank" rel="noopener">Wybierz termin</a><a id="inny" href="https://example.com/">Inny</a></div>`;
+    const body = BODY.replace('<p>kontakt</p>', odnosniki);
+    const klikaj = (page) => page.evaluate(() => {
+      // Bez otwierania aplikacji i kart: sprawdzamy samo zdarzenie.
+      document.addEventListener('click', (e) => e.preventDefault());
+      ['#tel', '#mail b', '#termin', '#inny'].forEach((s) => document.querySelector(s).click());
+    });
+    const { page, bledy } = await strona({ body, przed: zDecyzja({ [KLUCZ]: 'tak' }) });
+    await page.waitForTimeout(100);
+    await klikaj(page);
+    const z = await zdarzenia(page);
+    const kontakt = z.filter((c) => c[1] === 'Kontakt');
+    assert.deepEqual(kontakt, [['trackEvent', 'Kontakt', 'Telefon', 'kontakt'], ['trackEvent', 'Kontakt', 'E-mail', 'kontakt'],
+      ['trackEvent', 'Kontakt', 'Termin', 'kontakt']]);
+    assert.equal(z.filter((c) => c[1] === 'Klik').length, 4, 'ogólne „Klik” bez zmian');
+    assert.deepEqual(bledy, []);
+    await page.context().close();
+
+    const bez = await strona({ body, przed: zDecyzja({ [KLUCZ]: 'nie' }) });
+    await bez.page.waitForTimeout(100);
+    await klikaj(bez.page);
+    assert.deepEqual(await paq(bez.page), []);
+    await bez.page.context().close();
+  });
+
+  await t.test('adres rezerwacji w analytics.js ma ten sam host co src/config/kontakt.ts (#332)', () => {
+    const czytaj = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
+    const adres = /REZERWACJA_TERMINU = '([^']+)'/.exec(czytaj('src/config/kontakt.ts'))[1];
+    assert.equal(/HOST_REZERWACJI = '([^']+)'/.exec(czytaj('public/assets/js/analytics.js'))[1], new URL(adres).hostname);
   });
 
   await t.test('poza produkcją (podglad.revagy.pl) zgoda niczego nie uruchamia', async () => {

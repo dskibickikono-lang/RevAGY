@@ -1,0 +1,30 @@
+# Pomiar kontaktu w Matomo
+
+Co wysyła `public/assets/js/analytics.js` i jakie cele z tego ustawić. Zdarzenia idą dopiero po zgodzie na statystyki
+(D-039) i tylko z revagy.pl. Bez adresów e-mail, numerów telefonu i treści pól.
+
+## Zdarzenia drogi kontaktu
+
+| Kategoria | Akcja | Nazwa | Kiedy |
+|---|---|---|---|
+| `Formularz` | `Przyjęty` | `revagy / <identyfikator zapytania>` | bramka przyjęła zapytanie (odpowiedź 202) |
+| `Kontakt` | `Telefon` | sekcja strony | kliknięcie odnośnika `tel:` |
+| `Kontakt` | `E-mail` | sekcja strony | kliknięcie odnośnika `mailto:` |
+| `Kontakt` | `Termin` | sekcja strony | kliknięcie „Wybierz termin” (strona rezerwacji Google, D-082) |
+
+Kliknięcie to nie rozmowa: nie wiemy, czy ktoś zadzwonił, wysłał e-mail albo zarezerwował termin. Potwierdzone jest tylko
+przyjęte zapytanie. Tych czterech liczb nie sumujemy do „leadów”.
+
+Każde z tych kliknięć zapisuje się też jako ogólne `Klik` (sekcja, etykieta), tak jak przed zmianą. Do liczenia dróg
+kontaktu służy kategoria `Kontakt`, nie obie naraz.
+
+## Cele w panelu
+
+Cel „Zapytanie przyjęte” (kategoria zdarzenia `Formularz`, raz na wizytę) już jest. Do dodania po wydaniu tej zmiany, każdy
+raz na wizytę, warunek „akcja zdarzenia jest dokładnie”:
+
+1. „Kliknięcie: telefon”: `Telefon`
+2. „Kliknięcie: e-mail”: `E-mail`
+3. „Kliknięcie: wybór terminu”: `Termin`
+
+Segment wizyt z próbą kontaktu: `eventCategory==Kontakt,eventCategory==Formularz`. Cele liczą od dnia ustawienia, wstecz nie.
