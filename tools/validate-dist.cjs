@@ -1281,6 +1281,16 @@ function main() {
       const skryptFormularza = contract.contactForm.script.replace(/^\//, '');
       pageScripts = [pageRel === 'index.html' ? skryptFormularza : `/${skryptFormularza}`, ...pageScripts];
     }
+    if (pageRel === 'checklista-automatyzacji.html' && /<form\b/.test(html)) {
+      const forms = [...html.matchAll(/<form\b[^>]*>/g)];
+      const attrs = forms[0][0];
+      if (forms.length !== 1 || !attrs.includes('id="checklista-form"')
+          || !attrs.includes('action="/api/checklista"') || !attrs.includes('method="post"')
+          || !/\bdata-sitekey="[^"]+"/.test(attrs)) {
+        errors.push(`${pageRel}: niezgodny kontrakt formularza checklisty`);
+      }
+      pageScripts = ['/assets/js/checklista.js', ...pageScripts];
+    }
     if (parsed.stylesCount > 0) errors.push(`${pageRel}: zawiera wygenerowany blok <style>`);
     if (parsed.astroAttrs.length > 0) errors.push(`${pageRel}: zawiera atrybuty Astro (${parsed.astroAttrs.slice(0, 5).join(', ')})`);
 

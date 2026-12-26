@@ -222,7 +222,7 @@ test('check-tresc CLI: domyślne pliki repozytorium wczytują się bez błędów
   assert.equal(r.kod, 1, r.out);
   const bledy = r.err.split('\n').filter((l) => l.startsWith('  - '));
   // strony z podstrony.json + 3 stałe profile (T-047), ich lustra Markdown, llms-full.txt i 6 plików JSON (T-048)
-  const n = strony.length + 3;
+  const n = strony.length + 4;
   assert.equal(bledy.length, n + n + 1 + 6, r.err);
   for (const b of bledy) assert.match(b, /: brak (pliku|lustra Markdown) w /);
 });
@@ -321,6 +321,8 @@ test('check-tresc CLI: stałe profile index.html, kontakt.html i polityka-prywat
   const brak = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`, '--tylko-strony']);
   assert.equal(brak.kod, 1, brak.out);
   assert.match(brak.err, /polityka-prywatnosci\.html: brak pliku/);
+  assert.match(brak.err, /checklista-automatyzacji\.html: brak pliku/);
+  zapisz(dir, 'dist/checklista-automatyzacji.html', glowna('<p>Pobierz checklistę.</p>'));
   zapisz(dir, 'dist/polityka-prywatnosci.html', glowna('<h2>Kto odpowiada</h2><p>Attio</p>'));
   const ok = uruchom([SKRYPT, `--dist=${dist}`, `--podstrony=${pod}`, '--tylko-strony']);
   assert.equal(ok.kod, 0, ok.err);

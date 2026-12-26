@@ -32,6 +32,12 @@
         "BreadcrumbList"
       ]
     },
+    "checklista-automatyzacji.html": {
+      "types": [
+        "WebPage",
+        "BreadcrumbList"
+      ]
+    },
     "polityka-prywatnosci.html": {
       "types": [
         "WebPage",

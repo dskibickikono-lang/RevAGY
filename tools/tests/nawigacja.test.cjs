@@ -133,8 +133,8 @@ test('src/config/nawigacja.mjs: jedno źródło spójne (bez duplikatów, adresy
   assert.throws(() => n.okruszkiStrony('Obca', 'https://example.com/a.html'));
 });
 
-// Strony z BaseLayout (główna, kontakt, polityka, 404) + podstrony z tools/podstrony.json (#119: bez liczb zaszytych w teście).
-const STRONY_BAZOWE = ['index.html', 'kontakt.html', 'polityka-prywatnosci.html', '404.html'];
+// Strony z BaseLayout (główna, kontakt, checklista, polityka, 404) + podstrony z tools/podstrony.json (#119: bez liczb zaszytych w teście).
+const STRONY_BAZOWE = ['index.html', 'kontakt.html', 'checklista-automatyzacji.html', 'polityka-prywatnosci.html', '404.html'];
 const PODSTRONY = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'podstrony.json'), 'utf8')).strony.map((s) => s.plik);
 const OCZEKIWANE = [...STRONY_BAZOWE, ...PODSTRONY].sort();
 const stronyDist = (kat, pref = '') => fs.readdirSync(kat, { withFileTypes: true }).flatMap((e) => (e.isDirectory()
