@@ -1,0 +1,42 @@
+---
+// Sekcja z listami referencyjnymi klientów (karta T-20261224-020). Dane i warunki publikacji: src/data/referencje.mjs.
+// Bez kompletu treści i zgód komponent nie wypisuje niczego. Style: „referencje” w public/assets/css/styles.css.
+import { listyDoPokazania, etykietaListu, ujawnienieListow } from '../data/referencje.mjs';
+import { adresWdrozenia, wdrozenie } from '../data/dowody.mjs';
+
+interface Props {
+  miejsce: 'glowna' | 'wdrozenia';
+}
+
+const { miejsce } = Astro.props;
+const glowna = miejsce === 'glowna';
+const listy = listyDoPokazania(miejsce);
+const ujawnienie = ujawnienieListow(listy);
+// Jednoliterowe spójniki i przyimki nie zostają na końcu wiersza; treść cytatu bez zmian.
+const lamanie = (t: string) => t.replace(/(?<=^|[\s\u00a0])([aiowuz]) /giu, '$1\u00a0');
+---
+{listy.length > 0 && (
+  <section class="section wrap" id="referencje">
+    <header class="section-head left reveal">
+      <h2 class="h2">{glowna ? 'Firmy, które podpisały się pod naszą pracą' : 'Listy referencyjne'}</h2>
+      {!glowna && <p class="lead">Fragmenty podpisanych listów, cytowane dosłownie.</p>}
+    </header>
+    <ul class={glowna ? 'ref-siatka' : 'ref-lista'}>
+      {listy.map((l) => (
+        <li>
+          <figure class="ref">
+            <blockquote><p>„{lamanie(l.cytat!)}”</p></blockquote>
+            <figcaption>
+              <strong>{l.nazwaSpolki}</strong>
+              <span>{l.osoba}, {l.rola}</span>
+              {etykietaListu(l) && <span>{etykietaListu(l)}</span>}
+              {!glowna && l.wdrozenie && <a class="link-btn" href={adresWdrozenia(wdrozenie(l.wdrozenie))}>Zobacz wdrożenie w tej spółce</a>}
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+    {ujawnienie && <p class="ref-ujawnienie">{ujawnienie}</p>}
+    {glowna && <p class="ref-wiecej"><a class="link-btn" href="/wdrozenia.html#referencje">Zobacz wszystkie referencje</a></p>}
+  </section>
+)}

@@ -10,6 +10,7 @@ import BlokKonwersji from '../components/BlokKonwersji.astro';
 import { usluga } from '../data/uslugi.mjs';
 import MiejsceNaFilm from '../components/MiejsceNaFilm.astro';
 import Pytania from '../components/Pytania.astro';
+import Referencje from '../components/Referencje.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
 import { DOWODY, DZIALY_WDROZEN, adresWdrozenia, listaWdrozen, maWartosc, pokazWynik } from '../data/dowody.mjs';
@@ -156,6 +157,8 @@ const pytania = [
     ))}
     <Ujawnienie wdrozenia={wszystkie.map((w) => w.id)} />
   </section>
+
+  <Referencje miejsce="wdrozenia" />
 
   <section class="section wrap" id="metoda">
     <header class="section-head reveal">
