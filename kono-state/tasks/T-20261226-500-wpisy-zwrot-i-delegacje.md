@@ -3,7 +3,7 @@ id: T-20261226-500
 title: Wpisy: zwrot z inwestycji i rozliczanie delegacji
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (5052ab9, 26.12.2026; PR #493)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/wpisy-zwrot-delegacje-474

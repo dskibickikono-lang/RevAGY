@@ -3,7 +3,7 @@ id: T-20261226-472
 title: Pakiet ze strony głównej przechodzi do formularza (#472)
 channel: pm-local
 requested_by: owner
-status: zmergowane (PR #490 a8228b7)
+status: wdrozone (5052ab9, 26.12.2026; PR #490)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/pakiet-do-formularza-472

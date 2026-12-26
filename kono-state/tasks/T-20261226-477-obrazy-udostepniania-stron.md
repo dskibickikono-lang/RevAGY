@@ -3,7 +3,7 @@ id: T-20261226-477
 title: Własne obrazy udostępniania podstron (#477, #326)
 channel: pm-local
 requested_by: owner
-status: zmergowane (PR #482 a483147)
+status: wdrozone (5052ab9, 26.12.2026; PR #482)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/obrazy-udostepniania-477

@@ -3,7 +3,7 @@ id: T-20261226-474
 title: Wpis: dostęp AI do danych firmowych
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (5052ab9, 26.12.2026; PR #492)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/wpis-dostep-ai-474

@@ -3,7 +3,7 @@ id: T-20261226-471
 title: Matomo: źródło wejścia przy zgodzie na kolejnej stronie (#471)
 channel: pm-local
 requested_by: owner
-status: zmergowane (PR #489 a6a9148)
+status: wdrozone (5052ab9, 26.12.2026; PR #489)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/zrodlo-wejscia-471
