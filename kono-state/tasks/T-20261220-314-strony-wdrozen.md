@@ -3,9 +3,9 @@ id: T-20261220-314
 title: Osobne strony wdrożeń /wdrozenia/<slug>.html i lista z filtrem działów (#314)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #410 b9dde4f)
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-26
 branch: agent/wdrozenia-314
 base: main (3617b50)
 ---

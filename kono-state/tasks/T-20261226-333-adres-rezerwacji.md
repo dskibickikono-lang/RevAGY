@@ -3,7 +3,7 @@ id: T-20261226-333
 title: Adres rezerwacji terminu w jednym miejscu
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #494 740cda7)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/adres-rezerwacji-333

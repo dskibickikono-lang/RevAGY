@@ -3,7 +3,7 @@ id: T-20261226-470
 title: Wydruk i PDF podstron z całą treścią (#470)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #480 3c61ca7)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/wydruk-podstron-470

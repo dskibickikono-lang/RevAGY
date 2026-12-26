@@ -3,7 +3,7 @@ id: T-20261226-328
 title: Kontrola odnośników zewnętrznych we wpisach (#328)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #488 51b60d5)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/linki-zewnetrzne-328
