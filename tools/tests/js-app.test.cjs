@@ -94,6 +94,23 @@ test('app.js: kalkulator, sekcje, FAQ, pakiety, proces, taśma, kopiowanie', OPC
     await page.context().close();
   });
 
+  await t.test('kalkulator (#368): odnośnik pod wynikiem niesie opis dopiero po zmianie ustawień, z liczbami jak na ekranie', async () => {
+    const cta = '<a id="cta" href="#kontakt" data-kontakt-temat="kalkulator-roi">Sprawdź</a></section>';
+    const { page, bledy } = await otworz(browser, { body: KALKULATOR.replace('</section>', cta), skrypty: ['app.js'], kontekst });
+    const opis = () => page.evaluate(() => document.getElementById('cta').dataset.kontaktWiadomosc || null);
+    assert.equal(await opis(), null, 'wartości startowe to nie dane odwiedzającego');
+    await ustaw(page, '#calc-people', 20);
+    await ustaw(page, '#calc-hours', 10);
+    await ustaw(page, '#share-80', 0.8);
+    const w = await wyniki(page);
+    const tekst = await opis();
+    assert.equal(tekst, 'Z kalkulatora: osoby: 20, godziny tygodniowo na osobę: 10, koszt godziny: 65 zł, automatyzacja: 80% tej pracy. '
+      + 'Szacunek: 693 h miesięcznie, 540 000 zł rocznie.');
+    assert.ok(tekst.includes(`${w['res-hours']} h miesięcznie`) && tekst.includes(`${w['res-year'].replace(/\s/g, ' ')} zł rocznie`));
+    assert.deepEqual(bledy, []);
+    await page.context().close();
+  });
+
   await t.test('kalkulator: skrajne wartości suwaków i brak zaznaczonego udziału (domyślnie drugi przycisk)', async () => {
     const body = KALKULATOR.replace(' checked>', '>');
     const { page } = await otworz(browser, { body, skrypty: ['app.js'], kontekst });
