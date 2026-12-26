@@ -1,5 +1,5 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Na telefonach do 410 px etykieta „Automatyzacja i AI dla firm 50–250 osób” łamie się na dwa wiersze i kończy co najmniej 12 px przed przyciskiem pauzy filmu, zamiast pod niego wchodzić (T-20261224-456). Treść pod nią przesuwa się o 14 px. Powyżej 410 px bez zmian.",
+  "wyglad": "Na telefonach węższych niż 360 px długie przyciski w hero łamią się na dwa wiersze, więc nagłówek, tekst i przyciski mieszczą się na ekranie zamiast wychodzić poza prawy brzeg (#476). Od 360 px bez zmian.",
   "sekcje": []
 }

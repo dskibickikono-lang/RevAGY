@@ -3,9 +3,9 @@ id: T-20261220-110
 title: W3 — serwer i bezpieczeństwo (#354 #121 #91 #359 #360 #349 #355 #357 #335)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (poprawka po wydaniu; PR 413/415/424 zmergowane, wydane 54475a1)
+status: zmergowane (PR #411 d8f13c6, PR #413 8035155, PR #415 01b136f, PR #424 5b96a06, PR #427 d8e0e20)
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-26
 branch: agent/w3-serwer-a (część A), agent/w3-serwer-b (część B), agent/w3-poprawki-po-wydaniu
 base: main
 ---

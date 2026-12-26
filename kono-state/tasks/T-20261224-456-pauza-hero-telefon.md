@@ -3,9 +3,9 @@ id: T-20261224-456
 title: Strona główna na telefonie — przycisk pauzy nie zachodzi na etykietę w hero
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #456)
+status: zmergowane (PR #456 33dbeaf)
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-26
 branch: skibiai/project-thread-m6z92h
 base: main (e42b789)
 sha: fdcbd72 (kod i testy)

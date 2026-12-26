@@ -6,6 +6,7 @@ lead: "Cotygodniowy raport zarządczy może składać się sam: automat pobiera 
 klaster: automatyzacja-procesow
 usluga: /dla-firm.html
 powiazane: [porownanie-rozwiazan, jak-wybrac-pierwszy-proces, ile-kosztuje-audyt-automatyzacji]
+wdrozenie: raport-zarzadu-z-kilku-zrodel
 datePublished: "2026-12-10"
 dateModified: "2026-12-10"
 fraza: "automatyzacja raportu zarządczego"

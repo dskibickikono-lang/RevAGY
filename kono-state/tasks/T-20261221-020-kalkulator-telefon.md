@@ -3,9 +3,9 @@ id: T-20261221-020
 title: Kalkulator na telefonie — wyrównanie przycisku i dopracowanie liczb
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #435 930ad2b)
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-26
 branch: agent/kalkulator-telefon (PR #435)
 base: main (4760232)
 ---

@@ -22,6 +22,7 @@ import { zasob } from '../config/zasoby.mjs';
 import PreloadKrojow from '../components/PreloadKrojow.astro';
 import Alternatywy from '../components/Alternatywy.astro';
 import { adresPliku, robotsRynku, rynekPliku } from '../config/rynki.mjs';
+import { obrazStrony } from '../config/obrazy-stron.mjs';
 
 interface Pytanie {
   pytanie: string;
@@ -88,6 +89,7 @@ const robots = robotsStrony ?? robotsZRynku;
 const organizacja = { '@id': `${MARKA.url}#organizacja` };
 const stanMiejscaNaFilm = film ? stanFilmu(film) : null;
 // Podgląd linku (og:image) z kadru filmu strony zamiast wspólnego og.jpg (#128): plakat w stanie „film”, kadr w stanie „kadr”.
+// Strona bez filmu: plansza z listy src/config/obrazy-stron.mjs (#477).
 const obrazUdostepnien = stanMiejscaNaFilm
   ? new URL(stanMiejscaNaFilm.stan === 'film' ? stanMiejscaNaFilm.poster : stanMiejscaNaFilm.kadr, MARKA.url).href
   : undefined;
@@ -161,7 +163,7 @@ const jsonLd = jsonDoSkryptu({ '@context': 'https://schema.org', '@graph': graf 
 <link rel="canonical" href={adres}><Alternatywy plik={plik} />
 {robots && <meta name="robots" content={robots}>}
 <meta name="theme-color" content="#ffffff">
-<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} locale={rynek.ogLocale} {...(obrazUdostepnien ? { obraz: obrazUdostepnien, szerokosc: WYMIARY_KADRU.szerokosc, wysokosc: WYMIARY_KADRU.wysokosc } : {})} />
+<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} locale={rynek.ogLocale} {...(obrazUdostepnien ? { obraz: obrazUdostepnien, szerokosc: WYMIARY_KADRU.szerokosc, wysokosc: WYMIARY_KADRU.wysokosc } : obrazStrony(plik))} />
 {!robotsZRynku && <link rel="alternate" type="text/markdown" href={`/${plik}.md`} title="Treść strony w Markdown">}
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">

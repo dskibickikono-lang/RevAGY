@@ -136,6 +136,24 @@ test('wpisy prawne: źródła repozytorium są czytane (co najmniej 3 wpisy praw
   assert.deepEqual(r.bledy, []);
 });
 
+test('termin przeglądu: po terminie i 14 dni przed ostrzeżenie, za 15 i 30 dni nic; szkic pominięty, zła data to błąd (#469)', () => {
+  const wiedza = tmp('revagy-daty-przeglad-');
+  const zTerminem = (data, szkic = false) => `---\ntytul: "Wpis"\nprzegladDo: "${data}"\n${szkic ? 'szkic: true\n' : ''}---\n\nTreść.\n`;
+  zapisz(wiedza, 'miniony.md', zTerminem('2026-12-19'));
+  zapisz(wiedza, 'dzis-14.md', zTerminem('2027-01-03'));
+  zapisz(wiedza, 'dzis-15.md', zTerminem('2027-01-04'));
+  zapisz(wiedza, 'za-30-dni.md', zTerminem('2027-01-19'));
+  zapisz(wiedza, 'szkic.md', zTerminem('2026-01-01', true));
+  zapisz(wiedza, 'bez-pola.md', '---\ntytul: "Wpis"\n---\n\nTreść.\n');
+  zapisz(wiedza, 'zla-data.md', zTerminem('2026-13-40'));
+  const r = d.sprawdzTerminyPrzegladu({ wiedza, dzis: '2026-12-20' });
+  assert.equal(r.ostrzezenia.length, 2, r.ostrzezenia.join('\n'));
+  assert.match(r.ostrzezenia[0], /wiedza\/dzis-14: do terminu przeglądu 2027-01-03 zostało 14 dni/);
+  assert.match(r.ostrzezenia[1], /wiedza\/miniony: termin przeglądu 2026-12-19 minął 1 dni temu/);
+  assert.equal(r.bledy.length, 1);
+  assert.match(r.bledy[0], /wiedza\/zla-data: zła data przegladDo/);
+});
+
 test('daty CLI: ostrzeżenia dają kod 0, błąd kod 1, bez --dist kod 2', () => {
   const root = repoStron();
   const wiedza = tmp('revagy-daty-wiedza-');

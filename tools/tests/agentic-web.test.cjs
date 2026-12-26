@@ -533,6 +533,7 @@ test('agentic-web: manifest MCP — serwer zdalny revagy.pl/mcp i serwer stdio z
   const s = x.servers[1];
   assert.equal(s.transport, 'stdio');
   assert.equal(s.protocolVersion, '2025-11-25');
+  assert.deepEqual(s.supportedProtocolVersions, ['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26']);
   assert.equal(s.command, 'node');
   assert.deepEqual(s.args, ['tools/mcp-revagy/server.mjs', '--dist=dist']);
   assert.equal(s.repository.url, 'https://github.com/dskibickikono-lang/RevAGY');

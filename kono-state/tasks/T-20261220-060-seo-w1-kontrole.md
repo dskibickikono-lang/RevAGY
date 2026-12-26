@@ -3,9 +3,9 @@ id: T-20261220-060
 title: Plan SEO W1 — kontrole dat, security.txt, wieku wpisów prawnych, Lighthouse podstron i kart zadań (#324, #341, #327, #334, #338)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: zmergowane (PR #405 e3ac84b)
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-26
 branch: agent/seo-w1-kontrole
 base: main (85f5b96)
 issue: "#324, #341, #327, #334, #338"

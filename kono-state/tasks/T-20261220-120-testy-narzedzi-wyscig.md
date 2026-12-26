@@ -3,9 +3,9 @@ id: T-20261220-120
 title: Niestabilne testy narzędzi — obcięte wyjście i równoległe buildy Astro
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #429 2e85cb8)
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-26
 branch: agent/testy-narzedzi-wyscig
 base: main
 ---

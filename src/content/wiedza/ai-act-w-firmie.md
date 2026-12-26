@@ -8,6 +8,7 @@ usluga: /dane-i-bezpieczenstwo.html
 powiazane: [ai-a-rodo, jak-ai-laczy-sie-z-systemami, porownanie-rozwiazan]
 datePublished: "2026-12-10"
 dateModified: "2026-12-10"
+przegladDo: "2027-12-01"
 fraza: "AI Act obowiązki firmy"
 intencja: informacyjna
 teza:

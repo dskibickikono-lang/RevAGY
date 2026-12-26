@@ -33,6 +33,16 @@ Robiona razem z wydaniem strony z tego samego commitu `<sha>` (manifest `mcp.jso
    - `GET https://revagy.pl/mcp` → 405, `Origin: https://obca.example` → 403,
    - strona główna i `/.well-known/mcp.json` → 200 (bez zmian w reszcie strony).
 
+## Podmiana kodu na wersję 1.2.0 (#426, za zgodą)
+
+Wersja 1.2.0 dodaje obsługę MCP `2026-07-28`; klienci z `initialize` działają jak dotąd. Wydanie strony nie wymaga tej podmiany.
+
+1. Kopia `/usr/local/lib/revagy-mcp` → `/root/mcp-backup-<czas>/`, potem krok 2 instalacji z nowego commitu i `systemctl restart revagy-mcp`.
+2. Kontrola: krok 6 instalacji oraz
+   `curl -s https://revagy.pl/mcp -H 'Content-Type: application/json' -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: server/discover' -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}'` → `supportedVersions` z `2026-07-28`.
+3. Dopiero potem: `supportedProtocolVersions` serwera zdalnego w `integrations/agentic-web.mjs` na `OBSLUGIWANE_WERSJE` i wpis 1.2.0 w rejestrze (osobna zgoda).
+4. Wycofanie: przywrócić katalog z kopii, `systemctl restart revagy-mcp`.
+
 ## Wycofanie
 
 1. `systemctl disable --now revagy-mcp` (adres `/mcp` daje wtedy 502, reszta strony działa).
