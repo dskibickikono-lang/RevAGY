@@ -3,9 +3,9 @@ id: T-20261224-060
 title: Przegląd całej strony revagy.pl oczami klienta i drobne poprawki po nim
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (a9289dc)
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-26
 branch: skibiai/project-thread-ptbbtv
 base: main (e42b789)
 depends_on: brak
@@ -19,7 +19,7 @@ depends_on: brak
 ## Wynik
 
 Raport z 10 problemami w kolejności wpływu jest w plikach projektu (`przeglad-strony-2026-12-24/przeglad-strony.md`).
-Punkty 3 i 4 (strona główna) są propozycją z makietami w tym samym folderze i czekają na zgodę (D-089). Terminy konsultacji według D-082.
+Punkt 4 (odnośniki w kaflach) realizuje T-20261226-060. Punkt 3 (wynik klienta na stronie głównej) czeka na zgodę właściciela (D-089). Terminy konsultacji według D-082.
 
 ## Poprawki (PR 457)
 
