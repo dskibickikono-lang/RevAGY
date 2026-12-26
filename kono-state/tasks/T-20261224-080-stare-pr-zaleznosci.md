@@ -70,3 +70,9 @@ Lokalnie nie uruchomiono: test:deploy, test:nginx, test:kopia, Lighthouse (robi 
 ## Wycofanie
 
 `git revert` commitów tego PR. Strona się nie zmienia, więc osobne wydanie nie jest potrzebne.
+
+## Uzupełnienie 26.12.2026
+Po scaleniu PR 468 (obraz testów `deploy/ci-runner`) test `ci-runner.test.cjs` pilnuje, żeby `PLAYWRIGHT_VERSION` w Dockerfile
+była równa wersji z `package.json`. PR 461 zatrzymałby więc CI. Gałąź `agent/zaleznosci-419-dockerfile` zawiera commity PR 461,
+aktualny main i `ARG PLAYWRIGHT_VERSION=1.66.0`; jej PR zastępuje 461.
+Test (Linux, Node 26.15.1): test:tools 522/522, typecheck 0 błędów, lint, check:dist 6/6, `dist/` identyczny z main a9289dc.
