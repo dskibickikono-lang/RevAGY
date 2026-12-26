@@ -48,6 +48,7 @@ printf 'window.prawdziwa_analityka=1;\n' > "$T/podglad/assets/js/analytics.js"
 printf 'window.prawdziwa_analityka=1;\n' > "$T/podglad/assets/js/clarity.js"
 printf '<!doctype html><title>t</title>ok\n' > "$T/www/index.html"
 printf '<!doctype html><title>404</title>nie ma\n' > "$T/www/404.html"
+cp "$ROOT/public/speculationrules.json" "$T/www/speculationrules.json"
 printf 'body{}\n' > "$T/www/assets/css/styles.css"
 # #121: prawdziwy arkusz z repo do pomiaru poziomu kompresji gzip (plik ~70 KB, różnica poziomu 1 i 5 ~20%)
 cp "$ROOT/public/assets/css/styles.css" "$T/www/assets/css/duzy.css"
@@ -180,6 +181,16 @@ for U in /wdrozenia /wdrozenia/; do
     oczekuj "katalog $U: 301" 301 "$(kod revagy.pl GET "$U")"
     ma "katalog $U → /wdrozenia.html" "$(naglowki revagy.pl "$U")" "^location: /wdrozenia.html"
 done
+# #344: pobieranie podstron z wyprzedzeniem, nagłówek tylko przy stronach HTML
+for U in / /agenci-ai.html /wiedza/ai-a-rodo.html; do
+    ma "spekulacje: nagłówek na $U" "$(naglowki revagy.pl "$U")" '^speculation-rules: "/speculationrules.json"'
+done
+for U in /llms.txt /agenci-ai.html.md /nie-ma.html /assets/js/nav.js; do
+    nie_ma "spekulacje: bez nagłówka na $U" "$(naglowki revagy.pl "$U")" "^speculation-rules"
+done
+H="$(naglowki revagy.pl /speculationrules.json)"
+ma "spekulacje: typ pliku reguł" "$H" "^content-type: application/speculationrules+json"
+ma "spekulacje: plik reguł z nagłówkami bezpieczeństwa" "$H" "^x-content-type-options: nosniff"
 H="$(naglowki www.revagy.pl /x?a=1)"
 ma "www → domena główna" "$H" "^location: https://revagy.pl/x?a=1"
 ma "www: HSTS" "$H" "^strict-transport-security"
