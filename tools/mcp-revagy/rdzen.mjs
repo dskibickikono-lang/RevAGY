@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WERSJA_PROTOKOLU, negocjujWersje, walidacjaJakoBladNarzedzia, obliczRoi, definicjeNarzedzi, sprawdzArgumenty, zbudujBrief } from './definicje.mjs';
+import { WERSJA_PROTOKOLU, WERSJE_BEZ_INITIALIZE, OBSLUGIWANE_WERSJE, negocjujWersje, walidacjaJakoBladNarzedzia, obliczRoi, definicjeNarzedzi, sprawdzArgumenty, zbudujBrief } from './definicje.mjs';
 
 const TUTAJ = path.dirname(fileURLToPath(import.meta.url));
 // Katalog z tools/nazwy-systemow.json: repozytorium albo katalog instalacji na serwerze z tym samym układem (tools/…).
@@ -23,8 +23,25 @@ export function ustawDist(katalog) {
 
 export const OPIS_SERWERA = 'Fakty, oferta, wdrożenia i kalkulator zwrotu REVAGY z revagy.pl. Tylko do odczytu.';
 
-export const WERSJA_SERWERA = '1.1.0';
-const BLAD = { parse: -32700, zadanie: -32600, metoda: -32601, parametry: -32602, wewnetrzny: -32603, brakZasobu: -32002 };
+export const WERSJA_SERWERA = '1.2.0';
+const BLAD = {
+  parse: -32700, zadanie: -32600, metoda: -32601, parametry: -32602, wewnetrzny: -32603,
+  brakZasobu: -32002, // tylko wersje z initialize; od 2026-07-28 brak zasobu to -32602
+  naglowki: -32020, wersja: -32022, // kody MCP od 2026-07-28: HeaderMismatch i UnsupportedProtocolVersion
+};
+
+const MOZLIWOSCI = { tools: {}, resources: {} };
+const INSTRUKCJE = 'Serwer tylko do odczytu: fakty o REVAGY, oferta, opisy wdrożeń, kalkulator zwrotu i strony w Markdown z tej samej wersji strony revagy.pl. Niczego nie wysyła; brief konsultacji wysyła człowiek.';
+const opisSerwera = () => ({ name: 'revagy', title: 'REVAGY (tylko do odczytu)', version: WERSJA_SERWERA, description: OPIS_SERWERA });
+
+// MCP 2026-07-28: pola protokołu w _meta żądania i wyniku.
+const META = 'io.modelcontextprotocol/';
+const META_WERSJA = `${META}protocolVersion`;
+const META_MOZLIWOSCI = `${META}clientCapabilities`;
+const META_SERWER = `${META}serverInfo`;
+const METODY_BEZ_INITIALIZE = ['server/discover', 'tools/list', 'tools/call', 'resources/list', 'resources/read'];
+// Wskazówka dla pamięci podręcznej klienta: treść zmienia się tylko z wydaniem strony i jest taka sama dla wszystkich.
+const PAMIEC = { ttlMs: 5 * 60 * 1000, cacheScope: 'public' };
 
 const ZASOBY_API = [
   { uri: 'revagy://api/facts.json', plik: 'api-static/facts.json', name: 'facts.json', title: 'Fakty o REVAGY', description: 'Dane firmy, warunki oferty, zasady pracy i kalkulator zwrotu.' },
@@ -167,9 +184,9 @@ function obsluz(method, params, stan) {
       stan.wersja = negocjujWersje(p.protocolVersion);
       return {
         protocolVersion: stan.wersja,
-        capabilities: { tools: {}, resources: {} },
-        serverInfo: { name: 'revagy', title: 'REVAGY (tylko do odczytu)', version: WERSJA_SERWERA, description: OPIS_SERWERA },
-        instructions: 'Serwer tylko do odczytu: fakty o REVAGY, oferta, opisy wdrożeń, kalkulator zwrotu i strony w Markdown z tej samej wersji strony revagy.pl. Niczego nie wysyła; brief konsultacji wysyła człowiek.',
+        capabilities: MOZLIWOSCI,
+        serverInfo: opisSerwera(),
+        instructions: INSTRUKCJE,
       };
     }
     case 'ping':
@@ -228,6 +245,36 @@ function obsluz(method, params, stan) {
   }
 }
 
+const jestObiektem = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+/** Wersja protokołu z _meta żądania (MCP od 2026-07-28); undefined = klient z initialize. */
+export function wersjaZMeta(msg) {
+  const meta = jestObiektem(msg) && jestObiektem(msg.params) ? msg.params._meta : undefined;
+  return jestObiektem(meta) ? meta[META_WERSJA] : undefined;
+}
+
+/** Czy żądanie z wersją w _meta podaje też wymagane możliwości klienta. */
+export const maMozliwosci = (msg) => jestObiektem(msg.params._meta[META_MOZLIWOSCI]);
+
+export const bladWersji = (id, wersja) => odpowiedzBledu(id, BLAD.wersja, `Nieobsługiwana wersja protokołu „${wersja}”. Obsługiwane: ${OBSLUGIWANE_WERSJE.join(', ')}.`, { supported: OBSLUGIWANE_WERSJE, requested: String(wersja) });
+
+/** Żądanie bez initialize (2026-07-28): wszystko, czego potrzeba, jest w samym żądaniu; stan połączenia się nie zmienia. */
+function obsluzBezInitialize(method, params, wersja) {
+  if (!jestObiektem(params._meta[META_MOZLIWOSCI])) throw new BladRpc(BLAD.parametry, `Brak „${META_MOZLIWOSCI}” w _meta żądania.`);
+  // initialize, ping i inne metody starszych wersji nie istnieją w tej wersji protokołu.
+  if (!METODY_BEZ_INITIALIZE.includes(method)) throw new BladRpc(BLAD.metoda, `Nieznana metoda „${method}”.`);
+  let wynik;
+  try {
+    wynik = method === 'server/discover'
+      ? { supportedVersions: OBSLUGIWANE_WERSJE, capabilities: MOZLIWOSCI, instructions: INSTRUKCJE }
+      : obsluz(method, params, nowyStan(wersja));
+  } catch (e) {
+    if (e instanceof BladRpc && e.kod === BLAD.brakZasobu) throw new BladRpc(BLAD.parametry, e.message, e.dane);
+    throw e;
+  }
+  return { resultType: 'complete', ...wynik, ...(method === 'tools/call' ? {} : PAMIEC), _meta: { [META_SERWER]: opisSerwera() } };
+}
+
 /** Nowy stan połączenia: wersja protokołu ustalona w initialize (null = przed initialize, zachowanie jak 2025-06-18). */
 export const nowyStan = (wersja = null) => ({ wersja });
 
@@ -248,7 +295,11 @@ export function obsluzWiadomosc(msg, stan) {
     return odpowiedzBledu(idPoprawne ? msg.id : null, BLAD.zadanie, 'Niepoprawne żądanie JSON-RPC 2.0.');
   }
   if (!maId) return null; // powiadomienie (np. notifications/initialized): bez odpowiedzi
+  const wersja = wersjaZMeta(msg);
+  if (wersja !== undefined && !OBSLUGIWANE_WERSJE.includes(wersja)) return bladWersji(msg.id, wersja);
   try {
+    if (WERSJE_BEZ_INITIALIZE.includes(wersja)) return { jsonrpc: '2.0', id: msg.id, result: obsluzBezInitialize(msg.method, msg.params, wersja) };
+    if (msg.method === 'server/discover') throw new BladRpc(BLAD.parametry, `Metoda server/discover wymaga „${META_WERSJA}” w _meta żądania.`);
     return { jsonrpc: '2.0', id: msg.id, result: obsluz(msg.method, msg.params, stan) };
   } catch (e) {
     if (e instanceof BladRpc) return odpowiedzBledu(msg.id, e.kod, e.message, e.dane);

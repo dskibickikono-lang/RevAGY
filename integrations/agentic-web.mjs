@@ -34,7 +34,7 @@ import {
   WARUNKI_OFERTY, SEGMENT, ZASADY, DROGI_LACZENIA, KALKULATOR_STRONY, PAKIETY, SCIEZKA_WSPOLPRACY, PILOT,
 } from '../src/data/tresc-oferty.mjs';
 import { dekoduj, jestWiedza, SCIEZKA_RSS } from './llms-txt.mjs';
-import { STALE_ROI, WERSJA_PROTOKOLU, OBSLUGIWANE_WERSJE, obliczRoi, definicjeNarzedzi } from '../tools/mcp-revagy/definicje.mjs';
+import { STALE_ROI, WERSJA_PROTOKOLU, OBSLUGIWANE_WERSJE, WERSJE_Z_INITIALIZE, obliczRoi, definicjeNarzedzi } from '../tools/mcp-revagy/definicje.mjs';
 
 export const REPOZYTORIUM = 'https://github.com/dskibickikono-lang/RevAGY';
 
@@ -565,7 +565,8 @@ export function zbudujManifestMcp({ zmodyfikowano, lustra = [], marka = MARKA, k
         transport: 'streamable-http',
         url: adresZdalnegoMcp(marka),
         protocolVersion: WERSJA_PROTOKOLU,
-        supportedProtocolVersions: OBSLUGIWANE_WERSJE,
+        // Kod na serwerze podmienia się osobno od strony. Po wgraniu wersji 1.2.0 (#426, deploy/MCP-ZDALNY.md) wpisać tu OBSLUGIWANE_WERSJE.
+        supportedProtocolVersions: WERSJE_Z_INITIALIZE,
         documentation: `${REPOZYTORIUM}/blob/main/tools/mcp-revagy/README.md`,
       },
       {
