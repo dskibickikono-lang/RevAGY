@@ -22,6 +22,7 @@ import { grafStronyWiedzy } from '../lib/wiedza/schema.mjs';
 import PreloadKrojow from '../components/PreloadKrojow.astro';
 import Alternatywy from '../components/Alternatywy.astro';
 import { rynekPliku } from '../config/rynki.mjs';
+import { obrazStrony } from '../config/obrazy-stron.mjs';
 
 interface Pytanie {
   pytanie: string;
@@ -56,7 +57,7 @@ interface Props {
   filtr?: boolean;
 }
 
-const { plik, tytul, opis, okruszek, posrednie = [], typ, aktualizacja, opublikowano, pytania = [], artykul, lista, slownik, obraz = MARKA.obraz, robots, filtr = false } = Astro.props;
+const { plik, tytul, opis, okruszek, posrednie = [], typ, aktualizacja, opublikowano, pytania = [], artykul, lista, slownik, obraz: obrazWpisu, robots, filtr = false } = Astro.props;
 for (const [pole, wartosc] of Object.entries({ tytul, opis, okruszek })) {
   if (typeof wartosc !== 'string' || !wartosc.trim()) throw new Error(`WiedzaLayout (${plik}): puste pole „${pole}”.`);
 }
@@ -64,6 +65,9 @@ sprawdzDate(aktualizacja, 'aktualizacja');
 if (opublikowano !== undefined) sprawdzDate(opublikowano, 'opublikowano');
 
 const adres = adresStrony(plik);
+// Obraz: wpis i hub podają własny; lista, słownik i strona o redakcji mają wiersz w src/config/obrazy-stron.mjs (#477).
+const wlasny = obrazWpisu ? { obraz: obrazWpisu } : obrazStrony(plik);
+const obraz = wlasny.obraz ?? MARKA.obraz;
 // Wersja językowa z katalogu pliku (src/config/rynki.mjs, D-103); blog jest dziś wyłącznie polski.
 const rynek = rynekPliku(plik);
 // Odnośniki alternatywne (T-20261204-007, zgłoszenie z PR #140): kanał RSS istnieje tylko przy ≥1 opublikowanym wpisie
@@ -85,7 +89,7 @@ const jsonLd = jsonDoSkryptu(grafStronyWiedzy({ adres, typ, okruszek, posrednie,
 {lustro && <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">}
 {robots && <meta name="robots" content={robots}>}
 <meta name="theme-color" content="#ffffff">
-<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} locale={rynek.ogLocale} obraz={obraz} typ={artykul ? 'article' : 'website'} obrazTwitter />
+<MetaUdostepnien adres={adres} tytul={tytul} opis={opis} locale={rynek.ogLocale} {...wlasny} typ={artykul ? 'article' : 'website'} obrazTwitter />
 {artykul && opublikowano && <meta property="article:published_time" content={opublikowano}>}
 {artykul && <meta property="article:modified_time" content={aktualizacja}>}
 {artykul && <meta property="article:section" content={artykul.sekcja}>}
