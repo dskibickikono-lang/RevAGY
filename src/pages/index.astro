@@ -19,7 +19,7 @@ import { klasterPoSlugu } from '../lib/wiedza/klastry.mjs';
 import { adresWpisu } from '../lib/wiedza/kolekcja.mjs';
 
 // Data ostatniej zmiany treści strony głównej (WebPage.dateModified i <lastmod> w sitemap.xml). Bez new Date().
-const aktualizacja = sprawdzDate('2026-12-19', 'aktualizacja');
+const aktualizacja = sprawdzDate('2026-12-26', 'aktualizacja');
 const tytul = 'Automatyzacja procesów i agenci AI dla firm B2B | REVAGY';
 // Cena „od” opieki miesięcznej w kaflu (D-072, D-076); bez kwoty ten sam napis co dziś.
 const cenaOpieki = (kwota: string | null) => (maWartosc(kwota) ? `od ${kwota.trim()}/mies.` : 'Wycena po audycie');
@@ -407,32 +407,36 @@ const graf = grafStronyGlownej({
         <span class="use-tag">Sprzedaż</span>
         <h3 class="h3">Handlowiec zaczyna dzień od gotowej listy</h3>
         <ul><li>Kwalifikacja i wzbogacanie leadów</li><li>Oferty generowane z cennika</li><li>Follow-upy wysyłane na czas</li></ul>
+        <a class="link-btn" href="sprzedaz.html" aria-label="Zobacz, jak to działa: sprzedaż">Zobacz, jak to działa</a>
         <svg class="use-art" viewBox="0 0 120 120" aria-hidden="true"><path d="M14 96 44 62l20 16 42-52" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="106" cy="26" r="9" fill="currentColor"/></svg>
       </article>
       <article class="use use-mist">
         <span class="use-tag">Finanse</span>
         <h3 class="h3">Faktura wchodzi i sama trafia do księgi</h3>
         <ul><li>Odczyt i kontrola faktur kosztowych</li><li>Uzgadnianie płatności z bankiem</li><li>Przypomnienia o należnościach</li></ul>
+        <a class="link-btn" href="finanse.html" aria-label="Zobacz, jak to działa: finanse">Zobacz, jak to działa</a>
         <svg class="use-art" viewBox="0 0 120 120" aria-hidden="true"><rect x="24" y="12" width="72" height="96" rx="12" fill="none" stroke="currentColor" stroke-width="7"/><path d="M42 42h36M42 60h36M42 78h18" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>
       </article>
       <article class="use use-accent">
         <span class="use-tag">Obsługa klienta</span>
         <h3 class="h3">Klient dostaje odpowiedź w minutę, także w nocy</h3>
         <ul><li>Statusy zamówień i dostaw</li><li>Reklamacje z kompletem danych</li><li>Przekazanie do człowieka z kontekstem</li></ul>
-        {/* #367 (D-092): odnośnik do strony działu obsługi klienta. */}
-        <a class="link-btn" href="obsluga-klienta.html">Zobacz, jak to działa</a>
+        {/* #367 (D-092): odnośnik do strony działu obsługi klienta. Pozostałe kafle: T-20261226-060. */}
+        <a class="link-btn" href="obsluga-klienta.html" aria-label="Zobacz, jak to działa: obsługa klienta">Zobacz, jak to działa</a>
         <svg class="use-art" viewBox="0 0 120 120" aria-hidden="true"><path d="M18 28a12 12 0 0 1 12-12h60a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12H56l-24 22V80h-2a12 12 0 0 1-12-12z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg>
       </article>
       <article class="use use-plum">
         <span class="use-tag">Marketing</span>
         <h3 class="h3">Kampanie i raporty bez ręcznego klejenia danych</h3>
         <ul><li>Leady z reklam prosto do CRM</li><li>Raport kosztu pozyskania co rano</li><li>Segmenty odświeżane automatycznie</li></ul>
+        <a class="link-btn" href="marketing-revops.html" aria-label="Zobacz, jak to działa: marketing">Zobacz, jak to działa</a>
         <svg class="use-art" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-width="7"/><path d="M60 60V16a44 44 0 0 1 38 66z" fill="currentColor"/></svg>
       </article>
       <article class="use use-mist">
         <span class="use-tag">Logistyka</span>
         <h3 class="h3">Zamówienie przechodzi z maila do magazynu</h3>
         <ul><li>Zamówienia z PDF i e-maili do ERP</li><li>Awizacje i listy przewozowe</li><li>Alerty o brakach i opóźnieniach</li></ul>
+        <a class="link-btn" href="produkcja-i-logistyka.html" aria-label="Zobacz, jak to działa: logistyka">Zobacz, jak to działa</a>
         <svg class="use-art" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 12 102 34v52L60 108 18 86V34z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/><path d="M18 34 60 58l42-24M60 58v50" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg>
       </article>
       <article class="use use-night">
@@ -499,7 +503,8 @@ const graf = grafStronyGlownej({
         <p class="plan-price m-opieka">{cenaOpieki(OFERTA.cenaOpiekiStartOd)}</p>
         <ul class="ticks m-projekt">{start.wdrozenie.map((t) => <li>{t}</li>)}</ul>
         <ul class="ticks m-opieka">{start.stalaOpieka.map((t) => <li>{t}</li>)}</ul>
-        <a class="btn btn-outline" href="#kontakt">Zapytaj o Start</a>
+        {/* #472: wybrany pakiet trafia do formularza, jak z /dla-firm.html (?temat=&proces=). */}
+        <a class="btn btn-outline" href="#kontakt" data-kontakt-temat="wdrozenie" data-kontakt-wiadomosc="Pakiet Start">Zapytaj o Start</a>
       </article>
       <article class="plan plan-featured reveal" style="--d:80ms">
         <span class="plan-flag">Najczęściej wybierany</span>
@@ -509,7 +514,7 @@ const graf = grafStronyGlownej({
         <p class="plan-price m-opieka">{cenaOpieki(OFERTA.cenaOpiekiScaleOd)}</p>
         <ul class="ticks m-projekt">{scale.wdrozenie.map((t) => <li>{t}</li>)}</ul>
         <ul class="ticks m-opieka">{scale.stalaOpieka.map((t) => <li>{t}</li>)}</ul>
-        <a class="btn btn-accent" href="#kontakt">Zapytaj o Scale</a>
+        <a class="btn btn-accent" href="#kontakt" data-kontakt-temat="wdrozenie" data-kontakt-wiadomosc="Pakiet Scale">Zapytaj o Scale</a>
       </article>
       <article class="plan reveal" style="--d:160ms">
         <h3 class="h3">{enterprise.nazwa}</h3>
