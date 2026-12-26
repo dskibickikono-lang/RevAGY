@@ -149,7 +149,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
 {loadKontaktScript && <script is:inline src={`${base}${zasob('assets/js/kontakt.js')}`} defer></script>}
 <script is:inline src={`${base}${zasob('assets/js/nav.js')}`} defer></script>
 {isHome && <script is:inline src={zasob('assets/js/app.js')} defer></script>}
-{!isHome && <script is:inline src={`${base}${zasob('assets/js/wejscie.js')}`} defer></script>}
+{/* w jednej linii z wejscie.js, żeby inne strony nie dostały pustej linii */}{is404 && rynek.kod === 'pl' && <script is:inline src={`${base}${zasob('assets/js/podpowiedz-404.js')}`} defer></script>}{!isHome && <script is:inline src={`${base}${zasob('assets/js/wejscie.js')}`} defer></script>}
 <script is:inline src={`${base}${zasob('assets/js/analytics.js')}`} data-meta-piksel={META_PIXEL_ATTR} defer></script>
 <Clarity base={base} />
 </body>
