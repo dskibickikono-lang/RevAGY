@@ -116,7 +116,25 @@
     }
   });
 
-  function start() {
+  // #471: zgoda padła dopiero na kolejnej stronie. Odsyłaczem jest już revagy.pl, a parametrów kampanii nie ma w adresie, więc
+  // wizyta wyglądałaby na wejście bezpośrednie. Źródło z początku sesji zapisał wejscie.js; przekazujemy je przy starcie
+  // z decyzji, nie przy starcie z zapisanej zgody, żeby kolejne strony nie zaczynały nowej wizyty.
+  function pierwszeZrodlo() {
+    try {
+      if (!CFG.hosts.includes(new URL(document.referrer).hostname)) return;
+      const wejscie = JSON.parse(sessionStorage.getItem('fg_first_touch')) || {};
+      const adres = new URL(location.href);
+      const kampania = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].filter((n) => typeof wejscie[n] === 'string' && wejscie[n]);
+      if (!kampania.some((n) => adres.searchParams.has(n)) && kampania.length) {
+        kampania.forEach((n) => adres.searchParams.set(n, wejscie[n]));
+        paq.push(['setCustomUrl', adres.href]);
+      }
+      const odsylacz = new URL(wejscie.referrer);
+      if (/^https?:$/.test(odsylacz.protocol) && !CFG.hosts.includes(odsylacz.hostname)) paq.push(['setReferrerUrl', odsylacz.href]);
+    } catch (_) { /* brak odsyłacza, brak zapisu albo pamięć niedostępna: pomiar jak dotąd */ }
+  }
+
+  function start(zDecyzji) {
     if (started || !onProduction) return;
     started = true;
     paq.push(['setTrackerUrl', `${CFG.matomoUrl}matomo.php`]);
@@ -128,6 +146,7 @@
     paq.push(['enableJSErrorTracking']);
     paq.push(['enableLinkTracking']);
     paq.push(['enableHeartBeatTimer', 10]); // dokładny czas także dla jednej odsłony
+    if (zDecyzji) pierwszeZrodlo();
     paq.push(['trackPageView']);
     const s = document.createElement('script');
     s.async = true;
@@ -411,7 +430,7 @@
     closeBanner();
     ogloś();
     let przeladuj = false;
-    if (analityka === 'tak') start();
+    if (analityka === 'tak') start(true);
     else {
       blogEnabled = false;
       clearBlog();
