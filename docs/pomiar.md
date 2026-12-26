@@ -29,6 +29,11 @@ raz na wizytę, warunek „akcja zdarzenia jest dokładnie”:
 
 Segment wizyt z próbą kontaktu: `eventCategory==Kontakt,eventCategory==Formularz`. Cele liczą od dnia ustawienia, wstecz nie.
 
+## Błędne adresy
+
+Strona 404 wysyła po zgodzie zdarzenie `404` / `Adres` z samą ścieżką, bez parametrów. Zapis z innymi znakami niż w
+adresach stron albo z długim numerem trafia jako `inny`. Służy do dopisania przekierowań, celu z tego nie ustawiamy.
+
 ## Źródło wejścia przy późniejszej zgodzie
 
 Gdy zgoda pada dopiero na drugiej albo dalszej stronie, Matomo dostaje przy pierwszej odsłonie odsyłacz i parametry `utm_*`
