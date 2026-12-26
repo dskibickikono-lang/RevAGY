@@ -6,6 +6,7 @@ lead: "Oferta powstaje bez kopiowania, gdy dane klienta pochodzą z CRM, ceny z 
 klaster: sprzedaz
 usluga: /sprzedaz.html
 powiazane: [lead-z-formularza-w-crm, crm-i-program-ksiegowy, raport-sprzedazy-z-crm]
+wdrozenie: oferta-z-kalkulatora-i-komunikatora
 datePublished: "2026-12-11"
 dateModified: "2026-12-11"
 fraza: "automatyzacja przygotowania ofert"
