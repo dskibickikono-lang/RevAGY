@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Problem bezpieczeństwa
+    url: https://revagy.pl/.well-known/security.txt
+    about: Nie opisuj luki w publicznym zgłoszeniu. Napisz na adres z security.txt.

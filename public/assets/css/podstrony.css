@@ -104,3 +104,23 @@
 .lista-wdrozen { display: grid; gap: 16px; }
 .lista-wdrozen .dowod { max-width: none; margin-inline: 0; scroll-margin-top: 96px; }
 @media (min-width: 760px) { .lista-wdrozen { grid-template-columns: repeat(2, 1fr); } }
+
+/* wydruk i zapis do PDF (#470): cały tekst <main>, bez menu, baneru zgody, filmów i ozdób; ciemne sceny jako ciemny tekst
+   na białym (przeglądarki domyślnie nie drukują teł), rozwinięte odpowiedzi i szczegóły, wiersze i karty bez cięcia */
+@media print {
+  .skip, .site-header, .okruszki, .site-footer, .consent, .film, .film-toggle, .scena-kadr, .hero-shade, .cta-glow, .plus { display: none; }
+  main, main *, main ::before { transition: none !important; animation: none !important; }
+  .js-motion .reveal, .js-motion .reveal.is-in { opacity: 1; transform: none; }
+  .cta, .scena, .hero-outer, .plan-featured { background: none; color: var(--ink); overflow: visible; }
+  .cta *, .scena *, .hero-outer *, .plan-featured * { color: var(--ink) !important; border-color: var(--line) !important; }
+  .section, .section-tight, .cta, .scena { padding-block: 24px; }
+  .qa-body { grid-template-rows: 1fr; }
+  .qa-body p { opacity: 1; transform: none; }
+  details::details-content { content-visibility: visible; block-size: auto; }
+  .faq-section, .scena-uklad { display: block; }
+  .faq-section .section-head { position: static; }
+  .plan { border: 1px solid var(--line); }
+  .btn, .chip, .cta-form { background: none; color: var(--ink); border-color: var(--line); }
+  h1, h2, h3, h4 { break-after: avoid; }
+  tr, .qa, .plan, .trust, .stat, .ticks li, .scena-liczby li, .cta-inner { break-inside: avoid; }
+}

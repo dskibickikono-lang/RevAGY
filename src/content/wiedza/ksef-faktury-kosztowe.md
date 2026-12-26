@@ -7,12 +7,13 @@ klaster: finanse
 usluga: /finanse.html
 powiazane: [obieg-faktur-kosztowych, windykacja-bez-psucia-relacji]
 datePublished: "2026-12-05"
-dateModified: "2026-12-05"
+dateModified: "2026-12-26"
+przegladDo: "2027-01-31"
 fraza: "KSeF faktury kosztowe automatyzacja"
 intencja: informacyjna
 teza:
   liczba: "2027"
-  opis: "KSeF obejmie wszystkie firmy."
+  opis: "Od tego roku KSeF obejmuje wszystkie firmy."
 wSkrocie:
   - etykieta: Dla kogo
     tresc: "Dyrektor finansowy i główna księgowa w firmie, która odbiera faktury kosztowe z KSeF i nadal opisuje je ręcznie."
@@ -26,23 +27,23 @@ pytania:
   - pytanie: "Czy KSeF sam automatyzuje obieg faktur kosztowych?"
     odpowiedz: "Nie. KSeF przyjmuje, przechowuje i udostępnia faktury. Nie przypisze kosztu do działu, nie zaproponuje dekretacji, nie wyśle faktury do akceptacji i nie zapisze jej w programie księgowym. Te kroki firma robi sama, ręcznie albo przez automatyzację."
   - pytanie: "Czy po wejściu KSeF nadal trzeba odczytywać faktury z plików PDF?"
-    odpowiedz: "Faktur z KSeF nie trzeba, bo ich pola mają ustaloną strukturę. Odczyt z obrazu zostaje dla dokumentów spoza KSeF: faktur od dostawców, którzy korzystają z wyjątku do 31 grudnia 2026, części faktur zagranicznych oraz dokumentów, które nie są fakturami, na przykład not księgowych."
+    odpowiedz: "Faktur z KSeF nie trzeba, bo ich pola mają ustaloną strukturę. Odczyt z obrazu zostaje dla dokumentów spoza KSeF: faktur wystawionych poza systemem najpóźniej 31 grudnia 2026 (wyjątek dla najmniejszej sprzedaży), części faktur zagranicznych oraz dokumentów, które nie są fakturami, na przykład not księgowych."
   - pytanie: "Czy integracja z KSeF potrzebuje danych logowania głównej księgowej?"
     odpowiedz: "Nie powinna. W KSeF nadajesz uprawnienia osobom i podmiotom. Integracja dostaje własne uprawnienie w zakresie, którego potrzebuje do pobierania faktur, a każda operacja zostaje zapisana w dzienniku po jej stronie."
 temaPrawny: true
 zrodla:
   - nazwa: "Ministerstwo Finansów, serwis KSeF: Od kiedy trzeba wystawiać faktury w KSeF"
     adres: "https://ksef.podatki.gov.pl/od-kiedy-trzeba-wystawiac-faktury-w-ksef/"
-    stan: "2026-12-05"
+    stan: "2026-12-26"
   - nazwa: "Ministerstwo Finansów, serwis KSeF: Etapy wdrożenia KSeF"
     adres: "https://ksef.podatki.gov.pl/etapy-wdrozenia-ksef/"
-    stan: "2026-12-05"
+    stan: "2026-12-26"
   - nazwa: "Ministerstwo Finansów, serwis KSeF: wyjątek dla najmniejszej sprzedaży (pytania i odpowiedzi)"
     adres: "https://ksef.podatki.gov.pl/ponizej-10-000-zl/"
-    stan: "2026-12-05"
+    stan: "2026-12-26"
   - nazwa: "Ministerstwo Finansów, serwis KSeF: Co warto wiedzieć przed startem drugiego etapu wdrożenia"
     adres: "https://ksef.podatki.gov.pl/wyjasnienia/co-warto-wiedziec-przed-startem-ii-etapu-wdrozenia-krajowego-systemu-e-faktur/"
-    stan: "2026-12-05"
+    stan: "2026-12-26"
 filar: true
 szkic: false
 ---
@@ -53,16 +54,16 @@ Ten tekst porządkuje terminy, pokazuje, co KSeF zmienia w fakturach kosztowych,
 
 ## Terminy KSeF, które dotyczą Twojej firmy
 
-Terminy podajemy według serwisu KSeF Ministerstwa Finansów, stan prawny na <time datetime="2026-12-05">5 grudnia 2026</time>. Adresy stron znajdziesz w sekcji „Źródła” na końcu tekstu. Ten tekst opisuje obieg dokumentów w firmie i nie jest poradą podatkową: to, jak przepisy stosują się do Twojej firmy, rozstrzyga Twoja księgowość albo doradca podatkowy.
+Terminy podajemy według serwisu KSeF Ministerstwa Finansów, stan prawny na <time datetime="2026-12-26">26 grudnia 2026</time>. Adresy stron znajdziesz w sekcji „Źródła” na końcu tekstu. Ten tekst opisuje obieg dokumentów w firmie i nie jest poradą podatkową: to, jak przepisy stosują się do Twojej firmy, rozstrzyga Twoja księgowość albo doradca podatkowy.
 
-| Data | Co się zmieniło albo zmieni |
+| Data | Co się zmienia |
 | --- | --- |
 | 1 lutego 2026 | KSeF stał się jedynym systemem e-faktur. Od tego dnia faktury od kontrahentów odbierasz przez KSeF, a firmy, które w 2024 r. miały sprzedaż powyżej 200 mln zł (z VAT), zaczęły w nim wystawiać faktury. |
 | 1 kwietnia 2026 | Obowiązek wystawiania faktur w KSeF objął pozostałe firmy. |
-| do 31 grudnia 2026 | Firma może jeszcze wystawiać faktury poza KSeF, jeśli łączna wartość sprzedaży z VAT na takich fakturach w danym miesiącu nie przekracza 10 000 zł. Po przekroczeniu limitu wystawia faktury w KSeF, począwszy od tej, która go przekroczyła. |
-| 1 stycznia 2027 | KSeF obejmie wszystkich, także firmy, które korzystały z tego wyjątku. |
+| 31 grudnia 2026 | Ostatni dzień wyjątku dla najmniejszej sprzedaży: faktury wystawiane poza KSeF, gdy łączna wartość sprzedaży z VAT na takich fakturach w miesiącu nie przekracza 10 000 zł. |
+| 1 stycznia 2027 | KSeF obejmuje wszystkich przedsiębiorców, także tych, którzy korzystali z tego wyjątku. |
 
-Od kwietnia faktury od krajowych dostawców przychodzą przez KSeF, poza tymi, którzy korzystają z wyjątku dla najmniejszej sprzedaży. Część dokumentów kosztowych nadal przychodzi inną drogą, o czym niżej.
+Dla działu finansów oznacza to, że od 1 stycznia 2027 także najmniejsi krajowi dostawcy wystawiają faktury w KSeF. Faktura, którą taki dostawca wystawił poza KSeF jeszcze w grudniu, może dotrzeć do księgowości już w nowym roku. Część dokumentów kosztowych nadal przychodzi inną drogą, o czym niżej.
 
 ## Co KSeF zmienia w fakturach kosztowych
 
@@ -78,7 +79,7 @@ Od kwietnia faktury od krajowych dostawców przychodzą przez KSeF, poza tymi, k
 
 Nawet po pełnym wejściu KSeF część dokumentów kosztowych przyjdzie inną drogą:
 
-- faktury od dostawców, którzy korzystają z wyjątku do 31 grudnia 2026,
+- faktury z wyjątku dla najmniejszej sprzedaży, wystawione poza KSeF najpóźniej 31 grudnia 2026,
 - część faktur od dostawców zagranicznych (to, które z nich trafią do KSeF, ustala Twoja księgowość),
 - dokumenty, które nie są fakturami: noty księgowe, rachunki, potwierdzenia opłat.
 

@@ -11,6 +11,7 @@ lead: "Koszt ręcznego przepisywania to godziny, które zespół spędza na nim 
 klaster: integracje-i-agenci-ai
 usluga: /integracja-systemow.html
 powiazane: [jak-wybrac-pierwszy-proces, porownanie-rozwiazan, ile-kosztuje-audyt-automatyzacji]
+wdrozenie: umowy-bez-przepisywania
 datePublished: "2026-12-01"
 dateModified: "2026-12-23"
 fraza: "koszt ręcznego przepisywania danych"

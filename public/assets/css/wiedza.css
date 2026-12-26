@@ -99,6 +99,11 @@ a.etykieta { text-decoration: none; }
 .cta-wpisu p { color: var(--on-night-2); }
 @media (max-width: 560px) { .cta-wpisu .btn { white-space: normal; text-align: center; height: auto; min-height: 44px; } }
 
+/* karta „Podobne wdrożenie” pod treścią wpisu (#473): ramka .trust ze styles.css */
+.wdrozenie-wpisu { border-radius: var(--r-md); }
+.wdrozenie-wpisu p { font-size: var(--fs-small); }
+.wdrozenie-wpisu .h4 { font-size: var(--fs-h4); color: var(--ink); }
+
 /* „Dotyczy usługi”, źródła z datą stanu */
 .dotyczy { font-size: var(--fs-small); color: var(--ink-2); }
 .zrodla { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }

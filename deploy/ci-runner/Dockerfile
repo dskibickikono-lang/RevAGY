@@ -9,7 +9,7 @@ FROM ubuntu:24.04
 
 ARG RUNNER_VERSION=2.339.1
 # Z tej wersji bierze się lista bibliotek systemowych Chromium.
-ARG PLAYWRIGHT_VERSION=1.65.1
+ARG PLAYWRIGHT_VERSION=1.66.0
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 
 # Node z oficjalnego obrazu: pakiet Ubuntu 24.04 (Node 18) jest za stary dla Playwrighta.

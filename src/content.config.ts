@@ -25,6 +25,8 @@ const wiedza = defineCollection({
     // Dokładnie jedna strona usługi (z usług klastra).
     usluga: z.enum(USLUGI as [string, ...string[]]),
     powiazane: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).min(2).max(3),
+    // Slug pasującego wdrożenia (/wdrozenia/<slug>.html) na kartę pod treścią (#473); sprawdza src/lib/wiedza/wdrozenie.mjs.
+    wdrozenie: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
     datePublished: z.string().regex(DATA),
     dateModified: z.string().regex(DATA),
     fraza: tekst(1, 120),
@@ -42,6 +44,9 @@ const wiedza = defineCollection({
     // Temat prawny (KSeF, RODO, AI Act): źródło urzędowe i data stanu prawnego.
     temaPrawny: z.boolean().default(false),
     zrodla: z.array(z.object({ nazwa: tekst(1, 160), adres: z.url({ protocol: /^https$/ }), stan: z.string().regex(DATA) }).strict()).min(1).optional(),
+    // Dzień, po którym treść z terminem („do 31 grudnia”) wymaga przeglądu (#469). Nie trafia na stronę; ostrzega
+    // kontrola dat (tools/lib/daty-kontrole.cjs) 14 dni wcześniej i po terminie.
+    przegladDo: z.string().regex(DATA).optional(),
     // Tekst filarowy klastra (najwyżej 1 na klaster).
     filar: z.boolean().default(false),
     // true = poza produkcyjnym dist/, mapą, RSS i llms*.
