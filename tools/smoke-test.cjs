@@ -52,7 +52,7 @@ const serveArg = args.find((a) => a.startsWith('--serve='))
 const sekcjeArg = args.find((a) => a.startsWith('--sekcje='));
 const wybraneSekcje = sekcjeArg ? new Set(sekcjeArg.slice('--sekcje='.length).split(',').map((s) => s.trim()).filter(Boolean)) : null;
 const powtorzBledy = args.includes('--powtorz-bledy');
-const SEKCJE = ['1', '2', '3', '4', '5', '6', '7', '8', '8b', '8c', '8c2', '8d', '8f', '9'];
+const SEKCJE = ['1', '2', '3', '4', '5', '6', '7', '8', '8b', '8c', '8c2', '8d', '8e', '8f', '9'];
 if (wybraneSekcje) {
   const nieznane = [...wybraneSekcje].filter((s) => !SEKCJE.includes(s));
   if (nieznane.length || !wybraneSekcje.size) {
@@ -1521,6 +1521,38 @@ if (require.main === module) (async () => {
           if (z) zasloniete.push(z);
         }
         check(`/ (${szer}×${wys}): fokus klawiatury nie chowa się pod banerem zgody`, zasloniete.length === 0, zasloniete.join(' | '));
+        await ctx.close();
+      }
+    });
+
+    /* ---------- 8e. Wydruk i zapis podstron do PDF (#470) ---------- */
+    await sekcja('8e', 'Wydruk i zapis podstron do PDF (#470)', async () => {
+      // Bez przewijania, z otwartym banerem zgody: na wydruku jest cały tekst <main>, ciemny na białym, a baneru i menu nie ma.
+      for (const p of ['/dla-firm.html', '/przed-decyzja.html', '/wdrozenia/umowy-bez-przepisywania.html']) {
+        const { context: ctx, page: pg } = await newPage(browser, { width: 1280, height: 900 }, {}, { enforceIsolation });
+        await pg.goto(`${base}${p}`, { waitUntil: 'load' });
+        await poZaladowaniu(pg);
+        await pg.waitForSelector('.consent');
+        await pg.emulateMedia({ media: 'print' });
+        const m = await pg.evaluate(() => {
+          const zle = [];
+          let razem = 0;
+          for (const e of document.querySelectorAll('main :is(h1, h2, h3, h4, p, li, td, th, summary, dt, dd, figcaption, blockquote)')) {
+            if (!e.textContent.trim()) continue;
+            razem += 1;
+            let krycie = 1;
+            for (let x = e; x; x = x.parentElement) krycie *= Number(getComputedStyle(x).opacity);
+            const kolor = getComputedStyle(e).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+            const jasny = kolor.reduce((s, k) => s + k, 0) > 520;
+            if (krycie < 0.99 || !e.getBoundingClientRect().height || !e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }) || jasny) {
+              zle.push(e.textContent.trim().slice(0, 40));
+            }
+          }
+          const widoczne = ['.consent', '.site-header', '.site-footer'].filter((s) => document.querySelector(s)?.checkVisibility());
+          return { razem, zle: zle.length, przyklady: zle.slice(0, 3), widoczne };
+        });
+        check(`${p}: wydruk zawiera cały tekst strony, bez baneru, menu i stopki`,
+          m.razem > 20 && m.zle === 0 && m.widoczne.length === 0, JSON.stringify(m));
         await ctx.close();
       }
     });
