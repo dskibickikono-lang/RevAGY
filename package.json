@@ -17,6 +17,7 @@
     "test:tools": "node --test \"tools/tests/*.test.cjs\"",
     "test:lighthouse": "node tools/lighthouse.cjs dist",
     "render:obrazy-wiedzy": "node tools/render-images.cjs --wiedza",
+    "render:obrazy-stron": "node tools/render-images.cjs --strony",
     "test:nginx": "sh tools/test-nginx.sh",
     "test:kopia": "sh tools/test-matomo-kopia.sh",
     "check:prod": "node tools/check-produkcja.cjs",
