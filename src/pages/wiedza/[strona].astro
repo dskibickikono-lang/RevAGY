@@ -21,6 +21,7 @@ import {
 import { klasterPoSlugu, naglowekHuba, opisHuba, tytulHuba } from '../../lib/wiedza/klastry.mjs';
 import { GRUPY } from '../../config/nawigacja.mjs';
 import { obrazHuba, obrazWpisu } from '../../lib/wiedza/obrazy.mjs';
+import { wdrozenieWpisu } from '../../lib/wiedza/wdrozenie.mjs';
 import { dataSlownie } from '../../config/podstrony.mjs';
 import { ADRES_SLOWNIKA, AKTUALIZACJA_SLOWNIKA, GRUPY_SLOWNIKA, HASLA, SLOWNIK, odnosnikHasla } from '../../lib/wiedza/slownik.mjs';
 
@@ -62,6 +63,7 @@ async function trescWpisu(w: NonNullable<typeof wpis>) {
     k: klasterPoSlugu(w.data.klaster),
     spis: spisTresci(headings),
     minuty: czasCzytania(w.body),
+    wdrozenie: wdrozenieWpisu(w.data.wdrozenie),
   };
 }
 // Słownik: odnośnik hasła do opublikowanego wpisu (inaczej adres zapasowy) i jego podpis (tytuł wpisu albo nazwa strony).
@@ -195,6 +197,14 @@ const tresc = (rodzaj === 'wpis' && wpis ? await trescWpisu(wpis) : null)!;
         <Fragment set:html="<!--rss:tresc-->" />
         <TrescWpisu><tresc.Content /></TrescWpisu>
         <Fragment set:html="<!--/rss:tresc-->" />
+
+        {tresc.wdrozenie && (
+          <aside class="trust wdrozenie-wpisu" aria-label="Podobne wdrożenie">
+            <p>Podobne wdrożenie · {tresc.wdrozenie.dzial}</p>
+            <p class="h4"><a href={tresc.wdrozenie.href}>{tresc.wdrozenie.tytul}</a></p>
+            <p>Sytuacja przed, wynik i sposób pomiaru.</p>
+          </aside>
+        )}
 
         <div class="cta-wpisu" data-wiedza-cta="cta-koniec">
           <p>Masz proces, który powtarza się co tydzień?</p>

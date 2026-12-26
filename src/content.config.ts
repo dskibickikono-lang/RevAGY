@@ -25,6 +25,8 @@ const wiedza = defineCollection({
     // Dokładnie jedna strona usługi (z usług klastra).
     usluga: z.enum(USLUGI as [string, ...string[]]),
     powiazane: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).min(2).max(3),
+    // Slug pasującego wdrożenia (/wdrozenia/<slug>.html) na kartę pod treścią (#473); sprawdza src/lib/wiedza/wdrozenie.mjs.
+    wdrozenie: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
     datePublished: z.string().regex(DATA),
     dateModified: z.string().regex(DATA),
     fraza: tekst(1, 120),

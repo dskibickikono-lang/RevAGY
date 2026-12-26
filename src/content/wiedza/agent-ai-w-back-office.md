@@ -6,6 +6,7 @@ lead: "Agent AI w back office przyjmuje polecenie zwykłą wiadomością, rozumi
 klaster: integracje-i-agenci-ai
 usluga: /agenci-ai.html
 powiazane: [jak-ai-laczy-sie-z-systemami, porownanie-rozwiazan, ai-a-rodo]
+wdrozenie: oferta-z-kalkulatora-i-komunikatora
 datePublished: "2026-12-11"
 dateModified: "2026-12-11"
 fraza: "agent AI w firmie"

@@ -6,6 +6,7 @@ lead: "Godziny, nadgodziny i premie trafiają do płac bez przepisywania, gdy au
 klaster: kadry-i-place
 usluga: /kadry-i-place.html
 powiazane: [onboarding-pracownika, ile-kosztuje-audyt-automatyzacji, jak-wybrac-pierwszy-proces]
+wdrozenie: umowy-bez-przepisywania
 datePublished: "2026-12-10"
 dateModified: "2026-12-10"
 fraza: "automatyzacja rozliczania czasu pracy i premii"

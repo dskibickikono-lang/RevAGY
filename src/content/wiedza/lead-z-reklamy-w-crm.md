@@ -6,6 +6,7 @@ lead: "Lead z reklamy trafia do CRM bez arkusza, gdy wszystkie źródła mają j
 klaster: marketing-i-revops
 usluga: /marketing-revops.html
 powiazane: [czas-reakcji-na-leady, lead-z-formularza-w-crm, raport-sprzedazy-z-crm]
+wdrozenie: jeden-wlot-leadow-z-reklam
 datePublished: "2026-12-20"
 dateModified: "2026-12-20"
 fraza: "lead z reklamy do CRM"
