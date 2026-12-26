@@ -15,7 +15,7 @@ import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 import { OFERTA } from '../data/oferta.mjs';
 
-const aktualizacja = '2026-12-23';
+const aktualizacja = '2026-12-24';
 
 const pytania = [
   {
@@ -43,6 +43,7 @@ const pytania = [
   {
     pytanie: 'Ile to kosztuje?',
     odpowiedz: `Konsultacja jest bezpłatna. Audyt kosztuje ${OFERTA.kwotaAudytu} i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.`,
+    odnosnik: { href: '/dla-firm.html', tekst: 'Pakiety i ceny' },
   },
 ];
 ---

@@ -15,7 +15,7 @@ import { wdrozenie } from '../data/dowody.mjs';
 import { BEZPIECZENSTWO } from '../data/bezpieczenstwo.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 
-const aktualizacja = '2026-12-06';
+const aktualizacja = '2026-12-24';
 
 const pilotaz = wdrozenie('pilotaz-produkcja');
 const jestCenaPilota = maWartosc(OFERTA.cenaPilota);
@@ -217,7 +217,7 @@ const pytania = [
   {maWartosc(OFERTA.zdanieRozdzialDanych) && (
     <section class="section wrap" id="rozdzial-danych">
       <header class="section-head reveal">
-        <h2 class="h2">Wasze dane zostają w REVAGY</h2>
+        <h2 class="h2">Kto ma dostęp do danych z pilota</h2>
         <p class="lead">{OFERTA.zdanieRozdzialDanych.trim()}</p>
       </header>
     </section>

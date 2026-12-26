@@ -11,7 +11,7 @@ klaster: automatyzacja-procesow
 usluga: /dla-firm.html
 powiazane: [koszt-recznego-przepisywania-danych, przygotowanie-do-wdrozenia-automatyzacji, ile-kosztuje-audyt-automatyzacji]
 datePublished: "2026-11-22"
-dateModified: "2026-12-23"
+dateModified: "2026-12-24"
 fraza: "jak wybrać proces do automatyzacji"
 intencja: informacyjna
 teza:
@@ -28,7 +28,7 @@ pytania:
     odpowiedz: "Kryteria są te same. Wejściem jest płatny pilot jednej linii albo jednej zmiany z kryterium sukcesu ustalonym przed startem. Opisujemy go na stronie „Produkcja i logistyka”."
     odnosnik: { href: "/produkcja-i-logistyka.html", tekst: "Produkcja i logistyka" }
   - pytanie: "Ile kosztuje wdrożenie?"
-    odpowiedz: "Konsultacja jest bezpłatna, a audyt kosztuje 1 990 zł i jest wliczany we wdrożenie. Pakiety są na stronie „Dla firm”."
+    odpowiedz: "Konsultacja jest bezpłatna, a audyt kosztuje 1 990 zł netto i jest wliczany we wdrożenie. Pakiety są na stronie „Dla firm”."
     odnosnik: { href: "/dla-firm.html", tekst: "Dla firm" }
 ---
 
@@ -123,7 +123,7 @@ Jeśli żadna droga łączenia nie jest możliwa, mówimy to na konsultacji.
 ## Co dzieje się po karcie
 
 1. Bezpłatna konsultacja jednego procesu trwa 25 minut i kończy się kartą procesu.
-2. Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł, jest w całości wliczany we wdrożenie i daje pełny zwrot przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty.
+2. Audyt procesu trwa 3–5 dni roboczych, kosztuje 1 990 zł netto, jest w całości wliczany we wdrożenie i daje pełny zwrot przy rezygnacji do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty.
 3. Pierwsza integracja albo automatyzacja działa w 14 dni roboczych od dnia, w którym mamy dostęp do systemów.
 4. Monitoring i czas reakcji po wdrożeniu zapisujemy w umowie.
 

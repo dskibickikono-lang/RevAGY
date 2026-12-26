@@ -25,8 +25,8 @@ export const OFERTA = {
   terminPierwszejAutomatyzacji: `${DNI_PIERWSZEJ_AUTOMATYZACJI} od dnia, w którym mamy dostęp do systemów`,
 
   // Te same wartości bez dopisków, do składania zdań na stronach i w integrations/agentic-web.mjs (#107):
-  // „Audyt kosztuje 1 990 zł”, „Pierwsza automatyzacja: 14 dni roboczych od dostępu do systemów”.
-  kwotaAudytu: KWOTA_AUDYTU,
+  // „Audyt kosztuje 1 990 zł netto” (D-061), „Pierwsza automatyzacja: 14 dni roboczych od dostępu do systemów”.
+  kwotaAudytu: `${KWOTA_AUDYTU} netto`,
   dniPierwszejAutomatyzacji: DNI_PIERWSZEJ_AUTOMATYZACJI,
 
   // ——— /dla-firm.html ———
@@ -72,7 +72,7 @@ export const OFERTA = {
 
   // Zdanie o tym, kto ma dostęp do danych klienta z pilota i wdrożenia: czy tylko REVAGY i jak to jest
   // zapisane (umowa powierzenia, osobne konta i dostępy). Pełne zdania z kropką. Bez wartości cała sekcja
-  // „Wasze dane zostają w REVAGY” nie pokazuje się, razem z nagłówkiem.
+  // „Kto ma dostęp do danych z pilota” nie pokazuje się, razem z nagłówkiem.
   zdanieRozdzialDanych: 'Dostęp do danych z pilota i wdrożenia mają tylko osoby REVAGY wskazane w umowie powierzenia; po zakończeniu usuwamy kopie w terminie z umowy.',
 };
 

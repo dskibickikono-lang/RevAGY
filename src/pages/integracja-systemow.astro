@@ -15,7 +15,7 @@ import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 import { OFERTA } from '../data/oferta.mjs';
 import { DROGI_LACZENIA } from '../data/tresc-oferty.mjs';
 
-const aktualizacja = '2026-12-19';
+const aktualizacja = '2026-12-24';
 // Trzy drogi łączenia z jednego źródła (src/data/tresc-oferty.mjs, #108); każdy wiersz tabeli w osobnej linii HTML.
 const drogi = DROGI_LACZENIA.drogi;
 if (drogi.length !== 3) throw new Error('integracja-systemow.astro: tabela dróg łączenia ma 3 wiersze (src/data/tresc-oferty.mjs)');
@@ -65,6 +65,7 @@ const pytania = [
   {
     pytanie: 'Ile to kosztuje?',
     odpowiedz: `Konsultacja jest bezpłatna. Audyt kosztuje ${OFERTA.kwotaAudytu} i jest w całości wliczany we wdrożenie. Cenę wdrożenia podajemy po audycie.`,
+    odnosnik: { href: '/dla-firm.html', tekst: 'Pakiety i ceny' },
   },
 ];
 ---

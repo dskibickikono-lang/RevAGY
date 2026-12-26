@@ -10,7 +10,7 @@ import FormularzKontaktowy from '../components/FormularzKontaktowy.astro';
   plik="kontakt.html"
   variant="subpage"
   okruszek="Kontakt"
-  aktualizacja="2026-12-13"
+  aktualizacja="2026-12-24"
   typStrony="ContactPage"
   hasForm
 >
@@ -20,14 +20,14 @@ import FormularzKontaktowy from '../components/FormularzKontaktowy.astro';
       <div class="cta-glow" aria-hidden="true"></div>
       <div class="cta-inner">
         <h1 class="display-2">Sprawdź, co w Twojej firmie może robić się samo</h1>
-        <p class="lead">Wybierz termin bezpłatnej konsultacji w kalendarzu albo napisz do nas ze służbowej skrzynki, a wrócimy z terminem. Bezpłatna konsultacja jednego procesu trwa 25 minut. Po rozmowie otrzymasz kartę procesu.</p>
+        <p class="lead">Wybierz termin bezpłatnej konsultacji w kalendarzu albo napisz do nas ze służbowej skrzynki, a odpiszemy w ciągu jednego dnia roboczego. Bezpłatna konsultacja jednego procesu trwa 25 minut. Po rozmowie otrzymasz kartę procesu.</p>
         <a class="btn btn-light btn-lg" href={REZERWACJA_TERMINU} target="_blank" rel="noopener" aria-label="Wybierz termin (strona rezerwacji Google, nowa karta)" data-track="Kontakt: Wybierz termin">Wybierz termin</a>
         {TURNSTILE_SITEKEY && (
           <FormularzKontaktowy />
         )}
         <div class="cta-form">
           <a class="cta-mail" href={`mailto:${MARKA.email}?subject=Bezp%C5%82atna%20konsultacja`} data-track="Kontakt E-mail: adres">{MARKA.email}</a>
-          <a class="btn btn-accent btn-lg" href={`mailto:${MARKA.email}?subject=Bezp%C5%82atna%20konsultacja`} data-track="Kontakt E-mail: Umów konsultację">Umów konsultację</a>
+          <a class="btn btn-accent btn-lg" href={`mailto:${MARKA.email}?subject=Bezp%C5%82atna%20konsultacja`} data-track="Kontakt E-mail: Umów konsultację">Napisz e-mail</a>
         </div>
       </div>
     </div>
