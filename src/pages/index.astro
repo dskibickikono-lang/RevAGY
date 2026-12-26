@@ -5,7 +5,7 @@
 // Każda zmiana wypisanego HTML wymaga aktualizacji migawki i listy zmian (tools/baseline, tools/etapy).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Pytania from '../components/Pytania.astro';
-import { TURNSTILE_SITEKEY } from '../config/kontakt';
+import { TURNSTILE_SITEKEY, REZERWACJA_TERMINU } from '../config/kontakt';
 import FormularzKontaktowy from '../components/FormularzKontaktowy.astro';
 import { zasob } from '../config/zasoby.mjs';
 import { MARKA, grafStronyGlownej } from '../config/marka.mjs';
@@ -20,8 +20,6 @@ import { adresWpisu } from '../lib/wiedza/kolekcja.mjs';
 
 // Data ostatniej zmiany treści strony głównej (WebPage.dateModified i <lastmod> w sitemap.xml). Bez new Date().
 const aktualizacja = sprawdzDate('2026-12-19', 'aktualizacja');
-// Strona rezerwacji konsultacji (D-082, D-080 pkt 3); adres podał właściciel 12.12.2026.
-const STRONA_REZERWACJI = 'https://calendar.app.google/E5uMoi8Bxre3qy8Y6';
 const tytul = 'Automatyzacja procesów i agenci AI dla firm B2B | REVAGY';
 // Cena „od” opieki miesięcznej w kaflu (D-072, D-076); bez kwoty ten sam napis co dziś.
 const cenaOpieki = (kwota: string | null) => (maWartosc(kwota) ? `od ${kwota.trim()}/mies.` : 'Wycena po audycie');
@@ -580,7 +578,7 @@ const graf = grafStronyGlownej({
       <div class="cta-glow" aria-hidden="true"></div>
       <div class="cta-inner">
         <h2 class="display-2">Sprawdź, co w Twojej firmie może robić się samo</h2>
-        <p class="lead"><a class="link-btn" href={STRONA_REZERWACJI} target="_blank" rel="noopener" data-track="Kalendarz: Wybierz termin">Wybierz termin</a> bezpłatnej konsultacji w kalendarzu albo napisz do nas ze służbowej skrzynki.</p>
+        <p class="lead"><a class="link-btn" href={REZERWACJA_TERMINU} target="_blank" rel="noopener" data-track="Kalendarz: Wybierz termin">Wybierz termin</a> bezpłatnej konsultacji w kalendarzu albo napisz do nas ze służbowej skrzynki.</p>
         {TURNSTILE_SITEKEY && (
           <FormularzKontaktowy />
         )}
