@@ -9,6 +9,7 @@ updated: 2026-12-26
 branch: skibiai/project-thread-ptbbtv
 base: main (a9289dc)
 depends_on: T-20261224-060
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/485
 ---
 
 # T-20261226-060 — odnośniki w kaflach działów
