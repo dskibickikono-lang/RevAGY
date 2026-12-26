@@ -1,0 +1,14 @@
+{
+  "prefetch": [
+    {
+      "source": "document",
+      "where": {
+        "and": [
+          { "or": [{ "href_matches": "/" }, { "href_matches": "/en/" }, { "href_matches": "/*.html" }] },
+          { "not": { "href_matches": "/*\\?(.+)" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
