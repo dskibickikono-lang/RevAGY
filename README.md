@@ -1,6 +1,9 @@
 # RevAGY
 
-Strona firmy REVAGY (automatyzacja procesów i wdrożenia AI w B2B — ze szczególnym uwzględnieniem agencji pracy tymczasowej, rekrutacji oraz firm produkcyjnych i magazynowych) pod `https://revagy.pl`.
+Strona firmy REVAGY pod `https://revagy.pl`: automatyzacja procesów i wdrożenia AI dla polskich firm B2B zatrudniających
+50–250 osób (D-044, D-071). Odbiorcy to właściciele, zarządy i kierownicy działów: finansów, kadr i płac, sprzedaży,
+produkcji i logistyki. Droga klienta: bezpłatna konsultacja jednego procesu, płatny audyt, wdrożenie. Pełny kontekst
+produktu: `PRODUCT.md`; decyzje: rejestr w `kono-state/decisions/`.
 
 Projekt generuje czystą statyczną stronę w Astro (`output: 'static'`, `build.format: 'file'`, `trailingSlash: 'never'`, `compressHTML: false`) z zachowaniem oryginalnego DOM, stylów CSS, skryptów w `public/assets/js/`, lokalnych fontów i własnych filmów, bez bundlowania klienta i bez katalogu `/_astro/`.
 Analityka (własne Matomo na `stats.revagy.pl` oraz Microsoft Clarity) włącza się dopiero po zgodzie odwiedzającego w tym samym banerze.
