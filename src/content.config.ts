@@ -42,6 +42,9 @@ const wiedza = defineCollection({
     // Temat prawny (KSeF, RODO, AI Act): źródło urzędowe i data stanu prawnego.
     temaPrawny: z.boolean().default(false),
     zrodla: z.array(z.object({ nazwa: tekst(1, 160), adres: z.url({ protocol: /^https$/ }), stan: z.string().regex(DATA) }).strict()).min(1).optional(),
+    // Dzień, po którym treść z terminem („do 31 grudnia”) wymaga przeglądu (#469). Nie trafia na stronę; ostrzega
+    // kontrola dat (tools/lib/daty-kontrole.cjs) 14 dni wcześniej i po terminie.
+    przegladDo: z.string().regex(DATA).optional(),
     // Tekst filarowy klastra (najwyżej 1 na klaster).
     filar: z.boolean().default(false),
     // true = poza produkcyjnym dist/, mapą, RSS i llms*.
