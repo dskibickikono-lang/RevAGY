@@ -410,3 +410,69 @@ test('mcp-revagy: na zbudowanym dist/ czyta lustro strony głównej i liczy jak 
     p.kill();
   }
 });
+
+/* MCP 2026-07-28 (#426): żądania bez initialize, wersja i możliwości klienta w _meta. */
+const META = 'io.modelcontextprotocol/';
+const meta = (wersja = '2026-07-28') => ({ [`${META}protocolVersion`]: wersja, [`${META}clientCapabilities`]: {}, [`${META}clientInfo`]: { name: 't', version: '0' } });
+
+test('mcp 2026-07-28: server/discover bez initialize podaje wersje, możliwości i tożsamość serwera', async () => {
+  const k = klient();
+  try {
+    const r = await k.zadanie('server/discover', { _meta: meta() });
+    assert.deepEqual(r.result.supportedVersions, ['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26']);
+    assert.deepEqual(r.result.capabilities, { tools: {}, resources: {} });
+    assert.equal(r.result.resultType, 'complete');
+    assert.equal(r.result._meta[`${META}serverInfo`].name, 'revagy');
+    assert.equal(r.result.cacheScope, 'public');
+    assert.ok(Number.isInteger(r.result.ttlMs) && r.result.ttlMs >= 0);
+  } finally {
+    await k.zamknij();
+  }
+});
+
+test('mcp 2026-07-28: listy, zasób i narzędzie działają bez initialize i nie zależą od poprzednich żądań', async () => {
+  const k = klient();
+  try {
+    for (const [metoda, params, pole] of [['tools/list', {}, 'tools'], ['resources/list', {}, 'resources'], ['resources/read', { uri: 'revagy://api/facts.json' }, 'contents']]) {
+      const { result } = await k.zadanie(metoda, { ...params, _meta: meta() });
+      assert.ok(result[pole].length > 0, metoda);
+      assert.equal(result.resultType, 'complete', metoda);
+      assert.equal(result.cacheScope, 'public', metoda);
+      assert.equal(result._meta[`${META}serverInfo`].name, 'revagy', metoda);
+    }
+    const roi = await k.zadanie('tools/call', { name: 'calculate_roi_estimate', arguments: {}, _meta: meta() });
+    assert.equal(roi.result.resultType, 'complete');
+    assert.ok(!('ttlMs' in roi.result), 'wynik narzędzia nie ma wskazówek pamięci podręcznej');
+    const zle = await k.zadanie('tools/call', { name: 'calculate_roi_estimate', arguments: { osoby: 'x' }, _meta: meta() });
+    assert.equal(zle.result.isError, true);
+    // Ten sam proces, klient z initialize: bez pól nowej wersji.
+    const init = await k.zadanie('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '0' } });
+    assert.equal(init.result.protocolVersion, '2025-06-18');
+    const stare = await k.zadanie('tools/list');
+    assert.ok(!('resultType' in stare.result) && !('_meta' in stare.result));
+  } finally {
+    await k.zamknij();
+  }
+});
+
+test('mcp 2026-07-28: błędy — nieobsługiwana wersja -32022, brak możliwości -32602, usunięte metody -32601, brak zasobu -32602', async () => {
+  const k = klient();
+  try {
+    const wersja = await k.zadanie('tools/list', { _meta: meta('1900-01-01') });
+    assert.equal(wersja.error.code, -32022);
+    assert.equal(wersja.error.data.requested, '1900-01-01');
+    assert.ok(wersja.error.data.supported.includes('2026-07-28'));
+    const bez = await k.zadanie('tools/list', { _meta: { [`${META}protocolVersion`]: '2026-07-28' } });
+    assert.equal(bez.error.code, -32602);
+    for (const metoda of ['initialize', 'ping', 'subscriptions/listen']) {
+      assert.equal((await k.zadanie(metoda, { _meta: meta() })).error.code, -32601, metoda);
+    }
+    assert.equal((await k.zadanie('resources/read', { uri: 'revagy://nie-ma', _meta: meta() })).error.code, -32602);
+    assert.equal((await k.zadanie('resources/read', { uri: 'revagy://nie-ma' })).error.code, -32002, 'starsze wersje bez zmian');
+    // Nowej wersji nie da się ustalić w initialize.
+    const init = await k.zadanie('initialize', { protocolVersion: '2026-07-28', capabilities: {}, clientInfo: { name: 't', version: '0' } });
+    assert.equal(init.result.protocolVersion, '2025-11-25');
+  } finally {
+    await k.zamknij();
+  }
+});

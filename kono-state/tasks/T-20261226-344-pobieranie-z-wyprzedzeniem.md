@@ -1,0 +1,38 @@
+---
+id: T-20261226-344
+title: Szybsze przejścia między podstronami (#344)
+channel: pm-local
+requested_by: owner
+status: w-przegladzie
+created: 2026-12-26
+updated: 2026-12-26
+branch: agent/spekulacje-344
+base: main (23d2fd8)
+---
+
+# T-20261226-344 — Szybsze przejścia między podstronami (#344)
+
+Zlecenie: właściciel 26.12.2026 01:51 UTC (praca ciągła nad backlogiem do 9:00). Bez scalania i wydania.
+
+Plan: komentarz w issue #344, wariant A (plik reguł i nagłówek nginx, CSP bez zmian).
+
+## Zmiana
+
+- `public/speculationrules.json`: Chrome i Edge pobierają HTML podstrony po najechaniu na odnośnik. Tylko strona główna,
+  `/en/` i `*.html`, bez adresów z parametrami, `/api/` i plików. Bez `prerender`, więc statystyki i zgody bez zmian.
+- `deploy/nginx/revagy.pl.conf`: nagłówek `Speculation-Rules` tylko przy HTML, typ pliku reguł. Opis w `deploy/nginx/README.md`.
+- Wzorzec z planu (`/*\?*`) po cichu wyłączał wszystkie odnośniki; poprawny jest `/*\?(.+)`, pilnuje tego test.
+
+## Testy (Linux, Node 26.15.1, na main 23d2fd8)
+
+Build, check:dist 6/6, lint, typecheck, test:tools 551/551, test:nginx 341/341. Chrome 159 na lokalnym serwerze z CSP z repo:
+po najechaniu jedno żądanie `Sec-Purpose: prefetch` o HTML, po kliknięciu strona bez ponownego pobierania, 0 naruszeń CSP.
+
+## Wydanie
+
+Działa dopiero po wgraniu vhosta (osobna zgoda na nginx). Sam plik reguł bez nagłówka nic nie robi.
+Skutek uboczny: liczby odsłon w raporcie z logów `/logi/` wzrosną, Matomo bez zmian.
+
+## Wycofanie
+
+Poprzedni plik vhosta i reload albo revert PR.

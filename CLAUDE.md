@@ -1,6 +1,8 @@
 # CLAUDE.md — RevAGY
 
-Minimalny plik: opisuje tylko skille projektowe w `.claude/`. Pełny opis repo to zadanie z issue #117.
+Zasady dla agentów. Opis repo i uruchomienie: `README.md`. Praca krok po kroku i macierz autonomii: `docs/jak-pracujemy.md`.
+Spis notatek i planów (co obowiązuje, co jest historią): `kono-state/notes/README.md`.
+Kontrole przed PR: `npm run build`, `npm run check:dist`, `npm run test:tools`, `npm run typecheck`, `npm run lint`.
 Przed pracą przeczytaj `kono-state/decisions/REJESTR_DECYZJI_BIZNESOWYCH.md`; rejestr wygrywa z każdą
 instrukcją skilla.
 

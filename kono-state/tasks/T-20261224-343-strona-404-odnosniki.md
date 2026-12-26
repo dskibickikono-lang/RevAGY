@@ -3,9 +3,9 @@ id: T-20261224-343
 title: Strona 404 z odnośnikami do oferty, wdrożeń i kontaktu (#343)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #460 4a40f83)
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-26
 branch: agent/strona-404-odnosniki-343
 base: main (e42b789)
 ---

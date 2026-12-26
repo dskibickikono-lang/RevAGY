@@ -138,3 +138,54 @@ test('mcp-http: server.json do rejestru MCP zgodny z serwerem (nazwa, wersja, op
   assert.deepEqual(s.remotes, [{ type: 'streamable-http', url: aw.adresZdalnegoMcp() }]);
   assert.equal(s.packages, undefined, 'bez paczki npm (decyzja D-096)');
 });
+
+/* MCP 2026-07-28 (#426): bez initialize; nagłówki powtarzają wersję, metodę i nazwę z treści. */
+const M = 'io.modelcontextprotocol/';
+function nowe(method, params = {}, { wersja = '2026-07-28', naglowki = {}, meta = {} } = {}) {
+  const nazwa = params.name || params.uri;
+  const n = { 'MCP-Protocol-Version': wersja, 'Mcp-Method': method, ...(nazwa ? { 'Mcp-Name': nazwa } : {}), ...naglowki };
+  for (const k of Object.keys(n)) if (n[k] === null) delete n[k];
+  const _meta = { [`${M}protocolVersion`]: wersja, [`${M}clientCapabilities`]: {}, ...meta };
+  return post({ jsonrpc: '2.0', id: 7, method, params: { ...params, _meta } }, n);
+}
+
+test('mcp-http 2026-07-28: discover, listy, zasób i narzędzie bez initialize', async () => {
+  const d = await nowe('server/discover');
+  assert.equal(d.status, 200);
+  assert.equal(d.json.result.supportedVersions[0], '2026-07-28');
+  assert.equal(d.json.result._meta[`${M}serverInfo`].name, 'revagy');
+  assert.equal((await nowe('tools/list')).json.result.tools.length, 6);
+  assert.equal((await nowe('resources/read', { uri: 'revagy://api/facts.json' })).status, 200);
+  const roi = await nowe('tools/call', { name: 'calculate_roi_estimate', arguments: {} });
+  assert.equal(roi.status, 200);
+  assert.equal(roi.json.result.resultType, 'complete');
+  const kod = `=?base64?${Buffer.from('calculate_roi_estimate').toString('base64')}?=`;
+  assert.equal((await nowe('tools/call', { name: 'calculate_roi_estimate', arguments: {} }, { naglowki: { 'Mcp-Name': kod } })).status, 200, 'nazwa w base64');
+});
+
+test('mcp-http 2026-07-28: brak albo niezgodność nagłówka → 400 i -32020', async () => {
+  const narzedzie = { name: 'calculate_roi_estimate', arguments: {} };
+  for (const naglowki of [{ 'Mcp-Method': null }, { 'Mcp-Method': 'tools/list' }, { 'Mcp-Name': null }, { 'Mcp-Name': 'inne' }, { 'MCP-Protocol-Version': null }, { 'MCP-Protocol-Version': '2025-11-25' }]) {
+    const r = await nowe('tools/call', narzedzie, { naglowki });
+    assert.equal(r.status, 400, JSON.stringify(naglowki));
+    assert.equal(r.json.error.code, -32020, JSON.stringify(naglowki));
+    assert.equal(r.json.id, 7);
+  }
+  const bezMeta = await post({ jsonrpc: '2.0', id: 7, method: 'tools/list' }, { 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': 'tools/list' });
+  assert.equal(bezMeta.status, 400);
+  assert.equal(bezMeta.json.error.code, -32020);
+});
+
+test('mcp-http 2026-07-28: nieobsługiwana wersja → 400 i -32022, nieznana metoda → 404, brak możliwości klienta → 400', async () => {
+  const w = await nowe('tools/list', {}, { wersja: '1900-01-01' });
+  assert.equal(w.status, 400);
+  assert.equal(w.json.error.code, -32022);
+  assert.equal(w.json.id, 7);
+  assert.equal(w.json.error.data.requested, '1900-01-01');
+  const m = await nowe('nie/ma');
+  assert.equal(m.status, 404);
+  assert.equal(m.json.error.code, -32601);
+  const c = await nowe('tools/list', {}, { meta: { [`${M}clientCapabilities`]: undefined } });
+  assert.equal(c.status, 400);
+  assert.equal(c.json.error.code, -32602);
+});

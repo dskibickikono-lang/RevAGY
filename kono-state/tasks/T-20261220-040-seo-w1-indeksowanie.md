@@ -3,9 +3,9 @@ id: T-20261220-040
 title: SEO W1 krok 1 — indeksowanie nowych wpisów (linki zwrotne, IndexNow po wydaniu)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: zmergowane (PR #404 a566db2)
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-26
 branch: agent/seo-w1-indeksowanie
 base: main
 ---

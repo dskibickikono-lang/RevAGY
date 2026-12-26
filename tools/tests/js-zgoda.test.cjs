@@ -104,6 +104,24 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
     await page.context().close();
   });
 
+  await t.test('strona 404 (#343): sama ścieżka po zgodzie, „inny” dla danych w adresie; bez zgody i na zwykłej stronie nic', async () => {
+    const body = '<main class="lost-outer"><h1>Nie ma</h1></main>';
+    const bledne = async (adres, zgoda, b = body) => {
+      const { page, bledy } = await strona({ body: b, adres, przed: zDecyzja({ [KLUCZ]: zgoda }) });
+      await page.waitForTimeout(100);
+      const z = (await zdarzenia(page)).filter((c) => c[1] === '404');
+      assert.deepEqual(bledy, []);
+      await page.context().close();
+      return z;
+    };
+    assert.deepEqual(await bledne('/Dla-frm.html?utm_source=x&mail=a@b.pl', 'tak'), [['trackEvent', '404', 'Adres', '/dla-frm.html']]);
+    for (const adres of ['/kontakt/jan@example.com', '/tel/600-700-800', `/${'a'.repeat(130)}`]) {
+      assert.deepEqual(await bledne(adres, 'tak'), [['trackEvent', '404', 'Adres', 'inny']], adres);
+    }
+    assert.deepEqual(await bledne('/dla-frm.html', 'nie'), []);
+    assert.deepEqual(await bledne('/dla-firm.html', 'tak', BODY), []);
+  });
+
   await t.test('telefon, e-mail i „Wybierz termin” (#332): zdarzenie „Kontakt” raz na kliknięcie, bez adresu; bez zgody nic', async () => {
     const odnosniki = `<div id="proba"><a id="tel" href="tel:+48000000000">Zadzwoń</a><a id="mail" href="mailto:test@example.com"><b>test@example.com</b></a>
       <a id="termin" href="https://calendar.app.google/test" target="_blank" rel="noopener">Wybierz termin</a><a id="inny" href="https://example.com/">Inny</a></div>`;
@@ -135,6 +153,45 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
     const czytaj = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
     const adres = /REZERWACJA_TERMINU = '([^']+)'/.exec(czytaj('src/config/kontakt.ts'))[1];
     assert.equal(/HOST_REZERWACJI = '([^']+)'/.exec(czytaj('public/assets/js/analytics.js'))[1], new URL(adres).hostname);
+  });
+
+  await t.test('zgoda na kolejnej stronie (#471): do Matomo trafia źródło pierwszego wejścia, raz, tylko po zgodzie', async () => {
+    const zapis = (dane) => (page) => page.addInitScript((d) => sessionStorage.setItem('fg_first_touch', d), JSON.stringify(dane));
+    const zrodlo = async (page) => (await paq(page)).filter((c) => ['setCustomUrl', 'setReferrerUrl', 'trackPageView'].includes(c[0]));
+    const wewnatrz = { adres: '/kontakt.html?a=1', referer: 'https://revagy.pl/finanse.html' };
+    const zgoda = (page) => page.click('section.consent [data-consent="tak"]');
+    const kampania = { utm_source: 'linkedin', utm_campaign: 'jesień & zima', referrer: 'https://www.linkedin.com/', landing_path: '/finanse.html' };
+
+    const a = await strona({ ...wewnatrz, przed: zapis(kampania) });
+    await a.page.waitForSelector('section.consent');
+    assert.deepEqual(await paq(a.page), [], 'przed zgodą nic');
+    assert.deepEqual(a.zadania, []);
+    await zgoda(a.page);
+    const [adres, odsylacz, odslona] = await zrodlo(a.page);
+    const u = new URL(adres[1]);
+    assert.equal(adres[0], 'setCustomUrl');
+    assert.equal(u.origin + u.pathname, 'https://revagy.pl/kontakt.html');
+    assert.deepEqual(Object.fromEntries(u.searchParams), { a: '1', utm_source: 'linkedin', utm_campaign: 'jesień & zima' });
+    assert.deepEqual([odsylacz, odslona], [['setReferrerUrl', 'https://www.linkedin.com/'], ['trackPageView']]);
+    // Kolejna strona tej samej sesji: zgoda już zapisana, zwykła odsłona.
+    await a.page.goto('https://revagy.pl/kontakt.html?b=2', { referer: 'https://revagy.pl/kontakt.html' });
+    assert.deepEqual(await zrodlo(a.page), [['trackPageView']]);
+    await a.page.context().close();
+
+    const przypadki = [
+      ['wyszukiwarka bez kampanii', { ...wewnatrz, przed: zapis({ referrer: 'https://www.google.com/', landing_path: '/' }) }, [['setReferrerUrl', 'https://www.google.com/'], ['trackPageView']]],
+      ['wejście bezpośrednie', { ...wewnatrz, przed: zapis({ referrer: '', landing_path: '/' }) }, [['trackPageView']]],
+      ['zgoda na pierwszej stronie', { adres: '/strona.html?utm_source=linkedin', referer: 'https://www.linkedin.com/', przed: zapis(kampania) }, [['trackPageView']]],
+      ['uszkodzony zapis', { ...wewnatrz, przed: (page) => page.addInitScript(() => sessionStorage.setItem('fg_first_touch', '{')) }, [['trackPageView']]],
+      ['zły odsyłacz', { ...wewnatrz, przed: zapis({ referrer: 'javascript:alert(1)' }) }, [['trackPageView']]],
+    ];
+    for (const [nazwa, opcje, oczekiwane] of przypadki) {
+      const { page, bledy } = await strona(opcje);
+      await zgoda(page);
+      assert.deepEqual(await zrodlo(page), oczekiwane, nazwa);
+      assert.deepEqual(bledy, [], nazwa);
+      await page.context().close();
+    }
   });
 
   await t.test('poza produkcją (podglad.revagy.pl) zgoda niczego nie uruchamia', async () => {

@@ -498,6 +498,12 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
           await t.page.locator('#calc-people').fill('20');
           await kalk.click();
           assert.match(await t.page.locator('#kontakt-message').inputValue(), /^Z kalkulatora: osoby: 20, .+ h miesięcznie, .+ zł rocznie\.$/);
+          // #472: pakiet ze strony głównej wpisuje to samo co odnośnik z /dla-firm.html; potem wracamy do kalkulatora.
+          for (const pakiet of ['Start', 'Scale']) {
+            await t.page.getByRole('link', { name: `Zapytaj o ${pakiet}`, exact: true }).click();
+            assert.deepEqual([await topic.inputValue(), await t.page.locator('#kontakt-message').inputValue()], ['wdrozenie', `Pakiet ${pakiet}`]);
+          }
+          await kalk.click();
         }
         else await topic.selectOption('kalkulator-roi');
         assert.equal(await topic.inputValue(), 'kalkulator-roi', adres);
@@ -605,14 +611,14 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(privateTab.requests[0].body.message, '');
     ok('brak JavaScript/fetch, błąd ładowania Turnstile + ponowienie z asynchronicznym callbackiem, UTM z podstrony i zablokowana pamięć przeglądarki');
 
-    for (const jsRel of ['public/assets/js/kontakt.js', 'public/assets/js/app.js', 'public/assets/js/nav.js', 'public/assets/js/wejscie.js', 'public/assets/js/analytics.js', 'public/assets/js/clarity.js']) {
+    for (const jsRel of ['public/assets/js/kontakt.js', 'public/assets/js/app.js', 'public/assets/js/nav.js', 'public/assets/js/wejscie.js', 'public/assets/js/analytics.js', 'public/assets/js/clarity.js', 'public/assets/js/podpowiedz-404.js']) {
       const jsCode = fs.readFileSync(path.join(root, jsRel), 'utf8');
       const ast = babelParser.parse(jsCode, { sourceType: 'script' });
       const hits = [];
       findForbiddenSyntax(ast.program, jsRel, hits);
       assert.deepEqual(hits, [], `${jsRel}: wykryto niedozwoloną składnię ES2020+: ${hits.join(', ')}`);
     }
-    ok('zgodność składniowa AST app.js, nav.js, kontakt.js, wejscie.js, analytics.js i clarity.js (ES2018 / Safari 13)');
+    ok('zgodność składniowa AST app.js, nav.js, kontakt.js, wejscie.js, analytics.js, clarity.js i podpowiedz-404.js (ES2018 / Safari 13)');
 
     const challengeErr = await setup();
     await challengeErr.context.addInitScript(() => { window.__failTurnstileErrorCallback = true; });

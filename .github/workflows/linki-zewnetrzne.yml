@@ -1,0 +1,37 @@
+name: Odnośniki zewnętrzne
+
+# #328: czy źródła cytowane we wpisach (akty prawne, urzędy) nadal działają. Wynik jest informacją w podsumowaniu,
+# nie blokuje PR: cudzy serwer nie może zatrzymać naszej zmiany. Ręcznie albo na PR zmieniającym wpisy, bez harmonogramu.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/content/wiedza/**'
+
+concurrency:
+  group: linki-zewnetrzne-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  linki:
+    name: Odnośniki zewnętrzne (informacja)
+    runs-on: ${{ vars.REVAGY_CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","revagy-ci"]') || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Kontrola odnośników
+        run: node tools/check-linki-zewnetrzne.cjs dist --raport="$GITHUB_STEP_SUMMARY"

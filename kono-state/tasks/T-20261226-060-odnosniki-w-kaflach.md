@@ -3,7 +3,7 @@ id: T-20261226-060
 title: Odnośniki do stron działów w kaflach na stronie głównej
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #485 67eb872)
 created: 2026-12-26
 updated: 2026-12-26
 branch: skibiai/project-thread-ptbbtv

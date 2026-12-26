@@ -1,0 +1,41 @@
+name: Zadanie do backlogu
+description: Ulepszenie z dowodem, skutkiem i propozycją
+title: "[P2] "
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: priorytet
+    attributes:
+      label: Priorytet
+      options: [P0, P1, P2, P3]
+      default: 2
+    validations: { required: true }
+  - type: dropdown
+    id: obszar
+    attributes:
+      label: Obszar
+      multiple: true
+      options: [oferta, ux, seo, dostępność, wydajność, kod, testy, ci, bezpieczeństwo, infra, dokumentacja]
+    validations: { required: true }
+  - type: textarea
+    id: dowod
+    attributes:
+      label: Dowód
+      description: Plik i wiersz, pomiar albo zrzut, z SHA main. Oddziel fakt od przypuszczenia.
+    validations: { required: true }
+  - type: textarea
+    id: skutek
+    attributes:
+      label: Skutek
+    validations: { required: true }
+  - type: textarea
+    id: propozycja
+    attributes:
+      label: Propozycja i kryterium odbioru
+    validations: { required: true }
+  - type: textarea
+    id: decyzje
+    attributes:
+      label: Decyzje i zależności
+      description: Co wymaga zgody właściciela (docs/jak-pracujemy.md, macierz autonomii) i z którymi PR-ami jest kolizja.
+    validations: { required: true }

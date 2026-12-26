@@ -1,5 +1,5 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Kafle Sprzedaż, Finanse, Marketing i Logistyka dostają odnośnik „Zobacz, jak to działa” do swojej strony, taki sam jak w kaflu Obsługa klienta (T-20261226-060). Wysokość kafli i układ bez zmian.",
+  "wyglad": "Na telefonach węższych niż 360 px długie przyciski w hero łamią się na dwa wiersze, więc nagłówek, tekst i przyciski mieszczą się na ekranie zamiast wychodzić poza prawy brzeg (#476). Od 360 px bez zmian.",
   "sekcje": []
 }

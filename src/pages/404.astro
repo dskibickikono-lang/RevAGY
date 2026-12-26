@@ -28,6 +28,7 @@ const PROPOZYCJE = [
     <p class="lost-code">BŁĄD 404</p>
     <h1 class="display-2">Tej strony nie ma w naszym obiegu</h1>
     <p class="lead">Adres jest błędny albo strona została przeniesiona. Wróć na stronę główną albo napisz, czego szukasz.</p>
+    {/* Najbliższy istniejący adres: podpowiedz-404.js. Bez trafienia zostaje ukryte. */}<p class="lead" data-podpowiedz hidden>Czy chodziło o stronę <a class="link-btn" href="/"></a>?</p>
     <div class="lost-actions">
       <a class="btn btn-light btn-lg" href="/">Strona główna</a>
       <a class="btn btn-glass btn-lg" href={`mailto:${MARKA.email}`}>{MARKA.email}</a>
