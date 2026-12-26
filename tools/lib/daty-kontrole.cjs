@@ -13,6 +13,8 @@
    3. Wiek stanu prawnego (#327): wpisy src/content/wiedza/*.md z `temaPrawny: true` (bez szkiców, które nie trafiają
       do dist/). Najnowsza data `zrodla[].stan` starsza niż 180 dni = OSTRZEŻENIE z listą, starsza niż 365 dni = BŁĄD.
       Wpis prawny bez żadnej daty stanu = BŁĄD. Źródła są tylko czytane.
+   4. Termin przeglądu (#469): wpis z polem `przegladDo` (dzień, po którym treść z terminem się starzeje), bez szkiców.
+      Od 14 dni przed tą datą i po niej = OSTRZEŻENIE; zły format = BŁĄD.
    Kod 0: brak błędów (ostrzeżenia nie zatrzymują). Kod 1: błąd. Kod 2: zły sposób wywołania. */
 'use strict';
 
@@ -25,6 +27,7 @@ const DZIEN_MS = 24 * 60 * 60 * 1000;
 const SECURITY_OSTRZEZENIE_DNI = 60;
 const PRAWO_OSTRZEZENIE_DNI = 180;
 const PRAWO_BLAD_DNI = 365;
+const PRZEGLAD_OSTRZEZENIE_DNI = 14;
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** 'RRRR-MM-DD' → znacznik czasu północy UTC; zła data → NaN. */
@@ -127,7 +130,7 @@ function sprawdzSecurityTxt({ dist, teraz = Date.now() }) {
 
 // ---------- 3. Wiek stanu prawnego (#327) ----------
 
-/** Frontmatter wpisu → { tytul, temaPrawny, szkic, stany[] }. Czyta tylko pola potrzebne do kontroli. */
+/** Frontmatter wpisu → { temaPrawny, szkic, stany[], przegladDo }. Czyta tylko pola potrzebne do kontroli. */
 function poleWpisu(tekst) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(tekst);
   if (!m) return null;
@@ -145,6 +148,7 @@ function poleWpisu(tekst) {
     temaPrawny: /^temaPrawny:\s*true\s*$/m.test(fm),
     szkic: /^szkic:\s*true\s*$/m.test(fm),
     stany,
+    przegladDo: /^przegladDo:\s*["']?([^"'\s]+)["']?\s*$/m.exec(fm)?.[1] ?? null,
   };
 }
 
@@ -168,6 +172,28 @@ function sprawdzWpisyPrawne({ wiedza, dzis = dzisiaj() }) {
     else if (wiek > PRAWO_OSTRZEZENIE_DNI) ostrzezenia.push(`wiedza/${slug}: stan prawny ${najnowszy} ma ${wiek} dni (> ${PRAWO_OSTRZEZENIE_DNI}); zaplanuj przegląd wpisu`);
   }
   return { bledy, ostrzezenia, sprawdzone };
+}
+
+// ---------- 4. Termin przeglądu wpisu (#469) ----------
+
+function sprawdzTerminyPrzegladu({ wiedza, dzis = dzisiaj() }) {
+  const bledy = [];
+  const ostrzezenia = [];
+  if (!fs.existsSync(wiedza)) return { bledy, ostrzezenia }; // brak katalogu zgłasza sprawdzWpisyPrawne
+  for (const plik of fs.readdirSync(wiedza).filter((f) => f.endsWith('.md')).sort()) {
+    const wpis = poleWpisu(fs.readFileSync(path.join(wiedza, plik), 'utf8'));
+    if (!wpis || !wpis.przegladDo || wpis.szkic) continue;
+    const slug = plik.replace(/\.md$/, '');
+    if (Number.isNaN(dzienUtc(wpis.przegladDo))) {
+      bledy.push(`wiedza/${slug}: zła data przegladDo „${wpis.przegladDo}” (oczekiwano RRRR-MM-DD)`);
+      continue;
+    }
+    const dni = dniMiedzy(dzis, wpis.przegladDo);
+    const co = 'sprawdź terminy w treści i źródłach, potem ustaw nową datę przegladDo albo usuń pole';
+    if (dni < 0) ostrzezenia.push(`wiedza/${slug}: termin przeglądu ${wpis.przegladDo} minął ${-dni} dni temu; ${co}`);
+    else if (dni <= PRZEGLAD_OSTRZEZENIE_DNI) ostrzezenia.push(`wiedza/${slug}: do terminu przeglądu ${wpis.przegladDo} zostało ${dni} dni; ${co}`);
+  }
+  return { bledy, ostrzezenia };
 }
 
 // ---------- CLI ----------
@@ -206,6 +232,10 @@ function main(argv = process.argv.slice(2), { git = gitDomyslny } = {}) {
   bledy.push(...prawo.bledy);
   ostrzezenia.push(...prawo.ostrzezenia);
 
+  const przeglad = sprawdzTerminyPrzegladu({ wiedza, dzis });
+  bledy.push(...przeglad.bledy);
+  ostrzezenia.push(...przeglad.ostrzezenia);
+
   for (const o of ostrzezenia) console.log(`[daty] OSTRZEŻENIE: ${o}`);
   for (const b of bledy) console.error(`[daty] BŁĄD: ${b}`);
   if (bledy.length) return 1;
@@ -216,6 +246,6 @@ function main(argv = process.argv.slice(2), { git = gitDomyslny } = {}) {
 if (require.main === module) process.exit(main());
 
 module.exports = {
-  dataAktualizacji, stanHistorii, sprawdzDatyStron, sprawdzSecurityTxt, poleWpisu, sprawdzWpisyPrawne, dniMiedzy, main,
+  dataAktualizacji, stanHistorii, sprawdzDatyStron, sprawdzSecurityTxt, poleWpisu, sprawdzWpisyPrawne, sprawdzTerminyPrzegladu, dniMiedzy, main,
   SECURITY_OSTRZEZENIE_DNI, PRAWO_OSTRZEZENIE_DNI, PRAWO_BLAD_DNI,
 };
