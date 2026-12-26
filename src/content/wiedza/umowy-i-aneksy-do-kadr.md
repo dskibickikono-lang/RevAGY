@@ -6,6 +6,7 @@ lead: "Aneks albo zmiana warunków umowy przechodzi do kadr i płac bez ręczneg
 klaster: kadry-i-place
 usluga: /kadry-i-place.html
 powiazane: [onboarding-pracownika, lead-z-formularza-w-crm, jak-wybrac-pierwszy-proces]
+wdrozenie: umowy-bez-przepisywania
 datePublished: "2026-12-10"
 dateModified: "2026-12-10"
 fraza: "aneks do umowy w programie kadrowo-płacowym"

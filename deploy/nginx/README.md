@@ -33,6 +33,18 @@ Przed włączeniem formularza na produkcji usługa `forms-gateway` (`forms_gatew
 
 Dzięki temu ponowne próby po przekroczeniu czasu odpowiedzi bramki (gateway timeout) wysłane z odświeżonym tokenem Turnstile (i nowym `t_ms`) nigdy nie utworzą duplikatu leada.
 
+## Pobieranie podstron z wyprzedzeniem (#344)
+
+Strony HTML dostają nagłówek `Speculation-Rules` ze wskazaniem `/speculationrules.json`. Chrome i Edge pobierają wtedy HTML
+podstrony po najechaniu na odnośnik (na telefonie: gdy odnośnik jest w kadrze po zatrzymaniu przewijania). Inne przeglądarki
+nagłówek pomijają. Strona nie jest uruchamiana, więc statystyki i zgody startują dopiero po prawdziwym wejściu. CSP bez zmian.
+
+W logach nginx pobranie wygląda jak zwykłe wejście, więc liczby odsłon w raporcie `/logi/` wzrosną. Ruch oceniamy w Matomo.
+
+Wdrożenie: najpierw wydanie strony z `speculationrules.json`, potem `revagy.pl.conf`, `nginx -t`, `systemctl reload nginx`.
+Kontrola: `curl -sI https://revagy.pl/ | grep -i speculation-rules`. Rollback: poprzedni plik vhosta i reload; sam plik
+reguł bez nagłówka nic nie robi.
+
 ## Panel Matomo bez Basic Auth (T-20261224-010)
 
 Zmiana w `revagy.pl.conf`, część `stats.revagy.pl`; zastępuje opis panelu z T-029 niżej:

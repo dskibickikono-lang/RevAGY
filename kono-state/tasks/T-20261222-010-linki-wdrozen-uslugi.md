@@ -3,9 +3,9 @@ id: T-20261222-010
 title: Linki do przykładów wdrożeń na stronach usług (dla firm, marketing i RevOps)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #439 2395fd4)
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-26
 branch: agent/linki-wdrozen-uslugi (PR #439)
 base: main (0258ca1)
 ---

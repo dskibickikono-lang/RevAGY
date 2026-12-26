@@ -3,9 +3,9 @@ id: T-20261223-020
 title: Agent codziennych poprawek UI/UX na platformie OpenAI (definicja)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #444 4845e83)
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-26
 branch: skibiai/project-thread-t5g5fp
 base: main
 ---

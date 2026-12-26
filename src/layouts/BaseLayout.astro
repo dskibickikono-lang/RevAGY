@@ -15,6 +15,7 @@ import { FILMY_GLOWNEJ } from '../config/filmy.mjs';
 import PreloadKrojow from '../components/PreloadKrojow.astro';
 import Alternatywy from '../components/Alternatywy.astro';
 import { adresPliku, robotsRynku, rynekPliku } from '../config/rynki.mjs';
+import { obrazStrony } from '../config/obrazy-stron.mjs';
 
 // Nagłówek, stopka i okruszki (T-053, D-064): wspólne komponenty Naglowek, Stopka i Okruszki z jednego źródła
 // src/config/nawigacja.mjs, takie same na wszystkich 17 stronach (strona główna, kontakt, polityka, 404 i podstrony
@@ -111,7 +112,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
   </>
 )}{/* blok „subpage” w tej samej linii: strona 404 bez dodatkowej pustej linii */}{isSubpage && (
   <>
-    <MetaUdostepnien adres={canonical!} tytul={title} opis={description!} locale={rynek.ogLocale} />
+    <MetaUdostepnien adres={canonical!} tytul={title} opis={description!} locale={rynek.ogLocale} {...obrazStrony(plik)} />
     <link rel="manifest" href="/site.webmanifest">
     {!robotsRynku(plik) && <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">}
   </>
@@ -148,7 +149,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
 {loadKontaktScript && <script is:inline src={`${base}${zasob('assets/js/kontakt.js')}`} defer></script>}
 <script is:inline src={`${base}${zasob('assets/js/nav.js')}`} defer></script>
 {isHome && <script is:inline src={zasob('assets/js/app.js')} defer></script>}
-{!isHome && <script is:inline src={`${base}${zasob('assets/js/wejscie.js')}`} defer></script>}
+{/* w jednej linii z wejscie.js, żeby inne strony nie dostały pustej linii */}{is404 && rynek.kod === 'pl' && <script is:inline src={`${base}${zasob('assets/js/podpowiedz-404.js')}`} defer></script>}{!isHome && <script is:inline src={`${base}${zasob('assets/js/wejscie.js')}`} defer></script>}
 <script is:inline src={`${base}${zasob('assets/js/analytics.js')}`} data-meta-piksel={META_PIXEL_ATTR} defer></script>
 <Clarity base={base} />
 </body>

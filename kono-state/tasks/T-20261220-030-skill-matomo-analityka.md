@@ -3,9 +3,9 @@ id: T-20261220-030
 title: Skill projektowy matomo-analityka (Reporting API, tylko odczyt)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: zmergowane (PR #401 85f5b96, PR #402 63c12bd)
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-26
 branch: agent/skill-matomo
 base: main
 ---

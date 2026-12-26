@@ -5,6 +5,7 @@ lead: "Onboarding pracownika działa w jednym przepływie, gdy dane z podpisanej
 klaster: kadry-i-place
 usluga: /kadry-i-place.html
 powiazane: [lead-z-formularza-w-crm, zamowienia-z-maila-do-erp, offboarding-pracownika]
+wdrozenie: umowy-bez-przepisywania
 datePublished: "2026-12-05"
 dateModified: "2026-12-05"
 fraza: "automatyzacja onboardingu pracowników"

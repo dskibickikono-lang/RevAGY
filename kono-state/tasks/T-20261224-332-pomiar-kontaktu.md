@@ -3,9 +3,9 @@ id: T-20261224-332
 title: Osobny pomiar telefonu, e-maila i wyboru terminu (#332)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #459 a408f43)
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-26
 branch: agent/pomiar-kontaktu-332
 base: main (e42b789)
 ---

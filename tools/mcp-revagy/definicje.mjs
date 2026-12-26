@@ -2,13 +2,17 @@
 // (integrations/agentic-web.mjs): wzór kalkulatora, lista narzędzi z inputSchema, walidacja argumentów,
 // brief konsultacji. Czysty Node 22, bez sieci i bez zależności zewnętrznych.
 
-// Wersje protokołu MCP obsługiwane przez serwer, od najnowszej (#363). 2026-07-28 (bez initialize, wersja
-// w _meta każdego żądania) wymaga przebudowy transportu i nie jest jeszcze obsługiwana.
-export const OBSLUGIWANE_WERSJE = ['2025-11-25', '2025-06-18', '2025-03-26'];
-export const WERSJA_PROTOKOLU = OBSLUGIWANE_WERSJE[0];
+// Wersje protokołu MCP obsługiwane przez serwer, od najnowszej (#363, #426).
+// Bez initialize: wersja i możliwości klienta są w _meta każdego żądania (od 2026-07-28).
+export const WERSJE_BEZ_INITIALIZE = ['2026-07-28'];
+// Z initialize: wersję ustala pierwsze żądanie połączenia (do 2025-11-25).
+export const WERSJE_Z_INITIALIZE = ['2025-11-25', '2025-06-18', '2025-03-26'];
+export const OBSLUGIWANE_WERSJE = [...WERSJE_BEZ_INITIALIZE, ...WERSJE_Z_INITIALIZE];
+/** Najnowsza wersja, którą można ustalić w initialize. */
+export const WERSJA_PROTOKOLU = WERSJE_Z_INITIALIZE[0];
 
-/** Negocjacja w initialize: wersja klienta, jeśli jest na liście, inaczej najnowsza obsługiwana. */
-export const negocjujWersje = (wersjaKlienta) => (OBSLUGIWANE_WERSJE.includes(wersjaKlienta) ? wersjaKlienta : WERSJA_PROTOKOLU);
+/** Negocjacja w initialize: wersja klienta, jeśli jest na liście, inaczej najnowsza z initialize. */
+export const negocjujWersje = (wersjaKlienta) => (WERSJE_Z_INITIALIZE.includes(wersjaKlienta) ? wersjaKlienta : WERSJA_PROTOKOLU);
 
 /** Od 2025-11-25 (SEP-1303) błąd walidacji argumentów narzędzia to wynik z isError, nie błąd protokołu. */
 export const walidacjaJakoBladNarzedzia = (wersja) => typeof wersja === 'string' && wersja >= '2025-11-25';

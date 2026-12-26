@@ -35,9 +35,16 @@ Transport to stdio: JSON-RPC 2.0, jedna wiadomość w jednym wierszu. Komunikaty
 
 ## Wersje protokołu
 
-Serwer obsługuje wersje MCP `2025-11-25`, `2025-06-18` i `2025-03-26` (`OBSLUGIWANE_WERSJE` w `definicje.mjs`). W `initialize` odpowiada wersją klienta, jeśli jest na liście, a w przeciwnym razie najnowszą. Od `2025-11-25` błędne argumenty narzędzia wracają jako wynik z `isError: true` (model może się poprawić); w starszych wersjach to błąd JSON-RPC `-32602`.
+Serwer obsługuje wersje MCP `2026-07-28`, `2025-11-25`, `2025-06-18` i `2025-03-26` (`OBSLUGIWANE_WERSJE` w `definicje.mjs`).
 
-Wersja `2026-07-28` (bez `initialize`, wersja i tożsamość klienta w `_meta` każdego żądania) wymaga przebudowy transportu i nie jest jeszcze obsługiwana.
+**Klient z `initialize` (do `2025-11-25`).** Serwer odpowiada wersją klienta, jeśli jest na liście, a w przeciwnym razie `2025-11-25`. Od `2025-11-25` błędne argumenty narzędzia wracają jako wynik z `isError: true` (model może się poprawić); w starszych wersjach to błąd JSON-RPC `-32602`.
+
+**Klient bez `initialize` (`2026-07-28`).** Każde żądanie ma w `params._meta` pola `io.modelcontextprotocol/protocolVersion` i `io.modelcontextprotocol/clientCapabilities`; serwer nie korzysta z poprzednich żądań.
+
+- metody: `server/discover`, `tools/list`, `tools/call`, `resources/list`, `resources/read`; `initialize` i `ping` to w tej wersji `-32601`,
+- wynik ma `resultType: "complete"` i nazwę serwera w `_meta`; listy, zasoby i `server/discover` także `ttlMs` (5 minut) i `cacheScope: "public"`,
+- nieobsługiwana wersja to `-32022` z listą `supported`, brak możliwości klienta i nieznany zasób to `-32602`,
+- `subscriptions/listen` nie jest obsługiwane: serwer nie zapowiada powiadomień o zmianach.
 
 ## Serwer zdalny (revagy.pl/mcp)
 
@@ -45,6 +52,7 @@ Wersja `2026-07-28` (bez `initialize`, wersja i tożsamość klienta w `_meta` k
 
 - tylko `POST /mcp` z jedną wiadomością JSON-RPC i odpowiedzią `application/json` (bez strumienia SSE); `GET` i `DELETE` dają 405,
 - wersja z nagłówka `MCP-Protocol-Version` (bez nagłówka `2025-03-26`, nieobsługiwana wersja to 400),
+- od `2026-07-28` nagłówki `MCP-Protocol-Version`, `Mcp-Method` i `Mcp-Name` muszą zgadzać się z treścią (inaczej 400 i `-32020`), a nieznana metoda to 404,
 - obcy nagłówek `Origin` to 403, treść ponad 64 KB to 413, inny typ niż `application/json` to 415,
 - słucha tylko na `127.0.0.1`; przed nim nginx (`location = /mcp`, limit 30 żądań na minutę z jednego adresu).
 
