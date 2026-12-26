@@ -1,0 +1,27 @@
+name: Błąd
+description: Coś na stronie albo w narzędziach działa inaczej, niż powinno
+title: "[P2] "
+labels: [bug]
+body:
+  - type: textarea
+    id: objaw
+    attributes:
+      label: Objaw
+      description: Co widać, na jakiej stronie i urządzeniu. Bez danych osobowych i treści zapytań klientów.
+    validations: { required: true }
+  - type: textarea
+    id: odtworzenie
+    attributes:
+      label: Jak odtworzyć
+      description: Kroki, szerokość ekranu, przeglądarka, commit albo data wydania.
+    validations: { required: true }
+  - type: textarea
+    id: skutek
+    attributes:
+      label: Skutek dla klienta
+    validations: { required: true }
+  - type: textarea
+    id: odbior
+    attributes:
+      label: Kryterium odbioru
+      description: Test, który jest czerwony dziś i ma być zielony po poprawce.

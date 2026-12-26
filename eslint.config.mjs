@@ -1,4 +1,4 @@
-// ESLint (#102): na start tylko raport w CI (krok z continue-on-error), bez blokowania PR.
+// ESLint (#102): błąd blokuje PR (job „Typy i lint”, wymagany w rulesecie „main”).
 // Zakres: skrypty przeglądarki (public/assets/js), narzędzia (tools/), integracje Astro i moduły danych.
 // Pliki .astro i .ts sprawdza `astro check` (tsconfig.json). Reguły: zalecany zestaw @eslint/js.
 import js from '@eslint/js';
