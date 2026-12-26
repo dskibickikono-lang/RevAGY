@@ -52,7 +52,7 @@ const serveArg = args.find((a) => a.startsWith('--serve='))
 const sekcjeArg = args.find((a) => a.startsWith('--sekcje='));
 const wybraneSekcje = sekcjeArg ? new Set(sekcjeArg.slice('--sekcje='.length).split(',').map((s) => s.trim()).filter(Boolean)) : null;
 const powtorzBledy = args.includes('--powtorz-bledy');
-const SEKCJE = ['1', '2', '3', '4', '5', '6', '7', '8', '8b', '8c', '8c2', '8d', '8e', '9'];
+const SEKCJE = ['1', '2', '3', '4', '5', '6', '7', '8', '8b', '8c', '8c2', '8d', '8e', '8f', '9'];
 if (wybraneSekcje) {
   const nieznane = [...wybraneSekcje].filter((s) => !SEKCJE.includes(s));
   if (nieznane.length || !wybraneSekcje.size) {
@@ -1555,6 +1555,46 @@ if (require.main === module) (async () => {
           m.razem > 20 && m.zle === 0 && m.widoczne.length === 0, JSON.stringify(m));
         await ctx.close();
       }
+    });
+
+    /* ---------- 8f. Bardzo wąski telefon, 320 px: nic nie wychodzi poza ekran (#476) ---------- */
+    await sekcja('8f', 'Bardzo wąski telefon, 320 px (#476)', async () => {
+      // Wszystkie strony z mapy witryny. Szerokość 320 px to też komputer 1280 px przy powiększeniu 400% (WCAG 1.4.10).
+      // Sam brak przewijania nie wystarcza: hero strony głównej ucina treść (overflow), więc mierzymy też teksty i przyciski.
+      const { context: ctx, page: pierwsza } = await newPage(browser, { width: 320, height: 640 }, { reducedMotion: 'reduce' }, { enforceIsolation });
+      await pierwsza.goto(`${base}/`, { waitUntil: 'load' });
+      const mapa = await pierwsza.evaluate(async () => (await fetch('/sitemap.xml')).text());
+      const strony = [...mapa.matchAll(/<loc>\s*https:\/\/[^/<]+([^<\s]*)\s*<\/loc>/g)].map((m) => m[1] || '/');
+      const kolejka = [...strony];
+      const zle = [];
+      const karty = [pierwsza, ...(await Promise.all([1, 2, 3].map(() => ctx.newPage())))];
+      await Promise.all(karty.map(async (pg) => {
+        for (let adres = kolejka.pop(); adres; adres = kolejka.pop()) {
+          await pg.goto(`${base}${adres}`, { waitUntil: 'load' });
+          await poZaladowaniu(pg);
+          const uciete = await pg.evaluate(() => {
+            const ekran = document.documentElement.clientWidth;
+            const wynik = document.documentElement.scrollWidth > ekran ? [`strona przewija się w bok (${document.documentElement.scrollWidth} px)`] : [];
+            // Taśma logotypów i kontenery z własnym przewijaniem (tabele, karuzele) wychodzą poza ekran celowo.
+            const celowo = (el) => {
+              for (let a = el.parentElement; a && a.tagName !== 'MAIN'; a = a.parentElement) {
+                if (a.classList.contains('marquee-row') || /auto|scroll/.test(getComputedStyle(a).overflowX)) return true;
+              }
+              return false;
+            };
+            for (const el of document.querySelectorAll('main :is(h1, h2, h3, p, li, .btn)')) {
+              const r = el.getBoundingClientRect();
+              if (r.width && r.height && (r.right > ekran + 1 || r.left < -1) && !celowo(el)) {
+                wynik.push(`${el.tagName.toLowerCase()} „${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}” ${Math.round(r.left)}–${Math.round(r.right)} px`);
+              }
+            }
+            return wynik;
+          });
+          if (uciete.length) zle.push(`${adres}: ${uciete.slice(0, 3).join(', ')}`);
+        }
+      }));
+      await ctx.close();
+      check(`320 px: ${strony.length} stron z mapy witryny bez przewijania w bok i bez uciętych tekstów i przycisków w <main>`, strony.length > 50 && zle.length === 0, zle.join(' | '));
     });
 
     /* ---------- 9. Nawigacja, stopka i okruszki (T-053, D-064) ---------- */

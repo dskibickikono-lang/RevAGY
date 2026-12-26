@@ -130,6 +130,11 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .btn svg { width: 16px; height: 16px; flex: none; }
 .btn:active { transform: scale(.97); }
 .btn-lg { height: 56px; padding: 0 28px; font-size: 1.0625rem; }
+/* Telefony poniżej 360 px (#476): długi przycisk łamie się na dwa wiersze, zamiast rozpychać kolumnę poza ekran. */
+@media (max-width: 359px) {
+  main .btn { height: auto; min-height: 44px; padding-block: 8px; white-space: normal; text-align: center; line-height: 1.2; }
+  main .btn-lg { min-height: 56px; padding-inline: 20px; }
+}
 .btn-dark { background: var(--ink); color: var(--paper); }
 .btn-dark:hover { background: var(--night-3); }
 .btn-light { background: var(--paper); color: var(--ink); }
