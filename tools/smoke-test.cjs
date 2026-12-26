@@ -998,6 +998,10 @@ if (require.main === module) (async () => {
         const custom = await page.evaluate(() => document.body.textContent.includes('BŁĄD 404'));
         if (custom) {
           check('nieistniejący adres: kod 404 i własna strona błędu ze stylami', lostRes.status() === 404 && await page.evaluate(() => getComputedStyle(document.querySelector('.lost')).borderRadius !== '0px'), String(lostRes.status()));
+          await page.goto(`${base}/dla-frm.html`, { waitUntil: 'load' });
+          await page.waitForSelector('[data-podpowiedz]:not([hidden])', { timeout: 5000 }).catch(() => {});
+          const cel = await page.evaluate(() => { const p = document.querySelector('[data-podpowiedz]'); return p && !p.hidden && p.querySelector('a').getAttribute('href'); });
+          check('strona 404 podpowiada najbliższy adres: /dla-frm.html → /dla-firm.html (#343)', cel === '/dla-firm.html', String(cel));
         } else {
           skip('własna strona 404', 'ten serwer nie ma skonfigurowanej strony 404 (sprawdzane na nginx / --serve)');
         }

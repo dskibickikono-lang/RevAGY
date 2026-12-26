@@ -104,6 +104,24 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
     await page.context().close();
   });
 
+  await t.test('strona 404 (#343): sama ścieżka po zgodzie, „inny” dla danych w adresie; bez zgody i na zwykłej stronie nic', async () => {
+    const body = '<main class="lost-outer"><h1>Nie ma</h1></main>';
+    const bledne = async (adres, zgoda, b = body) => {
+      const { page, bledy } = await strona({ body: b, adres, przed: zDecyzja({ [KLUCZ]: zgoda }) });
+      await page.waitForTimeout(100);
+      const z = (await zdarzenia(page)).filter((c) => c[1] === '404');
+      assert.deepEqual(bledy, []);
+      await page.context().close();
+      return z;
+    };
+    assert.deepEqual(await bledne('/Dla-frm.html?utm_source=x&mail=a@b.pl', 'tak'), [['trackEvent', '404', 'Adres', '/dla-frm.html']]);
+    for (const adres of ['/kontakt/jan@example.com', '/tel/600-700-800', `/${'a'.repeat(130)}`]) {
+      assert.deepEqual(await bledne(adres, 'tak'), [['trackEvent', '404', 'Adres', 'inny']], adres);
+    }
+    assert.deepEqual(await bledne('/dla-frm.html', 'nie'), []);
+    assert.deepEqual(await bledne('/dla-firm.html', 'tak', BODY), []);
+  });
+
   await t.test('telefon, e-mail i „Wybierz termin” (#332): zdarzenie „Kontakt” raz na kliknięcie, bez adresu; bez zgody nic', async () => {
     const odnosniki = `<div id="proba"><a id="tel" href="tel:+48000000000">Zadzwoń</a><a id="mail" href="mailto:test@example.com"><b>test@example.com</b></a>
       <a id="termin" href="https://calendar.app.google/test" target="_blank" rel="noopener">Wybierz termin</a><a id="inny" href="https://example.com/">Inny</a></div>`;

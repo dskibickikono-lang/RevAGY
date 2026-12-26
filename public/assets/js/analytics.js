@@ -270,7 +270,17 @@
     return link.hostname === HOST_REZERWACJI ? 'Termin' : null;
   }
 
+  // Strona błędu (#343): jakiego adresu ktoś szukał. Sama ścieżka, bez parametrów; „inny”, gdy zapis nie wygląda na adres
+  // strony (np. wklejony e-mail albo numer), żeby do nazwy zdarzenia nie trafiły dane osobowe.
+  function bladAdresu() {
+    if (!document.querySelector('main.lost-outer')) return;
+    const sciezka = location.pathname.toLowerCase();
+    const zwykla = /^[a-z0-9/_.-]{1,120}$/.test(sciezka) && !/\d{7}/.test(sciezka.replace(/[-_.]/g, ''));
+    track('404', 'Adres', zwykla ? sciezka : 'inny');
+  }
+
   function instrument() {
+    bladAdresu();
     // 1. Każde kliknięcie w link, przycisk lub kontrolkę: gdzie i w co
     document.addEventListener('click', (e) => {
       const el = e.target.closest('a, button, label, summary, [data-track]');
