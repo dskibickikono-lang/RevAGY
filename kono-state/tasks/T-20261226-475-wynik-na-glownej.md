@@ -9,6 +9,7 @@ updated: 2026-12-26
 branch: skibiai/project-thread-701dkk
 base: main (87a2a32)
 depends_on: T-20261226-060
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/500
 ---
 
 # T-20261226-475 — wynik klienta na stronie głównej
