@@ -69,6 +69,7 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 | `tools/smoke-test.cjs`, `tools/lib/` | rozszerzony test dymny w Chromium (Playwright) z wbudowanym serwerem TLS (domyślnie `--serve=dist`) i atrapą Matomo; wspólne moduły narzędzi |
 | `tools/tests/` | testy narzędzi i skryptów strony (`npm run test:tools`, `node --test`), w tym testy `public/assets/js` w Chromium (`js-*.test.cjs`) |
 | `tools/test-formularz.cjs` | test formularza kontaktowego (osobny build z kluczem testowym Turnstile, atrapa `forms-gateway` i Matomo) |
+| `tools/notatki-wydania.cjs` | lista zmian między dwoma wydaniami (strona, serwer, narzędzia) do karty wydania i GitHub Release: `node tools/notatki-wydania.cjs <poprzedni-sha> <nowy-sha>` |
 | `tools/test-wydanie.cjs` | izolowane testy skryptu publikacji i rollbacku `deploy/wydanie.sh` |
 | `tools/podstrony.json`, `tools/rejestr-twierdzen.json` | lista podstron ofertowych (jeden wiersz na stronę: plik i film; strona z układem `PodstronaLayout` bez wiersza zatrzymuje `check:dist` z podpowiedzią) oraz rejestr liczb i twierdzeń: każda liczba na podstronie musi mieć tu wiersz ze źródłem |
 | `tools/zbuduj-baze.cjs`, `tools/zrzuty-glownej.cjs`, `tools/compare-home.cjs`, `tools/etapy/strona-glowna.json` | build gałęzi bazowej do porównań, porównanie zrzutów strony głównej (blokuje), tabela zmian HTML strony głównej w podsumowaniu PR (informacyjna) i deklaracja zamierzonej zmiany wyglądu (D-068) |
