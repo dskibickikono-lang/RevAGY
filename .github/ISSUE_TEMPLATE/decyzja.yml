@@ -1,0 +1,26 @@
+name: Decyzja właściciela
+description: Jedna decyzja z rekomendacją i skutkami każdej opcji
+title: "Decyzja: "
+labels: [question]
+body:
+  - type: textarea
+    id: pytanie
+    attributes:
+      label: Pytanie
+      description: Jedno zdanie, na które można odpowiedzieć wyborem opcji.
+    validations: { required: true }
+  - type: textarea
+    id: opcje
+    attributes:
+      label: Opcje i skutki
+    validations: { required: true }
+  - type: textarea
+    id: rekomendacja
+    attributes:
+      label: Rekomendacja i uzasadnienie
+    validations: { required: true }
+  - type: textarea
+    id: rejestr
+    attributes:
+      label: Powiązane decyzje
+      description: Numery D-… z rejestru. Zapisz, jeśli nowa decyzja zmienia obowiązującą.
