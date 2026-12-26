@@ -3,9 +3,9 @@ id: T-20261223-060
 title: Blog, wpis „Komu zlecić automatyzację procesów w firmie” i trzy nowe wstępy
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #448)
+status: wdrozone (e42b789, 25.12.2026)
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-25
 branch: skibiai/project-thread-le4utu
 base: main (8286f24)
 ---

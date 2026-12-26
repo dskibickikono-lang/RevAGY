@@ -3,9 +3,9 @@ id: T-20261223-050
 title: Podstrona dla zarządu „AI szuka wycieków” (/wycieki-pieniedzy.html)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (e42b789, 25.12.2026)
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-25
 branch: skibiai/project-thread-vshpgn
 base: main (8286f24)
 depends_on: brak
