@@ -371,14 +371,17 @@
     if (!form.querySelector('[aria-invalid="true"]') && status.textContent === tx('Sprawdź zaznaczone pola.')) say('');
   }
   form.addEventListener('input', (event) => clearIfFixed(event.target.name));
-  // Odnośnik na stronie może podpowiedzieć temat (data-kontakt-temat) i treść wiadomości (data-kontakt-wiadomosc, wynik
-  // kalkulatora, #368). Wyboru i tekstu klienta nie zmieniamy; nietkniętą podpowiedź zastępuje nowszy wynik.
+  // Odnośnik na stronie może podpowiedzieć temat (data-kontakt-temat) i treść wiadomości (data-kontakt-wiadomosc: wynik
+  // kalkulatora #368, pakiet #472). Wyboru i tekstu klienta nie zmieniamy; nietkniętą podpowiedź zastępuje nowsza.
   let podpowiedz = '';
+  let podpowiedzianyTemat = '';
+  fields.topic.addEventListener('change', () => { podpowiedzianyTemat = ''; });
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[data-kontakt-temat]');
     if (!link) return;
-    if (!fields.topic.value && opcjePola('topic').includes(link.dataset.kontaktTemat)) {
-      fields.topic.value = link.dataset.kontaktTemat;
+    if ((!fields.topic.value || fields.topic.value === podpowiedzianyTemat) && opcjePola('topic').includes(link.dataset.kontaktTemat)) {
+      podpowiedzianyTemat = link.dataset.kontaktTemat;
+      fields.topic.value = podpowiedzianyTemat;
       clearIfFixed('topic');
     }
     const wiadomosc = (link.dataset.kontaktWiadomosc || '').slice(0, 500);

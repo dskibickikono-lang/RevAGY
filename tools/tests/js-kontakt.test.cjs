@@ -206,6 +206,31 @@ test('kontakt.js i wejscie.js: walidacja, wypełnienie z odnośnika, wysyłka, o
     await page.context().close();
   });
 
+  await t.test('wybór pakietu (#472): Start i Scale podmieniają tylko własną podpowiedź, temat i tekst klienta zostają', async () => {
+    const pakiet = (n) => `<a id="${n}" href="#kontakt" data-kontakt-temat="wdrozenie" data-kontakt-wiadomosc="Pakiet ${n}">${n}</a>`;
+    const otworzStrone = async () => {
+      const s = await stronaFormularza(browser);
+      await s.page.evaluate((html) => document.body.insertAdjacentHTML('afterbegin', html),
+        `${pakiet('Start')}${pakiet('Scale')}<a id="kalk" href="#kontakt" data-kontakt-temat="kalkulator-roi" data-kontakt-wiadomosc="Z kalkulatora">k</a>`);
+      return { ...s, stan: async () => [await s.page.inputValue('#kontakt-topic'), await s.page.inputValue('#kontakt-message')] };
+    };
+    const a = await otworzStrone();
+    await a.page.click('#Start');
+    assert.deepEqual(await a.stan(), ['wdrozenie', 'Pakiet Start']);
+    await a.page.click('#Scale');
+    assert.deepEqual(await a.stan(), ['wdrozenie', 'Pakiet Scale']);
+    await a.page.click('#kalk');
+    assert.deepEqual(await a.stan(), ['kalkulator-roi', 'Z kalkulatora'], 'nietknięty temat z podpowiedzi idzie za nowszym wyborem');
+    await a.page.click('#Start');
+    await a.page.fill('#kontakt-message', 'Pakiet Start dla 80 osób');
+    await a.page.selectOption('#kontakt-topic', 'audyt');
+    await a.page.click('#Scale');
+    assert.deepEqual(await a.stan(), ['audyt', 'Pakiet Start dla 80 osób'], 'wpisy klienta zostają');
+    assert.deepEqual(a.wyslane, []);
+    assert.deepEqual(a.bledy, []);
+    await a.page.context().close();
+  });
+
   await t.test('licznik znaków wiadomości', async () => {
     const { page } = await stronaFormularza(browser);
     await page.fill('#kontakt-message', 'Dzień dobry');

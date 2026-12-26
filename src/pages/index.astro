@@ -505,7 +505,8 @@ const graf = grafStronyGlownej({
         <p class="plan-price m-opieka">{cenaOpieki(OFERTA.cenaOpiekiStartOd)}</p>
         <ul class="ticks m-projekt">{start.wdrozenie.map((t) => <li>{t}</li>)}</ul>
         <ul class="ticks m-opieka">{start.stalaOpieka.map((t) => <li>{t}</li>)}</ul>
-        <a class="btn btn-outline" href="#kontakt">Zapytaj o Start</a>
+        {/* #472: wybrany pakiet trafia do formularza, jak z /dla-firm.html (?temat=&proces=). */}
+        <a class="btn btn-outline" href="#kontakt" data-kontakt-temat="wdrozenie" data-kontakt-wiadomosc="Pakiet Start">Zapytaj o Start</a>
       </article>
       <article class="plan plan-featured reveal" style="--d:80ms">
         <span class="plan-flag">Najczęściej wybierany</span>
@@ -515,7 +516,7 @@ const graf = grafStronyGlownej({
         <p class="plan-price m-opieka">{cenaOpieki(OFERTA.cenaOpiekiScaleOd)}</p>
         <ul class="ticks m-projekt">{scale.wdrozenie.map((t) => <li>{t}</li>)}</ul>
         <ul class="ticks m-opieka">{scale.stalaOpieka.map((t) => <li>{t}</li>)}</ul>
-        <a class="btn btn-accent" href="#kontakt">Zapytaj o Scale</a>
+        <a class="btn btn-accent" href="#kontakt" data-kontakt-temat="wdrozenie" data-kontakt-wiadomosc="Pakiet Scale">Zapytaj o Scale</a>
       </article>
       <article class="plan reveal" style="--d:160ms">
         <h3 class="h3">{enterprise.nazwa}</h3>
