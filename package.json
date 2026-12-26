@@ -25,16 +25,16 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "astro": "^7.5.2"
+    "astro": "^7.5.3"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@babel/parser": "^8.1.9",
     "@eslint/js": "10.0.1",
     "eslint": "10.17.0",
-    "globals": "17.15.0",
-    "lighthouse": "13.6.0",
-    "playwright": "1.66.0",
+    "globals": "17.15.1",
+    "lighthouse": "13.9.1",
+    "playwright": "1.66.1",
     "typescript": "6.0.3"
   },
   "overrides": {
