@@ -23,8 +23,10 @@ function plikiHtml(katalog) {
 function zbierzAdresy(katalog) {
   const adresy = new Map();
   for (const plik of plikiHtml(katalog)) {
-    const html = fs.readFileSync(plik, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
-    for (const m of html.matchAll(/<a\b[^>]*?\shref="(https?:\/\/[^"]+)"/g)) {
+    const html = fs.readFileSync(plik, 'utf8');
+    // Komentarz pasuje pierwszy, więc odnośniki w nim nie są liczone (m[1] jest wtedy puste).
+    for (const m of html.matchAll(/<!--[\s\S]*?-->|<a\b[^>]*?\shref="(https?:\/\/[^"]+)"/g)) {
+      if (!m[1]) continue;
       let u;
       try { u = new URL(m[1].replace(/&#38;|&amp;/g, '&')); } catch { continue; }
       if (NASZE.test(u.hostname)) continue;
