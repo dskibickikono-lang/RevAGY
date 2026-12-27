@@ -14,6 +14,12 @@ Log `forms-gateway.access.log` nie zawiera parametrów adresu ani ciała żądan
 
 Rollback dla właściciela: przywrócenie poprzednich plików vhosta i nagłówków, następnie `nginx -t` i `systemctl reload nginx`. Wydanie strony cofa `deploy/wydanie.sh --rollback <docelowy-sha> <oczekiwany-biezacy-sha>` zgodnie z głównym README. Wyłączenie formularza w kolejnym wydaniu wymaga builda z pustym kluczem.
 
+## Formularz checklisty RevAGY (PAK2-009)
+
+`POST /api/checklista` trafia do `http://127.0.0.1:8095/v1/checklista` z limitem 16 KiB, osobną strefą limitowania i nagłówkiem `Cache-Control: no-store`. `forms-gateway` domyślnie zwraca 404 dla zapisu. Formularz pojawia się po ustawieniu `CHECKLISTA_FORM_ENABLED=true` i publicznego klucza Turnstile podczas budowania strony. Zgodę marketingową można pokazać po zatwierdzeniu tekstu i ustawieniu `CHECKLISTA_MARKETING_CLAUSE_VERSION`.
+
+Kolejność odbioru to zatwierdzenie informacji o danych, sprawdzenie konfiguracji Forms Gateway i vhosta, próba zapisu z akcją Turnstile `checklista-revagy` oraz kontrolowana dostawa PDF-u, a następnie włączenie formularza w buildzie witryny. Wyłączenie formularza przywraca `CHECKLISTA_FORM_ENABLED=false`, a wyłączenie trasy bramki przywraca 404. Limit zapytań konsultacyjnych jest liczony niezależnie.
+
 ## Microsoft Clarity, Bing Webmaster Tools i IndexNow (T-022)
 
 CSP w `revagy-naglowki.conf` dopuszcza Microsoft Clarity, które strona ładuje wyłącznie po zgodzie analitycznej: `script-src` `https://www.clarity.ms` (tag) i `https://scripts.clarity.ms` (właściwy skrypt ładowany przez tag), `connect-src` `https://*.clarity.ms` (wysyłka danych do `[a-z].clarity.ms`), `img-src` `https://*.clarity.ms` i `https://c.bing.com`. Lista według dokumentacji Microsoft „Clarity Content Security Policy”. Bez zmiany CSP na produkcji przeglądarka zablokuje Clarity także po zgodzie (reszta strony działa).

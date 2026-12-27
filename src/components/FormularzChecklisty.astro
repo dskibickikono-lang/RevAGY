@@ -1,0 +1,43 @@
+---
+// Formularz zapisu na checklistę (PAK2-009). Ten sam szkielet pól i klas co FormularzKontaktowy.astro,
+// ale bez tematu, telefonu i wiadomości. Identyfikatory czyta public/assets/js/checklista.js.
+import { CHECKLISTA_MARKETING_CLAUSE_VERSION } from 'astro:env/server';
+import { TURNSTILE_SITEKEY } from '../config/kontakt';
+import { CHECKLISTA, CHECKLISTA_NOTICE, CHECKLISTA_ZGODA_MARKETINGOWA } from '../config/checklista';
+---
+<form id="checklista-form" class="kontakt-form" action={CHECKLISTA.endpoint} method="post" novalidate data-clarity-mask="true" data-notice-version={CHECKLISTA.noticeVersion} data-sitekey={TURNSTILE_SITEKEY} data-endpoint={CHECKLISTA.endpoint} data-lead-magnet={CHECKLISTA.leadMagnet} data-marketing-clause-version={CHECKLISTA_MARKETING_CLAUSE_VERSION}>
+  <p class="kontakt-help">Wszystkie trzy pola są wymagane. Checklista przyjdzie na podany adres e-mail.</p>
+  <div class="kontakt-grid">
+    <div class="kontakt-field">
+      <label for="checklista-name">Imię (wymagane)</label>
+      <input id="checklista-name" name="name" type="text" autocomplete="given-name" maxlength="120" minlength="2" required aria-required="true" aria-describedby="checklista-name-error" aria-invalid="false">
+      <span id="checklista-name-error" class="kontakt-error"></span>
+    </div>
+    <div class="kontakt-field">
+      <label for="checklista-email">Służbowy e-mail (wymagane)</label>
+      <input id="checklista-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-required="true" aria-describedby="checklista-email-error" aria-invalid="false">
+      <span id="checklista-email-error" class="kontakt-error"></span>
+    </div>
+    <div class="kontakt-field">
+      <label for="checklista-company">Firma (wymagane)</label>
+      <input id="checklista-company" name="company" type="text" autocomplete="organization" maxlength="160" required aria-required="true" aria-describedby="checklista-company-error" aria-invalid="false">
+      <span id="checklista-company-error" class="kontakt-error"></span>
+    </div>
+  </div>
+  <div class="kontakt-honeypot" aria-hidden="true">
+    <label for="checklista-website">Zostaw to pole puste</label>
+    <input id="checklista-website" name="website" type="text" tabindex="-1" autocomplete="off">
+  </div>
+  {CHECKLISTA_MARKETING_CLAUSE_VERSION && (
+    <label class="kontakt-consent" for="checklista-marketing" style="display:flex;gap:12px;align-items:flex-start;font-weight:400">
+      <input id="checklista-marketing" name="marketing_consent" type="checkbox" value="1" style="margin-top:.3em;min-width:20px;min-height:20px">
+      <span>{CHECKLISTA_ZGODA_MARKETINGOWA}</span>
+    </label>
+  )}
+  <div id="checklista-challenge" aria-describedby="checklista-challenge-error"></div>
+  <p id="checklista-challenge-error" class="kontakt-error"></p>
+  <button class="btn btn-accent btn-lg" type="submit" disabled aria-busy="false">Pobierz checklistę</button>
+  <p class="kontakt-notice">{CHECKLISTA_NOTICE.text}<a href="/polityka-prywatnosci.html">{CHECKLISTA_NOTICE.url}</a></p>
+  <p class="kontakt-status" data-status role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+  <noscript><p>Do wysłania formularza potrzebna jest obsługa JavaScript. Napisz: kontakt@revagy.pl.</p></noscript>
+</form>

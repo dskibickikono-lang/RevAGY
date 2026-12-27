@@ -1,0 +1,37 @@
+---
+import { CHECKLISTA_FORM_ENABLED } from 'astro:env/server';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { TURNSTILE_SITEKEY } from '../config/kontakt';
+import { MARKA } from '../config/marka.mjs';
+import FormularzChecklisty from '../components/FormularzChecklisty.astro';
+
+const hasChecklistForm = CHECKLISTA_FORM_ENABLED && Boolean(TURNSTILE_SITEKEY);
+---
+<BaseLayout
+  title="Checklista gotowości do automatyzacji procesów | REVAGY"
+  description="Bezpłatna checklista REVAGY dla zarządów i dyrektorów operacyjnych: pięć obszarów, 20 minut, jedna mapa priorytetów. Pobierz PDF na służbowy e-mail."
+  plik="checklista-automatyzacji.html"
+  variant="subpage"
+  okruszek="Checklista automatyzacji"
+  aktualizacja="2026-12-24"
+  robots="noindex, nofollow"
+  hasForm={hasChecklistForm}
+  skryptFormularza="checklista"
+>
+<main id="start">
+  <section class="section" id="checklista">
+    <div class="cta">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <h1 class="display-2">Czy Twoja firma jest gotowa na automatyzację?</h1>
+        <p class="lead">Checklista REVAGY: pięć obszarów (procesy, dane i systemy, reguły i wyjątki, ludzie i odpowiedzialność, bezpieczeństwo i zgodność), po trzy pytania. Zajmuje około 20 minut i kończy się mapą priorytetów. Dla zarządów i dyrektorów operacyjnych firm 50–250 osób.</p>
+        {hasChecklistForm ? (
+          <FormularzChecklisty />
+        ) : (
+          <p class="lead">Zapis jest chwilowo niedostępny. Napisz na <a href={`mailto:${MARKA.email}?subject=Checklista`}>{MARKA.email}</a>, a prześlemy PDF.</p>
+        )}
+      </div>
+    </div>
+  </section>
+</main>
+</BaseLayout>

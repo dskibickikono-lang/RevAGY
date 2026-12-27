@@ -40,6 +40,8 @@ interface Props {
   robots?: string;
   variant: 'home' | 'subpage' | '404';
   hasForm?: boolean;
+  // Skrypt formularza: 'kontakt' (domyślnie, konsultacja) albo 'checklista' (zapis na lead magnet PAK2-009).
+  skryptFormularza?: 'kontakt' | 'checklista';
   // Graf danych strukturalnych strony głównej (grafStronyGlownej z src/config/marka.mjs), wymagany na stronie głównej.
   graf?: Record<string, unknown>;
   // Strony „subpage” (wymagane): nazwa w ścieżce nawigacji, data ostatniej zmiany treści RRRR-MM-DD (dateModified
@@ -49,7 +51,7 @@ interface Props {
   typStrony?: 'WebPage' | 'ContactPage';
 }
 
-const { title, description, plik, robots: robotsStrony, variant, hasForm = false, graf, okruszek, aktualizacja, typStrony = 'WebPage' } = Astro.props;
+const { title, description, plik, robots: robotsStrony, variant, hasForm = false, skryptFormularza = 'kontakt', graf, okruszek, aktualizacja, typStrony = 'WebPage' } = Astro.props;
 const isHome = variant === 'home';
 // Strona błędu rynku (np. en/404.html) podaje plik tylko po to, żeby wybrać język i robots; nie ma adresu kanonicznego.
 const canonical = plik && variant !== '404' ? adresPliku(plik) : undefined;
@@ -114,7 +116,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
   <>
     <MetaUdostepnien adres={canonical!} tytul={title} opis={description!} locale={rynek.ogLocale} {...obrazStrony(plik)} />
     <link rel="manifest" href="/site.webmanifest">
-    {!robotsRynku(plik) && <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">}
+    {!/noindex/i.test(robots ?? '') && <link rel="alternate" type="text/markdown" href={lustro} title="Treść strony w Markdown">}
   </>
 )}
 <link rel="icon" href={`${base}favicon.ico`} sizes="32x32">
@@ -146,7 +148,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
 
 <Stopka biezaca={biezaca} rynek={rynek.kod} />
 
-{loadKontaktScript && <script is:inline src={`${base}${zasob('assets/js/kontakt.js')}`} defer></script>}
+{loadKontaktScript && <script is:inline src={`${base}${zasob(`assets/js/${skryptFormularza}.js`)}`} defer></script>}
 <script is:inline src={`${base}${zasob('assets/js/nav.js')}`} defer></script>
 {isHome && <script is:inline src={zasob('assets/js/app.js')} defer></script>}
 {/* w jednej linii z wejscie.js, żeby inne strony nie dostały pustej linii */}{is404 && rynek.kod === 'pl' && <script is:inline src={`${base}${zasob('assets/js/podpowiedz-404.js')}`} defer></script>}{!isHome && <script is:inline src={`${base}${zasob('assets/js/wejscie.js')}`} defer></script>}

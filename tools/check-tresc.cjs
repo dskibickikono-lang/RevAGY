@@ -33,6 +33,7 @@ const PLIKI_JSON = ['api-static/facts.json', 'api-static/offerings.json', 'api-s
 const PROFILE_STALE = [
   { plik: 'index.html', tryb: 'glowna' },
   { plik: 'kontakt.html', tryb: 'kontakt' },
+  { plik: 'checklista-automatyzacji.html', tryb: 'kontakt' },
   { plik: 'polityka-prywatnosci.html', tryb: 'dokument-prawny' },
 ];
 // Strony bez profilu treści: strona błędu i listing bloga (blog sprawdza tools/lib/wiedza-kontrole.cjs).
@@ -181,9 +182,9 @@ function main(argv = process.argv.slice(2)) {
     };
     for (const s of strony) {
       const argumenty = { tryb: s.tryb, plikStrony: s.plik, nazwy, frazy, rejestr, dopuszczone };
-      // Strona wdrożenia z noindex (niepełny opis) nie ma lustra Markdown ani sekcji w llms-full.txt.
-      const bezIndeksu = (s.wdrozenie && /<meta name="robots" content="[^"]*noindex/i.test(fs.readFileSync(path.join(dist, s.plik), 'utf8')))
-        || (s.rynek !== undefined && !s.widoczna);
+      // Lustra i sekcje llms-full.txt powstają tylko dla stron ujętych w mapie witryny.
+      const bezIndeksu = (s.rynek !== undefined && !s.widoczna)
+        || (fs.existsSync(path.join(dist, s.plik)) && /<meta name="robots" content="[^"]*noindex/i.test(fs.readFileSync(path.join(dist, s.plik), 'utf8')));
       const lustro = path.join(dist, `${s.plik}.md`);
       if (bezIndeksu) { /* pomijamy */ } else if (!fs.existsSync(lustro)) bledy.push(`${s.plik}.md: brak lustra Markdown w ${dist}`);
       else {
