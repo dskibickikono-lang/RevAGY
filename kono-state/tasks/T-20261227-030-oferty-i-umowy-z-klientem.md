@@ -3,7 +3,7 @@ id: T-20261227-030
 title: Oferty handlowców (170 000 zł) i umowa z klientem w 2 minuty
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #504)
+status: wdrozone (PR #504, main 1abfa79)
 created: 2026-12-27
 updated: 2026-12-27
 branch: skibiai/project-thread-67fr0g
