@@ -228,6 +228,79 @@ export const DOWODY = {
       cytat: null,
       szczegolyTechniczne: null,
     },
+    // HR Brand Sell: czas przygotowania oferty (D-108, T-20261227-030). Liczby i kwotę potwierdził właściciel 27.12.2026
+    // i dotyczą samych ofert. Lead Engine i premie są poza tym rachunkiem: nie dopisywać ich tutaj.
+    'handlowcy-oferty': {
+      // Strona /wdrozenia/<slug>.html (#314, D-099) jest miejscem pełnego opisu; skrót stoi na /sprzedaz.html i /agenci-ai.html.
+      slug: 'oferta-w-kwadrans',
+      // Duże liczby w scenie strony wdrożenia (rejestr twierdzeń).
+      liczby: [{ wartosc: '15 minut', opis: 'na przygotowanie oferty; wcześniej 2\u00a0godziny' }],
+      dzial: 'sprzedaz',
+      sytuacja: 'Przygotowanie jednej oferty zajmowało handlowcowi 2 godziny.',
+      polaczylismy: null,
+      dopiski: [],
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'wdrozenia/oferta-w-kwadrans.html',
+      sekcja: 'wynik',
+      tytul: 'Oferta w 15 minut zamiast 2 godzin',
+      wynik: [
+        'Oferta powstaje w 15 minut zamiast 2 godzin.',
+        'Siedmiu handlowców odzyskało po ok. 8 godzin tygodniowo. Firma oszczędza czas wart 170\u00a0000\u00a0zł rocznie.',
+      ],
+      aktualizacja: '2026-12-27',
+      // Kwotę ze składnikami porównuje tools/tests/wartosc-czasu.test.cjs.
+      wartoscCzasu: {
+        osob: 7,
+        godzinTygodniowo: 8,
+        tygodni: 47,
+        stawka: 65,
+        kwota: '170\u00a0000\u00a0zł',
+        opis: 'oszczędności rocznie w zespole siedmiu handlowców',
+        korzysc: 'Siedmiu handlowców odzyskało po ok. 8 godzin tygodniowo. Firma oszczędza czas wart 170\u00a0000\u00a0zł rocznie.',
+        wyliczenie: 'Siedmiu handlowców po ok. 8 godzin tygodniowo przez 47 tygodni pracy to ok. 2\u00a0632 godziny rocznie. Przyjęliśmy koszt 65 zł za godzinę pracy handlowca. Wychodzi ok. 171\u00a0080 zł, a podajemy 170\u00a0000 zł, zaokrąglone w dół.',
+        zakres: 'Kwota obejmuje tylko czas przygotowania ofert.',
+      },
+      takzeNa: [
+        { strona: 'sprzedaz.html', sekcja: 'wdrozenie-oferta-w-kwadrans' },
+        { strona: 'agenci-ai.html', sekcja: 'wdrozenie-oferty' },
+      ],
+      rodzajFirmy: null,
+      nazwaSpolki: 'HR Brand Sell',
+      etykietaPowiazania: 'Grupa KONO',
+      skala: '7 handlowców',
+      jakMierzone: 'Liczymy same oferty: handlowiec przygotowuje 4–5 ofert tygodniowo, a na każdej oszczędza 1 godzinę i 45 minut.',
+      cytat: null,
+      szczegolyTechniczne: null,
+    },
+    // Umowa z klientem w trzech spółkach (D-109, T-20261227-030). Akapit zatwierdził właściciel 27.12.2026 w całości:
+    // mówi i do firmy, i do osoby, która przygotowywała umowy. Czas przed (pół godziny) i po (2 minuty) podał właściciel.
+    'umowa-z-klientem': {
+      slug: 'umowa-z-klientem-w-tle',
+      liczby: [{ wartosc: '2 minuty', opis: 'na przygotowanie umowy z klientem; wcześniej co najmniej pół godziny' }],
+      dzial: 'sprzedaz',
+      sytuacja: 'Przygotowanie umowy z klientem zajmowało co najmniej pół godziny: znaleźć wzór, usunąć stare dane, sprawdzić ostatni numer, przepisać NIP, KRS i sąd rejestrowy, uzupełnić daty i usługi, a na końcu przeczytać całość jeszcze raz.',
+      polaczylismy: null,
+      dopiski: [],
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'wdrozenia/umowa-z-klientem-w-tle.html',
+      sekcja: 'wynik',
+      tytul: 'Umowa z klientem w 2 minuty',
+      wynik: [
+        'Dziś w KONO, Servus i Compadres umowa powstaje w tle w 2 minuty.',
+        'Firma nie płaci za przepisywanie, a osoba, która to robiła, ma czas na klientów i ważniejsze sprawy.',
+      ],
+      aktualizacja: '2026-12-27',
+      takzeNa: [
+        { strona: 'sprzedaz.html', sekcja: 'wdrozenie-umowa-z-klientem' },
+      ],
+      rodzajFirmy: null,
+      nazwaSpolki: 'KONO, Servus i Compadres',
+      etykietaPowiazania: 'Grupa KONO',
+      skala: null,
+      jakMierzone: 'Porównujemy czas przygotowania jednej umowy: co najmniej pół godziny ręcznie i 2 minuty po automatyzacji.',
+      cytat: null,
+      szczegolyTechniczne: null,
+    },
     // Podstrona /sprzedaz.html, sekcja #wdrozenie-zapytania („Zapytanie ze strony u handlowca z regionu”).
     'sprzedaz-zapytania': {
       // Strona /wdrozenia/<slug>.html (#314, D-099): stały adres, dział listy na /wdrozenia.html i teksty opisu przepisane
@@ -290,7 +363,7 @@ export const DOWODY = {
       etykietaPowiazania: 'Grupa KONO',
       // Każda liczba ma wiersz w tools/rejestr-twierdzen.json (sp-oferty-skala).
       skala: '52 wiadomości w sesjach, 9 rekordów ofert z wygenerowanym PDF-em (10 udanych renderów PDF); mediana czasu technicznego tury 17,3 s, mediana generowania pliku PDF od zapisania danych wejściowych 9,4 s',
-      jakMierzone: 'Odczyt bazy sesji, rejestru ofert i plików PDF oraz logów wykonania (1 grudnia 2026) za okres od pierwszej zachowanej wiadomości 23 września 2026 (pierwszy PDF 1 października 2026) do 2 listopada 2026. Mediana tury policzona na 24 dopasowaniach, mediana generowania PDF na 10 udanych renderach. To czasy techniczne wykonania: nie mierzyliśmy porównawczo czasu pracy ręcznej.',
+      jakMierzone: 'Odczyt bazy sesji, rejestru ofert i plików PDF oraz logów wykonania (1 grudnia 2026) za okres od pierwszej zachowanej wiadomości 23 września 2026 (pierwszy PDF 1 października 2026) do 2 listopada 2026. Mediana tury policzona na 24 dopasowaniach, mediana generowania PDF na 10 udanych renderach. To czasy techniczne wykonania.',
       // Nie zebrano pisemnego cytatu.
       cytat: null,
       // Kategorie systemów bez nazw własnych (D-033, D-059).
@@ -487,8 +560,11 @@ export const kompletnyOpis = (w) => maWartosc(w.sytuacja) && pokazWynik(w) && Ar
 
 /**
  * Oszczędność czasu w złotych (D-107): osiągnięta korzyść i kwota ze wzorem oraz stawkami.
+ * Składniki: raporty działów (dzialy, dniRoboczych, menedzer, wspolpracownicy) albo jeden zespół (osob, godzinTygodniowo, tygodni, stawka).
  * @typedef {{ dzialy: number, dniRoboczych: number, menedzer: { minutDziennie: number, stawka: number },
- *   wspolpracownicy: { osob: number, minutDziennie: number, stawka: number }, kwota: string, opis: string, korzysc: string, wyliczenie: string, zakres: string }} WartoscCzasu
+ *   wspolpracownicy: { osob: number, minutDziennie: number, stawka: number } }} CzasDzialow
+ * @typedef {{ osob: number, godzinTygodniowo: number, tygodni: number, stawka: number }} CzasZespolu
+ * @typedef {{ kwota: string, opis: string, korzysc: string, wyliczenie: string, zakres: string } & (CzasDzialow | CzasZespolu)} WartoscCzasu
  */
 
 /**

@@ -24,7 +24,7 @@ import { BEZPIECZENSTWO } from '../data/bezpieczenstwo.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 import { OFERTA } from '../data/oferta.mjs';
 
-const aktualizacja = '2026-12-21';
+const aktualizacja = '2026-12-27';
 
 const pytania = [
   {
@@ -211,7 +211,7 @@ const pytania = [
   <section class="section wrap" id="wdrozenie">
     <header class="section-head reveal">
       <h2 class="h2">Sprawdzone wdrożenia i liczby z logów</h2>
-      <p class="lead">Oba moduły pracują w zespole handlowym KONO Sp. z o.o., spółki Grupy KONO. Liczby to odczyt z bazy sesji, dziennika operacji CRM, rejestru ofert i logów z 1 grudnia 2026. Czasy 9,5 s, 17,3 s i 9,4 s to czasy techniczne wykonania z logów: nie mierzyliśmy porównawczo czasu pracy ręcznej.</p>
+      <p class="lead">Oba moduły pracują w zespole handlowym KONO Sp. z o.o., spółki Grupy KONO. Liczby to odczyt z bazy sesji, dziennika operacji CRM, rejestru ofert i logów z 1 grudnia 2026. Czasy 9,5 s, 17,3 s i 9,4 s to czasy techniczne wykonania z logów.</p>
     </header>
   </section>
 
@@ -234,6 +234,7 @@ const pytania = [
         <li>agent nie wysyła niczego klientowi: gotowy PDF wraca do wątku zespołu w komunikatorze, a ofertę klientowi wysyła handlowiec</li>
       </ul>
     </OpisWdrozenia>
+    <p class="lead uwaga reveal">W HR Brand Sell (Grupa KONO) siedmiu handlowców odzyskało po ok. 8 godzin tygodniowo. Oferta powstaje w 15 minut zamiast 2 godzin, a firma oszczędza czas wart 170 000 zł rocznie. <a class="link-btn" href="/wdrozenia/oferta-w-kwadrans.html">Zobacz całe wdrożenie</a></p>
     <p class="lead uwaga reveal">Pełne opisy z danymi o zespole i kalkulatorze: <a class="link-btn" href="/sprzedaz.html#wdrozenie">Wdrożenia w sprzedaży</a>.</p>
   </section>
 
@@ -250,7 +251,7 @@ const pytania = [
         <p>{profil.wyniki.zakupy}</p>
       </article>
     </div>
-    <Ujawnienie wdrozenia={['sprzedaz-crm', 'sprzedaz-oferty', 'lead-engine']} />
+    <Ujawnienie wdrozenia={['handlowcy-oferty', 'sprzedaz-crm', 'sprzedaz-oferty', 'lead-engine']} />
   </section>
 
   <section class="section wrap" id="kroki">

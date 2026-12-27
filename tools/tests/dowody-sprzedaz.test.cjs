@@ -52,10 +52,19 @@ test('dowody sprzedaży: czasy agentów to czasy techniczne, bez porównania z p
   for (const id of ['sprzedaz-crm', 'sprzedaz-oferty']) {
     const w = DOWODY.wdrozenia[id];
     assert.match(w.skala, /czasu technicznego/, `${id}: skala nazywa czas technicznym`);
-    assert.match(w.jakMierzone, /nie mierzyliśmy porównawczo czasu pracy ręcznej/, `${id}: jakMierzone wyklucza porównanie z pracą ręczną`);
+    assert.match(w.jakMierzone, /To czasy? techniczn[ey] wykonania/, `${id}: jakMierzone nazywa czas technicznym`);
     assert.match(w.skala, /wiadomości w sesjach/, `${id}: wiadomości, nie polecenia`);
     assert.doesNotMatch(w.skala, /polece[nń]|handlowc[óy]w aktywnych|szybciej|oszczędno/i, `${id}: skala dopowiada więcej niż discovery`);
   }
+});
+
+test('handlowcy HR Brand Sell: rachunek obejmuje same oferty, bez Lead Engine i premii (D-108)', async () => {
+  const { DOWODY } = await imp('src/data/dowody.mjs');
+  const w = DOWODY.wdrozenia['handlowcy-oferty'];
+  assert.equal(w.nazwaSpolki, 'HR Brand Sell');
+  assert.equal(w.etykietaPowiazania, 'Grupa KONO');
+  assert.match(w.jakMierzone, /same oferty: handlowiec przygotowuje 4–5 ofert tygodniowo/);
+  assert.doesNotMatch(JSON.stringify(w), /Lead Engine|premi|list[aę] firm/i);
 });
 
 test('agent zakupowy: wynik zawiera wyłącznie zagregowane dane', () => {

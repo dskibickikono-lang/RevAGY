@@ -59,7 +59,8 @@ test('agenci-ai: oświadczenie D-063, ujawnienie, wyniki zakupów bez przypisywa
   assert.equal((main.match(/class="autor dowod-ujawnienie"/g) || []).length, 1, 'jedno zdanie ujawnienia');
   for (const n of ['KONO Sp. z o.o.', 'HR KONO', 'Grupa KONO']) assert.ok(main.includes(n), n);
   for (const z of ['ok. 12 h', 'ok. 90%', 'ok. 12 godzin']) assert.ok(!main.includes(z), `wynik integracji kadr na stronie agentów: ${z}`);
-  assert.match(main, /nie mierzyliśmy porównawczo czasu pracy ręcznej/);
+  assert.match(main, /to czasy techniczne wykonania z logów/);
+  assert.ok(main.includes('href="/wdrozenia/oferta-w-kwadrans.html"'), 'brak odnośnika do wdrożenia handlowców (D-108)');
   const profil = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/profil.json'), 'utf8'));
   for (const wynik of [profil.wyniki.zakupy, profil.wyniki.crm]) assert.ok(main.includes(wynik));
   assert.doesNotMatch(main, /region(?:ie)? UE|Unii Europejskiej|zerow\w* retencj/i, 'niepotwierdzone gwarancje (D-063)');
