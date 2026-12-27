@@ -3,7 +3,7 @@ id: T-20261227-010
 title: Kwota w złotych przy raportach działów i droga do kalkulatora
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #503)
+status: wdrozone (PR #503, 145ef79)
 created: 2026-12-27
 updated: 2026-12-27
 branch: skibiai/project-thread-c8mma6
@@ -13,7 +13,7 @@ base: main (5052ab9)
 # T-20261227-010 — Kwota w złotych przy raportach działów i droga do kalkulatora
 
 Zlecenie: właściciel 27.12.2026 („To ma być tak, że klient widzi, ile zaoszczędzi”), plan zatwierdzony tego samego dnia
-w wątku projektu. Decyzja D-107. Bez scalania i wydania.
+w wątku projektu. Decyzja D-107. Scalone i wydane 27.12.2026 za zgodą właściciela (T-20261227-020).
 
 ## Cel
 Klient widzi przy prawdziwym wdrożeniu, ile firma oszczędza bez raportów działów dla prezesa, i jednym kliknięciem przechodzi do policzenia swojej kwoty.
