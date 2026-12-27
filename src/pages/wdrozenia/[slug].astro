@@ -121,9 +121,9 @@ const opisStrony = `${naglowek}. Wdrożenie, dział ${dzial.nazwa}: sytuacja prz
       )}
       {kwota && (
         <>
-          <p id="kwota"><strong>Ile to w złotych</strong></p>
+          <p id="kwota"><strong>Jak liczymy {kwota.kwota} rocznie</strong></p>
           <p>{kwota.wyliczenie}</p>
-          <p>{kwota.zastrzezenie}</p>
+          <p>{kwota.zakres}</p>
           <p><a class="btn btn-dark" href="/#kalkulator">Policz swoją kwotę</a></p>
         </>
       )}

@@ -13,7 +13,7 @@ import OpisWdrozenia from '../components/OpisWdrozenia.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
-import { wdrozenie, zdanieWartosciCzasu } from '../data/dowody.mjs';
+import { wdrozenie } from '../data/dowody.mjs';
 import { OFERTA } from '../data/oferta.mjs';
 
 const aktualizacja = '2026-12-27';
@@ -193,7 +193,7 @@ const pytania = [
       <ul class="ticks">
         <li>przygotowanie raportu zarządu: z ok. 6 godzin tygodniowo do zera</li>
       </ul>
-      <p>{zdanieWartosciCzasu(wdrozenie('stan-zalogi').wartoscCzasu)} <a class="link-btn" href="/#kalkulator">Policz swoją kwotę</a></p>
+      <p>{wdrozenie('stan-zalogi').wartoscCzasu.korzysc} <a class="link-btn" href="/#kalkulator">Policz swoją kwotę</a></p>
     </OpisWdrozenia>
     <Ujawnienie wdrozenia={['stan-zalogi']} />
     <p class="lead uwaga reveal">Chcecie z połączonych danych sprawdzić, gdzie firma traci pieniądze? Zobaczcie, <a class="link-btn" href="/wycieki-pieniedzy.html">jak szukamy wycieków</a>.</p>

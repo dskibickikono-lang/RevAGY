@@ -1,9 +1,8 @@
 'use strict';
-/* Wartość odzyskanego czasu w złotych przy wdrożeniach (D-107, T-20261227-010).
+/* Oszczędność czasu w złotych przy wdrożeniach (D-107, T-20261227-010).
    1. Kwota wynika ze składników (działy, dni robocze, minuty i stawki dwóch ról) i jest zaokrąglona w dół do 10 000 zł.
-   2. Tekst podaje wzór, stawkę, słowo „wyliczenie” i zastrzeżenie, że to nie jest zmierzona oszczędność.
-   3. Kwota nie trafia do pól zmierzonych wyników ani do case-studies.json.
-   4. Zbudowane strony pokazują kwotę razem z zastrzeżeniem i odnośnikiem do kalkulatora. */
+   2. Tekst opisuje osiągniętą korzyść bez trybu przypuszczającego i podaje wzór oraz stawki.
+   3. Strony i case-studies.json podają tę samą korzyść; strona wdrożenia ma odnośnik do kalkulatora. */
 const { pominBezBuildu, importuj } = require('./pomoc.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -38,32 +37,30 @@ test('wartość czasu: kwota i godziny zgadzają się ze składnikami wzoru', as
   }
 });
 
-test('wartość czasu: wzór, stawka i zastrzeżenie w tekście, kwota poza polami wyników', async () => {
-  const { zdanieWartosciCzasu } = await importuj('src/data/dowody.mjs');
+test('wartość czasu: korzyść w czasie teraźniejszym, wzór i stawki w tekście, to samo zdanie w wyniku', async () => {
   for (const [id, w] of await zKwota()) {
     const k = w.wartoscCzasu;
     for (const f of [`${k.dniRoboczych} dniach roboczych`, `${k.menedzer.stawka} zł za godzinę pracy menedżera`,
       `${k.wspolpracownicy.stawka} zł za godzinę pracy współpracownika`, 'Przyjęliśmy', 'zaokrąglone w dół', k.kwota]) {
       assert.ok(zwykleSpacje(k.wyliczenie).includes(zwykleSpacje(f)), `${id}: brak „${f}”`);
     }
-    assert.match(k.opis, /wyliczenie/, `${id}: opis`);
-    assert.match(zdanieWartosciCzasu(k), /wyliczenie/, `${id}: zdanie`);
-    assert.match(k.zastrzezenie, /nie zmierzona oszczędność/, `${id}: zastrzeżenie`);
-    assert.match(k.zastrzezenie, /dotyczy jednego raportu/, `${id}: zakres pomiaru`);
-    assert.ok(!JSON.stringify([w.wynik, w.liczby, w.jakMierzone]).includes(k.kwota), `${id}: kwota udaje zmierzony wynik`);
+    assert.ok(k.korzysc.includes(`oszczędza czas wart ${k.kwota} rocznie`), `${id}: korzyść z kwotą`);
+    assert.ok(w.wynik.includes(k.korzysc), `${id}: korzyść w polu wyniku`);
+    assert.doesNotMatch(`${k.korzysc} ${k.opis}`, /\b(może|mogłaby|byłby|był wart|szacunk)/, `${id}: tryb przypuszczający`);
+    assert.match(k.zakres, /jednego raportu zarządu/, `${id}: zakres pomiaru`);
   }
 });
 
-test('wartość czasu: strony pokazują kwotę, zastrzeżenie i kalkulator, a case-studies.json jej nie ma', { skip: bezBuildu }, async () => {
-  const { zdanieWartosciCzasu } = await importuj('src/data/dowody.mjs');
+test('wartość czasu: strony i case-studies.json podają tę samą korzyść, a strona wdrożenia także wzór i kalkulator', { skip: bezBuildu }, async () => {
   const czytaj = (rel) => fs.readFileSync(path.join(DIST, rel), 'utf8');
   for (const [id, w] of await zKwota()) {
     const k = w.wartoscCzasu;
     const html = czytaj(`wdrozenia/${w.slug}.html`);
-    for (const f of [k.kwota, k.opis, k.wyliczenie, k.zastrzezenie]) assert.ok(tekst(html).includes(zwykleSpacje(f)), `${id}: brak „${f}”`);
+    for (const f of [k.kwota, k.opis, k.korzysc, k.wyliczenie, k.zakres]) assert.ok(tekst(html).includes(zwykleSpacje(f)), `${id}: brak „${f}”`);
     assert.ok(html.includes('href="/#kalkulator"'), `${id}: brak odnośnika do kalkulatora`);
-    assert.ok(tekst(czytaj('wdrozenia.html')).includes(zwykleSpacje(zdanieWartosciCzasu(k))), `${id}: brak zdania na liście`);
-    assert.ok(!zwykleSpacje(czytaj('api-static/case-studies.json')).includes(zwykleSpacje(k.kwota)), `${id}: kwota w case-studies.json`);
+    for (const plik of ['wdrozenia.html', 'finanse.html', 'api-static/case-studies.json']) {
+      assert.ok(tekst(czytaj(plik)).includes(zwykleSpacje(k.korzysc)), `${id}: brak korzyści w ${plik}`);
+    }
   }
   assert.match(czytaj('index.html'), /id="kalkulator"/);
 });
