@@ -3,7 +3,7 @@ id: T-20261224-332
 title: Osobny pomiar telefonu, e-maila i wyboru terminu (#332)
 channel: pm-local
 requested_by: owner
-status: zmergowane (PR #459 a408f43)
+status: wdrozone (5052ab9, 26.12.2026; PR #459)
 created: 2026-12-24
 updated: 2026-12-26
 branch: agent/pomiar-kontaktu-332

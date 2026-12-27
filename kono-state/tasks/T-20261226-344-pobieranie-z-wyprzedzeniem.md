@@ -3,7 +3,7 @@ id: T-20261226-344
 title: Szybsze przejścia między podstronami (#344)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #499 e969640)
 created: 2026-12-26
 updated: 2026-12-26
 branch: agent/spekulacje-344
