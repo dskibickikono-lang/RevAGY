@@ -376,8 +376,8 @@ test('agentic-web: wdrożenia — wszystkie opisy z src/data/dowody.mjs (D-083),
   // Wszystkie opisy, także anonimowe (same null), w kolejności z dowody.mjs.
   assert.deepEqual(w.wdrozenia.map((x) => x.id), Object.keys(DOWODY.wdrozenia));
   assert.equal(w.liczbaOpisow, Object.keys(DOWODY.wdrozenia).length);
-  // 10 opisów od #313 (case study AI RevOps HR KONO, karta T-20261221-010).
-  assert.equal(w.liczbaOpisow, 10);
+  // 12 opisów od karty T-20261227-030 (oferty handlowców i umowa z klientem, D-108, D-109).
+  assert.equal(w.liczbaOpisow, 12);
   assert.ok(w.wdrozenia.some((x) => x.nazwaSpolki === null), 'opisy anonimowe zostają');
   for (const x of w.wdrozenia) {
     const zrodlo = DOWODY.wdrozenia[x.id];

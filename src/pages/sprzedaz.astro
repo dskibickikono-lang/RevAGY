@@ -25,7 +25,8 @@ import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 import { OFERTA } from '../data/oferta.mjs';
 import { DROGI_LACZENIA } from '../data/tresc-oferty.mjs';
 
-const aktualizacja = '2026-12-24';
+const aktualizacja = '2026-12-27';
+const handlowcy = wdrozenie('handlowcy-oferty');
 const zapytania = wdrozenie('sprzedaz-zapytania');
 const oferty = wdrozenie('sprzedaz-oferty');
 const crm = wdrozenie('sprzedaz-crm');
@@ -197,9 +198,27 @@ const pytania = [
   <section class="section wrap" id="wdrozenie">
     <header class="section-head reveal">
       <h2 class="h2">Wdrożenia w sprzedaży</h2>
-      <p class="lead">Cztery opisy z wdrożeń w sprzedaży. Pierwszy, z zespołu handlowego firmy usługowej B2B, jest anonimowy. Trzy kolejne pochodzą ze spółek Grupy KONO: podają nazwę spółki, skalę i to, jak mierzyliśmy liczby. Pozostałe opisy są na stronie <a class="link-btn" href="/wdrozenia.html">Wdrożenia</a>.</p>
+      <p class="lead">Sześć opisów z wdrożeń w sprzedaży. Trzeci, z zespołu handlowego firmy usługowej B2B, jest anonimowy. Pozostałe pochodzą ze spółek Grupy KONO: podają nazwę spółki i to, skąd są liczby. Pozostałe opisy są na stronie <a class="link-btn" href="/wdrozenia.html">Wdrożenia</a>.</p>
       <p>Agent Ofert i Agent CRM to moduły produktu REVAGY Agent AI: <a class="link-btn" href="/agenci-ai.html">Jak działają agenci AI</a>.</p>
     </header>
+  </section>
+
+  {/* Scena dowodu (kierunek A, D-048): czas przygotowania oferty i kwota z src/data/dowody.mjs (D-108). */}
+  <section class="section section-tight wrap" id="wdrozenie-oferta-w-kwadrans">
+    <OpisWdrozenia
+      id="handlowcy-oferty"
+      tytul="Oferta w 15 minut zamiast 2 godzin"
+      etykieta="Wynik · zespół handlowy"
+      liczby={[...handlowcy.liczby, { wartosc: handlowcy.wartoscCzasu.kwota, opis: handlowcy.wartoscCzasu.opis }]}
+    >
+      <p>{handlowcy.wartoscCzasu.korzysc} Oferta powstaje w 15 minut zamiast 2 godzin.</p>
+    </OpisWdrozenia>
+  </section>
+
+  <section class="section section-tight wrap" id="wdrozenie-umowa-z-klientem">
+    <OpisWdrozenia id="umowa-z-klientem" tytul="Umowa z klientem w 2 minuty">
+      <p>Przygotowanie umowy z klientem zajmowało co najmniej pół godziny: znaleźć wzór, usunąć stare dane, sprawdzić ostatni numer, przepisać NIP, KRS i sąd rejestrowy, uzupełnić daty i usługi, a na końcu przeczytać całość jeszcze raz. Dziś w KONO, Servus i Compadres umowa powstaje w tle w 2 minuty. Firma nie płaci za przepisywanie, a osoba, która to robiła, ma czas na klientów i ważniejsze sprawy.</p>
+    </OpisWdrozenia>
   </section>
 
   <section class="section section-tight wrap" id="wdrozenie-zapytania">
@@ -269,7 +288,7 @@ const pytania = [
       </ul>
       <p>Jak działa produkt i jak wygląda pilot: <a class="link-btn" href="/lead-engine.html">Lead Engine</a>.</p>
     </OpisWdrozenia>
-    <Ujawnienie wdrozenia={['sprzedaz-zapytania', 'sprzedaz-oferty', 'sprzedaz-crm', 'lead-engine']} />
+    <Ujawnienie wdrozenia={['handlowcy-oferty', 'umowa-z-klientem', 'sprzedaz-zapytania', 'sprzedaz-oferty', 'sprzedaz-crm', 'lead-engine']} />
   </section>
 
   <section class="section wrap" id="dane">
