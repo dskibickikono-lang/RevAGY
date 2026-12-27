@@ -3,7 +3,7 @@ id: T-20261227-010
 title: Kwota w złotych przy raportach działów i droga do kalkulatora
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (PR #503)
 created: 2026-12-27
 updated: 2026-12-27
 branch: skibiai/project-thread-c8mma6
