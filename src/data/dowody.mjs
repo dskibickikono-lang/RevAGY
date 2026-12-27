@@ -79,6 +79,21 @@ export const DOWODY = {
       wynik: [
         'przygotowanie raportu zarządu: z ok. 6 godzin tygodniowo do zera',
       ],
+      // Data zmiany opisu, gdy jest nowsza niż wspólna data szablonu stron wdrożeń.
+      aktualizacja: '2026-12-27',
+      // Wartość czasu w złotych (D-107): wyliczenie, nie wynik pomiaru, więc osobno od `wynik` i `liczby`
+      // (nie trafia do pola wyniku w api-static/case-studies.json). Czas działów podał właściciel 27.12.2026; pomiar
+      // („Jak mierzone”) dotyczy jednego raportu. Kwotę ze składnikami porównuje tools/tests/wartosc-czasu.test.cjs.
+      wartoscCzasu: {
+        dzialy: 6,
+        dniRoboczych: 250,
+        menedzer: { minutDziennie: 30, stawka: 110 },
+        wspolpracownicy: { osob: 2, minutDziennie: 10, stawka: 65 },
+        kwota: '110\u00a0000\u00a0zł',
+        opis: 'rocznie: wartość czasu na ręczne raporty sześciu działów (wyliczenie)',
+        wyliczenie: 'Każdy z sześciu działów codziennie przygotowywał swój raport: menedżer przez pół godziny, a średnio dwóch współpracowników po 10 minut. Przy 250 dniach roboczych to ok. 1\u00a0250 godzin rocznie. Przyjęliśmy koszt 110 zł za godzinę pracy menedżera i 65 zł za godzinę pracy współpracownika. Wychodzi ok. 115\u00a0000 zł, a podajemy 110\u00a0000 zł, zaokrąglone w dół.',
+        zastrzezenie: 'To wyliczenie wartości czasu, a nie zmierzona oszczędność gotówki. Pomiar opisany wyżej dotyczy jednego raportu zarządu.',
+      },
       takzeNa: [
         { strona: 'wdrozenia.html', sekcja: 'raport' },
         { strona: 'finanse.html', sekcja: 'wdrozenie' },
@@ -468,9 +483,18 @@ export const kompletnyOpis = (w) => maWartosc(w.sytuacja) && pokazWynik(w) && Ar
   && maWartosc(w.jakMierzone);
 
 /**
+ * Wartość czasu w złotych (D-107): zawsze wyliczenie ze wzorem, stawką i zastrzeżeniem.
+ * @typedef {{ dzialy: number, dniRoboczych: number, menedzer: { minutDziennie: number, stawka: number },
+ *   wspolpracownicy: { osob: number, minutDziennie: number, stawka: number }, kwota: string, opis: string, wyliczenie: string, zastrzezenie: string }} WartoscCzasu
+ */
+
+/** Jedno zdanie z kwotą na listę wdrożeń i strony działów (D-107). @param {WartoscCzasu} k */
+export const zdanieWartosciCzasu = (k) => `Czas na ręczne raporty sześciu działów był wart ${k.kwota} rocznie (wyliczenie).`;
+
+/**
  * Opis wdrożenia z kluczem (pola jak w DOWODY.wdrozenia; pola opcjonalne mają tylko niektóre opisy).
  * @typedef {(typeof DOWODY.wdrozenia)[keyof typeof DOWODY.wdrozenia] & {
- *   id: string, naglowek?: string, rodzajFirmy?: string | null, liczby?: { wartosc: string, opis: string }[], zgodaNaWynik?: boolean
+ *   id: string, aktualizacja?: string, wartoscCzasu?: WartoscCzasu, naglowek?: string, rodzajFirmy?: string | null, liczby?: { wartosc: string, opis: string }[], zgodaNaWynik?: boolean
  * }} Wdrozenie
  */
 
