@@ -15,7 +15,7 @@ import Ujawnienie from '../components/Ujawnienie.astro';
 import { DOWODY, DZIALY_WDROZEN, adresWdrozenia, listaWdrozen, maWartosc, pokazWynik } from '../data/dowody.mjs';
 import { OFERTA } from '../data/oferta.mjs';
 
-const aktualizacja = '2026-12-20';
+const aktualizacja = '2026-12-27';
 
 // Wszystkie opisy z src/data/dowody.mjs w kolejności działów (#314, D-099).
 const wszystkie = listaWdrozen();
@@ -148,6 +148,7 @@ const pytania = [
               <h4 class="h3">{maWartosc(w.naglowek) ? w.naglowek : w.tytul}</h4>
               <p class="autor">{podpisKarty(w)}</p>
               {liniaWyniku(w) && (<p>{liniaWyniku(w)!.wartosc && <strong>{liniaWyniku(w)!.wartosc}</strong>} {liniaWyniku(w)!.opis}</p>)}
+              {pokazWynik(w) && w.wartoscCzasu && <p>{w.wartoscCzasu.korzysc}</p>}
               <p><a class="link-btn" href={adresWdrozenia(w)}>Zobacz całe wdrożenie</a></p>
             </article>
           ))}

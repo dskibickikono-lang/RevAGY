@@ -78,7 +78,25 @@ export const DOWODY = {
       tytul: 'Jeden raport zarządu z kilku źródeł',
       wynik: [
         'przygotowanie raportu zarządu: z ok. 6 godzin tygodniowo do zera',
+        // Korzyść osiągnięta od września 2026, potwierdzona przez właściciela 27.12.2026 (D-107); to samo zdanie co wartoscCzasu.korzysc.
+        'Od września 2026 menedżerowie i pracownicy sześciu działów nie przygotowują raportów dla prezesa. Prezes czyta dashboard, a firma oszczędza czas wart 110\u00a0000\u00a0zł rocznie.',
       ],
+      // Data zmiany opisu, gdy jest nowsza niż wspólna data szablonu stron wdrożeń.
+      aktualizacja: '2026-12-27',
+      // Oszczędność czasu w złotych (D-107): korzyść osiągnięta, a kwota policzona z godzin i stawek. Fakt i czas działów
+      // podał właściciel 27.12.2026; „Jak mierzone” dotyczy składania jednego raportu zarządu. Kwotę ze składnikami
+      // porównuje tools/tests/wartosc-czasu.test.cjs.
+      wartoscCzasu: {
+        dzialy: 6,
+        dniRoboczych: 250,
+        menedzer: { minutDziennie: 30, stawka: 110 },
+        wspolpracownicy: { osob: 2, minutDziennie: 10, stawka: 65 },
+        kwota: '110\u00a0000\u00a0zł',
+        opis: 'oszczędności rocznie: sześć działów nie przygotowuje już raportów dla prezesa',
+        korzysc: 'Od września 2026 menedżerowie i pracownicy sześciu działów nie przygotowują raportów dla prezesa. Prezes czyta dashboard, a firma oszczędza czas wart 110\u00a0000\u00a0zł rocznie.',
+        wyliczenie: 'Wcześniej każdy z sześciu działów codziennie przygotowywał raport dla prezesa: menedżer przez pół godziny, a średnio dwóch współpracowników po 10 minut. Przy 250 dniach roboczych to ok. 1\u00a0250 godzin rocznie. Przyjęliśmy koszt 110 zł za godzinę pracy menedżera i 65 zł za godzinę pracy współpracownika. Wychodzi ok. 115\u00a0000 zł, a podajemy 110\u00a0000 zł, zaokrąglone w dół.',
+        zakres: 'Czas z „Jak mierzone” to osobna liczba: dotyczy składania jednego raportu zarządu.',
+      },
       takzeNa: [
         { strona: 'wdrozenia.html', sekcja: 'raport' },
         { strona: 'finanse.html', sekcja: 'wdrozenie' },
@@ -468,9 +486,15 @@ export const kompletnyOpis = (w) => maWartosc(w.sytuacja) && pokazWynik(w) && Ar
   && maWartosc(w.jakMierzone);
 
 /**
+ * Oszczędność czasu w złotych (D-107): osiągnięta korzyść i kwota ze wzorem oraz stawkami.
+ * @typedef {{ dzialy: number, dniRoboczych: number, menedzer: { minutDziennie: number, stawka: number },
+ *   wspolpracownicy: { osob: number, minutDziennie: number, stawka: number }, kwota: string, opis: string, korzysc: string, wyliczenie: string, zakres: string }} WartoscCzasu
+ */
+
+/**
  * Opis wdrożenia z kluczem (pola jak w DOWODY.wdrozenia; pola opcjonalne mają tylko niektóre opisy).
  * @typedef {(typeof DOWODY.wdrozenia)[keyof typeof DOWODY.wdrozenia] & {
- *   id: string, naglowek?: string, rodzajFirmy?: string | null, liczby?: { wartosc: string, opis: string }[], zgodaNaWynik?: boolean
+ *   id: string, aktualizacja?: string, wartoscCzasu?: WartoscCzasu, naglowek?: string, rodzajFirmy?: string | null, liczby?: { wartosc: string, opis: string }[], zgodaNaWynik?: boolean
  * }} Wdrozenie
  */
 
