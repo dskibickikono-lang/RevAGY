@@ -20,7 +20,7 @@ export const DOWODY = {
       // Duże liczby w scenie strony wdrożenia: te same frazy co w scenie strony źródłowej (rejestr twierdzeń).
       liczby: [{ wartosc: 'ok. 12 h', opis: 'mniej pracy kadr tygodniowo' }],
       dzial: 'kadry',
-      sytuacja: 'Kadry wpisywały każdą podpisaną umowę ręcznie, najpierw do systemu HR, potem do kadr i płac. Literówki wychodziły dopiero przy korektach, a umowa czekała na wpis kilka dni.',
+      sytuacja: 'Kadry wpisywały każdą podpisaną umowę ręcznie, najpierw do systemu HR, potem do kadr i płac, a na końcu poprawiały literówki.',
       polaczylismy: 'dokument umowy podpisywany na tablecie, system HR, program kadrowo-płacowy. Dane z podpisanego dokumentu trafiają do obu systemów same.',
       dopiski: [],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
@@ -29,10 +29,24 @@ export const DOWODY = {
       sekcja: 'wynik',
       tytul: 'Umowy bez przepisywania',
       wynik: [
-        'ok. 12 godzin pracy kadr tygodniowo mniej',
+        'Dziś w HR KADRA dane z podpisanej umowy trafiają do obu systemów w tle, po ok. 10 minutach zamiast po ok. 3 dniach. Skrócenie czasu to w dużej mierze zasługa podpisu na tablecie.',
+        'Firma oszczędza 36\u00a0000\u00a0zł rocznie, a kadry mają ok. 12 godzin tygodniowo więcej i sprawdzają tylko wyjątki, zamiast drugi raz wpisywać te same dane.',
         'ok. 90% mniej korekt',
-        'umowa w systemie po ok. 10 minutach zamiast po ok. 3 dniach. Skrócenie czasu to w dużej mierze zasługa podpisu na tablecie.',
       ],
+      aktualizacja: '2026-12-28',
+      // Kwota i brzmienie zatwierdzone przez właściciela 28.12.2026 (D-111, T-20261228-030).
+      // Składniki porównuje tools/tests/wartosc-czasu.test.cjs: 12 × 47 × 65 = 36 660 zł, w dół do pełnego tysiąca.
+      wartoscCzasu: {
+        osob: 1,
+        godzinTygodniowo: 12,
+        tygodni: 47,
+        stawka: 65,
+        kwota: '36\u00a0000\u00a0zł',
+        opis: 'oszczędności rocznie w dziale kadr',
+        korzysc: 'Firma oszczędza 36\u00a0000\u00a0zł rocznie, a kadry mają ok. 12 godzin tygodniowo więcej i sprawdzają tylko wyjątki, zamiast drugi raz wpisywać te same dane.',
+        wyliczenie: 'Ok. 12 godzin tygodniowo przez 47 tygodni pracy w roku, po 65 zł za godzinę.',
+        zakres: null,
+      },
       takzeNa: [
         { strona: 'wdrozenia.html', sekcja: 'umowy' },
         { strona: 'integracja-systemow.html', sekcja: 'wdrozenie' },
@@ -564,7 +578,8 @@ export const kompletnyOpis = (w) => maWartosc(w.sytuacja) && pokazWynik(w) && Ar
  * @typedef {{ dzialy: number, dniRoboczych: number, menedzer: { minutDziennie: number, stawka: number },
  *   wspolpracownicy: { osob: number, minutDziennie: number, stawka: number } }} CzasDzialow
  * @typedef {{ osob: number, godzinTygodniowo: number, tygodni: number, stawka: number }} CzasZespolu
- * @typedef {{ kwota: string, opis: string, korzysc: string, wyliczenie: string, zakres: string } & (CzasDzialow | CzasZespolu)} WartoscCzasu
+ *   (godzinTygodniowo na osobę; przy osob: 1 to godziny całego działu)
+ * @typedef {{ kwota: string, opis: string, korzysc: string, wyliczenie: string, zakres: string | null } & (CzasDzialow | CzasZespolu)} WartoscCzasu
  */
 
 /**

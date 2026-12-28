@@ -189,3 +189,19 @@ test('mcp-http 2026-07-28: nieobsługiwana wersja → 400 i -32022, nieznana met
   assert.equal(c.status, 400);
   assert.equal(c.json.error.code, -32602);
 });
+
+test('mcp-http: wersja protokołu, która nie jest tekstem → 400 i -32022, serwer odpowiada dalej', async () => {
+  // Treści jako tekst: JSON.stringify nie zapisze tak głębokiego zagnieżdżenia.
+  const wartosci = { obiekt: '{"toString":0}', 'tablica z obiektem': '[{"toString":0}]', 'głębokie zagnieżdżenie': `${'['.repeat(20000)}${']'.repeat(20000)}`, liczba: '5', null: 'null' };
+  for (const [nazwa, wartosc] of Object.entries(wartosci)) {
+    for (const id of ['"id":7,', '']) {
+      const opis = `${nazwa}${id ? '' : ', bez id'}`;
+      const r = await post(`{"jsonrpc":"2.0",${id}"method":"tools/list","params":{"_meta":{"${M}protocolVersion":${wartosc}}}}`);
+      assert.equal(r.status, 400, opis);
+      assert.equal(r.json.error.code, -32022, opis);
+      assert.equal(r.json.error.data.requested, null, opis);
+      assert.equal(r.json.id, id ? 7 : null, opis);
+      assert.equal((await post({ jsonrpc: '2.0', id: 8, method: 'ping' })).status, 200, `ping po: ${opis}`);
+    }
+  }
+});

@@ -7,7 +7,7 @@ status: w-przegladzie
 created: 2026-12-28
 updated: 2026-12-28
 branch: skibiai/project-thread-wyorlg
-base: main (5029a52)
+base: main (a54a103)
 ---
 
 # T-20261228-020 — Treści strony bez progu wielkości firmy
@@ -27,8 +27,6 @@ Osoba z firmy dowolnej wielkości widzi swój proces i pierwszy krok, a nie licz
 ## Wycofanie
 Revert PR. Bez zmian konfiguracji i danych.
 
-## Testy lokalne (Linux, Node 26.15.1)
-Build (91 stron), check:dist 6/6, typecheck 0 błędów, lint czysty, test formularza 26/26 grup.
-test:tools: 557 testów, w pierwszym przebiegu 1 błąd (stary przykład odnośnika agenta w teście); po poprawce ten plik 26/26.
-Test dymny: 690 sprawdzeń, w pierwszym przebiegu 2 błędy (wstęp bloga na głównej krótszy o wiersz); po deklaracji zmiany sekcja 2/2.
-Pełny przebieg na końcowym SHA: CI.
+## Testy lokalne po połączeniu z main a54a103 (Linux, Node 26.15.1)
+Build, check:dist 6/6, typecheck 0 błędów, lint czysty. test:tools 559/559. Test dymny 689 z 690, 0 błędów, 1 pominięty.
+Test formularza 26/26 grup. Zrzuty strony głównej: różnice zgodne z deklaracją. Pełny przebieg na końcowym SHA: CI (PR #647).
