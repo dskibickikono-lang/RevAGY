@@ -9,6 +9,14 @@ Po zgodzie najpierw idzie odsłona, a zdarzenia czekają 3 s od uruchomienia `ma
 Matomo zakładało z jednego wejścia do trzech wizyt, gdy odsłona dotarła później niż pierwsze zdarzenia (T-20261228-040).
 Liczba wizyt i odsetek odrzuceń sprzed wydania tej poprawki są zawyżone: nie porównuj ich wprost z późniejszymi.
 
+## Zgoda i sekcje (T-20261228-070)
+
+- Po cofnięciu zgody nic już nie wychodzi, a ciasteczka `_pk_*` znikają, także po wygaśnięciu zgody i w innych otwartych kartach.
+- Kliknięcia w panelu zgód nie są zdarzeniami. Wcześniej dawały `Klik` / `zgoda`.
+- `Sekcja` / `Widok` liczy się, gdy widać 30% sekcji albo gdy zajmuje ona pół okna. Drugi warunek jest nowy: dochodzą długie listy
+  na `/wdrozenia.html` i `/wiedza.html`, a wysokie sekcje zaliczają się trochę wcześniej. Tych liczb sprzed wydania i po nim nie porównuj wprost.
+- Po wygaśnięciu zgody pola w panelu są niezaznaczone, więc wizyt ze zgodą może być mniej.
+
 ## Zdarzenia drogi kontaktu
 
 | Kategoria | Akcja | Nazwa | Kiedy |

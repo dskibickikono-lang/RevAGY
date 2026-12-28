@@ -39,6 +39,7 @@ const paq = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window._paq)
 const zdarzeniaTeraz = async (page) => (await paq(page)).filter((c) => c[0] === 'trackEvent');
 /** Zdarzenia po odczekaniu na odsłonę (T-20261228-040). */
 const zdarzenia = async (page) => { await poOdslonie(page); return zdarzeniaTeraz(page); };
+const pola = (page) => page.$$eval('section.consent [data-zgoda-pole]', (p) => p.map((x) => x.checked));
 const baner = (page) => page.$('section.consent');
 /** Czeka (do 5 s), aż warunek po stronie testu będzie prawdziwy. */
 async function czekaj(warunek) {
@@ -350,16 +351,29 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
     await page.context().close();
   });
 
-  await t.test('wygasła zgoda (#94): po 12 miesiącach nic nie startuje, panel wraca z poprzednim wyborem', async () => {
+  await t.test('wygasła zgoda (#94): po 12 miesiącach nic nie startuje, panel wraca z niezaznaczonymi polami (#541)', async () => {
     const { page, zadania } = await strona({
       przed: zDecyzja({ [KLUCZ]: 'tak', [KLUCZ_MARKETING]: 'tak', 'revagy-zgoda-meta': JSON.stringify({ wersja: '2026-12', data: '2020-01-01' }) }),
       atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` },
     });
     await page.waitForSelector('section.consent');
-    assert.equal(await page.isChecked('section.consent [data-zgoda-pole="analityka"]'), true);
+    assert.deepEqual(await pola(page), [false, false]);
     await page.waitForTimeout(200);
     assert.deepEqual(zadania.filter((u) => jestMatomo(u) || jestClarity(u) || jestMeta(u)), []);
     assert.equal(await page.evaluate(() => window.revagyZgoda.analityka()), false);
+    // „Zapisz mój wybór” bez dotykania pól nie może oznaczać zgody.
+    await page.click('section.consent [data-consent-zapisz]');
+    assert.deepEqual(await page.evaluate((k) => k.map((x) => localStorage.getItem(x)), [KLUCZ, KLUCZ_MARKETING]), ['nie', 'nie']);
+    await page.context().close();
+  });
+
+  await t.test('ważna zgoda (#541): „Ustawienia prywatności” pokazują obecny wybór', async () => {
+    const { page } = await strona({
+      przed: zDecyzja({ [KLUCZ]: 'tak', [KLUCZ_MARKETING]: 'nie' }),
+      atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` },
+    });
+    await page.click('[data-consent-open]');
+    assert.deepEqual(await pola(page), [true, false]);
     await page.context().close();
   });
 
@@ -368,6 +382,177 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
     await page.click('section.consent [data-consent="tak"]');
     await page.waitForTimeout(200);
     assert.equal(await baner(page), null);
+    await page.context().close();
+  });
+});
+
+/* Zachowanie prawdziwego matomo.js 5.14 potrzebne w testach wycofania: odsłona i zdarzenie zakładają ciasteczka i wysyłają
+   żądanie, linki wychodzące i błędy JS Matomo mierzy samo (poza analytics.js), requireConsent i disableCookies to zatrzymują. */
+const MATOMO = `(() => {
+  const kolejka = window._paq; let ciasteczka = true; let zgoda = true;
+  const wyslij = (co) => { if (!zgoda) return;
+    if (ciasteczka) ['_pk_id.1.abcd', '_pk_ses.1.abcd'].forEach((n) => { document.cookie = n + '=1; path=/; domain=.revagy.pl; max-age=9999'; });
+    navigator.sendBeacon('https://stats.revagy.pl/matomo.php?co=' + encodeURIComponent(co)); };
+  const metody = { disableCookies: () => { ciasteczka = false; }, requireConsent: () => { zgoda = false; }, trackPageView: () => wyslij('odsłona'),
+    trackEvent: (...a) => wyslij(a.join('/')), deleteCookies: () => ['_pk_id.1.abcd', '_pk_ses.1.abcd'].forEach((n) => { document.cookie = n + '=; path=/; domain=.revagy.pl; max-age=0'; }) };
+  window._paq = { push: (c) => { if (metody[c[0]]) metody[c[0]](...c.slice(1)); } };
+  kolejka.forEach(window._paq.push);
+  document.addEventListener('click', (e) => { const a = e.target.closest('a'); if (a && a.host !== location.host) wyslij('link'); });
+  window.addEventListener('error', () => wyslij('błąd JS'));
+  window.__matomo = true;
+})();`;
+
+test('analytics.js: po cofnięciu zgody nic nie wychodzi i nie zostają ciasteczka', OPCJE_TESTU, async (t) => {
+  const browser = await przegladarka(t);
+  if (!browser) return;
+  t.after(() => browser.close());
+  const body = BODY.replace('<p>kontakt</p>', '<a id="obcy" href="https://example.com/">Obcy</a>');
+  const strona = (opcje = {}) => otworz(browser, {
+    body, skrypty: ['analytics.js', 'clarity.js'],
+    obsluz: (route, req) => route.fulfill({ status: 200, contentType: 'text/javascript', body: req.url().endsWith('/matomo.js') ? MATOMO : '' }),
+    ...opcje,
+  });
+  const trafienia = (zadania) => zadania.filter((u) => u.includes('matomo.php')).map((u) => new URL(u).searchParams.get('co'));
+  const ciasteczkaPk = async (kontekst) => (await kontekst.cookies()).map((c) => c.name).filter((n) => n.startsWith('_pk_'));
+  const zMatomo = (page) => page.waitForFunction(() => window.__matomo);
+  const nieprzechodz = (page) => page.evaluate(() => document.addEventListener('click', (e) => e.preventDefault()));
+  const odrzuc = async (page) => {
+    await page.click('[data-consent-open]');
+    await page.click('section.consent [data-consent="nie"]');
+  };
+
+  await t.test('„Odrzucam” (#509): bez zdarzeń, linków i błędów JS po decyzji, ciasteczka znikają i nie wracają', async () => {
+    for (const poCzasie of [false, true]) { // przed upływem 3 s na odsłonę i po nim
+      const { page, kontekst, zadania } = await strona({ przed: zDecyzja({ [KLUCZ]: 'tak' }) });
+      await zMatomo(page);
+      if (poCzasie) await poOdslonie(page);
+      await nieprzechodz(page);
+      assert.equal((await ciasteczkaPk(kontekst)).length, 2, 'przed decyzją są');
+      await page.click('[data-consent-open]');
+      await page.waitForTimeout(500); // celowo: kliknięcie przewija do stopki, a „Przewinięcie” wychodzi jeszcze przed decyzją
+      const przed = trafienia(zadania).length;
+      const load = page.waitForEvent('load');
+      await page.evaluate(() => {
+        document.querySelector('[data-consent="nie"]').click();
+        document.querySelector('#link-oferta').click();
+        document.querySelector('#obcy').click();
+        setTimeout(() => { throw new Error('próba'); }, 5);
+      });
+      await load;
+      await page.waitForTimeout(300);
+      assert.deepEqual(trafienia(zadania).slice(przed), [], `po decyzji, po 3 s: ${poCzasie}`);
+      assert.deepEqual(await ciasteczkaPk(kontekst), []);
+      await kontekst.close();
+    }
+  });
+
+  await t.test('„Odrzucam” przed wczytaniem matomo.js (#509): odsłona z kolejki nie wychodzi', async () => {
+    const { page, kontekst, zadania } = await strona({
+      przed: async (p) => {
+        await zDecyzja({ [KLUCZ]: 'tak' })(p);
+        await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+          if (sessionStorage.getItem('kolejka')) return;
+          document.querySelector('[data-consent-open]').click();
+          document.querySelector('[data-consent="nie"]').click();
+          sessionStorage.setItem('kolejka', JSON.stringify(window._paq.map((c) => c[0])));
+        }));
+      },
+      obsluz: async (route, req) => {
+        const matomo = req.url().endsWith('/matomo.js');
+        if (matomo) await new Promise((r) => setTimeout(r, 60)); // po decyzji, ale przed przeładowaniem (150 ms)
+        return route.fulfill({ status: 200, contentType: 'text/javascript', body: matomo ? MATOMO : '' }).catch(() => {});
+      },
+    });
+    await page.waitForTimeout(500);
+    const kolejka = JSON.parse(await page.evaluate(() => sessionStorage.getItem('kolejka')));
+    assert.deepEqual(kolejka, ['disableCookies', 'requireConsent', 'deleteCookies']);
+    assert.deepEqual(trafienia(zadania), []);
+    assert.deepEqual(await ciasteczkaPk(kontekst), []);
+    await kontekst.close();
+  });
+
+  await t.test('nieważna zgoda (#540): stare ciasteczka Matomo znikają przy wejściu i po „Odrzucam”', async () => {
+    const { page, kontekst } = await strona({ przed: zDecyzja({ [KLUCZ]: 'tak', 'revagy-zgoda-meta': JSON.stringify({ wersja: '2026-12', data: '2020-01-01' }) }) });
+    const stare = [['_pk_id.1.abcd', '.revagy.pl'], ['_pk_ses.1.abcd', 'revagy.pl'], ['inne', '.revagy.pl']].map(([name, domain]) => ({ name, value: '1', domain, path: '/' }));
+    await kontekst.addCookies(stare);
+    await page.reload();
+    await page.waitForSelector('section.consent');
+    assert.deepEqual((await kontekst.cookies()).map((c) => c.name), ['inne'], 'przy wejściu');
+    await kontekst.addCookies(stare);
+    await page.click('section.consent [data-consent="nie"]');
+    assert.deepEqual((await kontekst.cookies()).map((c) => c.name), ['inne'], 'po „Odrzucam”');
+    await kontekst.close();
+  });
+
+  await t.test('zablokowany zapis (#604): wszystkie narzędzia widzą tę samą decyzję, odmowa zatrzymuje je jednym przeładowaniem', async () => {
+    const { page, kontekst, zadania, bledy } = await strona({
+      atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` },
+      przed: (p) => p.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('zablokowane', 'SecurityError'); } })),
+    });
+    await page.click('section.consent [data-consent="tak"]');
+    await zMatomo(page);
+    assert.deepEqual(await page.evaluate(() => [window.revagyZgoda.analityka(), window.revagyZgoda.marketing(), typeof window.clarity, typeof window.fbq]), [true, true, 'function', 'function']);
+    let wczytania = 0;
+    page.on('load', () => { wczytania += 1; });
+    await odrzuc(page);
+    await czekaj(() => wczytania > 0);
+    const przed = zadania.length;
+    await page.waitForTimeout(600);
+    assert.equal(wczytania, 1, 'jedno przeładowanie');
+    assert.deepEqual(zadania.slice(przed), []);
+    assert.deepEqual(await ciasteczkaPk(kontekst), []);
+    assert.deepEqual(bledy, []);
+    await kontekst.close();
+  });
+
+  await t.test('zgoda cofnięta w innej karcie (#605): druga karta przestaje mierzyć i przeładowuje się raz', async () => {
+    for (const cofnij of [odrzuc, (page) => page.evaluate(() => localStorage.clear())]) {
+      const pierwsza = await strona();
+      await pierwsza.page.evaluate((k) => localStorage.setItem(k, 'tak'), KLUCZ);
+      await pierwsza.page.reload();
+      const druga = await pierwsza.karta();
+      await Promise.all([zMatomo(pierwsza.page), zMatomo(druga.page)]);
+      let wczytania = 0;
+      druga.page.on('load', () => { wczytania += 1; });
+      const przed = trafienia(druga.zadania).length;
+      await cofnij(pierwsza.page);
+      await czekaj(() => wczytania > 0);
+      await nieprzechodz(druga.page);
+      await druga.page.evaluate(() => document.querySelector('#link-oferta').click());
+      await druga.page.waitForTimeout(400);
+      assert.equal(wczytania, 1);
+      assert.deepEqual(trafienia(druga.zadania).slice(przed), []);
+      assert.equal(await druga.page.evaluate(() => window.revagyZgoda.analityka()), false);
+      assert.deepEqual(druga.bledy, []);
+      await pierwsza.kontekst.close();
+    }
+  });
+
+  await t.test('powrót „Wstecz” po cofnięciu zgody (#605): strona z pamięci przeglądarki przeładowuje się i nie mierzy', async () => {
+    const { page, kontekst } = await strona({ przed: zDecyzja({ [KLUCZ]: 'tak' }) });
+    await zMatomo(page);
+    const load = page.waitForEvent('load');
+    await page.evaluate((k) => {
+      localStorage.setItem(k, 'nie'); // zapis z innej strony: ta karta nie dostaje zdarzenia storage
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    }, KLUCZ);
+    await load;
+    assert.deepEqual(await paq(page), []);
+    assert.deepEqual(await ciasteczkaPk(kontekst), []);
+    await kontekst.close();
+  });
+
+  await t.test('sekcja wyższa od ekranu (#603): jedno „Widok”, a czas liczony bez zerowania przy przewijaniu', async () => {
+    const wysoka = '<main><section id="lista" style="height:4000px">x</section><section id="po" style="height:900px">y</section></main>';
+    const { page } = await strona({ body: wysoka, obsluz: undefined, przed: zDecyzja({ [KLUCZ]: 'tak' }) });
+    for (let y = 0; y <= 2600; y += 200) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(150);
+    }
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    const lista = (await zdarzeniaTeraz(page)).filter((c) => c[1] === 'Sekcja' && c[3] === 'lista');
+    assert.deepEqual(lista.map((c) => c[2]), ['Widok', 'Czas w kadrze (s)']);
+    assert.ok(lista[1][4] >= 2, JSON.stringify(lista));
     await page.context().close();
   });
 });
