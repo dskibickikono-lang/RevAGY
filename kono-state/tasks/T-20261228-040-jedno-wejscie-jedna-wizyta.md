@@ -3,7 +3,7 @@ id: T-20261228-040
 title: Matomo, jedno wejście liczone jako jedna wizyta
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (PR #650)
 created: 2026-12-28
 updated: 2026-12-28
 branch: skibiai/project-thread-8agjd6
@@ -41,7 +41,7 @@ Revert PR i ponowne wydanie. Bez zmian danych.
 ## Po wydaniu
 Jedno próbne wejście właściciela w karcie prywatnej: oczekiwana dokładnie 1 nowa wizyta.
 
-## Testy lokalne (Linux, Node 26.15.1)
+## Testy lokalne (Linux, Node 26.15.1), SHA d97fec3
 Matomo 5.14.4 poza serwerem, trudne warunki: przed zmianą rozbite 3 z 4 wejść, po zmianie 0 z 10. Nowy test czerwony na starym kodzie,
 zielony na nowym. Build (91 stron), check:dist, typecheck i lint bez błędów. test:tools 560 z 560. Test dymny 687 z 689, 0 błędów,
 2 pominięte. Test formularza zielony po dodaniu przesunięcia zegara o czas czekania. Pełny przebieg: CI.
