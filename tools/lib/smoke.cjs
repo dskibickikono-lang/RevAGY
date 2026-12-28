@@ -315,7 +315,16 @@ async function zgodaNaStatystyki(page) {
   }
 }
 
+/** Czeka, aż analytics.js wypuści zdarzenia wstrzymane po odsłonie (3 s od załadowania matomo.js, T-20261228-040).
+    Bez matomo.js na stronie (brak zgody, inny host) wraca od razu. */
+const poOdslonie = (page) => page.waitForFunction(() => {
+  if (!document.querySelector('script[src$="/matomo.js"]')) return true;
+  const plik = performance.getEntriesByType('resource').find((e) => e.name.endsWith('/matomo.js'));
+  return Boolean(plik && plik.responseEnd) && performance.now() - plik.responseEnd > 3300;
+}, null, { timeout: 10000 });
+
 module.exports = {
+  poOdslonie,
   zgodaNaStatystyki,
   NAWIGACJA_D064,
   sprawdzNawigacjeSsr,

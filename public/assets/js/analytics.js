@@ -47,12 +47,24 @@
   // Zawsze przez window._paq: po załadowaniu matomo.js podmienia tę kolejkę na własny obiekt,
   // więc zapamiętana wcześniej tablica przestałaby cokolwiek wysyłać.
   const paq = { push: (call) => window._paq.push(call) };
+  // Najpierw odsłona, potem zdarzenia (T-20261228-040). Dopóki Matomo nie zapisze odsłony, wizyty jeszcze nie ma, a każde
+  // równoległe zdarzenie zakłada własną: jedno wejście dawało do trzech wizyt. matomo.js czeka po pierwszym zgłoszeniu
+  // tylko 800 ms, co nie wystarcza przy wolnym łączu, więc zdarzenia czekają tu 3 s od jego uruchomienia.
+  // Wyjście ze strony wypuszcza je od razu, żeby nic nie przepadło.
+  const CZEKANIE_NA_ODSLONE_MS = 3000;
+  let wstrzymane = []; // null = odsłona ma już swój czas za sobą, zdarzenia idą na bieżąco
+  const wypusc = () => {
+    const zalegle = wstrzymane || [];
+    wstrzymane = null;
+    zalegle.forEach(paq.push);
+  };
   const track = (category, action, name, value) => {
     if (!started) return;
     const call = ['trackEvent', category, action];
     if (name !== undefined) call.push(String(name).slice(0, 180));
     if (value !== undefined && Number.isFinite(value)) call.push(Math.round(value));
-    paq.push(call);
+    if (wstrzymane) wstrzymane.push(call);
+    else paq.push(call);
   };
 
   // T-20261204-015: wyłącznie statystyka po zgodzie, bez pól formularza i identyfikatora leada.
@@ -151,9 +163,13 @@
     const s = document.createElement('script');
     s.async = true;
     s.src = `${CFG.matomoUrl}matomo.js`;
+    s.onload = () => setTimeout(wypusc, CZEKANIE_NA_ODSLONE_MS);
     document.head.appendChild(s);
     instrument();
     instrumentBlog();
+    // Po instrument(): czas sekcji liczony przy wyjściu trafia do kolejki przed jej wypuszczeniem.
+    document.addEventListener('visibilitychange', () => { if (document.hidden) wypusc(); });
+    window.addEventListener('pagehide', wypusc);
   }
 
   /* ---------- piksel Meta i Conversions API (T-20261208-001, docs/meta-capi.md) ----------
@@ -444,6 +460,7 @@
     else {
       blogEnabled = false;
       clearBlog();
+      wstrzymane = wstrzymane && []; // zdarzenia jeszcze niewysłane przepadają razem ze zgodą
       if (przed.analityka === 'tak' && started) { paq.push(['deleteCookies']); przeladuj = true; }
     }
     if (meta.enabled) {

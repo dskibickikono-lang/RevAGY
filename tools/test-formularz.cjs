@@ -360,6 +360,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     await page.locator('label[for="kontakt-name"]').click();
     await page.locator('#kontakt-message').click();
     await send(202, { ok: true, lead_id: leadId });
+    await page.clock.fastForward(3500); // zdarzenia czekają 3 s na odsłonę (T-20261228-040); zegar strony jest sztuczny od testu limitu 20 s
     const tracked = await page.evaluate(() => window.__wyslane);
     assert.deepEqual(tracked.filter((x) => x[0] === 'trackEvent' && x[1] === 'Formularz'), [['trackEvent', 'Formularz', 'Przyjęty', `revagy / ${leadId}`]]);
     for (const value of [first.body.name, first.body.email, first.body.company, first.body.phone, first.body.message]) assert.ok(!JSON.stringify(tracked).includes(value));

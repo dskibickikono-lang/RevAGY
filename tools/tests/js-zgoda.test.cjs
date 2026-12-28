@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO } = require('./pomoc.cjs');
+const { poOdslonie } = require('../lib/smoke.cjs');
 const { OPCJE_TESTU, przegladarka, otworz } = require('./js-pomoc.cjs');
 
 const KLUCZ = 'revagy-zgoda-analityka';
@@ -35,7 +36,9 @@ const zDecyzja = (wartosci) => (page) => page.addInitScript((w) => {
 }, wartosci);
 
 const paq = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window._paq)));
-const zdarzenia = async (page) => (await paq(page)).filter((c) => c[0] === 'trackEvent');
+const zdarzeniaTeraz = async (page) => (await paq(page)).filter((c) => c[0] === 'trackEvent');
+/** Zdarzenia po odczekaniu na odsłonę (T-20261228-040). */
+const zdarzenia = async (page) => { await poOdslonie(page); return zdarzeniaTeraz(page); };
 const baner = (page) => page.$('section.consent');
 /** Czeka (do 5 s), aż warunek po stronie testu będzie prawdziwy. */
 async function czekaj(warunek) {
@@ -104,6 +107,44 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
     await page.context().close();
   });
 
+  await t.test('jedno wejście = jedna wizyta (T-20261228-040): zdarzenia dopiero po odsłonie, w kolejności; wyjście wysyła je od razu', async () => {
+    const { page, bledy } = await strona();
+    await page.click('section.consent [data-consent="tak"]');
+    await page.waitForFunction(() => performance.getEntriesByType('resource').some((e) => e.name.endsWith('/matomo.js')));
+    await page.click('#link-oferta');
+    await page.waitForTimeout(1500); // celowo: dłużej niż 800 ms, które matomo.js czeka samo
+    assert.ok((await paq(page)).some((c) => c[0] === 'trackPageView'), 'odsłona od razu');
+    assert.deepEqual(await zdarzeniaTeraz(page), [], 'zdarzenia czekają na odsłonę');
+    const z = await zdarzenia(page);
+    assert.ok(z.some((c) => c[1] === 'Klik' && c[2] === 'oferta'), 'wstrzymane zdarzenia wysłane po odczekaniu');
+    await page.click('#link-oferta');
+    assert.equal((await zdarzeniaTeraz(page)).filter((c) => c[1] === 'Klik' && c[2] === 'oferta').length, 2, 'potem na bieżąco');
+    await page.context().close();
+
+    // Szybkie wyjście: nic nie przepada, także czas sekcji liczony przy wyjściu.
+    const szybko = await strona({ przed: zDecyzja({ [KLUCZ]: 'tak' }) });
+    await szybko.page.click('#link-oferta');
+    await szybko.page.waitForTimeout(1200); // celowo: czas w kadrze liczony od 1 s
+    assert.deepEqual(await zdarzeniaTeraz(szybko.page), []);
+    await szybko.page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    const przyWyjsciu = await zdarzeniaTeraz(szybko.page);
+    assert.ok(przyWyjsciu.some((c) => c[1] === 'Klik') && przyWyjsciu.some((c) => c[2] === 'Czas w kadrze (s)'), JSON.stringify(przyWyjsciu));
+    assert.deepEqual([...bledy, ...szybko.bledy], []);
+    await szybko.page.context().close();
+
+    // Wycofanie zgody w trakcie czekania: wstrzymane zdarzenia nie wychodzą.
+    const cofnieta = await strona({ przed: zDecyzja({ [KLUCZ]: 'tak' }) });
+    await cofnieta.page.click('#link-oferta');
+    await cofnieta.page.evaluate(() => window.addEventListener('pagehide', () => sessionStorage.setItem('paq-przed', JSON.stringify(window._paq))));
+    await cofnieta.page.click('[data-consent-open]');
+    const przeladowanie = cofnieta.page.waitForEvent('load');
+    await cofnieta.page.click('section.consent [data-consent="nie"]');
+    await przeladowanie;
+    const przed = JSON.parse(await cofnieta.page.evaluate(() => sessionStorage.getItem('paq-przed')));
+    assert.equal(przed.some((c) => c[1] === 'Klik'), false, JSON.stringify(przed));
+    await cofnieta.page.context().close();
+  });
+
   await t.test('strona 404 (#343): sama ścieżka po zgodzie, „inny” dla danych w adresie; bez zgody i na zwykłej stronie nic', async () => {
     const body = '<main class="lost-outer"><h1>Nie ma</h1></main>';
     const bledne = async (adres, zgoda, b = body) => {
@@ -115,9 +156,9 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
       return z;
     };
     assert.deepEqual(await bledne('/Dla-frm.html?utm_source=x&mail=a@b.pl', 'tak'), [['trackEvent', '404', 'Adres', '/dla-frm.html']]);
-    for (const adres of ['/kontakt/jan@example.com', '/tel/600-700-800', `/${'a'.repeat(130)}`]) {
+    await Promise.all(['/kontakt/jan@example.com', '/tel/600-700-800', `/${'a'.repeat(130)}`].map(async (adres) => {
       assert.deepEqual(await bledne(adres, 'tak'), [['trackEvent', '404', 'Adres', 'inny']], adres);
-    }
+    }));
     assert.deepEqual(await bledne('/dla-frm.html', 'nie'), []);
     assert.deepEqual(await bledne('/dla-firm.html', 'tak', BODY), []);
   });
