@@ -195,7 +195,9 @@ const pytania = [
       </ul>
       <p>{wdrozenie('stan-zalogi').wartoscCzasu.korzysc} <a class="link-btn" href="/#kalkulator">Policz swoją kwotę</a></p>
     </OpisWdrozenia>
-    <Ujawnienie wdrozenia={['stan-zalogi']} />
+    {/* D-113: wynik z finansów spółki; kwota z src/data/dowody.mjs, pełny opis na stronie wdrożenia. */}
+    <p class="lead uwaga reveal">W KL Development (Grupa KONO) raport kosztów każdego obiektu powstaje z danych księgowych w 15 minut. {wdrozenie('koszty-nieruchomosci').wartoscCzasu.korzysc} <a class="link-btn" href="/wdrozenia/raport-kosztow-nieruchomosci.html">Raport kosztów nieruchomości</a></p>
+    <Ujawnienie wdrozenia={['stan-zalogi', 'koszty-nieruchomosci']} />
     <p class="lead uwaga reveal">Chcecie z połączonych danych sprawdzić, gdzie firma traci pieniądze? Zobaczcie, <a class="link-btn" href="/wycieki-pieniedzy.html">jak szukamy wycieków</a>.</p>
   </section>
 

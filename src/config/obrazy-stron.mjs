@@ -27,6 +27,7 @@ export const OBRAZY_STRON = {
   'wdrozenia/lead-engine-nocny-potok-leadow.html': { dzial: 'Wdrożenie', tytul: 'Nocny potok leadów z ogłoszeń i rejestrów publicznych' },
   'wdrozenia/oferta-w-kwadrans.html': { dzial: 'Wdrożenie', tytul: 'Oferta handlowca w kwadrans' },
   'wdrozenia/oferta-z-kalkulatora-i-komunikatora.html': { dzial: 'Wdrożenie', tytul: 'Oferta z kalkulatora i z komunikatora zespołu' },
+  'wdrozenia/raport-kosztow-nieruchomosci.html': { dzial: 'Wdrożenie', tytul: 'Raport kosztów nieruchomości' },
   'wdrozenia/raport-zarzadu-z-kilku-zrodel.html': { dzial: 'Wdrożenie', tytul: 'Jeden raport zarządu z kilku źródeł' },
   'wdrozenia/raport-zmianowy-w-zakladzie.html': { dzial: 'Wdrożenie', tytul: 'Raport zmianowy w zakładzie produkcyjnym' },
   'wdrozenia/umowa-z-klientem-w-tle.html': { dzial: 'Wdrożenie', tytul: 'Umowa z klientem powstaje w tle' },
