@@ -3,11 +3,12 @@ id: T-20261228-010
 title: Serwer MCP 1.2.1, obsługa błędów (#508)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (PR #646)
 created: 2026-12-28
 updated: 2026-12-28
 branch: skibiai/project-thread-7678sj
 base: main (5029a52)
+sha: 1a751ec (kod)
 ---
 
 # T-20261228-010 — Serwer MCP 1.2.1, obsługa błędów
