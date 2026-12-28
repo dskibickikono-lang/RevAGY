@@ -35,6 +35,8 @@
   const tx = (pl) => (EN && TEKSTY_EN[pl]) || pl;
 
   let statusFromChallenge = false;
+  // Na ekranie stoi wynik wysyłki: późniejsza awaria samej ochrony go nie zastępuje (#542). Kończy go nowe pisanie albo wysłanie.
+  let wynikWysylki = false;
   function say(text, mail = false) {
     statusFromChallenge = false;
     status.textContent = text;
@@ -148,6 +150,7 @@
     // Komunikat o nieudanej wysyłce tylko wtedy, gdy użytkownik faktycznie wysyła formularz.
     // Przy samym ładowaniu ochrony (przewinięcie, wejście w pole) informujemy, że formularz może nie zadziałać,
     // i podajemy adres e-mail; tego samego tekstu nie wpisujemy drugi raz, żeby czytnik ekranu go nie powtarzał.
+    if (!sending && wynikWysylki) return;
     if (sending) say(genericError, true);
     else if (status.textContent.indexOf(preloadError) !== 0) say(preloadError, true);
     statusFromChallenge = true;
@@ -347,6 +350,12 @@
         updateCount();
       }
     }
+    // Podpowiedzi są już w polach: znikają z adresu, zanim analytics.js wyśle go do Matomo (#543). Kampania i kotwica zostają.
+    if (temat !== null || wielkosc !== null || proces !== null) {
+      const adres = new URL(location.href);
+      ['temat', 'wielkosc', 'proces'].forEach((n) => adres.searchParams.delete(n));
+      try { history.replaceState(history.state, '', adres.pathname + adres.search + adres.hash); } catch (_) { /* adres zostaje */ }
+    }
   }
   function invalidFields(body) {
     const invalid = new Set();
@@ -370,7 +379,7 @@
     clearError(name);
     if (!form.querySelector('[aria-invalid="true"]') && status.textContent === tx('Sprawdź zaznaczone pola.')) say('');
   }
-  form.addEventListener('input', (event) => clearIfFixed(event.target.name));
+  form.addEventListener('input', (event) => { wynikWysylki = false; clearIfFixed(event.target.name); });
   // Odnośnik na stronie może podpowiedzieć temat (data-kontakt-temat) i treść wiadomości (data-kontakt-wiadomosc: wynik
   // kalkulatora #368, pakiet #472). Wyboru i tekstu klienta nie zmieniamy; nietkniętą podpowiedź zastępuje nowsza.
   let podpowiedz = '';
@@ -396,6 +405,7 @@
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (sending) return;
+    wynikWysylki = false;
     names.forEach(clearError);
     const body = Object.assign({ schema_version: 'lead.v2' }, firstTouch, fieldValues());
     // Weryfikacja CR/LF następuje przed trim, aby nie ukrywać niepoprawnej treści.
@@ -462,6 +472,7 @@
       });
       const data = await response.json().catch(() => ({}));
       const code = response.status;
+      wynikWysylki = true;
       if (code === 202 && data && data.ok === true && /^ld_[0-9a-f]{32}$/.test(data.lead_id)) {
         key = null;
         previousContent = null;
@@ -499,10 +510,14 @@
         } else if (code === 413) say(tx('Wiadomość jest za długa.'));
         else if (code === 429) say(tx('Za dużo prób. Spróbuj za minutę albo napisz:'), true);
         else say(genericError, true);
+        // Na telefonie komunikat leży pod dolną krawędzią ekranu; błędne pole ma pierwszeństwo (#606).
+        if (!form.querySelector('[aria-invalid="true"]')) status.focus();
       }
     } catch (_) {
       resetChallenge();
+      wynikWysylki = true;
       say(genericError, true);
+      status.focus();
     }
     finally {
       clearTimeout(timeout);
