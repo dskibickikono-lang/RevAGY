@@ -13,10 +13,12 @@ import OpisWdrozenia from '../components/OpisWdrozenia.astro';
 import Ujawnienie from '../components/Ujawnienie.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
+import { wdrozenie } from '../data/dowody.mjs';
 import { OFERTA } from '../data/oferta.mjs';
 import { SEGMENT, warunek } from '../data/tresc-oferty.mjs';
 
-const aktualizacja = '2026-12-12';
+const aktualizacja = '2026-12-28';
+const umowy = wdrozenie('agencja-pracy-umowy');
 
 const pytania = [
   {
@@ -202,7 +204,8 @@ const pytania = [
         { wartosc: 'ok. 10 min', opis: 'mediana od podpisu do wpisu w systemie; wcześniej ok.\u00a03\u00a0dni' },
       ]}
     >
-      <p>Kadry wpisywały każdą podpisaną umowę ręcznie, najpierw do systemu HR, potem do kadr i płac. Literówki wychodziły dopiero przy korektach, a umowa czekała na wpis kilka dni.</p>
+      <p>Kadry wpisywały każdą podpisaną umowę ręcznie, najpierw do systemu HR, potem do kadr i płac, a na końcu poprawiały literówki. Dziś w HR KADRA dane z podpisanej umowy trafiają do obu systemów w tle, po ok. 10 minutach zamiast po ok. 3 dniach. {umowy.wartoscCzasu.korzysc}</p>
+      <p class="autor">{umowy.wartoscCzasu.wyliczenie}</p>
       <p><strong>Co połączyliśmy:</strong> dokument umowy podpisywany na tablecie, system HR, program kadrowo-płacowy. Dane z podpisanego dokumentu trafiają do obu systemów same. Skrócenie czasu do wpisu to w dużej mierze zasługa podpisu na tablecie.</p>
     </OpisWdrozenia>
     <Ujawnienie wdrozenia={['agencja-pracy-umowy']} />
