@@ -1,5 +1,5 @@
 ---
-id: T-20261228-050
+id: T-20261228-070
 title: Cofnięcie zgody naprawdę zatrzymuje pomiar (#509, #540, #541, #603, #604, #605)
 channel: pm-local
 requested_by: owner
@@ -11,7 +11,7 @@ base: main (8375bf1)
 sha: 525987a (kod)
 ---
 
-# T-20261228-050 — Cofnięcie zgody naprawdę zatrzymuje pomiar
+# T-20261228-070 — Cofnięcie zgody naprawdę zatrzymuje pomiar
 
 Zlecenie: właściciel 28.12.2026, „Rób” na plan jednego PR w wątku projektu. Scala właściciel, wydanie za osobną zgodą.
 
