@@ -129,6 +129,45 @@ export const DOWODY = {
       // Bez tabeli szczegółów technicznych.
       szczegolyTechniczne: null,
     },
+    // KL Development: miesięczny raport kosztów obiektów (D-113, T-20261228-110). Godziny i brzmienie zatwierdził właściciel 28.12.2026.
+    'koszty-nieruchomosci': {
+      slug: 'raport-kosztow-nieruchomosci',
+      liczby: [{ wartosc: '15 minut', opis: 'na miesięczny raport kosztów; wcześniej 2\u00a0dni' }],
+      dzial: 'finanse',
+      sytuacja: 'Co miesiąc ktoś przez 2 dni zbierał faktury z systemu księgowego i ręcznie rozpisywał koszty na ok. 15 obiektów.',
+      polaczylismy: null,
+      dopiski: [],
+      // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
+      strona: 'wdrozenia/raport-kosztow-nieruchomosci.html',
+      sekcja: 'wynik',
+      tytul: 'Raport kosztów nieruchomości w 15 minut',
+      wynik: [
+        'Dziś raport kosztów każdego obiektu powstaje z danych księgowych w 15 minut.',
+        'Firma oszczędza 12\u00a0000\u00a0zł rocznie, a osoba, która składała raport, sprawdza gotowe liczby, zamiast przez 2 dni je przepisywać.',
+      ],
+      aktualizacja: '2026-12-28',
+      // 2 dni robocze (16 godzin) minus 15 minut. Kwotę ze składnikami porównuje tools/tests/wartosc-czasu.test.cjs.
+      wartoscCzasu: {
+        raportowRocznie: 12,
+        godzinNaRaport: 15.75,
+        stawka: 65,
+        kwota: '12\u00a0000\u00a0zł',
+        opis: 'oszczędności rocznie na raportach kosztów',
+        korzysc: 'Firma oszczędza 12\u00a0000\u00a0zł rocznie, a osoba, która składała raport, sprawdza gotowe liczby, zamiast przez 2 dni je przepisywać.',
+        wyliczenie: 'Ok. 15 godzin i 45 minut mniej przy każdym miesięcznym raporcie, 12 raportów w roku, po 65 zł za godzinę.',
+        zakres: null,
+      },
+      takzeNa: [
+        { strona: 'finanse.html', sekcja: 'wdrozenie' },
+      ],
+      rodzajFirmy: null,
+      nazwaSpolki: 'KL Development',
+      etykietaPowiazania: 'Grupa KONO',
+      skala: 'ok. 15 obiektów',
+      jakMierzone: 'Porównanie czasu przygotowania jednego miesięcznego raportu: 2 dni robocze przed wdrożeniem i 15 minut po nim.',
+      cytat: null,
+      szczegolyTechniczne: null,
+    },
     // Jedyny pilotaż w produkcji (zakład produkcyjny). Jedno wdrożenie, dwie strony:
     // /integracja-systemow.html (odpowiedź FAQ o ERP i systemie magazynowym: nazwa spółki i etykieta)
     // i /produkcja-i-logistyka.html (sekcja #dowod, opis przez OpisWdrozenia).
@@ -589,12 +628,14 @@ export const kompletnyOpis = (w) => maWartosc(w.sytuacja) && pokazWynik(w) && Ar
 
 /**
  * Oszczędność czasu w złotych (D-107): osiągnięta korzyść i kwota ze wzorem oraz stawkami.
- * Składniki: raporty działów (dzialy, dniRoboczych, menedzer, wspolpracownicy) albo jeden zespół (osob, godzinTygodniowo, tygodni, stawka).
+ * Składniki: raporty działów (dzialy, dniRoboczych, menedzer, wspolpracownicy) jeden zespół (osob, godzinTygodniowo, tygodni, stawka)
+ * albo powtarzany raport (raportowRocznie, godzinNaRaport, stawka).
  * @typedef {{ dzialy: number, dniRoboczych: number, menedzer: { minutDziennie: number, stawka: number },
  *   wspolpracownicy: { osob: number, minutDziennie: number, stawka: number } }} CzasDzialow
  * @typedef {{ osob: number, godzinTygodniowo: number, tygodni: number, stawka: number }} CzasZespolu
  *   (godzinTygodniowo na osobę; przy osob: 1 to godziny całego działu)
- * @typedef {{ kwota: string, opis: string, korzysc: string, wyliczenie: string, zakres: string | null } & (CzasDzialow | CzasZespolu)} WartoscCzasu
+ * @typedef {{ raportowRocznie: number, godzinNaRaport: number, stawka: number }} CzasRaportu
+ * @typedef {{ kwota: string, opis: string, korzysc: string, wyliczenie: string, zakres: string | null } & (CzasDzialow | CzasZespolu | CzasRaportu)} WartoscCzasu
  */
 
 /**
