@@ -3,7 +3,7 @@ id: T-20261228-070
 title: Cofnięcie zgody naprawdę zatrzymuje pomiar (#509, #540, #541, #603, #604, #605)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #652)
+status: wdrozone (9aa6820, wydanie T-20261228-100)
 created: 2026-12-28
 updated: 2026-12-28
 branch: skibiai/project-thread-7678sj

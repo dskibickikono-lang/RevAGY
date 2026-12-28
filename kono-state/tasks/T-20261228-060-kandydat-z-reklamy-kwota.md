@@ -3,7 +3,7 @@ id: T-20261228-060
 title: Kontakt z kandydatem z reklamy, 15 000 zł rocznie
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #651)
+status: wdrozone (9aa6820, wydanie T-20261228-100)
 created: 2026-12-28
 updated: 2026-12-28
 branch: skibiai/project-thread-67fr0g
