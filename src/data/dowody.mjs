@@ -218,7 +218,7 @@ export const DOWODY = {
       // Duże liczby w scenie strony wdrożenia: te same frazy co w scenie strony źródłowej (rejestr twierdzeń).
       liczby: [{ wartosc: 'ok. 5 min', opis: 'do kontaktu rekrutera z kandydatem; wcześniej ok. 48 h' }],
       dzial: 'kadry',
-      sytuacja: 'Zgłoszenia kandydatów czekały na ręczne przeniesienie do systemu rekrutacyjnego. Zanim rekruter je zobaczył, mijało ok. 48 godzin.',
+      sytuacja: 'Zgłoszenia z reklam czekały na ręczne przeniesienie do systemu, więc rekruter kontaktował się z kandydatem po ok. 48 godzinach.',
       polaczylismy: 'formularze zgłoszeniowe i system rekrutacyjny.',
       dopiski: [],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
@@ -227,9 +227,24 @@ export const DOWODY = {
       sekcja: 'wynik',
       tytul: 'Kontakt z kandydatem w ok. 5 minut',
       wynik: [
-        'rekruter kontaktuje się w ok. 5 minut zamiast po ok. 48 godzinach',
+        'Dziś zgłoszenie trafia do rekrutera samo, a kontakt jest po ok. 5 minutach.',
+        'Firma oszczędza 15\u00a0000\u00a0zł rocznie, a zespół ma ok. 5 godzin tygodniowo więcej na rozmowy z kandydatami zamiast na przepisywanie.',
         'ok. 30% więcej kontaktów z kandydatami tego samego dnia',
       ],
+      aktualizacja: '2026-12-28',
+      // Godziny, kwota i brzmienie zatwierdzone przez właściciela 28.12.2026 (D-112, T-20261228-060).
+      // Składniki porównuje tools/tests/wartosc-czasu.test.cjs: 5 × 47 × 65 = 15 275 zł, w dół do pełnego tysiąca.
+      wartoscCzasu: {
+        osob: 1,
+        godzinTygodniowo: 5,
+        tygodni: 47,
+        stawka: 65,
+        kwota: '15\u00a0000\u00a0zł',
+        opis: 'oszczędności rocznie w zespole rekrutacji',
+        korzysc: 'Firma oszczędza 15\u00a0000\u00a0zł rocznie, a zespół ma ok. 5 godzin tygodniowo więcej na rozmowy z kandydatami zamiast na przepisywanie.',
+        wyliczenie: 'Ok. 5 godzin tygodniowo przez 47 tygodni pracy w roku, po 65 zł za godzinę.',
+        zakres: null,
+      },
       takzeNa: [
         { strona: 'wdrozenia.html', sekcja: 'kandydaci' },
       ],
