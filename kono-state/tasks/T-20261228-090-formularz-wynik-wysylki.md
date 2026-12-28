@@ -3,11 +3,12 @@ id: T-20261228-090
 title: Formularz — wynik wysyłki widoczny i trwały, opis procesu poza Matomo (#542, #543, #606)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (PR #654)
 created: 2026-12-28
 updated: 2026-12-28
 branch: skibiai/project-thread-7678sj
 base: main (9aa6820)
+sha: a5cdde0 (kod)
 ---
 
 # T-20261228-090 — Formularz: wynik wysyłki i opis procesu
