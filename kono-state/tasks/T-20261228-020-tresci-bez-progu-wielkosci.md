@@ -1,5 +1,5 @@
 ---
-id: T-20261228-010
+id: T-20261228-020
 title: Treści strony bez progu wielkości firmy
 channel: pm-local
 requested_by: owner
@@ -10,7 +10,7 @@ branch: skibiai/project-thread-wyorlg
 base: main (5029a52)
 ---
 
-# T-20261228-010 — Treści strony bez progu wielkości firmy
+# T-20261228-020 — Treści strony bez progu wielkości firmy
 
 Zlecenie: właściciel 28.12.2026 00:57 czasu lokalnego w wątku projektu; plan zatwierdzony 01:00 („Tak, cały plan”). Decyzja D-110.
 
