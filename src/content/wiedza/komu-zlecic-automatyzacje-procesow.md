@@ -47,7 +47,7 @@ Firma wdrożeniowa zaczyna od procesu, a dopiero potem dobiera sposób połącze
 
 ## Kiedy wybrać REVAGY
 
-Wybierz nas, gdy zespół przepisuje dane między systemami, których nie chcesz wymieniać. Nasza oferta jest dla firm B2B, które mają 50–250 osób.
+Wybierz nas, gdy zespół przepisuje dane między systemami, których nie chcesz wymieniać. Pracujemy z firmami B2B.
 
 - **Znasz cenę przed startem.** Cena wdrożenia podana po audycie jest stała i nie rośnie w trakcie.
 - **Audyt nie jest dodatkowym kosztem wdrożenia.** Kosztuje 1 990 zł netto i w całości wliczamy go we wdrożenie. Możesz zrezygnować z pełnym zwrotem do dnia wizyty roboczej, najpóźniej 14 dni od zapłaty.

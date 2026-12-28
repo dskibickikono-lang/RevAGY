@@ -3,7 +3,7 @@
    po buildzie te same fakty muszą stać jednakowo na stronach (HTML), w lustrach Markdown, w llms*.txt
    i w danych maszynowych (api-static/*.json, .well-known/agent.json, openapi.json, serwer MCP).
    Sprawdzamy: ceny „od” pakietów (D-072, D-076), kwotę i zwrot audytu (D-028, D-077), liczbę opisów wdrożeń
-   (D-020, D-083), segment 50–250 i wartości formularza (D-071, D-080, D-081), czas konsultacji (D-023)
+   (D-020, D-083), brak progu wielkości firmy (D-110) i wartości formularza (D-081), czas konsultacji (D-023)
    oraz adres strony rezerwacji terminu (D-082).
    Źródła prawdy: src/data/oferta.mjs, src/config/kontakt.ts i zbudowany dist/. Test nie zna kwot na sztywno,
    więc zmiana ceny w oferta.mjs przechodzi, jeśli wszystkie warstwy się zgadzają. */
@@ -171,13 +171,18 @@ test('wdrożenia: liczby w case-studies.json zgodne ze sobą, z sekcjami stron, 
   }
 });
 
-// ---------- segment i wartości formularza (D-071, D-080, D-081) ----------
+// ---------- próg wielkości firmy (D-110) i wartości formularza (D-081) ----------
 
-test('segment 50–250: hero głównej, /dla-firm, facts.json i llms.txt mówią to samo', { skip }, () => {
-  const seg = json('api-static/facts.json').segment.firmy;
-  assert.equal(norm(seg.zakres), '50–250 osób');
-  zawiera('index.html', `Automatyzacja i AI dla firm ${seg.zakres}`, 'chip hero D-080');
-  for (const rel of ['index.html.md', 'dla-firm.html', 'dla-firm.html.md', 'llms.txt', 'llms-full.txt']) zawiera(rel, '50–250', 'segment');
+test('bez progu wielkości firmy (D-110): strony, lustra Markdown i dane dla maszyn; przedziały tylko w formularzu', { skip }, () => {
+  zawiera('index.html', 'Automatyzacja i AI dla firm B2B', 'chip hero');
+  const prog = /(?:50 ?[–-] ?250|od 50 do 250) ?(?:osób|pracowników)|mniej niż 50 osób/;
+  const pliki = plikiTekstowe();
+  assert.ok(pliki.length > 50, 'za mało plików w dist');
+  for (const rel of pliki) {
+    const tekst = norm(fs.readFileSync(path.join(DIST, rel), 'utf8').replace(/<option[^>]*>[^<]*<\/option>/g, ''));
+    const m = tekst.match(prog);
+    assert.equal(m, null, `${rel}: „${m && m[0]}”`);
+  }
 });
 
 test('formularz: tematy i wielkości z /kontakt.html = agent.json = openapi.json; limit opisu procesu = kontakt.js', { skip }, () => {

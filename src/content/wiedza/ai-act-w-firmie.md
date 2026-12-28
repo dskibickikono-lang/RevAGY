@@ -1,5 +1,5 @@
 ---
-tytul: "AI Act w firmie 50–250 osób: co musisz zrobić i od kiedy"
+tytul: "AI Act w firmie: co musisz zrobić i od kiedy"
 tytulSeo: "AI Act w firmie: co musisz zrobić i od kiedy"
 opis: "Co AI Act oznacza dla firmy, która korzysta z narzędzi AI: kompetencje zespołu, praktyki zakazane, przejrzystość i przesunięte terminy wysokiego ryzyka."
 lead: "Firma, która korzysta z gotowych narzędzi AI, jest w AI Act zwykle podmiotem stosującym, a nie dostawcą. Już dziś musi wspierać kompetencje zespołu w zakresie AI i nie stosować praktyk zakazanych. Od sierpnia obowiązuje większość przepisów, w tym przejrzystość. Obowiązki dla systemów wysokiego ryzyka, na przykład w rekrutacji, zostały przesunięte."

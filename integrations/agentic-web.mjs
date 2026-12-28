@@ -51,7 +51,7 @@ export const PLIKI = {
 // otwiera się wypełniony, a wysyła go zawsze człowiek (Turnstile i informacja o danych bez zmian). Bez punktu końcowego.
 // Wartości muszą zgadzać się z src/config/kontakt.ts (TEMATY_KONTAKTU, SKALE_KONTAKTU); pilnuje tego test
 // tools/tests/agentic-web.test.cjs. Odczyt parametrów w formularzu: tor T3 (public/assets/js/kontakt.js).
-// Zapisy liczb jak w tools/rejestr-twierdzen.json (agent-zgloszenie-*): „wielkosc=50-250”,
+// Zapisy liczb jak w tools/rejestr-twierdzen.json (agent-zgloszenie-*):
 // „1-49, 50-250, 251-1000, 1001-plus”, „do 500 znaków”.
 export const ZGLOSZENIE = {
   strona: 'kontakt.html',
@@ -60,7 +60,7 @@ export const ZGLOSZENIE = {
     wielkosc: ['1-49', '50-250', '251-1000', '1001-plus'],
     procesMaksZnakow: 500,
   },
-  przyklad: 'kontakt.html?temat=audyt&wielkosc=50-250&proces=Faktury+kosztowe+przepisywane+do+ERP',
+  przyklad: 'kontakt.html?temat=audyt&proces=Faktury+kosztowe+przepisywane+do+ERP',
   opis: 'Przygotuj zgłoszenie: złóż odnośnik do formularza kontaktowego z parametrami temat (audyt, wdrozenie, kalkulator-roi albo inne), wielkosc (wielkość firmy: 1-49, 50-250, 251-1000, 1001-plus) i proces (krótki opis procesu, do 500 znaków, zakodowany jak parametr adresu). Formularz otwiera się wypełniony, a parametry trafiają do pól jako zwykły tekst. Wysyła zawsze człowiek: sprawdza dane, czyta informację o przetwarzaniu danych i sam klika „Wyślij”. Formularz nigdy nie wysyła się sam, a agent nie ma punktu końcowego do wysyłania zgłoszeń.',
 };
 
@@ -74,7 +74,7 @@ export const ZASOBY_AGENTOW = [
   { tytul: 'Karta agenta (katalog tylko do odczytu)', sciezka: PLIKI.agent },
   { tytul: 'Manifest serwera MCP i zasobów (serwer zdalny: POST https://revagy.pl/mcp)', sciezka: PLIKI.mcp },
   // Wiersz akcji wskazuje kartę agenta: llms.txt linkuje tylko strony z mapy witryny i pliki maszynowe (validate-dist).
-  { tytul: 'Przygotuj zgłoszenie: odnośnik do formularza kontaktowego z parametrami temat, wielkosc (1-49, 50-250, 251-1000, 1001-plus) i proces (do 500 znaków), np. /kontakt.html?temat=audyt&wielkosc=50-250&proces=…; formularz otwiera się wypełniony, wysyła zawsze człowiek. Opis w karcie agenta', sciezka: PLIKI.agent },
+  { tytul: 'Przygotuj zgłoszenie: odnośnik do formularza kontaktowego z parametrami temat, wielkosc (1-49, 50-250, 251-1000, 1001-plus) i proces (do 500 znaków), np. /kontakt.html?temat=audyt&proces=…; formularz otwiera się wypełniony, wysyła zawsze człowiek. Opis w karcie agenta', sciezka: PLIKI.agent },
 ];
 
 

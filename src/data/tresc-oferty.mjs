@@ -44,19 +44,17 @@ export const WARUNKI_OFERTY = [
   },
 ];
 
-// Do kogo kierujemy ofertę — brzmienie ze stron (D-016, D-044, D-071: firmy 50–250 osób).
+// Do kogo kierujemy ofertę — brzmienie ze stron, bez progu wielkości firmy (D-110).
 export const SEGMENT = {
   firmy: {
-    zakres: '50–250 osób',
-    tekst: 'Automatyzacja dla firmy od 50 do 250 osób. Zaczynasz od jednego procesu.',
+    tekst: 'Automatyzacja dla Twojej firmy. Zaczynasz od jednego procesu.',
     strona: 'dla-firm.html', kotwica: 'wstep',
-    rejestr: ['segment-firmy', 'df-segment-od-50-do-250'], decyzje: ['D-016', 'D-071'],
+    rejestr: [], decyzje: ['D-110'],
   },
   kadryIPlace: {
-    zakres: '50–250 osób',
-    tekst: 'Dla kierownika kadr i płac, dyrektora personalnego i właściciela firmy, która zatrudnia 50–250 osób.',
+    tekst: 'Dla kierownika kadr i płac, dyrektora personalnego i właściciela firmy.',
     strona: 'kadry-i-place.html', kotwica: 'wstep',
-    rejestr: ['kp-segment-firmy'], decyzje: ['D-044', 'D-045'],
+    rejestr: [], decyzje: ['D-045', 'D-110'],
   },
   produkcjaILogistyka: {
     tekst: 'Dla zakładów produkcyjnych i firm logistycznych mamy osobny tor. Zaczyna się od płatnego pilota z kryterium sukcesu ustalonym przed startem, a cenę pakietu podajemy po pilocie.',

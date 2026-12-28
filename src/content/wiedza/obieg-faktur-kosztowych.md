@@ -1,17 +1,17 @@
 ---
-tytul: "Obieg faktur kosztowych w firmie 50–250 osób"
+tytul: "Obieg faktur kosztowych w firmie krok po kroku"
 opis: "Jak ułożyć obieg faktur kosztowych, gdy fakturę opisuje i akceptuje kilka osób: kroki, macierz akceptacji, zastępstwa i to, co warto zautomatyzować."
 lead: "W średniej firmie faktura kosztowa przechodzi przez kilka rąk, zanim trafi do księgowania, i najczęściej utyka w skrzynce osoby, która ma ją zaakceptować. Obieg działa, gdy każda faktura ma jedną kolejkę, zapisaną ścieżkę akceptacji i zastępcę dla każdej osoby. Automatyzacja pilnuje tych reguł, a decyzje zostawia ludziom."
 klaster: finanse
 usluga: /finanse.html
 powiazane: [ksef-faktury-kosztowe, windykacja-bez-psucia-relacji, uzgodnienia-bankowe-bez-recznego-parowania]
 datePublished: "2026-12-05"
-dateModified: "2026-12-05"
+dateModified: "2026-12-28"
 fraza: "obieg faktur kosztowych"
 intencja: informacyjna
 teza:
-  liczba: "50–250 osób"
-  opis: "Tu koszt opisuje i akceptuje kilka osób."
+  liczba: "Jedna kolejka"
+  opis: "dla wszystkich faktur, nawet gdy koszt opisuje i akceptuje kilka osób."
 wSkrocie:
   - etykieta: Dla kogo
     tresc: "Główna księgowa, dyrektor finansowy i zarząd firmy, w której faktury kosztowe akceptuje kilku kierowników."
@@ -31,7 +31,7 @@ pytania:
 szkic: false
 ---
 
-W firmie, w której pracuje kilkadziesiąt albo dwieście osób, faktura kosztowa rzadko trafia prosto do księgowości. Najpierw ktoś musi powiedzieć, czego dotyczy, potem ktoś inny musi ją zaakceptować, a przy większej kwocie jeszcze zarząd. Każde z tych przekazań to miejsce, w którym faktura może utknąć.
+W firmie, w której koszty zatwierdza kilka osób, faktura kosztowa rzadko trafia prosto do księgowości. Najpierw ktoś musi powiedzieć, czego dotyczy, potem ktoś inny musi ją zaakceptować, a przy większej kwocie jeszcze zarząd. Każde z tych przekazań to miejsce, w którym faktura może utknąć.
 
 Ten tekst pokazuje, jak ułożyć obieg faktur kosztowych w takiej firmie i które kroki oddać automatowi.
 

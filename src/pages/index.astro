@@ -19,7 +19,7 @@ import { klasterPoSlugu } from '../lib/wiedza/klastry.mjs';
 import { adresWpisu } from '../lib/wiedza/kolekcja.mjs';
 
 // Data ostatniej zmiany treści strony głównej (WebPage.dateModified i <lastmod> w sitemap.xml). Bez new Date().
-const aktualizacja = sprawdzDate('2026-12-26', 'aktualizacja');
+const aktualizacja = sprawdzDate('2026-12-28', 'aktualizacja');
 const tytul = 'Automatyzacja procesów i agenci AI dla firm B2B | REVAGY';
 // Cena „od” opieki miesięcznej w kaflu (D-072, D-076); bez kwoty ten sam napis co dziś.
 const cenaOpieki = (kwota: string | null) => (maWartosc(kwota) ? `od ${kwota.trim()}/mies.` : 'Wycena po audycie');
@@ -111,7 +111,7 @@ const graf = grafStronyGlownej({
       <div class="hero-shade" aria-hidden="true"></div>
 
       <div class="hero-content">
-        <p class="chip chip-glass load-in" style="--d:0ms">Automatyzacja i AI dla firm 50–250 osób</p>
+        <p class="chip chip-glass load-in" style="--d:0ms">Automatyzacja i AI dla firm B2B</p>
         <h1 class="display load-in" style="--d:80ms">Procesy robią się same</h1>
         <p class="hero-lead load-in" style="--d:160ms">Łączymy Twój CRM, ERP i skrzynki w jeden obieg, a powtarzalną pracę oddajemy agentom AI. Zespół zajmuje się klientami, nie przepisywaniem danych. Wyjątki i decyzje zatwierdza Wasz zespół.</p>
         <div class="hero-cta load-in" style="--d:240ms">
@@ -566,7 +566,7 @@ const graf = grafStronyGlownej({
   <section class="section wrap" id="z-bloga">
         <header class="section-head left reveal">
       <h2 class="h2">Z bloga</h2>
-      <p class="lead">Poradniki o automatyzacji w firmach 50–250 osób: co zrobić, od czego zacząć i co zostaje u ludzi.</p>
+      <p class="lead">Poradniki o automatyzacji w firmach: co zrobić, od czego zacząć i co zostaje u ludzi.</p>
     </header>
     <ul class="wpisy-siatka">{zBloga.map((wpis) => (<li><article class="card card-mist wpis-karta">
       <span class="etykieta">{klasterPoSlugu(wpis.data.klaster).nazwa}</span>

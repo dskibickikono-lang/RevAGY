@@ -1,5 +1,5 @@
 ---
-// Etap 3 (T-011): „Dla firm 50–250 osób” (segment od D-071), pakiety Start i Scale z ceną „od” (D-016, D-029, kwoty D-072).
+// Etap 3 (T-011): „Dla firm” (bez progu wielkości, D-110), pakiety Start i Scale z ceną „od” (D-016, D-029, kwoty D-072).
 // Ceny i warunki, które poda właściciel, są w src/data/oferta.mjs (null: kafel pokazuje „Wycena po audycie”, a zdanie z warunkiem znika).
 // Każda liczba na tej stronie ma wiersz w tools/rejestr-twierdzen.json.
 import PodstronaLayout from '../layouts/PodstronaLayout.astro';
@@ -13,7 +13,7 @@ import { SEGMENT, SCIEZKA_WSPOLPRACY, pakiet, wdrozenieDlaFirm } from '../data/t
 import { adresWdrozenia, wdrozenie } from '../data/dowody.mjs';
 import PoradnikiTematu from '../components/wiedza/PoradnikiTematu.astro';
 
-const aktualizacja = '2026-12-24';
+const aktualizacja = '2026-12-28';
 
 // Treść oferty z jednego źródła (src/data/tresc-oferty.mjs, #108): te same stałe czytają strona główna i pliki dla agentów.
 // Cztery kroki: nagłówek sekcji mówi o czterech, a każdy krok stoi w osobnym wierszu HTML (jak przed #108).
@@ -85,7 +85,7 @@ const pytania = [
 ---
 <PodstronaLayout
   plik="dla-firm.html"
-  tytul="Automatyzacja dla firm 50–250 osób: pakiety | REVAGY"
+  tytul="Automatyzacja dla firm: pakiety Start i Scale | REVAGY"
   opis={opis}
   okruszek="Dla firm"
   aktualizacja={aktualizacja}

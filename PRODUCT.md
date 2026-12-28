@@ -15,8 +15,7 @@ web
 ## Users
 
 Właściciele, zarządy i kierownicy działów (finanse, kadry i płace, sprzedaż, produkcja i logistyka) w polskich
-firmach B2B. Segment: firmy 50–250 osób (D-044, D-071), także na stronach `dla-firm`, `finanse`, `sprzedaz`
-i `wdrozenia`. Przychodzą z wyszukiwarki, z poleceń i z LinkedIn, oceniają, czy REVAGY zdejmie
+firmach B2B. Na stronie i w nowych treściach nie podajemy progu wielkości firmy (D-110). Przychodzą z wyszukiwarki, z poleceń i z LinkedIn, oceniają, czy REVAGY zdejmie
 z zespołu ręczne przepisywanie danych między systemami.
 
 ## Product Purpose

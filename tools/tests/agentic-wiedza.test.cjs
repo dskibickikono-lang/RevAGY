@@ -35,7 +35,7 @@ function katalogBloga() {
   zapisz(dir, 'wiedza.html', stronaWiedzy('https://revagy.pl/wiedza.html', { typ: 'CollectionPage', poziomy: [GLOWNA, WIEDZA], headline: 'Wiedza | REVAGY' }));
   zapisz(dir, 'wiedza/finanse.html', stronaWiedzy('https://revagy.pl/wiedza/finanse.html', { typ: 'CollectionPage', poziomy: [GLOWNA, WIEDZA, FINANSE], headline: 'Poradniki: Finanse | REVAGY' }));
   zapisz(dir, 'wiedza/obieg-faktur.html', stronaWiedzy('https://revagy.pl/wiedza/obieg-faktur.html', {
-    poziomy: [GLOWNA, WIEDZA, FINANSE, ['Obieg faktur kosztowych w firmie 50–250 osób', 'https://revagy.pl/wiedza/obieg-faktur.html']],
+    poziomy: [GLOWNA, WIEDZA, FINANSE, ['Obieg faktur kosztowych w firmie krok po kroku', 'https://revagy.pl/wiedza/obieg-faktur.html']],
     headline: 'Obieg faktur kosztowych | REVAGY', opublikowano: '2026-12-01', zmieniono: '2026-12-04',
   }));
   zapisz(dir, 'wiedza/ksef.html', stronaWiedzy('https://revagy.pl/wiedza/ksef.html', {
@@ -60,7 +60,7 @@ test('zbierzWpisyWiedzy: tylko wpisy (okruszki 4-poziomowe), dane z JSON-LD goto
       dataPublikacji: '2026-12-03', aktualizacja: '2026-12-05', lustroMarkdown: 'https://revagy.pl/wiedza/ksef.html.md',
     },
     {
-      adres: 'https://revagy.pl/wiedza/obieg-faktur.html', tytul: 'Obieg faktur kosztowych w firmie 50–250 osób', opis: 'Opis Obieg faktur kosztowych | REVAGY',
+      adres: 'https://revagy.pl/wiedza/obieg-faktur.html', tytul: 'Obieg faktur kosztowych w firmie krok po kroku', opis: 'Opis Obieg faktur kosztowych | REVAGY',
       klaster: { nazwa: 'Finanse', adres: 'https://revagy.pl/wiedza/finanse.html' },
       dataPublikacji: '2026-12-01', aktualizacja: '2026-12-04', lustroMarkdown: 'https://revagy.pl/wiedza/obieg-faktur.html.md',
     },
