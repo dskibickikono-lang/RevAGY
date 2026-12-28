@@ -1,5 +1,5 @@
 'use strict';
-const { zgodaNaStatystyki } = require('./smoke.cjs');
+const { poOdslonie, zgodaNaStatystyki } = require('./smoke.cjs');
 
 // T-20261204-015: korzysta z atrapy Matomo i izolacji sieci głównego smoke.
 async function sprawdzPomiarWiedzy({ browser, newPage, base, enforceIsolation, isLocalHarness, production, check, skip }) {
@@ -11,7 +11,10 @@ async function sprawdzPomiarWiedzy({ browser, newPage, base, enforceIsolation, i
   const pierwszy = 'onboarding-pracownika';
   const ostatni = 'koszt-recznego-przepisywania-danych';
   const otworz = () => newPage(browser, { width: 1280, height: 800 }, {}, { enforceIsolation });
-  const zdarzenia = (page) => page.evaluate(() => (window.__wyslane || []).filter((c) => c[0] === 'trackEvent' && c[1] === 'wiedza'));
+  const zdarzenia = async (page) => {
+    await poOdslonie(page);
+    return page.evaluate(() => (window.__wyslane || []).filter((c) => c[0] === 'trackEvent' && c[1] === 'wiedza'));
+  };
   const przyjecie = (page, id = 'ld_0123456789abcdef0123456789abcdef') => page.evaluate((lead_id) => {
     document.dispatchEvent(new CustomEvent('lead:accepted', { detail: { lead_id } }));
   }, id);

@@ -3,6 +3,12 @@
 Co wysyła `public/assets/js/analytics.js` i jakie cele z tego ustawić. Zdarzenia idą dopiero po zgodzie na statystyki
 (D-039) i tylko z revagy.pl. Bez adresów e-mail, numerów telefonu i treści pól.
 
+## Jedno wejście, jedna wizyta
+
+Po zgodzie najpierw idzie odsłona, a zdarzenia czekają 3 s od uruchomienia `matomo.js` albo do wyjścia ze strony. Bez tego
+Matomo zakładało z jednego wejścia do trzech wizyt, gdy odsłona dotarła później niż pierwsze zdarzenia (T-20261228-040).
+Liczba wizyt i odsetek odrzuceń sprzed wydania tej poprawki są zawyżone: nie porównuj ich wprost z późniejszymi.
+
 ## Zdarzenia drogi kontaktu
 
 | Kategoria | Akcja | Nazwa | Kiedy |
