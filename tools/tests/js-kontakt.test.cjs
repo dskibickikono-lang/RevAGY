@@ -41,6 +41,7 @@ function atrapaTurnstile() {
     render(sel, o) {
       opcje = o;
       window.__turnstile = { sel, sitekey: o.sitekey, action: o.action };
+      window.__opcje = o;
       wydaj();
       return 'widget-1';
     },
@@ -84,6 +85,7 @@ async function wypelnij(page, dane = {}) {
 }
 const status = (page) => page.textContent('[data-status]');
 const czekajNaStatus = (page, poczatek) => page.waitForFunction((p) => document.querySelector('[data-status]').textContent.startsWith(p), poczatek, { timeout: 10000 });
+const fokusNaStatusie = (page) => page.evaluate(() => document.activeElement.hasAttribute('data-status'));
 const bledne = (page) => page.$$eval('[aria-invalid="true"]', (els) => els.map((e) => e.name));
 
 test('kontakt.js i wejscie.js: walidacja, wypełnienie z odnośnika, wysyłka, odpowiedzi bramki', OPCJE_TESTU, async (t) => {
@@ -259,6 +261,21 @@ test('kontakt.js i wejscie.js: walidacja, wypełnienie z odnośnika, wysyłka, o
     await zle.page.context().close();
   });
 
+  await t.test('odnośnik agenta AI (#543): opis procesu, temat i wielkość znikają z adresu, kampania i kotwica zostają', async () => {
+    const adres = '/kontakt.html?utm_source=linkedin&temat=wdrozenie&fbclid=abc&wielkosc=50-250&proces=Faktury%20kosztowe&inne=1#kontakt-form';
+    const { page, bledy } = await stronaFormularza(browser, { adres });
+    assert.deepEqual([await page.inputValue('#kontakt-topic'), await page.inputValue('#kontakt-company_size'), await page.inputValue('#kontakt-message')],
+      ['wdrozenie', '50-250', 'Faktury kosztowe']);
+    assert.equal(await page.evaluate(() => location.pathname + location.search + location.hash),
+      '/kontakt.html?utm_source=linkedin&fbclid=abc&inne=1#kontakt-form');
+    assert.deepEqual(bledy, []);
+    await page.context().close();
+
+    const bez = await stronaFormularza(browser, { adres: '/kontakt.html?utm_term=a%20b&x' });
+    assert.equal(await bez.page.evaluate(() => location.search), '?utm_term=a%20b&x', 'bez podpowiedzi adres zostaje co do znaku');
+    await bez.page.context().close();
+  });
+
   await t.test('wysyłka 202: treść lead.v2 (przycięte pola, bez pustych opcjonalnych, UTM pierwszego wejścia), podziękowanie, reset', async () => {
     const adres = '/kontakt.html?utm_source=linkedin&utm_medium=social&utm_campaign=k%0Aampania&inne=pomijane';
     const { page, wyslane } = await stronaFormularza(browser, { adres });
@@ -322,6 +339,8 @@ test('kontakt.js i wejscie.js: walidacja, wypełnienie z odnośnika, wysyłka, o
       [{ status: 409, json: { error: 'notice_outdated' } }, 'Odśwież stronę i wyślij ponownie', []],
       [{ status: 413 }, 'Wiadomość jest za długa.', []],
       [{ status: 429 }, 'Za dużo prób. Spróbuj za minutę albo napisz: kontakt@revagy.pl', []],
+      [{ status: 409, json: { error: 'idempotency_conflict' } }, 'Wyślij zapytanie ponownie.', []],
+      [{ status: 500 }, 'Nie udało się wysłać. Spróbuj ponownie albo napisz: kontakt@revagy.pl', []],
     ];
     for (const [odpowiedz, tekst, pola] of przypadki) {
       const { page, wyslane } = await stronaFormularza(browser, { odpowiedzi: [odpowiedz] });
@@ -331,8 +350,46 @@ test('kontakt.js i wejscie.js: walidacja, wypełnienie z odnośnika, wysyłka, o
       assert.equal(wyslane.length, 1);
       assert.ok((await status(page)).startsWith(tekst), `${odpowiedz.status}: ${await status(page)}`);
       assert.deepEqual(await bledne(page), pola, `${odpowiedz.status} ${JSON.stringify(odpowiedz.json)}`);
+      // #606: błąd pola prowadzi do pola, każdy inny do komunikatu (na telefonie leży pod dolną krawędzią ekranu).
+      if (pola.length) assert.equal(await page.evaluate(() => document.activeElement.name), pola[0]);
+      else assert.equal(await fokusNaStatusie(page), true, `fokus na komunikacie: ${odpowiedz.status}`);
       assert.ok(await page.evaluate(() => window.__resety >= 1), 'ochrona zresetowana po odmowie');
       assert.deepEqual(await page.evaluate(() => window.__leady), []);
+      await page.context().close();
+    }
+  });
+
+  await t.test('brak odpowiedzi z sieci (#606): komunikat z adresem dostaje fokus', async () => {
+    const { page } = await stronaFormularza(browser, { przed: (p) => p.addInitScript(() => { window.fetch = () => Promise.reject(new TypeError('brak sieci')); }) });
+    await wypelnij(page);
+    await page.click('[type="submit"]');
+    await czekajNaStatus(page, 'Nie udało się wysłać.');
+    assert.equal(await fokusNaStatusie(page), true);
+    await page.context().close();
+  });
+
+  await t.test('awaria ochrony po wysłaniu (#542): wynik i link zostają, także po odblokowaniu; nowe pisanie przywraca ostrzeżenie', async () => {
+    const przypadki = [
+      [{ status: 202, json: { ok: true, lead_id: LEAD } }, 'Dziękujemy, zapytanie dotarło.', 'https://calendar.app.google/E5uMoi8Bxre3qy8Y6'],
+      [{ status: 429 }, 'Za dużo prób.', 'mailto:kontakt@revagy.pl'],
+    ];
+    for (const [odpowiedz, poczatek, link] of przypadki) {
+      const { page, bledy } = await stronaFormularza(browser, { odpowiedzi: [odpowiedz] });
+      await wypelnij(page);
+      await page.click('[type="submit"]');
+      await czekajNaStatus(page, poczatek);
+      await page.waitForFunction(() => document.querySelector('form').getAttribute('aria-busy') === 'false' && window.__token);
+      const przed = await status(page);
+      for (const zdarzenie of ["window.__opcje['error-callback']()", "window.__opcje.callback('nowy')"]) {
+        await page.evaluate(zdarzenie);
+        assert.equal(await status(page), przed, `${odpowiedz.status}: ${zdarzenie}`);
+        assert.equal(await page.$eval('[data-status] a', (a) => a.href), link);
+      }
+      await page.fill('#kontakt-name', 'Jan Nowak');
+      await page.evaluate("window.__opcje['error-callback']()");
+      assert.notEqual(await status(page), przed, 'przy kolejnym zapytaniu ostrzeżenie o ochronie wraca');
+      assert.equal(await page.$eval('[data-status] a', (a) => a.href), 'mailto:kontakt@revagy.pl');
+      assert.deepEqual(bledy, []);
       await page.context().close();
     }
   });
