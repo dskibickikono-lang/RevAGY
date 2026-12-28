@@ -893,7 +893,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     for (const pole of ['event_id', 'event_source_url', 'fbp', 'fbc']) assert.ok(!Object.hasOwn(bezId.requests.at(-1).body, pole), `bez PUBLIC_META_PIXEL_ID nie wolno wysyłać ${pole}`);
     ok('brak PUBLIC_META_PIXEL_ID: brak piksela, banera marketingowego, POST PageView i pól CAPI w formularzu');
     // #94: zgoda wygasa po 12 miesiącach albo po zmianie wersji panelu. Do nowej decyzji nic nie startuje, panel wraca
-    // z poprzednim wyborem, a formularz nie wysyła pól CAPI. Decyzja sprzed klucza revagy-zgoda-meta dostaje dzisiejszą datę.
+    // z niezaznaczonymi polami (#541), a formularz nie wysyła pól CAPI. Decyzja sprzed klucza revagy-zgoda-meta dostaje dzisiejszą datę.
     for (const [opis, metaZgody] of [
       ['po 12 miesiącach', { wersja: '2026-12', data: '2020-01-01' }],
       ['po zmianie wersji panelu', { wersja: '2000-01', data: new Date().toISOString().slice(0, 10) }],
@@ -907,8 +907,8 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
       }, metaZgody);
       await wyg.page.goto(harness.tlsBase + '/kontakt.html');
       await wyg.page.locator('.consent [data-zgoda-pole="marketing"]').waitFor();
-      assert.equal(await wyg.page.locator('.consent [data-zgoda-pole="marketing"]').isChecked(), true, opis);
-      assert.equal(await wyg.page.locator('.consent [data-zgoda-pole="analityka"]').isChecked(), true, opis);
+      assert.equal(await wyg.page.locator('.consent [data-zgoda-pole="marketing"]').isChecked(), false, opis);
+      assert.equal(await wyg.page.locator('.consent [data-zgoda-pole="analityka"]').isChecked(), false, opis);
       assert.deepEqual([wyg.state.meta || [], wyg.state.pageviews || [], await wyg.page.evaluate(() => typeof window.fbq)], [[], [], 'undefined'], opis);
       assert.equal(await wyg.page.evaluate(() => window.revagyZgoda.marketing()), false, opis);
       // „Odrzucam” = obie zgody „nie”, nowa data i wersja.
@@ -925,7 +925,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(await stara.page.locator('.consent').count(), 0);
     assert.equal(await stara.page.evaluate(() => JSON.parse(localStorage.getItem('revagy-zgoda-meta')).data), new Date().toISOString().slice(0, 10));
     await stara.context.close();
-    ok('zgoda wygasa po 12 miesiącach i po zmianie wersji panelu (#94): panel wraca z poprzednim wyborem, nic nie startuje; „Odrzucam” zapisuje obie decyzje; decyzja sprzed panelu zostaje z dzisiejszą datą');
+    ok('zgoda wygasa po 12 miesiącach i po zmianie wersji panelu (#94): panel wraca z niezaznaczonymi polami, nic nie startuje; „Odrzucam” zapisuje obie decyzje; decyzja sprzed panelu zostaje z dzisiejszą datą');
     assert.deepEqual(mk.errors, []);
     assert.deepEqual(mk.external, []);
     assert.deepEqual(await mk.page.evaluate(() => window.__violations), []);

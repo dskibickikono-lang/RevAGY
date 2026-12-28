@@ -38,11 +38,15 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   /* ---------- zapis decyzji ---------- */
-  const readChoice = () => { try { return localStorage.getItem(CFG.storageKey); } catch (err) { return null; } };
-  const saveChoice = (value) => { try { localStorage.setItem(CFG.storageKey, value); } catch (err) { /* tryb prywatny */ } };
+  const pamiec = new Map(); // decyzja z tej strony, gdy przeglądarka nie pozwala jej zapisać
+  const czytajZapis = (k) => { if (pamiec.has(k)) return pamiec.get(k); try { return localStorage.getItem(k); } catch (err) { return null; } };
+  const zapiszZapis = (k, v) => { try { localStorage.setItem(k, v); pamiec.delete(k); } catch (err) { pamiec.set(k, v); } };
+  const readChoice = () => czytajZapis(CFG.storageKey);
+  const saveChoice = (value) => zapiszZapis(CFG.storageKey, value);
 
   /* ---------- Matomo ---------- */
   let started = false;
+  let zatrzymane = false;
   window._paq = window._paq || [];
   // Zawsze przez window._paq: po załadowaniu matomo.js podmienia tę kolejkę na własny obiekt,
   // więc zapamiętana wcześniej tablica przestałaby cokolwiek wysyłać.
@@ -59,7 +63,7 @@
     zalegle.forEach(paq.push);
   };
   const track = (category, action, name, value) => {
-    if (!started) return;
+    if (!started || zatrzymane) return;
     const call = ['trackEvent', category, action];
     if (name !== undefined) call.push(String(name).slice(0, 180));
     if (value !== undefined && Number.isFinite(value)) call.push(Math.round(value));
@@ -146,6 +150,28 @@
     } catch (_) { /* brak odsyłacza, brak zapisu albo pamięć niedostępna: pomiar jak dotąd */ }
   }
 
+  // Ciasteczka Matomo kasujemy sami, bo przy nieważnej zgodzie jego skrypt nie działa (#540).
+  // Nazwy mają przyrostek (_pk_id.1.xxxx), a ciasteczko mogło powstać dla hosta albo domeny nadrzędnej.
+  function usunCiasteczkaMatomo() {
+    const czesci = location.hostname.split('.');
+    const domeny = [''];
+    for (let i = 0; i < czesci.length - 1; i++) domeny.push(`; domain=.${czesci.slice(i).join('.')}`);
+    document.cookie.split('; ').map((c) => c.split('=')[0]).filter((n) => n.startsWith('_pk_'))
+      .forEach((n) => domeny.forEach((d) => { document.cookie = `${n}=; Max-Age=0; path=/${d}`; }));
+  }
+  // Od decyzji do przeładowania strony nic już nie wychodzi i żadne ciasteczko nie wraca (#509).
+  function wycofajMatomo() {
+    if (started) {
+      zatrzymane = true;
+      wstrzymane = wstrzymane && []; // zdarzenia jeszcze niewysłane przepadają razem ze zgodą
+      if (Array.isArray(window._paq)) window._paq.length = 0; // matomo.js niewczytany: odsłona też nie może wyjść
+      paq.push(['disableCookies']);
+      paq.push(['requireConsent']); // zatrzymuje też linki i błędy JS, które Matomo wysyła samo
+      paq.push(['deleteCookies']);
+    }
+    usunCiasteczkaMatomo();
+  }
+
   function start(zDecyzji) {
     if (started || !onProduction) return;
     started = true;
@@ -181,8 +207,8 @@
     const skrypt = document.currentScript;
     const pixelId = skrypt && /^[0-9]{10,20}$/.test(skrypt.dataset.metaPiksel || '') ? skrypt.dataset.metaPiksel : '';
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-    const read = () => { try { return localStorage.getItem(KEY); } catch (err) { return null; } };
-    const save = (value) => { try { localStorage.setItem(KEY, value); } catch (err) { /* tryb prywatny */ } };
+    const read = () => czytajZapis(KEY);
+    const save = (value) => zapiszZapis(KEY, value);
     function uuid4() {
       if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
       if (!window.crypto || !crypto.getRandomValues) return '';
@@ -299,6 +325,7 @@
     bladAdresu();
     // 1. Każde kliknięcie w link, przycisk lub kontrolkę: gdzie i w co
     document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-consent], [data-consent-zapisz]')) return; // decyzja o zgodzie nie jest zdarzeniem
       const el = e.target.closest('a, button, label, summary, [data-track]');
       if (el) track('Klik', sectionName(el), labelOf(el));
       // Droga kontaktu poza formularzem (#332): osobne zdarzenie obok „Klik”, nazwa = sekcja, bez adresu i numeru.
@@ -321,13 +348,17 @@
       const io = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           const el = entry.target;
-          if (entry.isIntersecting) {
+          // Sekcja wyższa od ekranu nigdy nie pokaże 30% naraz: wystarczy, że zajmie pół okna (#603).
+          const okno = entry.rootBounds ? entry.rootBounds.height : window.innerHeight;
+          const widoczna = entry.isIntersecting && (entry.intersectionRatio >= 0.3 || entry.intersectionRect.height >= okno * 0.5);
+          if (widoczna && inView.has(el)) return; // kolejny próg nie zeruje czasu
+          if (widoczna) {
             inView.add(el);
             if (!document.hidden) visibleSince.set(el, performance.now());
             if (!seen.has(el)) { seen.add(el); track('Sekcja', 'Widok', sectionName(el)); }
           } else { inView.delete(el); closeSpan(el); }
         });
-      }, { threshold: 0.3 });
+      }, { threshold: Array.from({ length: 31 }, (_, i) => i / 100) });
       sections.forEach((el) => io.observe(el));
     }
 
@@ -448,7 +479,6 @@
   }
   // Zastosowanie decyzji: start albo wycofanie każdego narzędzia, zapis daty i wersji, zdarzenie dla clarity.js.
   function zastosuj(analityka, marketing) {
-    const przed = { analityka: readChoice(), marketing: meta.readChoice() };
     saveChoice(analityka);
     if (meta.enabled) meta.saveChoice(marketing);
     zapiszMeta();
@@ -460,13 +490,13 @@
     else {
       blogEnabled = false;
       clearBlog();
-      wstrzymane = wstrzymane && []; // zdarzenia jeszcze niewysłane przepadają razem ze zgodą
-      if (przed.analityka === 'tak' && started) { paq.push(['deleteCookies']); przeladuj = true; }
+      if (started) przeladuj = true;
+      wycofajMatomo();
     }
     if (meta.enabled) {
       if (marketing === 'tak') meta.start();
       else meta.withdraw(false);
-      if (przed.marketing === 'tak' && marketing !== 'tak' && meta.running()) przeladuj = true;
+      if (marketing !== 'tak' && meta.running()) przeladuj = true;
     }
     // Załadowane skrypty zostają w pamięci strony do przeładowania: przeładowanie zatrzymuje je od razu.
     if (przeladuj) setTimeout(() => location.reload(), 150);
@@ -476,7 +506,8 @@
     // Przy pierwszej wizycie panel nie zabiera fokusu z czytanej strony.
     const byUser = Boolean(event && event.currentTarget);
     if (banner) { if (byUser) banner.focus(); return; }
-    const teraz = { analityka: readChoice() === 'tak', marketing: meta.readChoice() === 'tak' };
+    const s = stan();
+    const teraz = { analityka: s.analityka === 'tak', marketing: s.marketing === 'tak' };
     banner = document.createElement('section');
     banner.className = 'consent';
     banner.setAttribute('role', 'dialog');
@@ -576,8 +607,21 @@
     });
   }
 
+  // Zgoda cofnięta w innej karcie albo przed powrotem przyciskiem „Wstecz” (#605): ta strona też przestaje mierzyć.
+  function sprawdzCofniecie() {
+    const bezA = started && !zatrzymane && readChoice() !== 'tak';
+    const bezM = meta.running() && meta.readChoice() !== 'tak';
+    if (!bezA && !bezM) return;
+    if (bezA) { blogEnabled = false; clearBlog(); wycofajMatomo(); }
+    if (bezM) meta.withdraw(false);
+    ogloś();
+    setTimeout(() => location.reload(), 150);
+  }
+  window.addEventListener('storage', (e) => { if (e.key === null || e.key.startsWith('revagy-zgoda-')) sprawdzCofniecie(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) sprawdzCofniecie(); });
+
   const s0 = stan();
-  if (s0.analityka !== 'tak') clearBlog();
+  if (s0.analityka !== 'tak') { clearBlog(); usunCiasteczkaMatomo(); }
   if (s0.analityka === 'tak') start();
   if (s0.marketing === 'tak') meta.start();
   ogloś();
