@@ -294,6 +294,12 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
       const resetsBefore = await page.evaluate(() => window.__resets);
       await send(code, data);
       assert.equal(await page.evaluate(() => window.__resets), resetsBefore + 1);
+      // #606: na ekranie 390×844 komunikat o nieudanej wysyłce jest cały w oknie i ma fokus.
+      await page.waitForFunction(() => {
+        const el = document.querySelector('[data-status]');
+        const r = el.getBoundingClientRect();
+        return document.activeElement === el && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight;
+      }, null, { timeout: 3000 });
       assert.equal(await status.locator('a').getAttribute('href'), 'mailto:kontakt@revagy.pl');
       assert.equal(await page.locator('#kontakt-message').inputValue(), first.body.message);
       assert.equal(requests.at(-1).headers['idempotency-key'], first.headers['idempotency-key']);
