@@ -23,7 +23,7 @@ export function ustawDist(katalog) {
 
 export const OPIS_SERWERA = 'Fakty, oferta, wdrożenia i kalkulator zwrotu REVAGY z revagy.pl. Tylko do odczytu.';
 
-export const WERSJA_SERWERA = '1.2.0';
+export const WERSJA_SERWERA = '1.2.1';
 const BLAD = {
   parse: -32700, zadanie: -32600, metoda: -32601, parametry: -32602, wewnetrzny: -32603,
   brakZasobu: -32002, // tylko wersje z initialize; od 2026-07-28 brak zasobu to -32602
@@ -256,7 +256,8 @@ export function wersjaZMeta(msg) {
 /** Czy żądanie z wersją w _meta podaje też wymagane możliwości klienta. */
 export const maMozliwosci = (msg) => jestObiektem(msg.params._meta[META_MOZLIWOSCI]);
 
-export const bladWersji = (id, wersja) => odpowiedzBledu(id, BLAD.wersja, `Nieobsługiwana wersja protokołu „${wersja}”. Obsługiwane: ${OBSLUGIWANE_WERSJE.join(', ')}.`, { supported: OBSLUGIWANE_WERSJE, requested: String(wersja) });
+/** Wersja, która nie jest tekstem, nie trafia do odpowiedzi (requested: null). */
+export const bladWersji = (id, wersja) => odpowiedzBledu(id, BLAD.wersja, `Nieobsługiwana wersja protokołu${typeof wersja === 'string' ? ` „${wersja}”` : ''}. Obsługiwane: ${OBSLUGIWANE_WERSJE.join(', ')}.`, { supported: OBSLUGIWANE_WERSJE, requested: typeof wersja === 'string' ? wersja : null });
 
 /** Żądanie bez initialize (2026-07-28): wszystko, czego potrzeba, jest w samym żądaniu; stan połączenia się nie zmienia. */
 function obsluzBezInitialize(method, params, wersja) {

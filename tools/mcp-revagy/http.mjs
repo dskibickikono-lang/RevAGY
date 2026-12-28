@@ -107,7 +107,13 @@ export function obsluzZadanie(req, res) {
   });
   req.on('end', () => {
     if (przerwane) return;
-    const [status, wynik] = odpowiedzNaTresc(Buffer.concat(kawalki).toString('utf8'), req.headers);
+    let status; let wynik;
+    try {
+      [status, wynik] = odpowiedzNaTresc(Buffer.concat(kawalki).toString('utf8'), req.headers);
+    } catch (e) {
+      process.stderr.write(`[mcp-revagy-http] błąd wewnętrzny: ${e && e.stack ? e.stack : e}\n`);
+      [status, wynik] = [500, odpowiedzBledu(null, BLAD.wewnetrzny, 'Błąd wewnętrzny serwera.')];
+    }
     return odpowiedz(res, status, wynik);
   });
   req.on('error', () => { przerwane = true; });

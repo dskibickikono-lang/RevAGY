@@ -5,7 +5,7 @@
 // Serwer niczego nie wysyła, nie łączy się z siecią i nie zapisuje plików.
 // Użycie: node tools/mcp-revagy/server.mjs --dist=dist
 
-import { ustawDist, sprawdzDist, nowyStan, obsluzTekst } from './rdzen.mjs';
+import { ustawDist, sprawdzDist, nowyStan, obsluzTekst, odpowiedzBledu, BLAD } from './rdzen.mjs';
 
 const argDist = process.argv.slice(2).find((a) => a.startsWith('--dist='));
 if (argDist) ustawDist(argDist.slice('--dist='.length));
@@ -17,7 +17,13 @@ const stan = nowyStan();
 
 function wiersz(tekst) {
   if (!tekst.trim()) return;
-  const odp = obsluzTekst(tekst, stan);
+  let odp;
+  try {
+    odp = obsluzTekst(tekst, stan);
+  } catch (e) {
+    process.stderr.write(`[mcp-revagy] błąd wewnętrzny: ${e && e.stack ? e.stack : e}\n`);
+    odp = odpowiedzBledu(null, BLAD.wewnetrzny, 'Błąd wewnętrzny serwera.');
+  }
   if (odp) process.stdout.write(`${JSON.stringify(odp)}\n`);
 }
 

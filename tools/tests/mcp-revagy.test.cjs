@@ -476,3 +476,21 @@ test('mcp 2026-07-28: błędy — nieobsługiwana wersja -32022, brak możliwoś
     await k.zamknij();
   }
 });
+
+test('mcp: wersja protokołu, która nie jest tekstem → -32022, proces działa dalej', async () => {
+  const k = klient();
+  try {
+    const wartosci = ['{"toString":0}', '[{"toString":0}]', `${'['.repeat(20000)}${']'.repeat(20000)}`, '5'];
+    for (const [i, wartosc] of wartosci.entries()) {
+      const params = `"params":{"_meta":{"${META}protocolVersion":${wartosc}}}`;
+      k.surowe(`{"jsonrpc":"2.0","method":"tools/list",${params}}`); // powiadomienie: bez id
+      k.surowe(`{"jsonrpc":"2.0","id":"w${i}","method":"tools/list",${params}}`);
+      const r = await k.czekaj((m) => m.id === `w${i}`);
+      assert.equal(r.error.code, -32022);
+      assert.equal(r.error.data.requested, null);
+      assert.ok((await k.zadanie('ping')).result);
+    }
+  } finally {
+    assert.equal(await k.zamknij(), 0);
+  }
+});

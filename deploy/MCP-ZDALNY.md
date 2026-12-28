@@ -43,6 +43,14 @@ Wersja 1.2.0 dodaje obsługę MCP `2026-07-28`; klienci z `initialize` działaj�
 3. Dopiero potem: `supportedProtocolVersions` serwera zdalnego w `integrations/agentic-web.mjs` na `OBSLUGIWANE_WERSJE` i wpis 1.2.0 w rejestrze (osobna zgoda).
 4. Wycofanie: przywrócić katalog z kopii, `systemctl restart revagy-mcp`.
 
+## Podmiana kodu na wersję 1.2.1 (#508, za zgodą)
+
+Poprawka obsługi błędów; narzędzia, zasoby i dane bez zmian. Wydanie strony jej nie zawiera.
+
+1. Kroki 1 i 2 z podmiany na 1.2.0, z commitu po scaleniu.
+2. Kontrola: krok 6 instalacji, a `initialize` zwraca `serverInfo.version` `1.2.1`.
+3. Wycofanie: krok 4 z podmiany na 1.2.0.
+
 ## Wycofanie
 
 1. `systemctl disable --now revagy-mcp` (adres `/mcp` daje wtedy 502, reszta strony działa).
