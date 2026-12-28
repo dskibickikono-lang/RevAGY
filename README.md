@@ -1,7 +1,7 @@
 # RevAGY
 
-Strona firmy REVAGY pod `https://revagy.pl`: automatyzacja procesów i wdrożenia AI dla polskich firm B2B zatrudniających
-50–250 osób (D-044, D-071). Odbiorcy to właściciele, zarządy i kierownicy działów: finansów, kadr i płac, sprzedaży,
+Strona firmy REVAGY pod `https://revagy.pl`: automatyzacja procesów i wdrożenia AI dla polskich firm B2B
+(bez progu wielkości firmy, D-110). Odbiorcy to właściciele, zarządy i kierownicy działów: finansów, kadr i płac, sprzedaży,
 produkcji i logistyki. Droga klienta: bezpłatna konsultacja jednego procesu, płatny audyt, wdrożenie. Pełny kontekst
 produktu: `PRODUCT.md`; decyzje: rejestr w `kono-state/decisions/`.
 

@@ -250,11 +250,10 @@ test('agentic-web: fakty — warunki oferty dosłownie ze stron, z pokryciem lic
   }
 });
 
-test('agentic-web: fakty — segment jak na stronach (50–250 osób, D-071), zasady i trzy drogi łączenia', async () => {
+test('agentic-web: fakty — segment jak na stronach, bez progu wielkości (D-110), zasady i trzy drogi łączenia', async () => {
   const { pliki } = await zestaw();
   const f = pliki['api-static/facts.json'];
-  assert.equal(f.segment.firmy.zakres, '50–250 osób');
-  assert.equal(f.segment.kadryIPlace.zakres, '50–250 osób');
+  for (const s of Object.values(f.segment)) assert.ok(!('zakres' in s) && !/\d+ osób/.test(s.tekst), s.tekst);
   for (const s of Object.values(f.segment)) {
     const plik = new URL(s.zrodlo).pathname.replace(/^\//, '') || 'index.html';
     assert.deepEqual(sprawdzLiczby([s.tekst, s.zakres || ''], REJESTR.twierdzenia, plik), []);
@@ -484,7 +483,7 @@ test('agentic-web: akcja „przygotuj zgłoszenie” (D-081) — odnośnik do wy
   const u = new URL(Z.przyklad, 'https://revagy.pl/');
   assert.equal(u.pathname, '/kontakt.html');
   assert.ok(Z.parametry.temat.includes(u.searchParams.get('temat')));
-  assert.ok(Z.parametry.wielkosc.includes(u.searchParams.get('wielkosc')));
+  assert.equal(u.searchParams.has('wielkosc'), false, 'przykład bez wielkości firmy (D-110)');
   assert.ok(u.searchParams.get('proces').length > 0 && u.searchParams.get('proces').length <= 500);
   assert.doesNotMatch(Z.przyklad, /%/);
   // Frazy z rejestru twierdzeń (agent-zgloszenie-*) dosłownie, a w opisie: człowiek wysyła, formularz sam nie wysyła.
@@ -495,7 +494,7 @@ test('agentic-web: akcja „przygotuj zgłoszenie” (D-081) — odnośnik do wy
   const a = pliki['.well-known/agent.json'];
   const sk = a.skills.find((x) => x.id === 'przygotuj-zgloszenie');
   assert.ok(sk.description.includes(Z.opis));
-  assert.deepEqual(sk.examples, ['https://revagy.pl/kontakt.html?temat=audyt&wielkosc=50-250&proces=Faktury+kosztowe+przepisywane+do+ERP']);
+  assert.deepEqual(sk.examples, ['https://revagy.pl/kontakt.html?temat=audyt&proces=Faktury+kosztowe+przepisywane+do+ERP']);
   assert.match(a.description, /nie ma punktu końcowego/);
   assert.match(a.description, /wysyła je zawsze człowiek/);
   assert.equal(JSON.stringify(a).includes('"url":"https://revagy.pl/kontakt'), false, 'karta nie podaje adresu jako punktu końcowego');
@@ -515,7 +514,7 @@ test('agentic-web: akcja „przygotuj zgłoszenie” (D-081) — odnośnik do wy
   // llms.txt: ostatni wiersz sekcji „Dla agentów i narzędzi” opisuje akcję i wskazuje kartę agenta (plik z listy).
   const ost = m.ZASOBY_AGENTOW[m.ZASOBY_AGENTOW.length - 1];
   assert.equal(ost.sciezka, m.PLIKI.agent);
-  for (const f of ['wielkosc=50-250', '1-49, 50-250, 251-1000, 1001-plus', 'do 500 znaków', 'wysyła zawsze człowiek']) assert.ok(ost.tytul.includes(f), f);
+  for (const f of ['temat=audyt&proces=', '1-49, 50-250, 251-1000, 1001-plus', 'do 500 znaków', 'wysyła zawsze człowiek']) assert.ok(ost.tytul.includes(f), f);
   assert.doesNotMatch(ost.tytul, /[[\]]/, 'tytuł bez nawiasów kwadratowych (tekst odnośnika Markdown)');
 });
 

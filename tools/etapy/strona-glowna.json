@@ -1,5 +1,10 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Na telefonach węższych niż 360 px długie przyciski w hero łamią się na dwa wiersze, więc nagłówek, tekst i przyciski mieszczą się na ekranie zamiast wychodzić poza prawy brzeg (#476). Od 360 px bez zmian.",
-  "sekcje": []
+  "wyglad": "Etykieta nad nagłówkiem w hero brzmi „Automatyzacja i AI dla firm B2B”, a wstęp sekcji bloga nie podaje wielkości firm (D-110). Reszta strony głównej bez zmian.",
+  "sekcje": [
+    {
+      "selektor": "#z-bloga",
+      "opis": "Wstęp sekcji bloga bez wielkości firm jest krótszy o jeden wiersz (D-110)."
+    }
+  ]
 }
