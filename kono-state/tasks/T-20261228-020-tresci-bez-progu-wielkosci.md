@@ -3,7 +3,7 @@ id: T-20261228-020
 title: Treści strony bez progu wielkości firmy
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (ec83de3, wydanie T-20261228-050)
 created: 2026-12-28
 updated: 2026-12-28
 branch: skibiai/project-thread-wyorlg

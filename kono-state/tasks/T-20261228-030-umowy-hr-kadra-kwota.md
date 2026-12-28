@@ -3,7 +3,7 @@ id: T-20261228-030
 title: Umowy z pracownikami w HR KADRA, 36 000 zł rocznie
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #649)
+status: wdrozone (ec83de3, wydanie T-20261228-050)
 created: 2026-12-28
 updated: 2026-12-28
 branch: skibiai/project-thread-67fr0g
