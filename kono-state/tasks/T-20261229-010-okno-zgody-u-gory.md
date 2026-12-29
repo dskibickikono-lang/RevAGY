@@ -3,7 +3,7 @@ id: T-20261229-010
 title: Okno zgody u góry na telefonie, bez pól na pierwszym widoku
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (PR 657)
 created: 2026-12-29
 updated: 2026-12-29
 branch: skibiai/project-thread-mgwsst
@@ -29,7 +29,9 @@ tylko jeden pokazuje pola na pierwszym ekranie. Okno na telefonie nie zasłania 
 - Bez zmian: zasady pomiaru, klucze zapisu, zapisane decyzje odwiedzających, polityka prywatności, film i animacja w hero.
 
 ## Testy (Linux, Node 26.15.1)
-Wyniki w opisie PR.
+Build, check:dist 6/6, typecheck, lint. test:tools 574 z 575; po poprawieniu listy skryptów w teście bloga ponownie uruchomione 3 pliki, 79 z 79.
+Test dymny 692 z 693, 0 błędów, 1 pominięty (strona bez FAQ). Testy formularza: 26 grup. Pełny przebieg: CI przy PR 657.
+Kod: d84cc22.
 
 ## Wycofanie
 Revert PR. Bez zmian konfiguracji serwera i danych.
