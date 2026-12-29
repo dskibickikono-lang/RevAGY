@@ -301,11 +301,13 @@ function sprawdzOkruszkiSsr(html, { plik }) {
   return problemy;
 }
 
-// Zgoda tylko na statystyki w panelu zgód (#261). Z pikselem Meta (produkcja) panel ma pola wyboru: zaznaczamy
+// Zgoda tylko na statystyki w panelu zgód (#261). Z pikselem Meta (produkcja) pola wyboru są w „Ustawieniach” (D-114): zaznaczamy
 // statystyki, Meta zostaje odznaczona i „Zapisz mój wybór”, żeby testy nigdy nie wysyłały zdarzeń do Meta.
 // Bez piksela panel ma tylko „Odrzucam” i „Zgadzam się”.
 async function zgodaNaStatystyki(page) {
   const pole = page.locator('.consent [data-zgoda-pole="analityka"]');
+  const ustawienia = page.locator('.consent [data-consent-widok="ustawienia"]');
+  if (await ustawienia.count()) await ustawienia.click();
   if (await pole.count()) {
     await pole.check();
     await page.locator('.consent [data-zgoda-pole="marketing"]').uncheck();

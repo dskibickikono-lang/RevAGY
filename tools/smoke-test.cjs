@@ -1075,10 +1075,20 @@ if (require.main === module) (async () => {
         const { context, page, log } = await newPage(browser, { width: 390, height: 844 }, { hasTouch: true, isMobile: true }, { enforceIsolation });
         await page.goto(`${base}/`, { waitUntil: 'load' });
         await poZaladowaniu(page);
-        // Na telefonie baner pojawia się dopiero po przewinięciu (T-039): przewijamy, odrzucamy, wracamy na górę.
-        await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
+        // Pierwsza wizyta (D-114): panel nad paskiem REVAGY, w układzie strony; po decyzji pasek wraca na samą górę.
+        const uklad = () => page.evaluate(() => {
+          const r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
+          const k = r('.consent'); const p = r('.site-header'); const h = r('h1');
+          return { y: window.scrollY, okno: window.innerHeight, panel: k && [Math.round(k.top), Math.round(k.bottom)], pasek: Math.round(p.top), h1: Math.round(h.bottom) };
+        });
+        const przed = await uklad();
+        const [odm, zg] = await page.evaluate(() => ['nie', 'tak'].map((d) => { const b = document.querySelector(`.consent [data-consent="${d}"]`); const c = getComputedStyle(b); const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), c.backgroundColor, c.color].join(); }));
+        check('telefon, pierwsza wizyta: panel zgód od góry, pod nim pasek REVAGY, hasło na pierwszym ekranie, bez pól wyboru',
+          Boolean(przed.panel) && przed.panel[0] === 0 && przed.pasek === przed.panel[1] && przed.h1 <= 664 && !(await page.locator('.consent [data-zgoda-pole]').count()), JSON.stringify(przed));
+        check('telefon: „Odrzucam” i „Zgadzam się” mają ten sam rozmiar i kolory', odm === zg, `${odm} | ${zg}`);
         await page.click('[data-consent="nie"]');
-        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        const po = await uklad();
+        check('telefon: po decyzji panel znika, pasek REVAGY na samej górze', po.panel === null && po.pasek === 0 && po.y === 0, JSON.stringify(po));
         await poKlatkach(page);
         await page.click('.menu-toggle');
         await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
@@ -1478,19 +1488,20 @@ if (require.main === module) (async () => {
       }
     });
 
-    /* ---------- 8d. Baner zgody przy pierwszej wizycie (T-039, D-056) ---------- */
-    await sekcja('8d', 'Baner zgody przy pierwszej wizycie (T-039, D-056)', async () => {
-      // Telefon (do 900 px): bez przewinięcia baneru nie ma, po przewinięciu o 400 px jest. Komputer: baner w prawej połowie okna.
+    /* ---------- 8d. Panel zgód przy pierwszej wizycie (T-039, D-056, D-114) ---------- */
+    await sekcja('8d', 'Panel zgód przy pierwszej wizycie (T-039, D-056, D-114)', async () => {
+      // Telefon (do 900 px): od razu nad paskiem REVAGY, w układzie strony, i odjeżdża przy przewijaniu. Komputer: prawa połowa okna.
       for (const p of ['/', ...['finanse.html', 'sprzedaz.html'].filter((x) => podstrony.some((s) => s.plik === x)).map((x) => `/${x}`)]) {
         for (const szer of [360, 390]) {
           const { context: ctx, page: pg } = await newPage(browser, { width: szer, height: 844 }, { hasTouch: true, isMobile: true, reducedMotion: 'reduce' }, { enforceIsolation });
           await pg.goto(`${base}${p}`, { waitUntil: 'load' });
           await poZaladowaniu(pg);
-          const przed = await pg.locator('.consent').count();
+          const przed = await pg.evaluate(() => { const b = document.querySelector('.consent'); const r = b && b.getBoundingClientRect(); return r && { gora: Math.round(r.top), dol: Math.round(r.bottom), pasek: Math.round(document.querySelector('.site-header').getBoundingClientRect().top) }; });
           await pg.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
-          await czekajNa(pg, () => { const b = document.querySelector('.consent'); return Boolean(b && b.getBoundingClientRect().height); });
-          const po = await pg.locator('.consent').isVisible().catch(() => false);
-          check(`${p} (${szer}×844): baner zgody dopiero po przewinięciu`, przed === 0 && po, `przed przewinięciem: ${przed}, po: ${po}`);
+          await poKlatkach(pg);
+          const po = await pg.evaluate(() => ({ dol: Math.round(document.querySelector('.consent').getBoundingClientRect().bottom), pasek: Math.round(document.querySelector('.site-header').getBoundingClientRect().top) }));
+          check(`${p} (${szer}×844): panel zgód od razu nad paskiem REVAGY, po przewinięciu odjeżdża, pasek zostaje`,
+            Boolean(przed) && przed.gora === 0 && przed.dol === przed.pasek && przed.dol <= 200 && po.dol <= 0 && po.pasek === 0, JSON.stringify({ przed, po }));
           await ctx.close();
         }
       }
@@ -1509,9 +1520,9 @@ if (require.main === module) (async () => {
         await pg.goto(`${base}/`, { waitUntil: 'load' });
         await poZaladowaniu(pg);
         if (szer < 900) {
-          await pg.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
-          await czekajNa(pg, () => { const b = document.querySelector('.consent'); return Boolean(b && b.getBoundingClientRect().height); });
-          await pg.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+          // Na telefonie do dołu okna przypięty jest tylko panel otwarty ze stopki.
+          await pg.locator('footer [data-consent-open]').click();
+          await pg.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.skip').focus({ preventScroll: true }); });
         }
         const zasloniete = [];
         for (let k = 0; k < 60; k++) {

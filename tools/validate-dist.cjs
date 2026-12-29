@@ -847,9 +847,11 @@ const jestPlikiemBloga = (rel) => PLIK_BLOGA.test(rel);
 // w kontrakcie; dopuszczamy je wzorcem jak blog. Treść sprawdza check-tresc.cjs (tryb „podstrona” bez filmu).
 const PLIK_WDROZENIA = /^wdrozenia\/[a-z0-9]+(?:-[a-z0-9]+)*\.html(?:\.md)?$/;
 const jestStronaWdrozenia = (rel) => PLIK_WDROZENIA.test(rel);
-const SKRYPTY_BLOGA = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
+// Jedyny skrypt bez defer: panel zgód na telefonie musi być w układzie przed pierwszym malowaniem (D-114).
+const BEZ_DEFER = /^\/?assets\/js\/panel-zgody\.js(\?|$)/;
+const SKRYPTY_BLOGA = ['/assets/js/panel-zgody.js', '/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
 // Listing /wiedza.html ma dodatkowo filtr działów i wyszukiwanie (#331), zaraz po app.js.
-const SKRYPTY_LISTINGU = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wiedza-filtr.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
+const SKRYPTY_LISTINGU = ['/assets/js/panel-zgody.js', '/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wiedza-filtr.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
 const KANAL_RSS = 'wiedza/rss.xml';
 
 // Blok „Poradniki do tego tematu” na stronach usług (T-20261204-011) zależy od wpisów w kolekcji „wiedza”. Kontrola
@@ -898,7 +900,7 @@ function sprawdzBlog(targetDir, actualMap) {
     const skrypty = parsed.scripts.map((sk) => sk.src);
     if (JSON.stringify(skrypty) !== JSON.stringify(oczekiwane)) errs.push(`${rel}: nieprawidłowe skrypty: oczekiwano ${JSON.stringify(oczekiwane)}, jest ${JSON.stringify(skrypty)}`);
     for (const sk of parsed.scripts) {
-      if (!sk.defer || sk.async || sk.type || sk.hasInlineBody) errs.push(`${rel}: <script src="${sk.src}"> musi mieć tylko defer, bez treści inline`);
+      if (sk.defer === BEZ_DEFER.test(sk.src) || sk.async || sk.type || sk.hasInlineBody) errs.push(`${rel}: <script src="${sk.src}"> musi mieć tylko defer (panel-zgody.js: bez defer), bez treści inline`);
     }
     for (const ref of parsed.localRefs) {
       const res = resolveLocalRef(targetDir, rel, ref.val);
@@ -1189,11 +1191,25 @@ function main() {
       "hosts: ['revagy.pl', 'www.revagy.pl']",
       "cookieDomain: '*.revagy.pl'",
       "storageKey: 'revagy-zgoda-analityka'",
-      "const ZGODA_WAZNOSC_DNI = 365;",
+      "const panel = window.revagyPanel;",
       "window.revagyZgoda = {",
     ];
     for (const inv of invariants) {
       if (!ajs.includes(inv)) errors.push(`Naruszenie niezmiennika w analytics.js: brak ${inv}`);
+    }
+  }
+
+  // Niezmienniki panel-zgody.js (D-114): ważność decyzji 12 miesięcy (#94) i odmowa z tym samym wyglądem co zgoda.
+  const panelEntry = actualMap.get('assets/js/panel-zgody.js');
+  if (panelEntry) {
+    const pjs = fs.readFileSync(panelEntry.full, 'utf8');
+    const invariants = [
+      "const ZGODA_WAZNOSC_DNI = 365;",
+      'class="btn btn-light" data-consent="nie"',
+      'class="btn btn-light" data-consent="tak"',
+    ];
+    for (const inv of invariants) {
+      if (!pjs.includes(inv)) errors.push(`Naruszenie niezmiennika w panel-zgody.js: brak ${inv}`);
     }
   }
 
@@ -1221,7 +1237,7 @@ function main() {
   // Listy skryptów bez parametru wersji; oczekiwany ?v= to pierwsze 8 znaków SHA-256 pliku (src/config/zasoby.mjs).
   // wejscie.js (S-04, T-047): zapis pierwszego wejścia na stronach z BaseLayout poza stroną główną (kontakt, polityka, 404).
   // nav.js (T-053, D-064): wspólna nawigacja na wszystkich stronach, zaraz po kontakt.js (gdy jest formularz).
-  const defaultPageScripts = ['/assets/js/nav.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
+  const defaultPageScripts = ['/assets/js/panel-zgody.js', '/assets/js/nav.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
   const zWersja = (src) => {
     const entry = actualMap.get(src.replace(/^\//, ''));
     return entry ? `${src}?v=${entry.sha256.slice(0, 8)}` : src;
@@ -1230,8 +1246,8 @@ function main() {
   errors.push(...podstrony.errors);
   const expectedScripts = {
     // podpowiedz-404.js (#343): najbliższy istniejący adres, tylko na polskiej stronie błędu.
-    '404.html': ['/assets/js/nav.js', '/assets/js/podpowiedz-404.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'],
-    'index.html': ['assets/js/nav.js', 'assets/js/app.js', 'assets/js/analytics.js', 'assets/js/clarity.js'],
+    '404.html': ['/assets/js/panel-zgody.js', '/assets/js/nav.js', '/assets/js/podpowiedz-404.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'],
+    'index.html': ['assets/js/panel-zgody.js', 'assets/js/nav.js', 'assets/js/app.js', 'assets/js/analytics.js', 'assets/js/clarity.js'],
     'kontakt.html': defaultPageScripts,
     'polityka-prywatnosci.html': defaultPageScripts,
     ...podstrony.map,
@@ -1271,7 +1287,8 @@ function main() {
       if (formularze !== 1) errors.push(`${pageRel}: oczekiwano jednego formularza`);
       if (!/<form\b[^>]*data-sitekey="[^"]+"/.test(html)) errors.push(`${pageRel}: formularz bez klucza witryny`);
       if (ksztaltFormularza(html) !== formularzPl) errors.push(`${pageRel}: pola formularza (id, name, wartości, ograniczenia) różnią się od formularza kontakt.html`);
-      pageScripts = [`/${contract.contactForm.script.replace(/^\//, '')}`, ...pageScripts];
+      pageScripts = [...pageScripts];
+      pageScripts.splice(1, 0, `/${contract.contactForm.script.replace(/^\//, '')}`); // zaraz po panel-zgody.js
     }
     if (cmp.hasForm) {
       if (cmp.formCount !== 1) errors.push(`${pageRel}: oczekiwano jednego formularza`);
@@ -1279,7 +1296,8 @@ function main() {
       if (cmp.formHash !== contract.contactForm.htmlSha256) errors.push(`${pageRel}: formularz niezgodny z kontraktem HTML`);
       // Strona główna zostaje przy adresie względnym (bajty zamrożone), pozostałe strony od / (#110).
       const skryptFormularza = contract.contactForm.script.replace(/^\//, '');
-      pageScripts = [pageRel === 'index.html' ? skryptFormularza : `/${skryptFormularza}`, ...pageScripts];
+      pageScripts = [...pageScripts];
+      pageScripts.splice(1, 0, pageRel === 'index.html' ? skryptFormularza : `/${skryptFormularza}`); // zaraz po panel-zgody.js
     }
     if (parsed.stylesCount > 0) errors.push(`${pageRel}: zawiera wygenerowany blok <style>`);
     if (parsed.astroAttrs.length > 0) errors.push(`${pageRel}: zawiera atrybuty Astro (${parsed.astroAttrs.slice(0, 5).join(', ')})`);
@@ -1293,7 +1311,9 @@ function main() {
     for (const s of parsed.scripts) {
       if (!s.src) errors.push(`${pageRel}: wykryto inline <script> bez src`);
       if (s.hasInlineBody) errors.push(`${pageRel}: <script src="${s.src}"> zawiera treść inline`);
-      if (!s.defer) errors.push(`${pageRel}: <script src="${s.src}"> nie ma atrybutu defer`);
+      if (BEZ_DEFER.test(s.src)) {
+        if (s.defer) errors.push(`${pageRel}: <script src="${s.src}"> ma defer, a musi działać przed pierwszym malowaniem`);
+      } else if (!s.defer) errors.push(`${pageRel}: <script src="${s.src}"> nie ma atrybutu defer`);
       if (s.async) errors.push(`${pageRel}: <script src="${s.src}"> ma zabroniony atrybut async`);
       if (s.type) errors.push(`${pageRel}: <script src="${s.src}"> ma zabroniony atrybut type="${s.type}"`);
     }

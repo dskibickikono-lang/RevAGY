@@ -2,7 +2,7 @@
 /* Testy jednostkowe public/assets/js/analytics.js i clarity.js (#101): baner zgody i start pomiaru (D-039, D-040, D-056).
    Bez zgody: zero żądań do Matomo, Clarity i Meta. Po zgodzie: kolejka Matomo, tag Clarity z consentv2, zdarzenia
    (kliknięcia, przewinięcie, przyjęty formularz, wpis bloga). Odmowa i wycofanie: kasowanie ciasteczek, przeładowanie.
-   Poza revagy.pl / www.revagy.pl nic nie startuje. Telefon: baner pierwszej wizyty dopiero po przewinięciu o 200 px.
+   Poza revagy.pl / www.revagy.pl nic nie startuje. Telefon: panel pierwszej wizyty od razu nad paskiem REVAGY (D-114).
    Tekstów banera marketingowego i pól Conversions API nie sprawdzamy (zmienia je PR 263, D-075).
    Prawdziwe Chromium, strona testowa pod https://revagy.pl bez sieci (js-pomoc.cjs). */
 const test = require('node:test');
@@ -19,6 +19,7 @@ const LEAD = `ld_${'0123456789abcdef'.repeat(2)}`;
 const PIKSEL = '1234567890123456';
 
 const BODY = `
+<header id="pasek">REVAGY</header>
 <main>
   <section class="hero-outer"><h1>Strona</h1></section>
   <section id="oferta" style="height:1500px"><a id="link-oferta" href="#oferta" data-track="Zobacz ofertę">Oferta</a></section>
@@ -51,7 +52,7 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
   if (!browser) return;
   t.after(() => browser.close());
   const strona = (opcje = {}) => otworz(browser, {
-    body: BODY, skrypty: ['analytics.js', 'clarity.js'], ...opcje,
+    body: BODY, naPoczatku: ['panel-zgody.js'], skrypty: ['analytics.js', 'clarity.js'], ...opcje,
     obsluz: (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
   });
 
@@ -292,12 +293,50 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
     await page.context().close();
   });
 
-  await t.test('telefon: baner pierwszej wizyty dopiero po przewinięciu o 200 px', async () => {
-    const { page } = await strona({ kontekst: { viewport: { width: 390, height: 844 } } });
-    await page.waitForTimeout(300);
+  const TELEFON = { viewport: { width: 390, height: 844 } };
+  const META = { atrybuty: { 'panel-zgody.js': `data-meta-piksel="${PIKSEL}"`, 'analytics.js': `data-meta-piksel="${PIKSEL}"` } };
+  const nadPaskiem = (page) => page.$eval('section.consent', (b) => ({ klasa: b.classList.contains('consent-gora'), dalej: b.nextElementSibling && b.nextElementSibling.id }));
+
+  await t.test('telefon: panel pierwszej wizyty od razu nad paskiem, bez zabierania fokusu i bez żądań (D-114)', async () => {
+    const { page, zadania, bledy } = await strona({ kontekst: TELEFON, ...META });
+    assert.deepEqual(await nadPaskiem(page), { klasa: true, dalej: 'pasek' });
+    assert.equal(await page.evaluate(() => document.activeElement === document.body), true);
+    assert.equal(await page.evaluate(() => document.documentElement.style.scrollPaddingBottom), '');
+    assert.deepEqual([await pola(page), zadania, bledy], [[], [], []]);
+    await page.click('section.consent [data-consent="tak"]');
     assert.equal(await baner(page), null);
-    await page.evaluate(() => window.scrollTo(0, 250));
-    await page.waitForSelector('section.consent');
+    assert.deepEqual(await page.evaluate((k) => k.map((x) => localStorage.getItem(x)), [KLUCZ, KLUCZ_MARKETING]), ['tak', 'tak']);
+    await page.context().close();
+  });
+
+  await t.test('telefon: podjęta decyzja albo brak analytics.js — panel nie zostaje na górze', async () => {
+    const decyzja = await strona({ kontekst: TELEFON, przed: zDecyzja({ [KLUCZ]: 'nie' }) });
+    assert.equal(await baner(decyzja.page), null);
+    await decyzja.page.context().close();
+    const bez = await strona({ kontekst: TELEFON, skrypty: [] });
+    assert.equal(await baner(bez.page), null);
+    await bez.page.context().close();
+  });
+
+  await t.test('telefon: przycisk naciśnięty przed wczytaniem analytics.js działa po jego starcie', async () => {
+    const { page } = await strona({ kontekst: TELEFON, ...META, poPanelu: '<script>document.querySelector(\'[data-consent="nie"]\').click()</script>' });
+    assert.equal(await baner(page), null);
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), KLUCZ), 'nie');
+    await page.context().close();
+  });
+
+  await t.test('„Ustawienia” i „Wróć”: puste pola, fokus idzie za widokiem; link ze stopki otwiera pola na dole okna', async () => {
+    const { page } = await strona({ kontekst: TELEFON, ...META });
+    await page.click('[data-consent-widok="ustawienia"]');
+    assert.deepEqual(await pola(page), [false, false]);
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.zgodaPole), 'analityka');
+    await page.click('[data-consent-widok="glowny"]');
+    assert.deepEqual(await pola(page), []);
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.consentWidok), 'ustawienia');
+    await page.click('[data-consent-open]');
+    assert.equal(await page.locator('section.consent').count(), 1);
+    assert.equal((await nadPaskiem(page)).klasa, false);
+    assert.deepEqual(await pola(page), [false, false]);
     await page.context().close();
   });
 
@@ -323,7 +362,8 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
   });
 
   await t.test('piksel Meta: jeden panel z dwoma polami (#261); same statystyki bez Meta, zero żądań do Meta', async () => {
-    const { page, zadania } = await strona({ atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` } });
+    const { page, zadania } = await strona({ atrybuty: { 'panel-zgody.js': `data-meta-piksel="${PIKSEL}"`, 'analytics.js': `data-meta-piksel="${PIKSEL}"` } });
+    await page.click('[data-consent-widok="ustawienia"]');
     assert.equal(await page.locator('section.consent [data-zgoda-pole]').count(), 2);
     await page.check('section.consent [data-zgoda-pole="analityka"]');
     await page.click('section.consent [data-consent-zapisz]');
@@ -337,7 +377,8 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
   });
 
   await t.test('panel: „Szczegóły” rozwija opis (aria-expanded), „Odrzucam” zapisuje obie decyzje z wersją i datą (#94)', async () => {
-    const { page } = await strona({ atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` } });
+    const { page } = await strona({ atrybuty: { 'panel-zgody.js': `data-meta-piksel="${PIKSEL}"`, 'analytics.js': `data-meta-piksel="${PIKSEL}"` } });
+    await page.click('[data-consent-widok="ustawienia"]');
     const przycisk = page.locator('section.consent [aria-controls="consent-opis-analityka"]');
     assert.equal(await page.locator('#consent-opis-analityka').isVisible(), false);
     await przycisk.click();
@@ -354,9 +395,9 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
   await t.test('wygasła zgoda (#94): po 12 miesiącach nic nie startuje, panel wraca z niezaznaczonymi polami (#541)', async () => {
     const { page, zadania } = await strona({
       przed: zDecyzja({ [KLUCZ]: 'tak', [KLUCZ_MARKETING]: 'tak', 'revagy-zgoda-meta': JSON.stringify({ wersja: '2026-12', data: '2020-01-01' }) }),
-      atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` },
+      atrybuty: { 'panel-zgody.js': `data-meta-piksel="${PIKSEL}"`, 'analytics.js': `data-meta-piksel="${PIKSEL}"` },
     });
-    await page.waitForSelector('section.consent');
+    await page.click('[data-consent-widok="ustawienia"]');
     assert.deepEqual(await pola(page), [false, false]);
     await page.waitForTimeout(200);
     assert.deepEqual(zadania.filter((u) => jestMatomo(u) || jestClarity(u) || jestMeta(u)), []);
@@ -370,7 +411,7 @@ test('analytics.js i clarity.js: zgoda, start pomiaru, odmowa, wycofanie', OPCJE
   await t.test('ważna zgoda (#541): „Ustawienia prywatności” pokazują obecny wybór', async () => {
     const { page } = await strona({
       przed: zDecyzja({ [KLUCZ]: 'tak', [KLUCZ_MARKETING]: 'nie' }),
-      atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` },
+      atrybuty: { 'panel-zgody.js': `data-meta-piksel="${PIKSEL}"`, 'analytics.js': `data-meta-piksel="${PIKSEL}"` },
     });
     await page.click('[data-consent-open]');
     assert.deepEqual(await pola(page), [true, false]);
@@ -408,7 +449,7 @@ test('analytics.js: po cofnięciu zgody nic nie wychodzi i nie zostają ciastecz
   t.after(() => browser.close());
   const body = BODY.replace('<p>kontakt</p>', '<a id="obcy" href="https://example.com/">Obcy</a>');
   const strona = (opcje = {}) => otworz(browser, {
-    body, skrypty: ['analytics.js', 'clarity.js'],
+    body, naPoczatku: ['panel-zgody.js'], skrypty: ['analytics.js', 'clarity.js'],
     obsluz: (route, req) => route.fulfill({ status: 200, contentType: 'text/javascript', body: req.url().endsWith('/matomo.js') ? MATOMO : '' }),
     ...opcje,
   });
@@ -486,7 +527,7 @@ test('analytics.js: po cofnięciu zgody nic nie wychodzi i nie zostają ciastecz
 
   await t.test('zablokowany zapis (#604): wszystkie narzędzia widzą tę samą decyzję, odmowa zatrzymuje je jednym przeładowaniem', async () => {
     const { page, kontekst, zadania, bledy } = await strona({
-      atrybuty: { 'analytics.js': `data-meta-piksel="${PIKSEL}"` },
+      atrybuty: { 'panel-zgody.js': `data-meta-piksel="${PIKSEL}"`, 'analytics.js': `data-meta-piksel="${PIKSEL}"` },
       przed: (p) => p.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('zablokowane', 'SecurityError'); } })),
     });
     await page.click('section.consent [data-consent="tak"]');

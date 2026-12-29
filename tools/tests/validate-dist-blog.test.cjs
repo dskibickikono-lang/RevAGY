@@ -13,12 +13,12 @@ const { test } = require('node:test');
 const { jestPlikiemBloga, sprawdzBlog, collectFiles } = require('../validate-dist.cjs');
 
 // Skrypty z parametrem ?v= = 8 znaków SHA-256 treści pliku (src/config/zasoby.mjs), jak w prawdziwym dist/.
-const NAZWY_SKRYPTOW = ['nav', 'app', 'wejscie', 'analytics', 'clarity'];
+const NAZWY_SKRYPTOW = ['panel-zgody', 'nav', 'app', 'wejscie', 'analytics', 'clarity'];
 const trescSkryptu = (n) => `// ${n}\n`;
 const wersja = (n) => crypto.createHash('sha256').update(trescSkryptu(n)).digest('hex').slice(0, 8);
-const znaczniki = (nazwy) => nazwy.map((n) => `<script src="/assets/js/${n}.js?v=${wersja(n)}" defer></script>`).join('\n');
+const znaczniki = (nazwy) => nazwy.map((n) => `<script src="/assets/js/${n}.js?v=${wersja(n)}"${n === 'panel-zgody' ? '' : ' defer'}></script>`).join('\n');
 // Lista wpisów /wiedza.html ma dodatkowo filtr działów i wyszukiwanie (#331), zaraz po app.js.
-const NAZWY_SKRYPTOW_LISTINGU = ['nav', 'app', 'wiedza-filtr', 'wejscie', 'analytics', 'clarity'];
+const NAZWY_SKRYPTOW_LISTINGU = ['panel-zgody', 'nav', 'app', 'wiedza-filtr', 'wejscie', 'analytics', 'clarity'];
 
 function strona({ tytul, adres, noindex = false, rss = true, lustro = true, obraz = 'https://revagy.pl/assets/img/og.jpg' }) {
   const SKRYPTY = znaczniki(adres.endsWith('/wiedza.html') ? NAZWY_SKRYPTOW_LISTINGU : NAZWY_SKRYPTOW);

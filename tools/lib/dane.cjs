@@ -6,7 +6,7 @@ const path = require('node:path');
 
 /** Skrypty każdej podstrony ofertowej (układ PodstronaLayout), bez parametru wersji. Wpis w tools/podstrony.json
     może podać własną listę w polu "skrypty"; zwykle go nie potrzebuje. */
-const SKRYPTY_PODSTRONY = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
+const SKRYPTY_PODSTRONY = ['/assets/js/panel-zgody.js', '/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
 
 /** Strony z src/pages/ (katalog główny), które używają układu PodstronaLayout → nazwy plików .html. */
 function podstronyWZrodlach(repoRoot) {
