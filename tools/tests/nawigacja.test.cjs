@@ -190,6 +190,21 @@ test('dist: nagłówek i stopka z jednego komponentu (identyczne na wszystkich s
   }
 });
 
+test('dist: rok w stopce każdej strony PL i EN to rok builda, bez roku wpisanego na stałe (#607)', { skip: pominBezBuildu(!zbudowane, 'brak builda') }, () => {
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src', 'components', 'Stopka.astro'), 'utf8'), /© 20\d\d/);
+  const strony = fs.readdirSync(DIST, { recursive: true }).map(String).filter((f) => f.endsWith('.html'));
+  let zeStopka = 0;
+  for (const plik of strony) {
+    const p = path.join(DIST, plik);
+    const lata = [...fs.readFileSync(p, 'utf8').matchAll(/© (\d{4}) REVAGY/g)].map((m) => Number(m[1]));
+    if (!lata.length) continue;
+    zeStopka += 1;
+    assert.deepEqual(lata, [fs.statSync(p).mtime.getFullYear()], plik);
+  }
+  assert.ok(zeStopka >= 2, 'brak stron ze stopką');
+  for (const plik of ['index.html', path.join('en', 'index.html')]) assert.match(fs.readFileSync(path.join(DIST, plik), 'utf8'), /© \d{4} REVAGY/, plik);
+});
+
 test('dist: D-067 — „Kanał RSS” w stopce każdej strony, grupa „Wiedza” podświetlona na stronach bloga (T-20261204-011)', { skip: pominBezBuildu(!zbudowane, 'brak builda') }, () => {
   assert.ok(fs.existsSync(path.join(DIST, 'wiedza', 'rss.xml')), 'brak dist/wiedza/rss.xml, a stopka do niego prowadzi');
   for (const plik of strony) {

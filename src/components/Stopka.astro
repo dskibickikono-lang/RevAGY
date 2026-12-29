@@ -13,6 +13,8 @@ interface Props {
 }
 
 const { biezaca = null, rynek = 'pl' } = Astro.props;
+// Rok builda: stopka nie starzeje się 1 stycznia (#607).
+const rok = new Date().getFullYear();
 const obca = rynek === 'pl' ? null : NAWIGACJA_RYNKOW[rynek as keyof typeof NAWIGACJA_RYNKOW];
 if (rynek !== 'pl' && !obca) throw new Error(`Stopka: brak nawigacji rynku „${rynek}”.`);
 ---
@@ -35,7 +37,7 @@ if (rynek !== 'pl' && !obca) throw new Error(`Stopka: brak nawigacji rynku „${
       ))}
     </div>
     <div class="footer-legal">
-      <p>© 2026 {MARKA.nazwa} · {MARKA.wlasciciel} · {MARKA.adres.ulica}, {MARKA.adres.kod} {MARKA.adres.miasto}, Poland · {obca.stopka.nip} {MARKA.nip} · REGON {MARKA.regon}</p>
+      <p>© {rok} {MARKA.nazwa} · {MARKA.wlasciciel} · {MARKA.adres.ulica}, {MARKA.adres.kod} {MARKA.adres.miasto}, Poland · {obca.stopka.nip} {MARKA.nip} · REGON {MARKA.regon}</p>
       <p><a href={obca.stopka.prywatnosc.href}>{obca.stopka.prywatnosc.etykieta}</a> · <button type="button" class="link-btn" data-consent-open>{obca.stopka.ustawienia}</button> · <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a></p>
       <p>{obca.stopka.zastrzezenie}</p>
     </div>
@@ -60,7 +62,7 @@ if (rynek !== 'pl' && !obca) throw new Error(`Stopka: brak nawigacji rynku „${
       ))}
     </div>
     <div class="footer-legal">
-      <p>© 2026 {MARKA.nazwa} · {MARKA.wlasciciel} · {MARKA.adres.ulica}, {MARKA.adres.kod} {MARKA.adres.miasto} · NIP {MARKA.nip} · REGON {MARKA.regon}</p>
+      <p>© {rok} {MARKA.nazwa} · {MARKA.wlasciciel} · {MARKA.adres.ulica}, {MARKA.adres.kod} {MARKA.adres.miasto} · NIP {MARKA.nip} · REGON {MARKA.regon}</p>
       <p><a href="/polityka-prywatnosci.html">Polityka prywatności</a> · <a href={KANAL_RSS.href}>{KANAL_RSS.etykieta}</a> · {WERSJE_STOPKI.map((w) => (<><a href={w.href} hreflang={w.hreflang} lang={w.lang}>{w.etykieta}</a> · </>))}<button type="button" class="link-btn" data-consent-open>Ustawienia prywatności</button> · <a href={`mailto:${MARKA.email}`}>{MARKA.email}</a></p>
       <p>Widoki ekranów i nazwy firm w przykładach są poglądowe. Nazwy systemów należą do ich właścicieli i wskazują przykładowe kierunki integracji.</p>
     </div>
