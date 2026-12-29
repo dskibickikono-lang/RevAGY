@@ -57,7 +57,8 @@ npm run preview   # podgląd wygenerowanego katalogu dist/
 | `public/assets/css/styles.css` | style, tokeny kolorów i typografii |
 | `public/assets/js/nav.js` | nawigacja wspólna dla wszystkich stron (T-053, D-064): panele grup na komputerze, nakładka modalna na telefonie, focus trap, Escape; bez JS działa wariant awaryjny (popover, `:hover`/`:focus-within`) |
 | `public/assets/js/app.js` | animacje i interakcje (liczniki, kalkulator, sticky scroll, karuzela, marquee, taby, filtry, FAQ, Journey Rail) |
-| `public/assets/js/analytics.js` | baner zgody i zdarzenia dla Matomo (`stats.revagy.pl`, `siteId = 1`, w tym `lead:accepted`) |
+| `public/assets/js/panel-zgody.js` | teksty i budowa panelu zgód; na telefonie wstawia go nad paskiem przed pierwszym malowaniem (jedyny skrypt bez `defer`, D-114) |
+| `public/assets/js/analytics.js` | działanie panelu zgód i zdarzenia dla Matomo (`stats.revagy.pl`, `siteId = 1`, w tym `lead:accepted`) |
 | `public/assets/js/clarity.js`, `src/components/Clarity.astro` | Microsoft Clarity (projekt `zhlvuu1fed`) ładowany wyłącznie po zgodzie analitycznej z banera; znacznik wspólny dla `BaseLayout` i `PodstronaLayout` |
 | `public/assets/js/kontakt.js` | obsługa formularza kontaktowego, Cloudflare Turnstile i wysyłki do `POST /api/kontakt` (`forms-gateway`) |
 | `public/assets/video/` | 3 filmy strony głównej (`.webm` + `.mp4`) z plakatami `.jpg` oraz media miejsc na film podstron: kadr `<nazwa>-kadr.jpg` albo film `<nazwa>.webm`, `.mp4` i kadr startowy `.jpg` |

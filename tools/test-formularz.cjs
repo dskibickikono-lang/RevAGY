@@ -618,14 +618,14 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(privateTab.requests[0].body.message, '');
     ok('brak JavaScript/fetch, błąd ładowania Turnstile + ponowienie z asynchronicznym callbackiem, UTM z podstrony i zablokowana pamięć przeglądarki');
 
-    for (const jsRel of ['public/assets/js/kontakt.js', 'public/assets/js/app.js', 'public/assets/js/nav.js', 'public/assets/js/wejscie.js', 'public/assets/js/analytics.js', 'public/assets/js/clarity.js', 'public/assets/js/podpowiedz-404.js']) {
+    for (const jsRel of ['public/assets/js/kontakt.js', 'public/assets/js/app.js', 'public/assets/js/nav.js', 'public/assets/js/wejscie.js', 'public/assets/js/panel-zgody.js', 'public/assets/js/analytics.js', 'public/assets/js/clarity.js', 'public/assets/js/podpowiedz-404.js']) {
       const jsCode = fs.readFileSync(path.join(root, jsRel), 'utf8');
       const ast = babelParser.parse(jsCode, { sourceType: 'script' });
       const hits = [];
       findForbiddenSyntax(ast.program, jsRel, hits);
       assert.deepEqual(hits, [], `${jsRel}: wykryto niedozwoloną składnię ES2020+: ${hits.join(', ')}`);
     }
-    ok('zgodność składniowa AST app.js, nav.js, kontakt.js, wejscie.js, analytics.js, clarity.js i podpowiedz-404.js (ES2018 / Safari 13)');
+    ok('zgodność składniowa AST app.js, nav.js, kontakt.js, wejscie.js, panel-zgody.js, analytics.js, clarity.js i podpowiedz-404.js (ES2018 / Safari 13)');
 
     const challengeErr = await setup();
     await challengeErr.context.addInitScript(() => { window.__failTurnstileErrorCallback = true; });
@@ -787,13 +787,16 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     ok('późne załadowanie api.js w stanie bezczynności automatycznie czyści błąd preloadu w [data-status] i #kontakt-challenge-error');
 
     // Piksel Meta i zgoda marketingowa (T-20261208-001) w jednym panelu zgód (#261). Zgoda na statystyki „nie”,
-    // decyzja marketingowa jeszcze nie zapadła: panel pokazuje oba pola, statystyki odznaczone.
+    // decyzja marketingowa jeszcze nie zapadła: „Ustawienia” pokazują oba pola, statystyki odznaczone.
     const mk = await setup({ viewport: { width: 1280, height: 900 } });
     await mk.context.addInitScript(() => { if (!sessionStorage.getItem('__mk')) { sessionStorage.setItem('__mk', '1'); localStorage.setItem('revagy-zgoda-analityka', 'nie'); } });
     await mk.page.goto(harness.tlsBase + '/kontakt.html');
     assert.equal(await mk.page.locator('script[src*="assets/js/analytics.js"]').getAttribute('data-meta-piksel'), META_PIXEL);
+    // Pierwszy widok ma tylko przyciski (D-114); pola są w „Ustawieniach”.
+    await mk.page.locator('.consent').waitFor();
+    assert.equal(await mk.page.locator('.consent [data-zgoda-pole]').count(), 0);
+    await mk.page.locator('.consent [data-consent-widok="ustawienia"]').click();
     const poleM = mk.page.locator('.consent [data-zgoda-pole="marketing"]');
-    await poleM.waitFor();
     assert.equal(await mk.page.locator('.consent [data-zgoda-pole]').count(), 2);
     assert.equal(await mk.page.locator('.consent [data-zgoda-pole="analityka"]').isChecked(), false);
     assert.equal(await poleM.isChecked(), false);
@@ -824,7 +827,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
     assert.equal(pvReq.body.event_source_url, 'https://revagy.pl/kontakt.html');
     assert.equal(pvReq.body.fbp, 'fb.1.1700000000000.1234567890');
     assert.ok(mk.state.meta.every((u) => u.startsWith('https://connect.facebook.net/')), mk.state.meta.join(' | '));
-    ok('zgoda marketingowa: jeden panel z dwoma polami i zwiniętymi opisami, piksel dopiero po zaznaczeniu i „Zapisz mój wybór”, PageView z tym samym event_id w pikselu i POST /api/capi/pageview (404 nie psuje strony)');
+    ok('zgoda marketingowa: jeden panel, dwa pola ze zwiniętymi opisami w „Ustawieniach”, piksel dopiero po zaznaczeniu i „Zapisz mój wybór”, PageView z tym samym event_id w pikselu i POST /api/capi/pageview (404 nie psuje strony)');
     await mk.page.locator('#kontakt-name').fill('Osoba Testowa');
     await mk.page.locator('#kontakt-email').fill('test@example.com');
     await mk.page.locator('#kontakt-company').fill('Firma Testowa');
@@ -912,7 +915,7 @@ function ok(name) { checks++; console.log(`OK ${name}`); }
         localStorage.setItem('revagy-zgoda-meta', JSON.stringify(m));
       }, metaZgody);
       await wyg.page.goto(harness.tlsBase + '/kontakt.html');
-      await wyg.page.locator('.consent [data-zgoda-pole="marketing"]').waitFor();
+      await wyg.page.locator('.consent [data-consent-widok="ustawienia"]').click();
       assert.equal(await wyg.page.locator('.consent [data-zgoda-pole="marketing"]').isChecked(), false, opis);
       assert.equal(await wyg.page.locator('.consent [data-zgoda-pole="analityka"]').isChecked(), false, opis);
       assert.deepEqual([wyg.state.meta || [], wyg.state.pageviews || [], await wyg.page.evaluate(() => typeof window.fbq)], [[], [], 'undefined'], opis);
