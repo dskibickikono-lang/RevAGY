@@ -40,12 +40,12 @@ więc zakres to sama strona (doprecyzowanie właściciela 23.12).
   bez edycji i zamykania cudzych issues. Zapis sprawdzony po ponownym wczytaniu strony.
 - Niesprawdzone: czy klucz ma prawo zapisu issues. Pokaże to przebieg 31.12 o 7:00.
 - Sześć poprawek z 25–30.12: wszystkie nadal aktualne w kodzie main `ab3ec7b`, jedna jest już w #625 (punkt 14),
-  pięć nie ma issue.
+  dla pięciu pozostałych założono 30.12 issues #667–#671 (#670 czeka na zgodę właściciela). PR karty: #666.
 
 ## Otwarte
 
 1. Wynik przebiegu 31.12 o 7:00: czy issue powstało.
-2. Issues dla pięciu poprawek z 25–30.12: decyzja właściciela.
+2. Zgoda właściciela na #670 (odnośniki w wynikach na górze strony wdrożeń).
 
 Testy: nie dotyczy (brak zmian w kodzie strony). Wycofanie: wstrzymanie lub usunięcie harmonogramu i agenta na
 platformie.
