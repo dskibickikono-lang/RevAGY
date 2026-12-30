@@ -130,9 +130,10 @@ const pytania = [
 
   {/* Lista wszystkich wdrożeń z filtrem działów (#314, D-099). Filtr to kotwice działów (bez JavaScriptu), każdy dział
       ma własny adres #dzial-…. Karta wdrożenia opisanego wcześniej na tej stronie zachowuje dawną kotwicę (#umowy, #raport,
-      #zezwolenia, #kandydaci), więc stare odnośniki dalej trafiają w opis. Pełny opis jest na stronie wdrożenia. */}
+      #zezwolenia, #kandydaci), więc stare odnośniki dalej trafiają w opis. Pełny opis jest na stronie wdrożenia.
+      Nagłówek i karty bez klasy `reveal`: lista ma być czytelna od razu, także dla fokusu z klawiatury (#668). */}
   <section class="section wrap" id="lista">
-    <header class="section-head left reveal">
+    <header class="section-head left">
       <h2 class="h2">Wszystkie wdrożenia</h2>
       <p class="lead">Każde wdrożenie ma osobną stronę: sytuację przed, połączone systemy i wynik z opisem pomiaru.</p>
       <ul class="filtr-dzialow" aria-label="Działy">
@@ -144,7 +145,7 @@ const pytania = [
         <h3 class="h4 dzial-naglowek">{g.nazwa}</h3>
         <div class="lista-wdrozen">
           {g.opisy.map((w) => (
-            <article class="trust dowod reveal" id={kotwicaKarty(w)}>
+            <article class="trust dowod" id={kotwicaKarty(w)}>
               <h4 class="h3">{maWartosc(w.naglowek) ? w.naglowek : w.tytul}</h4>
               <p class="autor">{podpisKarty(w)}</p>
               {liniaWyniku(w) && (<p>{liniaWyniku(w)!.wartosc && <strong>{liniaWyniku(w)!.wartosc}</strong>} {liniaWyniku(w)!.opis}</p>)}
