@@ -3,7 +3,7 @@ id: T-20261226-510
 title: Pełny przegląd kodu wieloma agentami, plany napraw i backlog w GitHub Issues
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: zmergowane (PR #506, 7199039)
 created: 2026-12-26
 updated: 2026-12-27
 branch: skibiai/compassionate-dirac-r7ux76

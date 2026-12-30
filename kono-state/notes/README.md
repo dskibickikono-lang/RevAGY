@@ -17,7 +17,7 @@ Rejestr decyzji (`../decisions/REJESTR_DECYZJI_BIZNESOWYCH.md`) wygrywa z każd�
 | `2026-12-19-kalendarz-bloga.md` | tematy wpisów, 2 tygodniowo | T-20261219-376, D-095 |
 | `2026-12-19-brief-awatara.md` | zatwierdzony brief prezentera (#320) | #320 |
 | `2026-12-blog-pomiar.md` | zdarzenia bloga w Matomo | T-20261204-015 |
-| `2026-12-21-plan-w2-reszta.md` | reszta paczki oferty, w toku | T-20261221-010 |
+| `2026-12-21-plan-w2-reszta.md` | reszta paczki oferty, w toku: tylko #329 | T-20261221-010 |
 | `2026-12-10-plan-monitoring-i-dns.md` | DNS domeny; część o monitoringu odrzucona przez właściciela | T-20261210-010 |
 
 ## Wykonane plany
