@@ -18,7 +18,6 @@ export const FILMY = {
     // VideoObject.name i VideoObject.description.
     tytul: 'Rekord pracownika z systemu HR w kadrach i płacach, wpisany raz',
     opis: 'Pięć pól przechodzi z systemu HR do programu kadrowo-płacowego. Każde mija swoją kontrolę, stawka poza zakresem czeka na decyzję człowieka, a zapis trafia do dziennika. Dane na ekranach są poglądowe.',
-    // Uzupełnia etap filmowy (F1): czas w sekundach i data publikacji RRRR-MM-DD.
     czasSekundy: 14,
     dataPublikacji: '2026-11-22',
   },
@@ -30,7 +29,6 @@ export const FILMY = {
     // VideoObject.name i VideoObject.description.
     tytul: 'Cztery procesy przed i po połączeniu systemów',
     opis: 'Umowa trafia z dokumentu do systemu HR oraz do kadr i płac, trzy źródła składają się w jeden raport zarządu, alert o kończącym się zezwoleniu przychodzi 30 dni przed końcem ważności, a zgłoszenie kandydata trafia do systemu rekrutacyjnego. Dane na ekranach są poglądowe.',
-    // Uzupełnia etap filmowy: czas w sekundach i data publikacji RRRR-MM-DD.
     czasSekundy: 14,
     dataPublikacji: '2026-11-22',
   },
@@ -42,7 +40,6 @@ export const FILMY = {
     // VideoObject.name i VideoObject.description.
     tytul: 'Cztery kroki współpracy: od konsultacji do opieki',
     opis: 'Konsultacja kończy się kartą procesu, audyt raportem z zakresem wdrożenia, wdrożenie działającym przepływem między systemami, a opieka monitoringiem i raportem okresowym. Dane na ekranach są poglądowe.',
-    // Uzupełnia etap filmowy: czas w sekundach i data publikacji RRRR-MM-DD.
     czasSekundy: 12,
     dataPublikacji: '2026-11-22',
   },
@@ -54,7 +51,6 @@ export const FILMY = {
     // VideoObject.name i VideoObject.description.
     tytul: 'Dostęp tylko do potrzebnych pól, wyjątek u człowieka',
     opis: 'Rekord przechodzi z systemu źródłowego do docelowego przez integrację, która widzi tylko uzgodnione pola. Wartość powyżej progu czeka na decyzję osoby po stronie klienta, a zapis trafia do dziennika z poprzednią wartością. Miejsce przetwarzania wskazuje umowa powierzenia. Dane na ekranach są poglądowe.',
-    // Uzupełnia etap filmowy (F4): czas w sekundach i data publikacji RRRR-MM-DD.
     czasSekundy: 12,
     dataPublikacji: '2026-11-22',
   },
@@ -66,7 +62,6 @@ export const FILMY = {
     // VideoObject.name i VideoObject.description.
     tytul: 'Pilot na jednej linii produkcyjnej, od dnia 1 do dnia 14',
     opis: 'Na początku pilota dostęp do systemów i kryterium sukcesu zapisane w umowie. Dane z hali trafiają do raportu zmianowego bez przepisywania, rozbieżność zatwierdza kierownik zmiany, a na końcu wynik jest porównany z kryterium i zapada decyzja. Dane na ekranach są poglądowe.',
-    // Uzupełnia etap filmowy: czas w sekundach i data publikacji RRRR-MM-DD.
     czasSekundy: 14,
     dataPublikacji: '2026-11-22',
   },
@@ -78,7 +73,6 @@ export const FILMY = {
     // VideoObject.name i VideoObject.description.
     tytul: 'Faktura kosztowa od odbioru do akceptacji',
     opis: 'Faktura kosztowa trafia do jednej kolejki, jej pola są odczytane i sprawdzone, a propozycja opisu i dekretacji czeka na akceptację osoby po stronie klienta. Po akceptacji faktura trafia do programu księgowego. Dane na ekranach są poglądowe.',
-    // Uzupełnia etap filmowy: czas w sekundach i data publikacji RRRR-MM-DD.
     czasSekundy: 14,
     dataPublikacji: '2026-11-22',
   },
@@ -90,7 +84,6 @@ export const FILMY = {
     // VideoObject.name i VideoObject.description.
     tytul: 'Godziny z arkusza w kadrach i płacach, wpisane raz',
     opis: 'Arkusz godzin trafia do jednej kolejki, jego pola są odczytane i sprawdzone przed zapisem. Pozycja poza zakresem nie jest zapisywana i czeka na decyzję osoby po stronie klienta, a pozostałe trafiają do programu kadrowo-płacowego. Dane na ekranach są poglądowe.',
-    // Uzupełnia etap filmowy (F7): czas w sekundach i data publikacji RRRR-MM-DD.
     czasSekundy: 14,
     dataPublikacji: '2026-11-29',
   },
@@ -102,7 +95,6 @@ export const FILMY = {
     // VideoObject.name i VideoObject.description.
     tytul: 'Zapytanie od odbioru do przypisania handlowca',
     opis: 'Zapytanie trafia do jednej kolejki, jego pola są odczytane i sprawdzone, a zapytanie trafia do CRM z oceną według kryteriów zespołu sprzedaży, handlowcem przypisanym według jego reguł i zadaniem dla handlowca. Handlowiec dostaje powiadomienie. Dane na ekranach są poglądowe.',
-    // Uzupełnia etap filmowy (F8): czas w sekundach i data publikacji RRRR-MM-DD.
     czasSekundy: 14,
     dataPublikacji: '2026-11-29',
   },

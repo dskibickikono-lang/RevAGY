@@ -4,8 +4,7 @@
 //
 // Szkic (`szkic: true`) nie trafia do produkcyjnego dist/. Szkice pokazuje `astro dev` albo build z REVAGY_SZKICE=1
 // (podgląd szablonów, P-8). Strony bloga powstają tylko wtedy, gdy jest co najmniej jeden widoczny wpis: dopóki wszystkie
-// wpisy są szkicami, produkcyjny build nie ma ani jednej strony /wiedza* (pierwsze wydanie bloga dopiero z menu,
-// migracją i ≥ 3 wpisami, P-9).
+// wpisy są szkicami, produkcyjny build nie ma ani jednej strony /wiedza*.
 
 import { jestDataKalendarzowa } from '../../config/daty.mjs';
 import { MARKA } from '../../config/marka.mjs';
@@ -38,7 +37,6 @@ export const czasCzytania = (tekst) => Math.max(1, Math.ceil(liczbaSlow(tekst) /
 export const tytulStrony = (dane) => `${dane.tytulSeo || dane.tytul}${DOPISEK_TYTULU}`;
 export const adresWpisu = (slug) => `/wiedza/${slug}.html`;
 export const adresHuba = (slug) => `/wiedza/${slug}.html`;
-export const plikWpisu = (slug) => `wiedza/${slug}.html`;
 export const ADRES_LISTINGU = '/wiedza.html';
 export const ADRES_REDAKCJI = `/wiedza/${REDAKCJA}.html`;
 export const pelnyAdres = (sciezka) => new URL(sciezka, MARKA.url).href;

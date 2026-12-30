@@ -127,7 +127,7 @@ export const NAWIGACJA_RYNKOW = Object.freeze({
     konsultacja: Object.freeze({ etykieta: 'Book a consultation', kompakt: 'Consultation', href: '/en/contact.html' }),
     etykiety: Object.freeze({
       nawigacja: 'Main navigation', otworz: 'Open menu', zamknij: 'Close menu', okruszki: 'Breadcrumbs',
-      przelacznik: 'Language', przejdz: 'Skip to content',
+      przejdz: 'Skip to content',
     }),
     stopka: Object.freeze({
       opis: 'Process automation and AI implementation for B2B companies.',

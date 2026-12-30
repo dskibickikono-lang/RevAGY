@@ -94,10 +94,6 @@ function witryna(m) {
   };
 }
 
-export function grafOrganizacji(m = MARKA) {
-  return { '@context': 'https://schema.org', '@graph': [organizacja(m), witryna(m)] };
-}
-
 /**
  * Graf danych strukturalnych strony głównej (T-047).
  * @param {object} a
