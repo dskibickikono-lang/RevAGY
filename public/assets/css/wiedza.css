@@ -112,7 +112,7 @@ a.etykieta { text-decoration: none; }
 .zrodla a { overflow-wrap: anywhere; }
 
 /* pytania pod wpisem: ta sama szerokość co treść */
-#pytania .faq-list, #pytania .faq { max-width: 70ch; margin-inline: auto; }
+#pytania .faq { max-width: 70ch; margin-inline: auto; }
 
 /* druk: bez sceny i wezwań, sama treść */
 @media print {

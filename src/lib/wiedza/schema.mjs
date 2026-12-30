@@ -10,7 +10,6 @@
 // - listing i hub: ItemList wpisów w kolejności na stronie; CollectionPage.mainEntity → ItemList;
 // - słownik pojęć (#330): DefinedTermSet z hasłami DefinedTerm; WebPage.mainEntity → DefinedTermSet;
 // - pole `pytania`: FAQPage (rich result FAQ Google wycofał, znacznik zostaje dla innych systemów).
-// Obraz wpisu: na razie wspólny og.jpg (MARKA.obraz); własny obraz 1200×630 dokłada karta 008.
 
 import { MARKA } from '../../config/marka.mjs';
 import { wezlyStrony } from '../../config/graf-strony.mjs';

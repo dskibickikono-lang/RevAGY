@@ -1,4 +1,4 @@
-/* REVAGY — interakcje i animacje prototypu. Bez zależności. */
+/* REVAGY — interakcje i animacje. Bez zależności. */
 (() => {
   'use strict';
 
