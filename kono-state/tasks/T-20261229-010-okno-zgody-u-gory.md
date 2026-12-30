@@ -3,7 +3,7 @@ id: T-20261229-010
 title: Okno zgody u góry na telefonie, bez pól na pierwszym widoku
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR 657)
+status: zmergowane (PR #657, 1602bc4)
 created: 2026-12-29
 updated: 2026-12-29
 branch: skibiai/project-thread-mgwsst
