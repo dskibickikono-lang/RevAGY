@@ -2,8 +2,6 @@ name: Jakość kodu
 
 # #102: kontrola typów (`astro check`, tsconfig.json) i ESLint (eslint.config.mjs) BLOKUJĄ PR.
 # Błąd typów albo błąd ESLint = czerwony job „Typy i lint”. Ostrzeżenia nie blokują.
-# Tryb blokujący od 17.12.2026 (zgoda właściciela, karta T-20261217-030); wcześniej tylko raport.
-# Osobny workflow: nie wydłuża joba artefaktu wydania i daje się wyłączyć jednym revertem.
 # Bez filtra ścieżek, żeby wymagany check zawsze dostał status: PR tylko z kono-state/ albo README.md
 # przechodzi przez lekki job „Zakres zmian”, a „Typy i lint” ma wtedy status „skipped” (to nie blokuje).
 on:
