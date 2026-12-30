@@ -3,7 +3,7 @@ id: T-20261230-667
 title: Większe pole dotyku linku „Wybierz termin” na stronie głównej (#667)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (PR 675)
 created: 2026-12-30
 updated: 2026-12-30
 branch: agent/667-wybierz-termin
