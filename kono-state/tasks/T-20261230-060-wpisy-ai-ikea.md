@@ -35,3 +35,7 @@ kalendarz bez zmian. Publikacja w repo = merge właściciela (D-065); na revagy.
 
 ## Wycofanie
 Revert jednego PR.
+
+## Wynik
+- PR: https://github.com/dskibickikono-lang/RevAGY/pull/678, commit wpisów 7ea327c.
+- Linux lokalnie: build, `check:dist` 6/6, `typecheck`, `lint` OK. `test:tools` 494/504, 9 pominiętych, 1 błąd na Node 22 (brak `URLPattern`), ten test przechodzi na Node 24. Smoke bez błędów, w częściach. Lighthouse tylko w CI.
