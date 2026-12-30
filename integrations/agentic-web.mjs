@@ -192,7 +192,6 @@ export function zbierzPodstrony(distDir, pliki = znanePodstronyZRepo()) {
       adres: strona.url,
       tytul: strona.headline,
       opis: strona.description,
-      okruszek: strona.name,
       aktualizacja: strona.dateModified,
       usluga: usluga ? { nazwa: usluga.name, opis: usluga.description } : null,
       poradnik: Boolean(artykul),

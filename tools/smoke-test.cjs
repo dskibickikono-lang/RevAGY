@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /* Test dymny strony REVAGY w Chromium (Playwright). Kończy się kodem 1, jeśli coś nie przejdzie.
 
-   Lokalnie z wbudowanym serwerem TLS/HTTPS dla dist/ lub site/ (pełne testy zgody i nagłówków; bez argumentów = --serve=dist):
+   Lokalnie z wbudowanym serwerem TLS/HTTPS dla dist/ (pełne testy zgody i nagłówków; bez argumentów = --serve=dist):
                     node tools/smoke-test.cjs --serve=dist
    Tylko wybrane sekcje i ponowienie sekcji z błędem z raportem niestabilnych (#97):
                     node tools/smoke-test.cjs --serve=dist --sekcje=1,9 --powtorz-bledy
-                    node tools/smoke-test.cjs --serve=site
    Lokalnie (prosty serwer HTTP bez domeny produkcyjnej):
                     node tools/smoke-test.cjs http://localhost:8000
    Izolowany nginx z --map:

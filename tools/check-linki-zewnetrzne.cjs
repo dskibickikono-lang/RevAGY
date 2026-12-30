@@ -47,7 +47,7 @@ function ocena(kod) {
 async function zapytaj(adres, metoda, pobierz, limitMs) {
   const odp = await pobierz(adres, { method: metoda, redirect: 'follow', headers: NAGLOWKI, signal: AbortSignal.timeout(limitMs) });
   await odp.body?.cancel();
-  return { kod: odp.status, koncowy: odp.url || adres };
+  return { kod: odp.status };
 }
 
 async function sprawdzAdres(adres, { pobierz = fetch, limitMs = LIMIT_MS, przerwaMs = 1500 } = {}) {
@@ -58,10 +58,10 @@ async function sprawdzAdres(adres, { pobierz = fetch, limitMs = LIMIT_MS, przerw
       let o = await zapytaj(adres, 'HEAD', pobierz, limitMs);
       // Część serwerów odpowiada na HEAD błędem, choć strona działa: rozstrzyga GET.
       if (o.kod >= 400) o = await zapytaj(adres, 'GET', pobierz, limitMs);
-      wynik = { stan: ocena(o.kod), opis: String(o.kod), koncowy: o.koncowy };
+      wynik = { stan: ocena(o.kod), opis: String(o.kod) };
     } catch (e) {
       const kod = e.cause?.code || e.name;
-      wynik = { stan: kod === 'ENOTFOUND' ? 'nie-dziala' : 'nie-wiadomo', opis: kod === 'TimeoutError' ? 'brak odpowiedzi w czasie' : kod, koncowy: adres };
+      wynik = { stan: kod === 'ENOTFOUND' ? 'nie-dziala' : 'nie-wiadomo', opis: kod === 'TimeoutError' ? 'brak odpowiedzi w czasie' : kod };
     }
     if (wynik.stan === 'dziala') return wynik;
   }

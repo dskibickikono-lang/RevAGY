@@ -1,6 +1,6 @@
 // Definicje wspólne dla serwera MCP (tools/mcp-revagy/server.mjs) i generatora plików dla agentów
 // (integrations/agentic-web.mjs): wzór kalkulatora, lista narzędzi z inputSchema, walidacja argumentów,
-// brief konsultacji. Czysty Node 22, bez sieci i bez zależności zewnętrznych.
+// brief konsultacji. Bez sieci i bez zależności zewnętrznych.
 
 // Wersje protokołu MCP obsługiwane przez serwer, od najnowszej (#363, #426).
 // Bez initialize: wersja i możliwości klienta są w _meta każdego żądania (od 2026-07-28).
