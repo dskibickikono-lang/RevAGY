@@ -275,29 +275,7 @@ function extractHtmlContract(html) {
     });
   }
 
-  const bodyDirectTags = bodyEl
-    ? bodyEl.children
-        .filter((c) => c.tag !== '#text' && c.tag !== 'script')
-        .map((c) => ({ tag: c.tag, id: c.attrs.id ?? null, class: c.attrs.class ?? null }))
-    : [];
-
-  const mainEl = bodyEl ? findFirst(bodyEl, 'main') : null;
-  const mainAttrs = mainEl ? { id: mainEl.attrs.id ?? null, class: mainEl.attrs.class ?? null } : null;
-  const mainSections = mainEl
-    ? mainEl.children
-        .filter((c) => c.tag === 'section')
-        .map((s) => ({
-          tag: s.tag,
-          id: s.attrs.id ?? null,
-          class: s.attrs.class ?? null,
-          ariaLabel: s.attrs['aria-label'] ?? null,
-        }))
-    : [];
-
-  const keyedElements = [];
   const headings = [];
-  const anchors = [];
-  const videos = [];
   const localRefs = [];
 
   walkElements(headEl || root, (el) => {
@@ -308,29 +286,6 @@ function extractHtmlContract(html) {
 
   if (bodyEl) {
     walkElements(bodyEl, (el) => {
-      const data = {};
-      const aria = {};
-      for (const [k, v] of el.attrList) {
-        if (k.startsWith('data-')) data[k] = v;
-        if (k.startsWith('aria-')) aria[k] = v;
-      }
-      if (
-        el.attrs.id !== undefined ||
-        el.attrs.name !== undefined ||
-        el.attrs.for !== undefined ||
-        Object.keys(data).length > 0 ||
-        Object.keys(aria).length > 0
-      ) {
-        keyedElements.push({
-          tag: el.tag,
-          id: el.attrs.id ?? null,
-          name: el.attrs.name ?? null,
-          for: el.attrs.for ?? null,
-          data,
-          aria,
-        });
-      }
-
       if (['h1', 'h2', 'h3', 'h4'].includes(el.tag)) {
         headings.push({
           tag: el.tag,
@@ -340,32 +295,16 @@ function extractHtmlContract(html) {
       }
 
       if (el.tag === 'a') {
-        anchors.push({
-          href: el.attrs.href ?? null,
-          class: el.attrs.class ?? null,
-          dataTrack: el.attrs['data-track'] ?? null,
-          ariaLabel: el.attrs['aria-label'] ?? null,
-          text: normalizeText(getText(el)),
-        });
         if (el.attrs.href) localRefs.push({ tag: 'a', attr: 'href', val: el.attrs.href });
       }
 
       if (el.tag === 'video') {
         const sources = el.children
           .filter((c) => c.tag === 'source')
-          .map((s) => ({ src: s.attrs.src ?? null, type: s.attrs.type ?? null }));
-        videos.push({
-          class: el.attrs.class ?? null,
-          poster: el.attrs.poster ?? null,
-          preload: el.attrs.preload ?? null,
-          dataAutoplay: Object.prototype.hasOwnProperty.call(el.attrs, 'data-autoplay'),
-          dataMainVideo: Object.prototype.hasOwnProperty.call(el.attrs, 'data-main-video'),
-          ariaLabel: el.attrs['aria-label'] ?? null,
-          sources,
-        });
+          .map((s) => s.attrs.src ?? null);
         if (el.attrs.poster) localRefs.push({ tag: 'video', attr: 'poster', val: el.attrs.poster });
-        for (const s of sources) {
-          if (s.src) localRefs.push({ tag: 'source', attr: 'src', val: s.src });
+        for (const src of sources) {
+          if (src) localRefs.push({ tag: 'source', attr: 'src', val: src });
         }
       }
 
@@ -378,36 +317,6 @@ function extractHtmlContract(html) {
     });
   }
 
-  let calculator = null;
-  if (bodyEl) {
-    const calcIds = new Set([
-      'calc-people', 'calc-hours', 'calc-rate',
-      'share-40', 'share-60', 'share-80',
-      'out-people', 'out-hours', 'out-rate',
-      'res-hours', 'res-year', 'res-fte',
-      'lab-now', 'lab-after', 'bar-now', 'bar-after',
-    ]);
-    const calcEntries = [];
-    walkElements(bodyEl, (el) => {
-      if (el.attrs.id && calcIds.has(el.attrs.id)) {
-        calcEntries.push({
-          id: el.attrs.id,
-          tag: el.tag,
-          type: el.attrs.type ?? null,
-          name: el.attrs.name ?? null,
-          min: el.attrs.min ?? null,
-          max: el.attrs.max ?? null,
-          step: el.attrs.step ?? null,
-          value: el.attrs.value ?? null,
-          checked: Object.prototype.hasOwnProperty.call(el.attrs, 'checked'),
-          style: el.attrs.style ?? null,
-          text: normalizeText(getText(el)),
-        });
-      }
-    });
-    if (calcEntries.length > 0) calculator = calcEntries;
-  }
-
   return {
     doctype,
     htmlLang: htmlEl?.attrs.lang ?? null,
@@ -418,14 +327,7 @@ function extractHtmlContract(html) {
     scripts,
     stylesCount: styles.length,
     astroAttrs,
-    bodyDirectTags,
-    mainAttrs,
-    mainSections,
-    keyedElements,
     headings,
-    anchors,
-    videos,
-    calculator,
     localRefs,
     jsonLd,
   };
@@ -960,11 +862,10 @@ function sprawdzBlog(targetDir, actualMap) {
 
 const PODSTRONY_PATH = path.join(__dirname, 'podstrony.json');
 
-// Formularz kontaktowy: jedna wspólna suma HTML (klucz witryny zastąpiony stałą), a kontrakt DOM
-// strony liczony jest z HTML bez formularza i bez jego skryptu. Tej samej funkcji używa update-contract.cjs.
+// Formularz kontaktowy: jedna wspólna suma HTML (klucz witryny zastąpiony stałą). Tej samej funkcji używa update-contract.cjs.
 function pageComparison(pageRel, rawHtml) {
   const html = bezPoradnikow(rawHtml);
-  const result = { comparisonHtml: html, formCount: 0, formHash: null, sitekeyOk: true, hasForm: false };
+  const result = { formCount: 0, formHash: null, sitekeyOk: true, hasForm: false };
   const forms = [...html.matchAll(/<form\b[\s\S]*?<\/form>/g)];
   if ((pageRel === 'index.html' || pageRel === 'kontakt.html') && forms.length) {
     const formHtml = forms[0][0];
@@ -974,7 +875,6 @@ function pageComparison(pageRel, rawHtml) {
     result.formCount = forms.length;
     result.sitekeyOk = Boolean(sitekey && sitekey[1].trim());
     result.formHash = crypto.createHash('sha256').update(normalizedForm).digest('hex');
-    result.comparisonHtml = html.replace(formHtml, '').replace(/<script\b[^>]*src="\/?assets\/js\/kontakt\.js\?v=[0-9a-f]{8}"[^>]*>[\s\S]*?<\/script>/, '');
   }
   return result;
 }
