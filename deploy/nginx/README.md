@@ -47,7 +47,7 @@ reguł bez nagłówka nic nie robi.
 
 ## Panel Matomo bez Basic Auth (T-20261224-010)
 
-Zmiana w `revagy.pl.conf`, część `stats.revagy.pl`; zastępuje opis panelu z T-029 niżej:
+Zmiana w `revagy.pl.conf`, część `stats.revagy.pl`:
 
 - panel nie ma już hasła nginx, chroni go logowanie Matomo (blokada prób w Matomo, zalecane 2FA);
 - pliki wewnętrzne (`config`, `tmp`, `core`, `lang`, `vendor`, `misc` poza `misc/user`, pliki ukryte) i każdy PHP poza
@@ -61,21 +61,6 @@ Matomo widzi wszystkich pod jednym adresem i obce próby logowania zablokują te
 Wdrożenie: porównać plik na hoście z repo, zrobić kopię, wgrać, `nginx -t`, `systemctl reload nginx`.
 Kontrola: `https://stats.revagy.pl/` i `/matomo.js` = `200`, `/logi/` = `401`, `/config/config.ini.php` = `403`.
 Wycofanie: kopia poprzedniego pliku, `nginx -t`, `systemctl reload nginx`.
-
-## Panel Matomo za hasłem, HSTS na przekierowaniach, wersja nginx ukryta (T-029)
-
-Zmiany w `revagy.pl.conf` (D-03, D-12, D-13 z audytu T-028), do instalacji przez właściciela:
-
-- `stats.revagy.pl`: bez hasła dostępne są tylko `/matomo.js` i `/matomo.php` (tracker). Panel Matomo i wszystkie
-  pozostałe adresy wymagają dodatkowego hasła z `/etc/nginx/revagy-logi.htpasswd` (to samo co do `/logi/`),
-  a potem zwykłego logowania Matomo. Blokada instalatora (`revagy-stats-blokada*.conf`) nie jest już potrzebna.
-- `Strict-Transport-Security` także na przekierowaniach i na hoście `www`.
-- `server_tokens off`: nagłówek `Server` bez numeru wersji.
-
-Wdrożenie: skopiować `revagy.pl.conf` do `/etc/nginx/sites-available/`, `nginx -t`, `systemctl reload nginx`.
-Kontrola: `curl -s -o /dev/null -w '%{http_code}\n' https://stats.revagy.pl/` ma dać `401` (od T-20261224-010 `200`),
-`https://stats.revagy.pl/matomo.js` ma dać `200`, a statystyki po zgodzie mają dalej trafiać do Matomo.
-Rollback: poprzedni plik vhosta, `nginx -t`, `systemctl reload nginx`.
 
 Test wzorców bez serwera: `npm run test:nginx` (składnia i żądania kontrolne na lokalnym nginx; krok w CI).
 
