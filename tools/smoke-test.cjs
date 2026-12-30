@@ -51,7 +51,7 @@ const serveArg = args.find((a) => a.startsWith('--serve='))
 const sekcjeArg = args.find((a) => a.startsWith('--sekcje='));
 const wybraneSekcje = sekcjeArg ? new Set(sekcjeArg.slice('--sekcje='.length).split(',').map((s) => s.trim()).filter(Boolean)) : null;
 const powtorzBledy = args.includes('--powtorz-bledy');
-const SEKCJE = ['1', '2', '3', '4', '5', '6', '7', '8', '8b', '8c', '8c2', '8d', '8e', '8f', '9'];
+const SEKCJE = ['1', '2', '3', '4', '5', '6', '7', '8', '8b', '8c', '8c2', '8d', '8e', '8f', '8g', '9'];
 if (wybraneSekcje) {
   const nieznane = [...wybraneSekcje].filter((s) => !SEKCJE.includes(s));
   if (nieznane.length || !wybraneSekcje.size) {
@@ -1609,6 +1609,32 @@ if (require.main === module) (async () => {
       }));
       await ctx.close();
       check(`320 px: ${strony.length} stron z mapy witryny bez przewijania w bok i bez uciętych tekstów i przycisków w <main>`, strony.length > 50 && zle.length === 0, zle.join(' | '));
+    });
+
+    /* ---------- 8g. Skróty do działów na liście wdrożeń (#671, #625 pkt 14) ---------- */
+    await sekcja('8g', 'Skróty do działów na liście wdrożeń (#671)', async () => {
+      for (const [w, h, dotyk] of [[320, 700, true], [390, 844, true], [768, 1024, true], [1440, 900, false]]) {
+        const { context: ctx, page: pg } = await newPage(browser, { width: w, height: h }, { reducedMotion: 'reduce', ...(dotyk ? { hasTouch: true, isMobile: true } : {}) }, { enforceIsolation });
+        await pg.goto(`${base}/wdrozenia.html`, { waitUntil: 'load' });
+        await poZaladowaniu(pg);
+        const m = await pg.evaluate(() => ({
+          wysokosci: [...document.querySelectorAll('#lista .chip-filtr')].map((e) => Math.round(e.getBoundingClientRect().height)),
+          nadmiar: document.documentElement.scrollWidth - window.innerWidth,
+        }));
+        const wysokoscOk = m.wysokosci.length > 0 && m.wysokosci.every((x) => (dotyk ? x >= 44 : x === 34));
+        check(`wdrożenia ${w}: skróty do działów ${dotyk ? 'mają co najmniej 44 px na dotyk' : 'z myszą zostają 34 px'}, bez przewijania w bok`, wysokoscOk && m.nadmiar <= 0, JSON.stringify(m));
+        // skok do działu i do karty ze starej kotwicy: cel tuż pod paskiem, bez podwójnego odstępu
+        const odstepy = await pg.evaluate(() => {
+          const cele = [...document.querySelectorAll('#lista .chip-filtr')].map((a) => a.hash.slice(1)).concat([...document.querySelectorAll('.lista-wdrozen .dowod[id]')].map((e) => e.id));
+          return cele.map((id) => {
+            const cel = document.getElementById(id);
+            cel.scrollIntoView({ behavior: 'instant' });
+            return [id, Math.round(cel.getBoundingClientRect().top - document.querySelector('.header-row').getBoundingClientRect().bottom)];
+          });
+        });
+        check(`wdrożenia ${w}: po skoku dział i karta stoją 0–32 px pod paskiem`, odstepy.length > 0 && odstepy.every(([, o]) => o >= 0 && o <= 32), JSON.stringify(odstepy));
+        await ctx.close();
+      }
     });
 
     /* ---------- 9. Nawigacja, stopka i okruszki (T-053, D-064) ---------- */
