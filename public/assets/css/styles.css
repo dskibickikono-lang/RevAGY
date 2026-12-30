@@ -756,6 +756,8 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 
 /* ---------- CTA ---------- */
 #kontakt { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-bottom: clamp(24px, 4vw, 48px); }
+/* Strona kontaktu: scena tuż pod okruszkami, jak na innych podstronach (#669). Strona główna nie ma okruszków, więc reguła jej nie dotyczy. */
+.okruszki + main > #kontakt { padding-top: 0; }
 .cta { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-xl); background: var(--night); color: var(--on-night); padding: clamp(56px, 10vw, 140px) clamp(20px, 4vw, 64px); }
 .cta-glow { position: absolute; inset: -30%; z-index: -1; filter: blur(50px);
   background: radial-gradient(34% 40% at 22% 70%, var(--accent), transparent 70%), radial-gradient(30% 36% at 78% 28%, var(--rose), transparent 70%), radial-gradient(26% 30% at 62% 86%, var(--plum), transparent 70%);
