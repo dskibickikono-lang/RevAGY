@@ -3,7 +3,7 @@ id: T-20261230-670
 title: Wyniki u góry strony wdrożeń prowadzą do opisów (#670)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: w-przegladzie (PR 676)
 created: 2026-12-30
 updated: 2026-12-30
 branch: agent/670-wyniki-odnosniki
