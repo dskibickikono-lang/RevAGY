@@ -32,5 +32,10 @@ Build, check:dist 6/6, typecheck 0 błędów, lint czysty, test:tools 494 z 503,
 w kontenerze; przebieg w CI), test dymny 690 z 692, 0 błędów, 2 pominięte. Kliknięcie liczby i podpisu, Wstecz, Tab i Enter
 sprawdzone przy 320, 390, 1280 i 1440 px; wysokość pierwszego ekranu bez zmian, bez przewijania w bok.
 
+## Na później (poza zakresem, bez zmiany w kodzie)
+`public/assets/css/podstrony.css`: selektor `.dowod-scena + .dowod-ujawnienie` jest rozcięty wklejonym komentarzem i regułą
+`.jak-mierzone .autor`. Przez to `.dowod-ujawnienie { max-width: none; }` działa na każdej podstronie, a nie tylko pod sceną
+dowodu, i nadpisuje wcześniejsze 880 px. Naprawa zmieni szerokość zdania ujawnienia, więc wymaga zrzutów przed i po.
+
 ## Wycofanie
 Revert PR-a. Bez zmian konfiguracji i danych.
