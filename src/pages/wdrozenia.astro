@@ -81,6 +81,7 @@ const pytania = [
 <main id="start">
 
   {/* Kierunek A, etap A3 (D-048, T-037): pierwszy ekran jako scena z liczbami (4 wyniki z opisów poniżej, każdy z wierszem w rejestrze twierdzeń). Teksty i adresy przycisków bez zmian.
+      Każdy wynik prowadzi do strony wdrożenia, z którego pochodzi (#670); zgodność pilnuje tools/tests/wyniki-odnosniki.test.cjs.
       Sekcja bez <header>: analityka przypisuje kliknięcie do najbliższego <header>, a przyciski mają należeć do sekcji „wstep”.
       Przyciski jak w hero strony głównej: jasny i szklany. */}
   <section class="hero-outer" id="wstep">
@@ -93,10 +94,10 @@ const pytania = [
         <a class="btn btn-glass btn-lg" href="#lista">Zobacz wszystkie wdrożenia</a>
       </div>
       <ul class="scena-liczby scena-liczby-4 load-in" style="--d:320ms">
-        <li><span class="stat-num">ok. 12 h</span> <span class="stat-label">mniej pracy kadr tygodniowo</span></li>
-        <li><span class="stat-num">0 h</span> <span class="stat-label">ręcznego przygotowania raportu zarządu; wcześniej ok. 6 h tygodniowo</span></li>
-        <li><span class="stat-num">30 dni</span> <span class="stat-label">przed końcem ważności zezwolenia przychodzi alert</span></li>
-        <li><span class="stat-num">ok. 5 min</span> <span class="stat-label">do kontaktu rekrutera z kandydatem; wcześniej ok. 48 h</span></li>
+        <li><a href={adresWdrozenia(DOWODY.wdrozenia['agencja-pracy-umowy'])}><span class="stat-num">ok. 12 h</span> <span class="stat-label">mniej pracy kadr tygodniowo</span></a></li>
+        <li><a href={adresWdrozenia(DOWODY.wdrozenia['stan-zalogi'])}><span class="stat-num">0 h</span> <span class="stat-label">ręcznego przygotowania raportu zarządu; wcześniej ok. 6 h tygodniowo</span></a></li>
+        <li><a href={adresWdrozenia(DOWODY.wdrozenia['alert-zezwolenia'])}><span class="stat-num">30 dni</span> <span class="stat-label">przed końcem ważności zezwolenia przychodzi alert</span></a></li>
+        <li><a href={adresWdrozenia(DOWODY.wdrozenia['kandydaci-zgloszenia'])}><span class="stat-num">ok. 5 min</span> <span class="stat-label">do kontaktu rekrutera z kandydatem; wcześniej ok. 48 h</span></a></li>
       </ul>
     </ScenaPodstrony>
   </section>
