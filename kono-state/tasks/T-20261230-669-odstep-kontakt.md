@@ -3,7 +3,7 @@ id: T-20261230-669
 title: Pusty odstęp nad sceną na stronie kontaktu (#669)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (PR #674, wydanie b3e812c, T-20261230-050)
 created: 2026-12-30
 updated: 2026-12-30
 branch: skibiai/project-thread-j3mpoj

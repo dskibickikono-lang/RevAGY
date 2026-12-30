@@ -3,7 +3,7 @@ id: T-20261230-671
 title: Skróty do działów na liście wdrożeń, wygodne na dotyk (#671, #625 pkt 14)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #673)
+status: wdrozone (PR #673, wydanie b3e812c, T-20261230-050)
 created: 2026-12-30
 updated: 2026-12-30
 branch: agent/671-skroty-dzialow

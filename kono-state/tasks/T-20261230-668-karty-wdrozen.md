@@ -3,7 +3,7 @@ id: T-20261230-668
 title: Lista wdrożeń czytelna od pierwszej klatki (#668)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (PR #672, wydanie b3e812c, T-20261230-050)
 created: 2026-12-30
 updated: 2026-12-30
 branch: agent/668-karty-wdrozen
