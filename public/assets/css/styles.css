@@ -772,6 +772,8 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .form-msg { min-height: 1.5em; font-size: .9375rem; color: var(--on-night); }
 .link-btn { font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-btn:hover { text-decoration-thickness: 2px; }
+/* #667: „Wybierz termin” w zdaniu na stronie głównej: pole dotyku ≥ 44 px; padding w wierszu nie przesuwa tekstu, position kładzie pole nad kolejną linią akapitu; przy fokusie z klawiatury bez paddingu, żeby obrys nie przecinał tekstu */
+@media (any-pointer: coarse) { #kontakt .lead .link-btn:not(:focus-visible) { position: relative; padding-block: 13px; } }
 @media (max-width: 520px) { .cta-form { flex-direction: column; border-radius: 30px; padding: 10px; } .cta-mail { height: 52px; justify-content: center; } }
 
 /* ---------- stopka ---------- */
