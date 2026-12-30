@@ -978,6 +978,17 @@ if (require.main === module) (async () => {
         check('podstrona /kontakt.html: 200, e-mail, formularz gdy jest klucz, 0 overflow',
           kontaktRes.status() === 200 && kontaktState.mail && kontaktState.form === kontaktState.kontaktJs && kontaktState.overflow === 0,
           JSON.stringify(kontaktState));
+        // #669: scena kontaktu stoi tuż pod ścieżką nawigacji, a „Wybierz termin” mieści się w pierwszym ekranie.
+        for (const [w, h] of [[390, 844], [1440, 900]]) {
+          await page.setViewportSize({ width: w, height: h });
+          const uklad = await page.evaluate(() => {
+            const r = (s) => document.querySelector(s).getBoundingClientRect();
+            return { odstep: r('#kontakt .cta').top - r('.okruszki').bottom, dolPrzycisku: r('#kontakt a.btn').bottom + scrollY };
+          });
+          check(`kontakt ${w}: scena bez pustego odstępu pod ścieżką nawigacji, „Wybierz termin” bez przewijania (#669)`,
+            Math.abs(uklad.odstep) <= 1 && uklad.dolPrzycisku <= h, JSON.stringify(uklad));
+        }
+        await page.setViewportSize({ width: 1280, height: 900 });
         check('kontakt: brak błędów', log.errors.length === 0 && log.failed.length === 0, [...log.errors, ...log.failed].join(' | '));
 
         // #120: na /kontakt.html formularz jest w pierwszym ekranie; Turnstile ładuje się dopiero przy interakcji.
