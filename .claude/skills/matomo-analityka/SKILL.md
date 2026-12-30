@@ -12,8 +12,7 @@ https://developer.matomo.org/api-reference/api (lista metod). Ściąga metod i m
 ## Zasady bezpieczeństwa (bezwzględne)
 
 1. Sekrety tylko z `.env` w katalogu repo, czytane przez skrypt w czasie działania:
-   `MATOMO_API_KEY` (token_auth) oraz, opcjonalnie, `MATOMO_BASIC_USER` / `MATOMO_BASIC_PASSWORD` (bramka nginx;
-   zbędne po wgraniu T-20261224-010 na serwer, potem chroni już tylko `/logi/`). Nie wypisuj, nie cytuj, nie loguj,
+   `MATOMO_API_KEY` (token_auth). Nie wypisuj, nie cytuj, nie loguj,
    nie zapisuj ich wartości nigdzie (pliki, commit, odpowiedź, URL, argumenty poleceń). Nie rób `cat .env`.
    Sprawdzając `.env`, pokazuj tylko nazwy zmiennych.
 2. Tylko odczyt: wyłącznie metody `Moduł.get…` (skrypt odrzuca resztę). Żadnych `add/update/delete/set/
@@ -80,7 +79,7 @@ Przepis analizy SEO:
 3. Odpowiedź po polsku, w tej kolejności: najważniejsze liczby (z okresem), 3–5 wniosków opartych na danych,
    konkretne propozycje poprawek z adresem strony, czego dane nie mówią (mała próba, zgoda, brak słów kluczowych).
    Przy małych liczbach (<30 wizyt na stronę) pisz „sygnał”, nie „trend”.
-4. Propozycje zmian na stronie podlegają `docs/jak-pracujemy.md` i `CLAUDE.md` (strona główna zamrożona,
+4. Propozycje zmian na stronie podlegają `docs/jak-pracujemy.md` i `CLAUDE.md` (D-089,
    nazwy systemów z białej listy). Skill tylko diagnozuje.
 
 ### SEO
@@ -111,7 +110,7 @@ Zdarzenia wysyła `public/assets/js/analytics.js` (po zgodzie):
 Przepisy:
 - Kategorie z akcjami: `Events.getCategory secondaryDimension=eventAction flat=1`.
 - Kliknięcia w sekcjach: `Events.getAction segment=eventCategory==Klik flat=1 secondaryDimension=eventName`.
-- Lejek przewijania na danej stronie: `Events.getName segment=eventCategory==Przewinięcie;pageUrl=@/cennik`
+- Lejek przewijania na danej stronie: `Events.getName segment=eventCategory==Przewinięcie;pageUrl=@/dla-firm.html`
   (porównaj 25% vs 75% — gdzie ludzie odpadają).
 - Ścieżki: `Transitions.getTransitionsForPageUrl pageUrl=https://revagy.pl/ period=range date=previous30`
   (skąd przyszli, dokąd poszli, ilu wyszło). Ścieżki wejście→wyjście: `Actions.getEntryPageUrls`,
@@ -138,7 +137,7 @@ wymiarów (`UserCountry.getCountry`, `DevicesDetection.getBrowsers`, `Referrers.
 
 ### Typowe sygnały do poprawy
 
-- Wysokie wyjścia (`exit_rate`) na stronie, która powinna prowadzić dalej (oferta, cennik) → brak jasnego
+- Wysokie wyjścia (`exit_rate`) na stronie, która powinna prowadzić dalej (oferta) → brak jasnego
   następnego kroku.
 - Sekcja z dużą liczbą `Widok`, a bez `Klik` → treść nie skłania do działania.
 - Przewinięcie 25% wysokie, 50% niskie → pierwszy ekran nie trzyma.
