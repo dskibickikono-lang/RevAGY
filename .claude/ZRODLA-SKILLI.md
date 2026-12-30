@@ -26,3 +26,10 @@ na część zainstalowaną i pominiętą.
 | Zainstalowane | `.claude/skills/design-taste-frontend/SKILL.md`, `references/` (22 pliki .md) |
 | Zmiany względem źródła | w nagłówku `SKILL.md` usunięty blok `hooks:` (hak Stop uruchamiający `node scripts/gate.mjs`, limit 600 s) i dodane `disable-model-invocation: true` (skill tylko na żądanie) |
 | Pominięte | `scripts/` (12 skryptów Node: bramka w headless Chrome, wyszukiwanie zdjęć w sieci, ikony, losowanie układu), `assets/` (38 MB: CSS/JS kitu, zdjęcia, efekty, sceny), `library/` (palety i kroje dla skryptów losujących), `install.sh` |
+
+## matomo-analityka
+
+| Pole | Wartość |
+|---|---|
+| Źródło | własne, karta `T-20261220-030` |
+| Zainstalowane | `.claude/skills/matomo-analityka/SKILL.md`, `references/metody-api.md`, `scripts/matomo.py` |
