@@ -3,12 +3,12 @@ id: T-20261231-010
 title: Strona lokalna „Automatyzacja i AI dla firm w Iławie” — plan do zgody
 channel: pm-local
 requested_by: owner
-status: czeka-na-wlasciciela (plan do zgody; kodu strony jeszcze nie ma)
+status: czeka-na-wlasciciela (plan do zgody; PR #679 w wersji roboczej, tylko karta)
 created: 2026-12-31
 updated: 2026-12-31
 branch: agent/20261231-strona-lokalna-ilawa
 base: main (b18919f)
-sha: — (gałąź zawiera tylko tę kartę)
+sha: 91af485 (karta)
 ---
 
 # T-20261231-010 — Strona lokalna Iławy
