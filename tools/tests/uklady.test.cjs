@@ -1,6 +1,6 @@
 'use strict';
 // #109: kroje z wyprzedzeniem z jednego komponentu (PreloadKrojow) w układach podstron, bloga i stron „subpage”;
-// strona główna ma tę samą listę wpisaną wprost (D-015, bajty strony głównej bez zmian). Adres kanoniczny BaseLayout z `plik`.
+// strona główna ma tę samą listę wpisaną wprost. Adres kanoniczny BaseLayout z `plik`.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

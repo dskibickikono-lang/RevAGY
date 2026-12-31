@@ -96,7 +96,6 @@ function jsonLdStrony(doc) {
   return { teksty, bledy };
 }
 
-/** Kopia drzewa bez elementów spełniających warunek (do pominięcia formularza, makiet i <time> w kontroli treści). */
 /** Atrybut listy nazw systemów dozwolonych na podstronie (D-059 Wariant 1): <ul data-nazwy-systemow>. */
 const ATRYBUT_NAZW = 'data-nazwy-systemow';
 

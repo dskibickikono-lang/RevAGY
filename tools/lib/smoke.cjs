@@ -271,7 +271,7 @@ function sprawdzNawigacjeSsr(html, { plik, adres, idsGlownej = [], istnieje = ()
 }
 
 /**
- * Widoczne okruszki (D-064): na 15 podstronach <nav aria-label="Ścieżka nawigacji"> poza <header> i <main>, pozycje 1:1
+ * Widoczne okruszki (D-064): na podstronach <nav aria-label="Ścieżka nawigacji"> poza <header> i <main>, pozycje 1:1
  * (nazwa i pełny adres) z BreadcrumbList w JSON-LD, ostatnia z aria-current="page". Na / i 404.html — brak okruszków.
  */
 function sprawdzOkruszkiSsr(html, { plik }) {

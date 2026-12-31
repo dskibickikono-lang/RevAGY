@@ -19,9 +19,6 @@
    Użycie:
      node tools/validate-dist.cjs <katalog> [--manifest-out=<ścieżka>]
    Strona główna: bez bajtowej migawki; wygląd porównują zrzuty (tools/zrzuty-glownej.cjs, D-068).
-
-   Eksport (dla tools/update-contract.cjs i narzędzi porównujących):
-     parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File
 */
 'use strict';
 
@@ -704,7 +701,7 @@ function sprawdzLustro(rel, txt, targetDir, e = ETYKIETY_LLMS.pl) {
   const lustro = new URL(`${plik}.md`, 'https://revagy.pl/').href;
   if (pole(e.lustro) !== lustro) errs.push(`${rel}: „- ${e.lustro}:” ${pole(e.lustro)}, oczekiwano ${lustro}`);
   const link = parsed.links.find((l) => l.rel === 'alternate' && l.type === 'text/markdown');
-  // Strona główna: adres względny (bajty zamrożone); pozostałe strony od / (#110).
+  // Strona główna: adres względny; pozostałe strony od / (#110).
   const oczekiwany = plik === 'index.html' ? `${plik}.md` : `/${plik}.md`;
   if (!link || link.href !== oczekiwany) errs.push(`${plik}: brak <link rel="alternate" type="text/markdown" href="${oczekiwany}">`);
   const { widoczne, faq } = pytaniaStrony(html);
@@ -713,7 +710,7 @@ function sprawdzLustro(rel, txt, targetDir, e = ETYKIETY_LLMS.pl) {
   return errs;
 }
 
-// #110: na każdej stronie poza główną (bajty zamrożone, D-015) wewnętrzne href/src/poster/srcset zaczynają się od /.
+// #110: na każdej stronie poza główną wewnętrzne href/src/poster/srcset zaczynają się od /.
 // Adres względny („kontakt.html”, „assets/…”, „./#x”) działa tylko w katalogu głównym; strona w podkatalogu
 // (np. /wiedza/…) dostałaby złe style, skrypty i odnośniki. Dozwolone: /…, #…, schemat (https:, mailto:, tel:, data:).
 const ATRYBUT_ADRESU = /\s(href|src|poster|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
@@ -1194,7 +1191,7 @@ function main() {
       if (cmp.formCount !== 1) errors.push(`${pageRel}: oczekiwano jednego formularza`);
       if (!cmp.sitekeyOk) errors.push(`${pageRel}: formularz bez klucza witryny`);
       if (cmp.formHash !== contract.contactForm.htmlSha256) errors.push(`${pageRel}: formularz niezgodny z kontraktem HTML`);
-      // Strona główna zostaje przy adresie względnym (bajty zamrożone), pozostałe strony od / (#110).
+      // Strona główna zostaje przy adresie względnym, pozostałe strony od / (#110).
       const skryptFormularza = contract.contactForm.script.replace(/^\//, '');
       pageScripts = [...pageScripts];
       pageScripts.splice(1, 0, pageRel === 'index.html' ? skryptFormularza : `/${skryptFormularza}`); // zaraz po panel-zgody.js
@@ -1320,5 +1317,5 @@ function main() {
 if (require.main === module) {
   main();
 } else {
-  module.exports = { readPodstronyScripts, parseHtml, extractHtmlContract, pageComparison, collectFiles, sha256File, adresyWzgledne, jestPlikiemBloga, jestStronaWdrozenia, sprawdzBlog, sprawdzObrazyUdostepnien, bezPoradnikow, sprawdzPoradnikiUslug, sprawdzSeoStrony, stronyZrodlowe };
+  module.exports = { readPodstronyScripts, pageComparison, collectFiles, adresyWzgledne, jestPlikiemBloga, jestStronaWdrozenia, sprawdzBlog, sprawdzObrazyUdostepnien, bezPoradnikow, sprawdzPoradnikiUslug };
 }

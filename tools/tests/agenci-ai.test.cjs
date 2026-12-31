@@ -4,7 +4,7 @@
    2. Miejsce na film F9 w stanie „kadr” (D-022): wpis w src/config/filmy.mjs bez czasu i daty, scena i kadr 1600×900.
    3. Zbudowana strona (dist): oświadczenie o modelach AI identyczne z src/data/bezpieczenstwo.mjs (D-063), zdanie
       ujawnienia (D-055), brak wyników integracji kadr przypisanych agentowi oraz anonimowe wyniki agenta zakupowego.
-   4. Strona główna ma w <main> dokładnie jeden odnośnik do agenci-ai.html (D-060, wyjątek od D-015). Wspólny nagłówek
+   4. Strona główna ma w <main> dokładnie jeden odnośnik do agenci-ai.html (D-060). Wspólny nagłówek
       i stopka mają po jednym odnośniku do /agenci-ai.html na każdej stronie, także na głównej (D-064, rozszerzenie D-060).
    Testy na dist są pomijane bez builda. */
 const { pominBezBuildu, importuj } = require('./pomoc.cjs');
