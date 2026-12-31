@@ -1,7 +1,6 @@
 ---
 # Szkic techniczny do podglądu szablonów (T-20261204-005). Nie trafia do produkcji (szkic: true).
 # filar: false od fali 1: prawdziwy filar Finansów (ksef-faktury-kosztowe) wyklucza drugi w buildzie ze szkicami (kolekcja.mjs).
-# Zastąpią go wpisy fali 1 (karta 013).
 tytul: "[Szkic szablonu] Wpis filarowy klastra Finanse"
 opis: "Szkic techniczny do podglądu szablonu wpisu: scena, ramka W skrócie, sekcje, tabela, lista kontrolna, pytania i blok Czytaj dalej."
 lead: "Ten tekst jest szkicem technicznym. Pokazuje układ wpisu filarowego, zanim powstaną wpisy fali 1. Nie trafia do produkcyjnego builda."

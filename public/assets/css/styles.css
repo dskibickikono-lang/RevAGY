@@ -1,4 +1,4 @@
-/* REVAGY — prototyp strony.
+/* REVAGY — strona.
    Układ: białe tło, duże zaokrąglone kontenery z mediami, ciemne pasma dla opowieści,
    jeden gorący akcent. Jeden świat wizualny (bez trybu ciemnego), kolory tylko z tokenów. */
 
@@ -152,7 +152,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .chip-glass { background: var(--glass-light); color: var(--on-night); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 
 /* ---------- nagłówek (T-053, D-064) ----------
-   Jeden <nav> na 17 stronach. Komputer (od 1021 px): pasek 72 px, trzy pełnoszerokie jasne panele pod paskiem, para CTA.
+   Jeden <nav> na wszystkich stronach. Komputer (od 1021 px): pasek 72 px, trzy pełnoszerokie jasne panele pod paskiem, para CTA.
    Telefon i tablet (do 1020 px): pasek 64 px (do 560 px) z logo, „Konsultacja” i „Menu”; #menu-glowne to pełnoekranowa
    nakładka (popover bez JS, nav.js z JS) z pionowymi grupami i parą CTA przypiętą u dołu.
    Bez klasy nav-js (brak JS albo zablokowany nav.js) panele otwiera :hover / :focus-within, a w nakładce wszystkie grupy
