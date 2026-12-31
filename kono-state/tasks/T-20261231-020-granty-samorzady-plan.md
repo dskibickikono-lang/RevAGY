@@ -8,6 +8,8 @@ created: 2026-12-31
 updated: 2026-12-31
 branch: skibiai/project-thread-isjv5d
 base: main (0ee4540)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/683
+sha: 3c4f617
 ---
 
 # T-20261231-020 — Plan oferty pod nabór grantowy open source dla samorządów
