@@ -3,8 +3,6 @@
 
 Sekrety bierze w czasie działania z pliku .env w katalogu repo (albo ze zmiennych środowiska):
   MATOMO_API_KEY         token_auth (wymagany)
-  MATOMO_BASIC_USER      login do bramki nginx „REVAGY statystyki” (opcjonalny, zbędny po wgraniu T-20261224-010)
-  MATOMO_BASIC_PASSWORD  hasło do tej bramki
   MATOMO_URL             opcjonalnie, domyślnie https://stats.revagy.pl/
   MATOMO_SITE_ID         opcjonalnie, domyślnie 1
 
@@ -19,7 +17,6 @@ Użycie:
 from __future__ import annotations
 
 import argparse
-import base64
 import json
 import os
 import re
@@ -30,9 +27,8 @@ import urllib.request
 from pathlib import Path
 
 DOMYSLNY_URL = "https://stats.revagy.pl/"
-# Tylko metody odczytu: Moduł.get… oraz kilka jawnie dozwolonych. Nic, co zmienia dane w Matomo.
+# Tylko metody odczytu: Moduł.get…. Nic, co zmienia dane w Matomo.
 WZOR_ODCZYTU = re.compile(r"^[A-Z][A-Za-z]+\.get[A-Za-z]*$")
-DOZWOLONE_DODATKOWO: set[str] = set()
 
 
 def znajdz_env() -> Path | None:
@@ -51,7 +47,7 @@ def wczytaj_konfiguracje() -> dict[str, str]:
             m = re.match(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=\s*(.*)\s*$", linia)
             if m:
                 konf[m.group(1)] = m.group(2).strip().strip('"').strip("'")
-    for klucz in ("MATOMO_API_KEY", "MATOMO_BASIC_USER", "MATOMO_BASIC_PASSWORD", "MATOMO_URL", "MATOMO_SITE_ID"):
+    for klucz in ("MATOMO_API_KEY", "MATOMO_URL", "MATOMO_SITE_ID"):
         if os.environ.get(klucz):
             konf[klucz] = os.environ[klucz]
     return konf
@@ -69,12 +65,7 @@ class Klient:
         self.url = konf.get("MATOMO_URL", DOMYSLNY_URL).rstrip("/") + "/index.php?module=API"  # w adresie, bo nginx limituje POST bez module=API jak logowanie
         self.id_site = konf.get("MATOMO_SITE_ID", "1")
         self.naglowki = {"User-Agent": "revagy-matomo-skill/1.0", "Accept": "application/json"}
-        uzytkownik, haslo = konf.get("MATOMO_BASIC_USER", ""), konf.get("MATOMO_BASIC_PASSWORD", "")
-        self.ma_basic = bool(uzytkownik and haslo)
-        if self.ma_basic:
-            para = base64.b64encode(f"{uzytkownik}:{haslo}".encode()).decode()
-            self.naglowki["Authorization"] = f"Basic {para}"
-        self._sekrety = [s for s in (self.token, haslo) if s]
+        self._sekrety = [self.token]
 
     def _ocenzuruj(self, tekst: str) -> str:
         for s in self._sekrety:
@@ -82,7 +73,7 @@ class Klient:
         return tekst
 
     def wywolaj(self, metoda: str, **parametry) -> object:
-        if not (WZOR_ODCZYTU.match(metoda) or metoda in DOZWOLONE_DODATKOWO):
+        if not WZOR_ODCZYTU.match(metoda):
             raise BladMatomo(f"Odrzucono {metoda}: skill wykonuje tylko metody odczytu (Moduł.get…).")
         dane = {"module": "API", "method": metoda, "format": "JSON", "idSite": self.id_site, "format_metrics": "0"}
         dane.update({k: str(v) for k, v in parametry.items() if v is not None})
@@ -92,9 +83,6 @@ class Klient:
             with urllib.request.urlopen(zadanie, timeout=60) as odp:
                 tresc = odp.read().decode("utf-8")
         except urllib.error.HTTPError as e:
-            if e.code == 401 and e.headers.get("WWW-Authenticate", "").lower().startswith("basic"):
-                powod = "brak MATOMO_BASIC_USER/MATOMO_BASIC_PASSWORD w .env" if not self.ma_basic else "złe dane bramki"
-                raise BladMatomo(f"HTTP 401 z bramki nginx przed Matomo ({powod}).") from None
             raise BladMatomo(f"HTTP {e.code} dla {metoda}.") from None
         except urllib.error.URLError as e:
             raise BladMatomo(self._ocenzuruj(f"Brak połączenia: {e.reason}")) from None

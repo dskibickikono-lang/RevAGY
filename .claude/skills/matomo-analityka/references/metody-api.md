@@ -7,8 +7,7 @@ i https://developer.matomo.org/api-reference/api (stan na 12.2026).
 
 `POST https://stats.revagy.pl/index.php?module=API` z treścią `method=<Moduł.metoda>&format=JSON&idSite=1&period=…&date=…&token_auth=…`.
 Dokumentacja zaleca token tylko w treści POST. `module=API` musi być w adresie:
-bez tego nginx liczy POST jak próbę logowania i po serii zwraca 429. Basic Auth przed panelem usuwa T-20261224-010;
-do wgrania na serwer `scripts/matomo.py` dodaje nagłówek `Authorization: Basic …`, gdy dane bramki są w `.env`.
+bez tego nginx liczy POST jak próbę logowania i po serii zwraca 429.
 
 ## Parametry wspólne
 
