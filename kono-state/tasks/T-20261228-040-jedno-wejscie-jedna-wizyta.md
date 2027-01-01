@@ -3,9 +3,9 @@ id: T-20261228-040
 title: Matomo, jedno wejście liczone jako jedna wizyta
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #650)
+status: wdrozone (29427f0, wydanie T-20261228-080)
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2027-01-01
 branch: skibiai/project-thread-8agjd6
 base: main (ec83de3)
 ---
@@ -39,7 +39,7 @@ Odsłona, która idzie dłużej niż 3 s, albo wyjście ze strony, zanim odsłon
 Revert PR i ponowne wydanie. Bez zmian danych.
 
 ## Po wydaniu
-Jedno próbne wejście właściciela w karcie prywatnej: oczekiwana dokładnie 1 nowa wizyta.
+Bez próbnego wejścia: właściciel zrezygnował z niego 01.01.2027. Działania na żywo nie sprawdzono.
 
 ## Testy lokalne (Linux, Node 26.15.1), SHA d97fec3
 Matomo 5.14.4 poza serwerem, trudne warunki: przed zmianą rozbite 3 z 4 wejść, po zmianie 0 z 10. Nowy test czerwony na starym kodzie,
