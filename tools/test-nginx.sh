@@ -335,6 +335,34 @@ L="$(ile429 POST '/index.php?module=Login')"
 [ "$L" -ge 10 ] && ok "statystyki: limit logowania, $L z 40 prób dostało 429" || zle "statystyki: limit logowania, tylko $L z 40 prób dostało 429"
 oczekuj "statystyki: po limicie strona logowania (GET) działa" 502 "$(kod stats.revagy.pl GET '/index.php?module=Login')"
 oczekuj "statystyki: raporty bez limitu (liczba 429)" 0 "$(ile429 POST '/index.php?module=API&method=API.getBulkRequest')"
+# #514: limit obejmuje różne zapisy adresu logowania, a raporty i widżety panelu zostają bez limitu
+limit_stats() { # opis metoda ścieżka
+    L="$(ile429 "$2" "$3")"
+    if [ "$L" -ge 10 ]; then ok "statystyki: limit, $1 ($L z 40)"; else zle "statystyki: limit, $1, tylko $L z 40"; fi
+}
+ile429_xhr() { # ścieżka
+    i=0; L429=0
+    while [ "$i" -lt 40 ]; do
+        K="$(curl -s -o /dev/null -m 10 -X POST -H "Host: stats.revagy.pl" -H "X-Requested-With: XMLHttpRequest" -w '%{http_code}' "http://127.0.0.1:$PORT$1" || true)"
+        [ "$K" = "429" ] && L429=$((L429 + 1))
+        i=$((i + 1))
+    done
+    echo "$L429"
+}
+limit_stats "zapis 1" POST '/index.php?module=%4Cogin'
+limit_stats "zapis 2" POST '/index.php?module=API&module=Login'
+limit_stats "zapis 3" POST '/index.php?module=API&mod%75le=Login'
+limit_stats "zapis 4" POST '/index.php?MODULE=API&module=Login'
+limit_stats "zapis 5" POST '/index.php?Module=API'
+limit_stats "zapis 6" POST '/?+module=Login&module=API'
+limit_stats "zapis 7" GET '/index.php?module=Login&action=%6Cogme'
+limit_stats "zapis 8" GET '/index.php?module=Login&action=x&action=logme'
+limit_stats "zapis 9" POST '/index.php?module=CoreHome&action=index'
+limit_stats "drugi składnik logowania" POST '/index.php?module=TwoFactorAuth&action=loginTwoFactorAuth'
+L="$(ile429_xhr '/index.php?module=Login')"
+if [ "$L" -ge 10 ]; then ok "statystyki: limit, logowanie z nagłówkiem widżetu ($L z 40)"; else zle "statystyki: limit, logowanie z nagłówkiem widżetu, tylko $L z 40"; fi
+oczekuj "statystyki: widżet panelu bez limitu (liczba 429)" 0 "$(ile429_xhr '/index.php?module=CoreHome&action=x&columns%5B%5D=a&date=2026-12-01%2C2026-12-27')"
+oczekuj "statystyki: przeglądanie panelu bez limitu (liczba 429)" 0 "$(ile429 GET '/index.php?module=CoreHome&action=index&idSite=1')"
 oczekuj "statystyki: tracker bez limitu (liczba 429)" 0 "$(ile429 POST /matomo.php)"
 oczekuj "statystyki: raport z logów bez hasła" 401 "$(kod stats.revagy.pl GET /logi/)"
 # #91: bloki z własnym add_header nie dziedziczą nagłówków z server, więc mają je powtórzone
