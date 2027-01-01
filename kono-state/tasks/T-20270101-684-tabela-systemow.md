@@ -3,7 +3,7 @@ id: T-20270101-684
 title: Tabela połączonych systemów na telefonie pokazuje, że ma trzecią kolumnę (#684)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (PR #685, wydanie 913b0fb, T-20270101-690)
 created: 2027-01-01
 updated: 2027-01-01
 branch: skibiai/project-thread-s5awkk
