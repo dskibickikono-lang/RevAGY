@@ -48,6 +48,8 @@ printf 'window.prawdziwa_analityka=1;\n' > "$T/podglad/assets/js/analytics.js"
 printf 'window.prawdziwa_analityka=1;\n' > "$T/podglad/assets/js/clarity.js"
 printf '<!doctype html><title>t</title>ok\n' > "$T/www/index.html"
 printf '<!doctype html><title>404</title>nie ma\n' > "$T/www/404.html"
+mkdir -p "$T/www/en"
+printf '<!doctype html><html lang="en"><title>404</title>not found\n' > "$T/www/en/404.html"
 cp "$ROOT/public/speculationrules.json" "$T/www/speculationrules.json"
 printf 'body{}\n' > "$T/www/assets/css/styles.css"
 # #121: prawdziwy arkusz z repo do pomiaru poziomu kompresji gzip (plik ~70 KB, różnica poziomu 1 i 5 ~20%)
@@ -135,6 +137,19 @@ nie_ma "strona główna: bez wersji nginx w nagłówku Server" "$H" "^server: ng
 oczekuj "nieistniejący adres" 404 "$(kod revagy.pl GET /nie-ma.html)"
 ma "404: nagłówki bezpieczeństwa" "$(naglowki revagy.pl /nie-ma.html)" "^x-content-type-options: nosniff"
 oczekuj "bezpośrednio /404.html" 404 "$(kod revagy.pl GET /404.html)"
+# #529: brakujące adresy pod /en/ dostają angielską stronę błędu, reszta polską
+tresc() { curl -s -m 10 -H "Host: revagy.pl" "http://127.0.0.1:$PORT$1" || true; }
+for U in /en/brak /en/brak.html '/en/brak?a=1'; do
+    oczekuj "404 EN: $U" 404 "$(kod revagy.pl GET "$U")"
+    ma "404 EN: $U po angielsku" "$(tresc "$U")" 'lang="en"'
+done
+H="$(naglowki revagy.pl /en/brak)"
+ma "404 EN: CSP" "$H" "^content-security-policy: default-src 'self'"
+ma "404 EN: Cache-Control no-cache" "$H" "^cache-control: no-cache"
+oczekuj "bezpośrednio /en/404.html" 404 "$(kod revagy.pl GET /en/404.html)"
+for U in /brak /english '/brak?x=/en/'; do
+    ma "404 PL: $U po polsku" "$(tresc "$U")" "nie ma"
+done
 oczekuj "plik ukryty /.git/config" 403 "$(kod revagy.pl GET /.git/config)"
 ma "style bez ?v=: pamięć podręczna 1 dzień" "$(naglowki revagy.pl /assets/css/styles.css)" "^cache-control: public, max-age=86400\\s*$"
 # #121: adres z ?v=<skrót treści> zmienia się przy każdej zmianie pliku, więc rok i immutable
@@ -335,6 +350,34 @@ L="$(ile429 POST '/index.php?module=Login')"
 [ "$L" -ge 10 ] && ok "statystyki: limit logowania, $L z 40 prób dostało 429" || zle "statystyki: limit logowania, tylko $L z 40 prób dostało 429"
 oczekuj "statystyki: po limicie strona logowania (GET) działa" 502 "$(kod stats.revagy.pl GET '/index.php?module=Login')"
 oczekuj "statystyki: raporty bez limitu (liczba 429)" 0 "$(ile429 POST '/index.php?module=API&method=API.getBulkRequest')"
+# #514: limit obejmuje różne zapisy adresu logowania, a raporty i widżety panelu zostają bez limitu
+limit_stats() { # opis metoda ścieżka
+    L="$(ile429 "$2" "$3")"
+    if [ "$L" -ge 10 ]; then ok "statystyki: limit, $1 ($L z 40)"; else zle "statystyki: limit, $1, tylko $L z 40"; fi
+}
+ile429_xhr() { # ścieżka
+    i=0; L429=0
+    while [ "$i" -lt 40 ]; do
+        K="$(curl -s -o /dev/null -m 10 -X POST -H "Host: stats.revagy.pl" -H "X-Requested-With: XMLHttpRequest" -w '%{http_code}' "http://127.0.0.1:$PORT$1" || true)"
+        [ "$K" = "429" ] && L429=$((L429 + 1))
+        i=$((i + 1))
+    done
+    echo "$L429"
+}
+limit_stats "zapis 1" POST '/index.php?module=%4Cogin'
+limit_stats "zapis 2" POST '/index.php?module=API&module=Login'
+limit_stats "zapis 3" POST '/index.php?module=API&mod%75le=Login'
+limit_stats "zapis 4" POST '/index.php?MODULE=API&module=Login'
+limit_stats "zapis 5" POST '/index.php?Module=API'
+limit_stats "zapis 6" POST '/?+module=Login&module=API'
+limit_stats "zapis 7" GET '/index.php?module=Login&action=%6Cogme'
+limit_stats "zapis 8" GET '/index.php?module=Login&action=x&action=logme'
+limit_stats "zapis 9" POST '/index.php?module=CoreHome&action=index'
+limit_stats "drugi składnik logowania" POST '/index.php?module=TwoFactorAuth&action=loginTwoFactorAuth'
+L="$(ile429_xhr '/index.php?module=Login')"
+if [ "$L" -ge 10 ]; then ok "statystyki: limit, logowanie z nagłówkiem widżetu ($L z 40)"; else zle "statystyki: limit, logowanie z nagłówkiem widżetu, tylko $L z 40"; fi
+oczekuj "statystyki: widżet panelu bez limitu (liczba 429)" 0 "$(ile429_xhr '/index.php?module=CoreHome&action=x&columns%5B%5D=a&date=2026-12-01%2C2026-12-27')"
+oczekuj "statystyki: przeglądanie panelu bez limitu (liczba 429)" 0 "$(ile429 GET '/index.php?module=CoreHome&action=index&idSite=1')"
 oczekuj "statystyki: tracker bez limitu (liczba 429)" 0 "$(ile429 POST /matomo.php)"
 oczekuj "statystyki: raport z logów bez hasła" 401 "$(kod stats.revagy.pl GET /logi/)"
 # #91: bloki z własnym add_header nie dziedziczą nagłówków z server, więc mają je powtórzone
@@ -383,7 +426,34 @@ oczekuj "csp-raport: HEAD odrzucony" 403 "$(kod revagy.pl HEAD /csp-raport)"
 oczekuj "csp-raport: pusty POST bez błędu" 204 "$(kod revagy.pl POST /csp-raport)"
 RAPORT_CHUNKED='{"csp-report":{"document-uri":"https://revagy.pl/","violated-directive":"style-src-chunked","blocked-uri":"inline"}}'
 oczekuj "csp-raport: POST kawałkami przyjęty" 204 "$(printf '%s' "$RAPORT_CHUNKED" | curl -s -o /dev/null -m 10 -X POST -H 'Host: revagy.pl' -H 'Content-Type: application/csp-report' -H 'Transfer-Encoding: chunked' --data-binary @- -w '%{http_code}' "http://127.0.0.1:$PORT/csp-raport" || true)"
+# #543: odnośnik agenta (D-081) niesie opis procesu klienta; nie może trafić do żadnego logu strony.
+OPIS="TajnyOpisProcesu"
+loguj() { # host ścieżka [strona odsyłająca]
+    curl -s -o /dev/null -m 10 -A "TestLogow/1.0" -H "Host: $1" ${3:+-e "$3"} "http://127.0.0.1:$PORT$2" || true
+}
+loguj revagy.pl "/agenci-ai.html?temat=audyt&wielkosc=1-49&proces=$OPIS%20i%20reszta"
+loguj revagy.pl "/agenci-ai.html?utm_source=x&proces=$OPIS"
+loguj revagy.pl "/agenci-ai.html?a=1&%70roces=$OPIS"
+loguj revagy.pl "/agenci-ai.html?PROCES=$OPIS"
+loguj revagy.pl "/index.html?proces=$OPIS"
+loguj revagy.pl "/brak-logu?proces=$OPIS"
+loguj www.revagy.pl "/agenci-ai.html?proces=$OPIS"
+loguj revagy.pl /assets/js/nav.js "https://revagy.pl/kontakt.html?temat=audyt&proces=$OPIS"
+loguj revagy.pl /assets/js/nav.js "https://revagy.pl/kontakt.html?pr%6Fces=$OPIS"
+loguj revagy.pl "/agenci-ai.html?utm_source=linkedin&utm_campaign=temat%20dnia" "https://www.google.com/"
+loguj revagy.pl /agenci-ai.html
+RAPORT_OPIS='{"csp-report":{"document-uri":"https://revagy.pl/kontakt.html?proces='"$OPIS"'","violated-directive":"style-src-elem"}}'
+oczekuj "csp-raport: raport z opisem procesu przyjęty bez zapisu" 204 "$(curl -s -o /dev/null -m 10 -X POST -H 'Host: revagy.pl' --data "$RAPORT_OPIS" -w '%{http_code}' "http://127.0.0.1:$PORT/csp-raport" || true)"
 sleep 0.3
+for L in "$T"/log/*.log; do
+    oczekuj "log $(basename "$L"): bez opisu procesu" 0 "$(grep -c "$OPIS" "$L" || true)"
+done
+LOG_WWW="$(grep 'TestLogow/1.0' "$T/log/access.log" || true)"
+oczekuj "log strony: każde wejście zapisane" 11 "$(printf '%s\n' "$LOG_WWW" | grep -c . || true)"
+ma "log strony: ścieżka zostaje, parametry ukryte" "$LOG_WWW" '"GET /agenci-ai.html?ukryte HTTP/1.1" 200 '
+ma "log strony: odsyłacz bez opisu" "$LOG_WWW" '"https://revagy.pl/kontakt.html?ukryte" "TestLogow'
+ma "log strony: kampania i obcy odsyłacz zostają" "$LOG_WWW" '?utm_source=linkedin&utm_campaign=temat%20dnia HTTP/1.1" 200 [0-9]* "https://www.google.com/"'
+ma "log strony: brak odsyłacza jako „-”" "$LOG_WWW" '"GET /agenci-ai.html HTTP/1.1" 200 [0-9]* "-" "TestLogow'
 LOG_CSP="$(cat "$T/log/csp.log" 2>/dev/null || true)"
 ma "csp-raport: raport w logu csp.log" "$LOG_CSP" "violated-directive"
 ma "csp-raport: raport wysłany kawałkami w logu z treścią" "$LOG_CSP" "style-src-chunked"
