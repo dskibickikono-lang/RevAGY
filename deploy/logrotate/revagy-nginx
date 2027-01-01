@@ -1,10 +1,12 @@
 # Rotacja logów strony revagy.pl: codziennie, 90 dni (zgodnie z polityką prywatności).
+# ifempty: przy notifempty puste dni nie robią rotacji i 90 plików trzyma wpisy dłużej niż 90 dni (#526).
 # Instalacja: /etc/logrotate.d/revagy-nginx
 /var/log/nginx/revagy/*.log {
     daily
     rotate 90
     missingok
-    notifempty
+    ifempty
+    maxage 90
     compress
     delaycompress
     create 0640 www-data adm
