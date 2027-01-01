@@ -8,7 +8,7 @@ created: 2027-01-01
 updated: 2027-01-01
 branch: skibiai/project-thread-s5awkk
 base: main (0ee4540)
-pr: PR_URL
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/685
 sha: 17f629a (kod)
 ---
 
