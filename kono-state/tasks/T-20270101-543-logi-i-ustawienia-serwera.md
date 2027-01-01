@@ -8,6 +8,8 @@ created: 2027-01-01
 updated: 2027-01-01
 branch: skibiai/project-thread-7678sj
 base: main (913b0fb)
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/687
+sha: 3c24296 (kod)
 ---
 
 # T-20270101-543 — Ustawienia serwera w jednym oknie
