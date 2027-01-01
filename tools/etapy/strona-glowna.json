@@ -1,5 +1,5 @@
 {
   "opis": "Zamierzone zmiany wyglądu strony głównej w bieżącym PR (D-068). \"wyglad\": jedno zdanie, co i dlaczego zmienia się na stronie głównej; pusty tekst = zrzuty muszą być równe bazie (tools/zrzuty-glownej.cjs). \"sekcje\": sekcje, których wysokość świadomie się zmienia (pomiar geometrii w teście dymnym; klucz footer, header albo #id). Po merge wpisy można wyczyścić.",
-  "wyglad": "Okno zgody na telefonie stoi nad paskiem REVAGY, a na komputerze jest niższe (D-114). Treść i sekcje strony głównej bez zmian: na zrzutach bez okna różni się tylko pusty odstęp pod stopką, który strona zostawia, gdy okno jest przypięte do dołu.",
+  "wyglad": "Taśma systemów przy włączonym ograniczeniu ruchu: nazwy da się przewinąć w bok (#539). Wygląd i wysokość sekcji zostają, na zrzutach różni się tylko przesunięcie nazw na taśmie.",
   "sekcje": []
 }

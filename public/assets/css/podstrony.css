@@ -137,6 +137,7 @@
   .cta *, .scena *, .hero-outer *, .plan-featured * { color: var(--ink) !important; border-color: var(--line) !important; }
   .section, .section-tight, .cta, .scena { padding-block: 24px; }
   .qa-body { grid-template-rows: 1fr; }
+  .qa-body > div { visibility: visible; }
   .qa-body p { opacity: 1; transform: none; }
   details::details-content { content-visibility: visible; block-size: auto; }
   .faq-section, .scena-uklad { display: block; }
