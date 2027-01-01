@@ -112,6 +112,15 @@
 .lista-wdrozen .dowod { max-width: none; margin-inline: 0; }
 @media (min-width: 760px) { .lista-wdrozen { grid-template-columns: repeat(2, 1fr); } }
 
+/* opis wdrożenia, tabela połączonych systemów (#684): wskazówka o przewijaniu, gdy sekcja jest węższa niż tabela
+   (560 px z .doc-table table w styles.css i dwa obramowania po 1 px) */
+#polaczenie { container-type: inline-size; }
+#polaczenie .doc-table-hint { display: none; }
+@container (width < 562px) {
+  #polaczenie .doc-table-hint { display: block; margin: 0; font-size: .875rem; line-height: 1.5; color: var(--ink-2); }
+  #polaczenie .doc-table-hint + .doc-table { margin-top: 8px; }
+}
+
 /* wydruk i zapis do PDF (#470): cały tekst <main>, bez menu, baneru zgody, filmów i ozdób; ciemne sceny jako ciemny tekst
    na białym (przeglądarki domyślnie nie drukują teł), rozwinięte odpowiedzi i szczegóły, wiersze i karty bez cięcia */
 @media print {

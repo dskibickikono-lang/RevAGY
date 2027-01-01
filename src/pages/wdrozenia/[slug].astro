@@ -95,6 +95,8 @@ const opisStrony = `${naglowek}. Wdrożenie, dział ${dzial.nazwa}: sytuacja prz
         <h2 class="h2">Co połączyliśmy</h2>
         {maWartosc(w.polaczylismy) && <p class="lead">{zDuzej(w.polaczylismy)}</p>}
       </header>
+      {/* Wskazówka tylko tam, gdzie tabela jest przewijana w bok (#684, podstrony.css); poza lustrem Markdown. */}
+      {szczegoly && <p class="doc-table-hint" data-llms-ignore>Przewiń tabelę w bok, aby zobaczyć wszystkie kolumny.</p>}
       {szczegoly && (
         <div class="doc-table reveal" tabindex="0" role="region" aria-label="Tabela: połączone systemy">
           <table>
