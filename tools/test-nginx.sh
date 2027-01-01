@@ -426,7 +426,34 @@ oczekuj "csp-raport: HEAD odrzucony" 403 "$(kod revagy.pl HEAD /csp-raport)"
 oczekuj "csp-raport: pusty POST bez błędu" 204 "$(kod revagy.pl POST /csp-raport)"
 RAPORT_CHUNKED='{"csp-report":{"document-uri":"https://revagy.pl/","violated-directive":"style-src-chunked","blocked-uri":"inline"}}'
 oczekuj "csp-raport: POST kawałkami przyjęty" 204 "$(printf '%s' "$RAPORT_CHUNKED" | curl -s -o /dev/null -m 10 -X POST -H 'Host: revagy.pl' -H 'Content-Type: application/csp-report' -H 'Transfer-Encoding: chunked' --data-binary @- -w '%{http_code}' "http://127.0.0.1:$PORT/csp-raport" || true)"
+# #543: odnośnik agenta (D-081) niesie opis procesu klienta; nie może trafić do żadnego logu strony.
+OPIS="TajnyOpisProcesu"
+loguj() { # host ścieżka [strona odsyłająca]
+    curl -s -o /dev/null -m 10 -A "TestLogow/1.0" -H "Host: $1" ${3:+-e "$3"} "http://127.0.0.1:$PORT$2" || true
+}
+loguj revagy.pl "/agenci-ai.html?temat=audyt&wielkosc=1-49&proces=$OPIS%20i%20reszta"
+loguj revagy.pl "/agenci-ai.html?utm_source=x&proces=$OPIS"
+loguj revagy.pl "/agenci-ai.html?a=1&%70roces=$OPIS"
+loguj revagy.pl "/agenci-ai.html?PROCES=$OPIS"
+loguj revagy.pl "/index.html?proces=$OPIS"
+loguj revagy.pl "/brak-logu?proces=$OPIS"
+loguj www.revagy.pl "/agenci-ai.html?proces=$OPIS"
+loguj revagy.pl /assets/js/nav.js "https://revagy.pl/kontakt.html?temat=audyt&proces=$OPIS"
+loguj revagy.pl /assets/js/nav.js "https://revagy.pl/kontakt.html?pr%6Fces=$OPIS"
+loguj revagy.pl "/agenci-ai.html?utm_source=linkedin&utm_campaign=temat%20dnia" "https://www.google.com/"
+loguj revagy.pl /agenci-ai.html
+RAPORT_OPIS='{"csp-report":{"document-uri":"https://revagy.pl/kontakt.html?proces='"$OPIS"'","violated-directive":"style-src-elem"}}'
+oczekuj "csp-raport: raport z opisem procesu przyjęty bez zapisu" 204 "$(curl -s -o /dev/null -m 10 -X POST -H 'Host: revagy.pl' --data "$RAPORT_OPIS" -w '%{http_code}' "http://127.0.0.1:$PORT/csp-raport" || true)"
 sleep 0.3
+for L in "$T"/log/*.log; do
+    oczekuj "log $(basename "$L"): bez opisu procesu" 0 "$(grep -c "$OPIS" "$L" || true)"
+done
+LOG_WWW="$(grep 'TestLogow/1.0' "$T/log/access.log" || true)"
+oczekuj "log strony: każde wejście zapisane" 11 "$(printf '%s\n' "$LOG_WWW" | grep -c . || true)"
+ma "log strony: ścieżka zostaje, parametry ukryte" "$LOG_WWW" '"GET /agenci-ai.html?ukryte HTTP/1.1" 200 '
+ma "log strony: odsyłacz bez opisu" "$LOG_WWW" '"https://revagy.pl/kontakt.html?ukryte" "TestLogow'
+ma "log strony: kampania i obcy odsyłacz zostają" "$LOG_WWW" '?utm_source=linkedin&utm_campaign=temat%20dnia HTTP/1.1" 200 [0-9]* "https://www.google.com/"'
+ma "log strony: brak odsyłacza jako „-”" "$LOG_WWW" '"GET /agenci-ai.html HTTP/1.1" 200 [0-9]* "-" "TestLogow'
 LOG_CSP="$(cat "$T/log/csp.log" 2>/dev/null || true)"
 ma "csp-raport: raport w logu csp.log" "$LOG_CSP" "violated-directive"
 ma "csp-raport: raport wysłany kawałkami w logu z treścią" "$LOG_CSP" "style-src-chunked"

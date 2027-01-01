@@ -122,6 +122,26 @@ Kontrola po wdrożeniu: `curl -sI https://revagy.pl/` (`cross-origin-opener-poli
 Rollback: poprzednie pliki vhosta i nagłówków, usunięcie `/etc/nginx/snippets/revagy-brotli.conf`, `nginx -t`,
 `systemctl reload nginx` (pakiet z modułem może zostać).
 
+## Logi bez opisu procesu klienta, 90 dni, angielska strona 404, limit logowania (#543, #526, #529, #514)
+
+Karta `T-20270101-543`, zgoda właściciela na PR 01.01.2027. Wgranie na host = osobna zgoda na SSH.
+
+- Logi strony (#543): adres i strona odsyłająca z `temat`, `wielkosc` albo `proces` zapisują się jako `?ukryte`, a taki
+  raport CSP nie jest zapisywany. Pozostałe wejścia, kampanie i raport GoAccess bez zmian.
+- `deploy/logrotate/revagy-nginx` (#526): `ifempty` i `maxage 90`. Pierwsza rotacja usunie logi starsze niż 90 dni.
+- Brakujące adresy pod `/en/` (#529) dostają `/en/404.html` z kodem 404.
+- Limit prób logowania do panelu statystyk (#514): 30 na minutę na adres IP z zapasem 20, jak dotąd.
+
+Kolejność: porównać pliki na hoście z repo → kopia obu plików → `revagy.pl.conf` do `/etc/nginx/sites-available/`
+i `revagy-nginx` do `/etc/logrotate.d/` → `nginx -t` → `logrotate -d /etc/logrotate.d/revagy-nginx` → `systemctl reload nginx`.
+Strona działa bez przerwy. Stare wpisy w logach czyści się dopiero potem, za osobną zgodą.
+
+Kontrola: wejście na `/kontakt.html?temat=audyt&proces=PROBA-<data>`, potem `grep -rc PROBA-<data> /var/log/nginx/revagy/`
+ma dać same zera; `curl -s https://revagy.pl/en/brak` po angielsku z kodem 404; panel Matomo: logowanie, pulpit, raport
+i zapis ustawień bez odpowiedzi `429` w `stats.access.log`; raport `/logi/` odświeża się.
+Granica: `error.log` przy błędzie serwera zapisuje pełne żądanie i nginx nie pozwala tego zmienić.
+Rollback: poprzednie pliki z kopii, `nginx -t`, `systemctl reload nginx`. Logi usunięte przez rotację nie wrócą.
+
 ## Podgląd PR (`podglad.revagy.pl.conf`)
 
 Osobny vhost podglądu jednego PR (hasło, noindex, analityka i `/api/` wyłączone). Instalacja wymaga zgody właściciela; opis w `deploy/PODGLAD.md`.
