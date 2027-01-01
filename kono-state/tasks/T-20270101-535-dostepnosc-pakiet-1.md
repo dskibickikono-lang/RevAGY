@@ -3,13 +3,13 @@ id: T-20270101-535
 title: Pierwszy pakiet dostępności, fokus, FAQ, zgody, taśma, proces i wysoki kontrast (#535–#539, #600, #602)
 channel: pm-local
 requested_by: owner
-status: w-toku
+status: w-przegladzie
 created: 2027-01-01
 updated: 2027-01-01
 branch: skibiai/project-thread-vsg9xo
 base: main (913b0fb)
-pr:
-sha:
+pr: https://github.com/dskibickikono-lang/RevAGY/pull/688
+sha: d6b9f29 (kod)
 ---
 
 # T-20270101-535 — Pierwszy pakiet dostępności
