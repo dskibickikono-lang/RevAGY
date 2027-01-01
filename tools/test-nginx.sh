@@ -48,6 +48,8 @@ printf 'window.prawdziwa_analityka=1;\n' > "$T/podglad/assets/js/analytics.js"
 printf 'window.prawdziwa_analityka=1;\n' > "$T/podglad/assets/js/clarity.js"
 printf '<!doctype html><title>t</title>ok\n' > "$T/www/index.html"
 printf '<!doctype html><title>404</title>nie ma\n' > "$T/www/404.html"
+mkdir -p "$T/www/en"
+printf '<!doctype html><html lang="en"><title>404</title>not found\n' > "$T/www/en/404.html"
 cp "$ROOT/public/speculationrules.json" "$T/www/speculationrules.json"
 printf 'body{}\n' > "$T/www/assets/css/styles.css"
 # #121: prawdziwy arkusz z repo do pomiaru poziomu kompresji gzip (plik ~70 KB, różnica poziomu 1 i 5 ~20%)
@@ -135,6 +137,19 @@ nie_ma "strona główna: bez wersji nginx w nagłówku Server" "$H" "^server: ng
 oczekuj "nieistniejący adres" 404 "$(kod revagy.pl GET /nie-ma.html)"
 ma "404: nagłówki bezpieczeństwa" "$(naglowki revagy.pl /nie-ma.html)" "^x-content-type-options: nosniff"
 oczekuj "bezpośrednio /404.html" 404 "$(kod revagy.pl GET /404.html)"
+# #529: brakujące adresy pod /en/ dostają angielską stronę błędu, reszta polską
+tresc() { curl -s -m 10 -H "Host: revagy.pl" "http://127.0.0.1:$PORT$1" || true; }
+for U in /en/brak /en/brak.html '/en/brak?a=1'; do
+    oczekuj "404 EN: $U" 404 "$(kod revagy.pl GET "$U")"
+    ma "404 EN: $U po angielsku" "$(tresc "$U")" 'lang="en"'
+done
+H="$(naglowki revagy.pl /en/brak)"
+ma "404 EN: CSP" "$H" "^content-security-policy: default-src 'self'"
+ma "404 EN: Cache-Control no-cache" "$H" "^cache-control: no-cache"
+oczekuj "bezpośrednio /en/404.html" 404 "$(kod revagy.pl GET /en/404.html)"
+for U in /brak /english '/brak?x=/en/'; do
+    ma "404 PL: $U po polsku" "$(tresc "$U")" "nie ma"
+done
 oczekuj "plik ukryty /.git/config" 403 "$(kod revagy.pl GET /.git/config)"
 ma "style bez ?v=: pamięć podręczna 1 dzień" "$(naglowki revagy.pl /assets/css/styles.css)" "^cache-control: public, max-age=86400\\s*$"
 # #121: adres z ?v=<skrót treści> zmienia się przy każdej zmianie pliku, więc rok i immutable
