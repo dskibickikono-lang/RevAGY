@@ -219,7 +219,8 @@ export const DOWODY = {
       // Duże liczby w scenie strony wdrożenia: te same frazy co w scenie strony źródłowej (rejestr twierdzeń).
       liczby: [{ wartosc: '30 dni', opis: 'przed końcem ważności zezwolenia przychodzi alert' }],
       dzial: 'kadry',
-      sytuacja: 'Daty ważności zezwoleń pracowników ktoś musiał regularnie sprawdzać ręcznie.',
+      // Opis i kwotę zatwierdził właściciel 01.01.2027 (D-115, T-20270101-700).
+      sytuacja: 'Kadry musiały regularnie i ręcznie sprawdzać daty ważności zezwoleń pracowników.',
       polaczylismy: 'kartotekę pracowników z datami ważności zezwoleń i powiadomienia do osoby odpowiedzialnej.',
       dopiski: [],
       // Gdzie jest pełny opis i co mówi (D-083): dosłownie ze strony, integracja sprawdza przy buildzie.
@@ -228,9 +229,22 @@ export const DOWODY = {
       sekcja: 'wynik',
       tytul: 'Alert o kończącym się zezwoleniu 30 dni wcześniej',
       wynik: [
-        'alert przychodzi 30 dni przed końcem ważności zezwolenia',
-        'ok. 5 godzin pracy tygodniowo mniej',
+        'Dziś w HR KADRA alert przychodzi sam, 30 dni przed końcem zezwolenia.',
+        'Firma oszczędza 15\u00a0000\u00a0zł rocznie, a kadry mają ok. 5 godzin tygodniowo więcej i zajmują się przedłużeniem na czas, zamiast pilnować dat.',
       ],
+      aktualizacja: '2027-01-01',
+      // Kwotę ze składnikami porównuje tools/tests/wartosc-czasu.test.cjs.
+      wartoscCzasu: {
+        osob: 1,
+        godzinTygodniowo: 5,
+        tygodni: 47,
+        stawka: 65,
+        kwota: '15\u00a0000\u00a0zł',
+        opis: 'oszczędności rocznie w dziale kadr',
+        korzysc: 'Firma oszczędza 15\u00a0000\u00a0zł rocznie, a kadry mają ok. 5 godzin tygodniowo więcej i zajmują się przedłużeniem na czas, zamiast pilnować dat.',
+        wyliczenie: 'Ok. 5 godzin tygodniowo przez 47 tygodni pracy w roku, po 65 zł za godzinę.',
+        zakres: null,
+      },
       takzeNa: [
         { strona: 'wdrozenia.html', sekcja: 'zezwolenia' },
       ],
