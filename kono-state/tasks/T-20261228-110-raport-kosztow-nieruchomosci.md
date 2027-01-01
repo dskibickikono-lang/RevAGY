@@ -3,7 +3,7 @@ id: T-20261228-110
 title: Raport kosztów nieruchomości w KL Development, 12 000 zł rocznie
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR 655)
+status: wdrozone (0f89e12, wydanie T-20261228-120)
 created: 2026-12-28
 updated: 2026-12-28
 branch: skibiai/project-thread-67fr0g

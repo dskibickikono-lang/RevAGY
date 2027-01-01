@@ -3,7 +3,7 @@ id: T-20261228-090
 title: Formularz — wynik wysyłki widoczny i trwały, opis procesu poza Matomo (#542, #543, #606)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR #654)
+status: wdrozone (0f89e12, wydanie T-20261228-120)
 created: 2026-12-28
 updated: 2026-12-28
 branch: skibiai/project-thread-7678sj
