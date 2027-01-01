@@ -3,7 +3,7 @@ id: T-20261230-060
 title: Baza wiedzy, 4 wpisy na podstawie przykładu AI w IKEA
 channel: pm-local
 requested_by: owner
-status: w-przegladzie
+status: wdrozone (PR #678, wydanie 913b0fb, T-20270101-690)
 created: 2026-12-30
 updated: 2026-12-30
 branch: skibiai/project-thread-2fnnsg
