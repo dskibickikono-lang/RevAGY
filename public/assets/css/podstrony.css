@@ -50,7 +50,7 @@
 .scena-kadr img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 1100px) { .scena-uklad { grid-template-columns: 1fr; } }
 /* telefon: plakat ma tam ok. 318 px szerokości i jest nieczytelny, a jako największy element pierwszego ekranu
-   wydłużał LCP z ok. 1,2 s do 2,7 s (Lighthouse, T-033). Obraz ma loading="lazy", więc ukryty nie jest pobierany. */
+   wydłużał LCP z ok. 1,2 s do 2,7 s (Lighthouse, T-033). */
 @media (max-width: 560px) { .scena-kadr { display: none; } }
 
 /* wyraz z łącznikiem w nagłówku (np. „follow-upy”): nie łamie się na łączniku; text-wrap: balance dopuszcza tam podział */
@@ -78,6 +78,11 @@
 .scena-liczby.scena-liczby-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1100px) { .scena-liczby.scena-liczby-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .scena-liczby.scena-liczby-4 { grid-template-columns: minmax(0, 1fr); } }
+/* wynik jako odnośnik do opisu wdrożenia (#670): liczba i podpis to jeden cel dotyku, podkreślony jest podpis */
+.scena-liczby li > a { display: grid; gap: 8px; align-content: start; min-height: 48px; color: inherit; text-decoration: none; }
+.scena-liczby li > a .stat-label { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.scena-liczby li > a:hover .stat-label { text-decoration-thickness: 2px; }
+.scena-liczby li > a:focus-visible { outline: 2px solid var(--on-night); outline-offset: 4px; }
 /* blok konwersyjny na końcu podstrony (#129, src/components/BlokKonwersji.astro): elementy wartości jako chipy w jednym rzędzie */
 .cta-wartosci { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; list-style: none; }
 /* dla-firm (#129): film pod listą kroków w tej samej sekcji #jak-zaczac, odstęp jak pod nagłówkiem sekcji */
@@ -99,11 +104,28 @@
 .filtr-dzialow { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 16px 0 0; }
 .chip-filtr { border: 1.5px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color .3s, background .3s, color .3s; }
 .chip-filtr:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-.dzial-wdrozen { margin-top: clamp(36px, 5vw, 64px); scroll-margin-top: 96px; }
+/* skróty na ekranie dotykowym: co najmniej 44 px wysokości (#671); odstęp po skoku do działu daje scroll-padding-top z html (#625 pkt 14) */
+@media (any-pointer: coarse) { .chip-filtr { min-height: 44px; } }
+.dzial-wdrozen { margin-top: clamp(36px, 5vw, 64px); }
 .dzial-naglowek { margin-top: 0; margin-bottom: 12px; }
 .lista-wdrozen { display: grid; gap: 16px; }
-.lista-wdrozen .dowod { max-width: none; margin-inline: 0; scroll-margin-top: 96px; }
+.lista-wdrozen .dowod { max-width: none; margin-inline: 0; }
 @media (min-width: 760px) { .lista-wdrozen { grid-template-columns: repeat(2, 1fr); } }
+
+/* opis wdrożenia, tabela połączonych systemów (#684): na telefonie każdy system to blok z nazwą na beżowym pasku i podpisanymi
+   polami, bez przewijania w bok; szerzej zwykła tabela. Pusty tekst zastępczy podpisu: czytnik ekranu bierze nagłówek kolumny. */
+.doc-table-pola tbody th { font-family: var(--font-body); font-weight: 400; color: var(--ink-2); background: transparent; }
+@media (max-width: 640px) {
+  .doc-table-pola table { min-width: 0; }
+  .doc-table-pola thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .doc-table-pola table, .doc-table-pola tbody, .doc-table-pola tbody tr, .doc-table-pola tbody th { display: block; }
+  .doc-table-pola tbody th { font-family: var(--font-display); font-weight: 650; color: var(--ink); background: var(--mist); }
+  .doc-table-pola tbody tr:last-child th { border-bottom: 1px solid var(--line); }
+  .doc-table-pola tbody td { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; color: var(--ink); }
+  .doc-table-pola tbody th + td { border-bottom: 0; }
+  .doc-table-pola tbody td + td { padding-top: 0; }
+  .doc-table-pola tbody td::before { content: attr(data-pole); content: attr(data-pole) / ""; color: var(--ink-2); }
+}
 
 /* wydruk i zapis do PDF (#470): cały tekst <main>, bez menu, baneru zgody, filmów i ozdób; ciemne sceny jako ciemny tekst
    na białym (przeglądarki domyślnie nie drukują teł), rozwinięte odpowiedzi i szczegóły, wiersze i karty bez cięcia */

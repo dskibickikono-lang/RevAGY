@@ -27,7 +27,7 @@ async function przegladarka(t) {
 }
 
 /** Otwiera stronę testową z podanym <body> i skryptami z public/assets/js.
-    opcje: { body, skrypty: ['app.js'], atrybuty: { 'app.js': 'data-x="1"' }, adres: '/strona.html?x=1',
+    opcje: { body, skrypty: ['app.js'], naPoczatku: ['panel-zgody.js'] (zaraz za <body>), poPanelu: '<script>…</script>', atrybuty: { 'app.js': 'data-x="1"' }, adres: '/strona.html?x=1',
              host: 'revagy.pl', kontekst: { viewport, reducedMotion… }, przed: async (page) => {}, obsluz: (route, req) => … }
     Zwraca { page, kontekst, zadania, bledy, karta }: zadania = adresy spoza strony i skryptów, bledy = wyjątki strony,
     karta() = druga karta z tą samą stroną w tej samej przeglądarce ({ page, zadania, bledy }). */
@@ -36,9 +36,10 @@ async function otworz(browser, opcje) {
   const adres = opcje.adres || '/strona.html';
   const sciezkaStrony = new URL(adres, `https://${host}`).pathname;
   const atrybuty = opcje.atrybuty || {};
-  const skrypty = (opcje.skrypty || []).map((s) => `<script src="/assets/js/${s}" ${atrybuty[s] || ''}></script>`).join('\n');
+  const znaczniki = (lista) => (lista || []).map((s) => `<script src="/assets/js/${s}" ${atrybuty[s] || ''}></script>`).join('\n');
+  const skrypty = znaczniki(opcje.skrypty);
   const html = `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>test</title>${opcje.head || ''}</head>
-<body>${opcje.body || ''}
+<body>${znaczniki(opcje.naPoczatku)}${opcje.poPanelu || ''}${opcje.body || ''}
 ${skrypty}</body></html>`;
   const kontekst = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...(opcje.kontekst || {}) });
   const karta = async () => {

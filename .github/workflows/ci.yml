@@ -226,7 +226,7 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ vars.REVAGY_CI_RUNNER == 'self' && (github.event_name == 'pull_request' && 2 || 5) || 30 }}
 
-      - name: Katalog dist przy błędzie (do odtworzenia kontraktu)
+      - name: Katalog dist przy błędzie
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -235,7 +235,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: ${{ vars.REVAGY_CI_RUNNER == 'self' && 1 || 7 }}
 
-  # Lighthouse podstron (dawniej osobny workflow lighthouse.yml, #103): mierzy dokładnie paczkę wydania
+  # Lighthouse podstron: mierzy dokładnie paczkę wydania
   # revagy-dist-<sha> z joba wyżej, bez drugiego builda. Progi w tools/lighthouse.json (tools/lighthouse.cjs).
   # Podaje dist lokalnie pod nazwą hosta produkcji (TLS z certyfikatem samopodpisanym, gzip): telefon,
   # symulowane łącze, mediana z kilku przebiegów. To nie jest pomiar produkcji. Próg niespełniony kończy job

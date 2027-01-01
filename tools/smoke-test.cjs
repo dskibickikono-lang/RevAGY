@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /* Test dymny strony REVAGY w Chromium (Playwright). Kończy się kodem 1, jeśli coś nie przejdzie.
 
-   Lokalnie z wbudowanym serwerem TLS/HTTPS dla dist/ lub site/ (pełne testy zgody i nagłówków; bez argumentów = --serve=dist):
+   Lokalnie z wbudowanym serwerem TLS/HTTPS dla dist/ (pełne testy zgody i nagłówków; bez argumentów = --serve=dist):
                     node tools/smoke-test.cjs --serve=dist
    Tylko wybrane sekcje i ponowienie sekcji z błędem z raportem niestabilnych (#97):
                     node tools/smoke-test.cjs --serve=dist --sekcje=1,9 --powtorz-bledy
-                    node tools/smoke-test.cjs --serve=site
    Lokalnie (prosty serwer HTTP bez domeny produkcyjnej):
                     node tools/smoke-test.cjs http://localhost:8000
    Izolowany nginx z --map:
@@ -52,7 +51,7 @@ const serveArg = args.find((a) => a.startsWith('--serve='))
 const sekcjeArg = args.find((a) => a.startsWith('--sekcje='));
 const wybraneSekcje = sekcjeArg ? new Set(sekcjeArg.slice('--sekcje='.length).split(',').map((s) => s.trim()).filter(Boolean)) : null;
 const powtorzBledy = args.includes('--powtorz-bledy');
-const SEKCJE = ['1', '2', '3', '4', '5', '6', '7', '8', '8b', '8c', '8c2', '8d', '8e', '8f', '9'];
+const SEKCJE = ['1', '2', '3', '4', '5', '6', '7', '8', '8b', '8c', '8c2', '8d', '8e', '8f', '8g', '9'];
 if (wybraneSekcje) {
   const nieznane = [...wybraneSekcje].filter((s) => !SEKCJE.includes(s));
   if (nieznane.length || !wybraneSekcje.size) {
@@ -979,6 +978,17 @@ if (require.main === module) (async () => {
         check('podstrona /kontakt.html: 200, e-mail, formularz gdy jest klucz, 0 overflow',
           kontaktRes.status() === 200 && kontaktState.mail && kontaktState.form === kontaktState.kontaktJs && kontaktState.overflow === 0,
           JSON.stringify(kontaktState));
+        // #669: scena kontaktu stoi tuż pod ścieżką nawigacji, a „Wybierz termin” mieści się w pierwszym ekranie.
+        for (const [w, h] of [[390, 844], [1440, 900]]) {
+          await page.setViewportSize({ width: w, height: h });
+          const uklad = await page.evaluate(() => {
+            const r = (s) => document.querySelector(s).getBoundingClientRect();
+            return { odstep: r('#kontakt .cta').top - r('.okruszki').bottom, dolPrzycisku: r('#kontakt a.btn').bottom + scrollY };
+          });
+          check(`kontakt ${w}: scena bez pustego odstępu pod ścieżką nawigacji, „Wybierz termin” bez przewijania (#669)`,
+            Math.abs(uklad.odstep) <= 1 && uklad.dolPrzycisku <= h, JSON.stringify(uklad));
+        }
+        await page.setViewportSize({ width: 1280, height: 900 });
         check('kontakt: brak błędów', log.errors.length === 0 && log.failed.length === 0, [...log.errors, ...log.failed].join(' | '));
 
         // #120: na /kontakt.html formularz jest w pierwszym ekranie; Turnstile ładuje się dopiero przy interakcji.
@@ -1075,10 +1085,20 @@ if (require.main === module) (async () => {
         const { context, page, log } = await newPage(browser, { width: 390, height: 844 }, { hasTouch: true, isMobile: true }, { enforceIsolation });
         await page.goto(`${base}/`, { waitUntil: 'load' });
         await poZaladowaniu(page);
-        // Na telefonie baner pojawia się dopiero po przewinięciu (T-039): przewijamy, odrzucamy, wracamy na górę.
-        await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
+        // Pierwsza wizyta (D-114): panel nad paskiem REVAGY, w układzie strony; po decyzji pasek wraca na samą górę.
+        const uklad = () => page.evaluate(() => {
+          const r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
+          const k = r('.consent'); const p = r('.site-header'); const h = r('h1');
+          return { y: window.scrollY, okno: window.innerHeight, panel: k && [Math.round(k.top), Math.round(k.bottom)], pasek: Math.round(p.top), h1: Math.round(h.bottom) };
+        });
+        const przed = await uklad();
+        const [odm, zg] = await page.evaluate(() => ['nie', 'tak'].map((d) => { const b = document.querySelector(`.consent [data-consent="${d}"]`); const c = getComputedStyle(b); const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), c.backgroundColor, c.color].join(); }));
+        check('telefon, pierwsza wizyta: panel zgód od góry, pod nim pasek REVAGY, hasło na pierwszym ekranie, bez pól wyboru',
+          Boolean(przed.panel) && przed.panel[0] === 0 && przed.pasek === przed.panel[1] && przed.h1 <= 664 && !(await page.locator('.consent [data-zgoda-pole]').count()), JSON.stringify(przed));
+        check('telefon: „Odrzucam” i „Zgadzam się” mają ten sam rozmiar i kolory', odm === zg, `${odm} | ${zg}`);
         await page.click('[data-consent="nie"]');
-        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        const po = await uklad();
+        check('telefon: po decyzji panel znika, pasek REVAGY na samej górze', po.panel === null && po.pasek === 0 && po.y === 0, JSON.stringify(po));
         await poKlatkach(page);
         await page.click('.menu-toggle');
         await czekajNa(page, () => document.querySelector('.site-header').classList.contains('menu-open'));
@@ -1478,19 +1498,20 @@ if (require.main === module) (async () => {
       }
     });
 
-    /* ---------- 8d. Baner zgody przy pierwszej wizycie (T-039, D-056) ---------- */
-    await sekcja('8d', 'Baner zgody przy pierwszej wizycie (T-039, D-056)', async () => {
-      // Telefon (do 900 px): bez przewinięcia baneru nie ma, po przewinięciu o 400 px jest. Komputer: baner w prawej połowie okna.
+    /* ---------- 8d. Panel zgód przy pierwszej wizycie (T-039, D-056, D-114) ---------- */
+    await sekcja('8d', 'Panel zgód przy pierwszej wizycie (T-039, D-056, D-114)', async () => {
+      // Telefon (do 900 px): od razu nad paskiem REVAGY, w układzie strony, i odjeżdża przy przewijaniu. Komputer: prawa połowa okna.
       for (const p of ['/', ...['finanse.html', 'sprzedaz.html'].filter((x) => podstrony.some((s) => s.plik === x)).map((x) => `/${x}`)]) {
         for (const szer of [360, 390]) {
           const { context: ctx, page: pg } = await newPage(browser, { width: szer, height: 844 }, { hasTouch: true, isMobile: true, reducedMotion: 'reduce' }, { enforceIsolation });
           await pg.goto(`${base}${p}`, { waitUntil: 'load' });
           await poZaladowaniu(pg);
-          const przed = await pg.locator('.consent').count();
+          const przed = await pg.evaluate(() => { const b = document.querySelector('.consent'); const r = b && b.getBoundingClientRect(); return r && { gora: Math.round(r.top), dol: Math.round(r.bottom), pasek: Math.round(document.querySelector('.site-header').getBoundingClientRect().top) }; });
           await pg.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
-          await czekajNa(pg, () => { const b = document.querySelector('.consent'); return Boolean(b && b.getBoundingClientRect().height); });
-          const po = await pg.locator('.consent').isVisible().catch(() => false);
-          check(`${p} (${szer}×844): baner zgody dopiero po przewinięciu`, przed === 0 && po, `przed przewinięciem: ${przed}, po: ${po}`);
+          await poKlatkach(pg);
+          const po = await pg.evaluate(() => ({ dol: Math.round(document.querySelector('.consent').getBoundingClientRect().bottom), pasek: Math.round(document.querySelector('.site-header').getBoundingClientRect().top) }));
+          check(`${p} (${szer}×844): panel zgód od razu nad paskiem REVAGY, po przewinięciu odjeżdża, pasek zostaje`,
+            Boolean(przed) && przed.gora === 0 && przed.dol === przed.pasek && przed.dol <= 200 && po.dol <= 0 && po.pasek === 0, JSON.stringify({ przed, po }));
           await ctx.close();
         }
       }
@@ -1509,9 +1530,9 @@ if (require.main === module) (async () => {
         await pg.goto(`${base}/`, { waitUntil: 'load' });
         await poZaladowaniu(pg);
         if (szer < 900) {
-          await pg.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
-          await czekajNa(pg, () => { const b = document.querySelector('.consent'); return Boolean(b && b.getBoundingClientRect().height); });
-          await pg.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+          // Na telefonie do dołu okna przypięty jest tylko panel otwarty ze stopki.
+          await pg.locator('footer [data-consent-open]').click();
+          await pg.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.skip').focus({ preventScroll: true }); });
         }
         const zasloniete = [];
         for (let k = 0; k < 60; k++) {
@@ -1599,6 +1620,32 @@ if (require.main === module) (async () => {
       }));
       await ctx.close();
       check(`320 px: ${strony.length} stron z mapy witryny bez przewijania w bok i bez uciętych tekstów i przycisków w <main>`, strony.length > 50 && zle.length === 0, zle.join(' | '));
+    });
+
+    /* ---------- 8g. Skróty do działów na liście wdrożeń (#671, #625 pkt 14) ---------- */
+    await sekcja('8g', 'Skróty do działów na liście wdrożeń (#671)', async () => {
+      for (const [w, h, dotyk] of [[320, 700, true], [390, 844, true], [768, 1024, true], [1440, 900, false]]) {
+        const { context: ctx, page: pg } = await newPage(browser, { width: w, height: h }, { reducedMotion: 'reduce', ...(dotyk ? { hasTouch: true, isMobile: true } : {}) }, { enforceIsolation });
+        await pg.goto(`${base}/wdrozenia.html`, { waitUntil: 'load' });
+        await poZaladowaniu(pg);
+        const m = await pg.evaluate(() => ({
+          wysokosci: [...document.querySelectorAll('#lista .chip-filtr')].map((e) => Math.round(e.getBoundingClientRect().height)),
+          nadmiar: document.documentElement.scrollWidth - window.innerWidth,
+        }));
+        const wysokoscOk = m.wysokosci.length > 0 && m.wysokosci.every((x) => (dotyk ? x >= 44 : x === 34));
+        check(`wdrożenia ${w}: skróty do działów ${dotyk ? 'mają co najmniej 44 px na dotyk' : 'z myszą zostają 34 px'}, bez przewijania w bok`, wysokoscOk && m.nadmiar <= 0, JSON.stringify(m));
+        // skok do działu i do karty ze starej kotwicy: cel tuż pod paskiem, bez podwójnego odstępu
+        const odstepy = await pg.evaluate(() => {
+          const cele = [...document.querySelectorAll('#lista .chip-filtr')].map((a) => a.hash.slice(1)).concat([...document.querySelectorAll('.lista-wdrozen .dowod[id]')].map((e) => e.id));
+          return cele.map((id) => {
+            const cel = document.getElementById(id);
+            cel.scrollIntoView({ behavior: 'instant' });
+            return [id, Math.round(cel.getBoundingClientRect().top - document.querySelector('.header-row').getBoundingClientRect().bottom)];
+          });
+        });
+        check(`wdrożenia ${w}: po skoku dział i karta stoją 0–32 px pod paskiem`, odstepy.length > 0 && odstepy.every(([, o]) => o >= 0 && o <= 32), JSON.stringify(odstepy));
+        await ctx.close();
+      }
     });
 
     /* ---------- 9. Nawigacja, stopka i okruszki (T-053, D-064) ---------- */

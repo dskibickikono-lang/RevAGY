@@ -2,7 +2,7 @@
 // składa zbudujRss() z integrations/sitemap.mjs (czysta funkcja, testy w tools/tests/rss.test.cjs).
 // Trasa z parametrem, jak listing src/pages/[wiedza].astro: kanał powstaje tylko wtedy, gdy kolekcja ma co najmniej
 // jeden opublikowany wpis (szkic: false), i zawiera wyłącznie opublikowane wpisy (plan 002, sekcja 5: szkic poza RSS).
-// Dopóki wszystkie wpisy są szkicami, nie ma pliku /wiedza/rss.xml ani w produkcji (P-9), ani w podglądzie
+// Dopóki wszystkie wpisy są szkicami, nie ma pliku /wiedza/rss.xml ani w produkcji, ani w podglądzie
 // REVAGY_SZKICE=1 (tam wszystkie strony bloga mają noindex). Wygląd kanału sprawdza tools/tests/rss.test.cjs.
 // Slug „rss” jest zarezerwowany w src/lib/wiedza/kolekcja.mjs, więc żaden wpis nie zajmie tego adresu.
 import type { APIRoute } from 'astro';

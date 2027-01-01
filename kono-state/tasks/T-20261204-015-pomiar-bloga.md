@@ -3,7 +3,7 @@ id: T-20261204-015
 title: Blog REVAGY — zdarzenia Matomo, filtr GSC i raport D+30
 channel: pm-local
 requested_by: owner
-status: implementacja przygotowana, oczekuje na bramkę
+status: wdrozone (PR #236 c01cdee, wydanie T-20261208-030)
 created: 2026-12-08
 depends_on: T-20261204-005, T-20261204-013
 ---

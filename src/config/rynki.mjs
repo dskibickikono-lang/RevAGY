@@ -5,7 +5,6 @@
 // Strona obcojęzyczna istnieje tylko z wpisem w src/i18n/strony.mjs. Dopóki rynek ma `publiczny: false`, a wersja
 // nie ma statusu „zatwierdzone”, strona dostaje noindex i nie pojawia się w hreflang ani w mapie witryny.
 // Bez zatwierdzonych tłumaczeń polskie strony nie dostają żadnych nowych znaczników (dist PL bez zmian).
-// Plik .mjs, żeby czytały go astro.config.mjs, integracje i narzędzia CJS (require(esm)).
 
 import { MARKA } from './marka.mjs';
 import STRONY from '../i18n/strony.mjs';

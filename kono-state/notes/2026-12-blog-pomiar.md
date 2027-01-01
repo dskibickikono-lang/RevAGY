@@ -63,15 +63,14 @@ rzeczywistą liczbę dni pomiaru i nie rekonstruować wcześniejszych zdarzeń z
    Listing raportować osobno filtrem dokładnego URL `https://revagy.pl/wiedza.html`.
    W eksporcie stron wydzielić osiem wpisów fali 1 według listy niżej, pozostałe wpisy i huby.
    Dane widoczności nie potwierdzają samodzielnie stanu indeksowania wszystkich adresów.
-2. **Matomo:** witryna REVAGY (`1`), ten sam zakres dat → segment **URL strony zawiera `/wiedza/`**
-   (`pageUrl=@/wiedza/`). Sprawdzić Odwiedziny i Zachowanie / Strony. Segment wybiera całe wizyty,
-   więc pokazuje również kontakt i kalkulator odwiedzone w tych wizytach. Do tabeli odsłon bloga dodatkowo
-   ograniczyć wiersze raportu stron do `/wiedza/`. Listing `/wiedza.html` porównać osobno.
+2. **Matomo:** witryna REVAGY (`1`), ten sam zakres dat. Segmenty na tej instancji zwracają 0
+   (`.claude/skills/matomo-analityka/SKILL.md`), więc nie używać segmentu `pageUrl=@/wiedza/`.
+   Odsłony bloga: `Actions.getPageUrls` z `flat=1` i `filter_pattern=wiedza`. Listing `/wiedza.html`
+   porównać osobno.
 3. **Zdarzenia Matomo:** Zachowanie / Zdarzenia → kategoria dokładnie `wiedza` → akcja → nazwa (slug).
-   Wyeksportować liczby zdarzeń dla sześciu akcji, oddzielnie dla każdego wpisu. Sprawdzić również kategorię
-   `wiedza` bez segmentu: konwersja w kolejnej wizycie, ale nadal tej samej karcie, może nie należeć do segmentu URL.
-   Takie konwersje wykazać jako atrybucję w zakresie karty, poza wizytami z adresem bloga; nie gubić ich ani
-   nie dopisywać do wizyt z segmentu. Nie sumować różnych poziomów rozwinięcia raportu zdarzeń.
+   Wyeksportować liczby zdarzeń dla sześciu akcji, oddzielnie dla każdego wpisu. Konwersję
+   `formularz-po-wpisie` w kolejnej wizycie, ale nadal tej samej karcie, wykazać jako atrybucję
+   w zakresie karty, poza odsłonami z adresem bloga. Nie sumować różnych poziomów rozwinięcia raportu zdarzeń.
 4. **Wnioski:** które tematy zyskują wyświetlenia GSC, które wpisy prowadzą do konsultacji/kalkulatora,
    gdzie ruch jest, ale nie ma zdarzeń po zgodzie, jakie poprawki treści lub linków warto zaproponować.
    GSC i Matomo mierzą różne populacje: Matomo tylko zgody, również wejścia inne niż Google.

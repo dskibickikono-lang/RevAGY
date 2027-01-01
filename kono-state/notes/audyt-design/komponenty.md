@@ -153,7 +153,6 @@ APG to wzorce, nie kryteria. Ten dokument nie stwierdza zgodności strony z WCAG
 | Akcentowy `.btn-accent` | `--accent` / `--ink` | pakiet „Scale”, pasek końcowy strony głównej i `kontakt`, baner zgody | cień w kolorze akcentu, −1 px |
 | Z obrysem `.btn-outline` | obrys `--ink` | pakiety Start i Enterprise; drugi przycisk pod tytułem podstrony | odwrócenie kolorów |
 | Bez tła `.btn-ghost` | tekst `--ink` | nagłówek („Policz zwrot”, „Strona główna”) | tło `--mist` |
-| Cichy `.btn-quiet` | `--night-3` / biały | tylko baner zgody („Odrzucam”) | tło `--ink-2` |
 
 **Rozmiary** [P]: zwykły 44 px (15 px pisma, poziomo 20 px), duży `.btn-lg` 56 px (17 px, poziomo 28 px). W nagłówku na telefonie 40 px.
 
@@ -489,6 +488,8 @@ Odnośniki 15 px `--ink-2`, wysokość 22,5 px, odstęp 10 px; dane firmy 13 px 
 ---
 
 ## 21. Baner zgody
+
+**Stan od 29.12.2026 (D-114):** dwa jasne przyciski `.btn-light` o tym samym wyglądzie („Odrzucam”, „Zgadzam się”) i odnośnik „Ustawienia”, pod którym są dwa pola wyboru. Do 900 px panel stoi nad paskiem REVAGY w układzie strony (`.consent-gora`), na komputerze w prawym dolnym rogu. Opis niżej dotyczy wersji z audytu.
 
 Ciemny panel 420 px w lewym dolnym rogu: tytuł, zdanie z odnośnikiem, dwa przyciski równej szerokości — „Odrzucam” (cichy) i „Zgadzam się” (akcentowy) (S15) [P].
 

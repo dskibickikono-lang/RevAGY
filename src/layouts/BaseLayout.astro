@@ -138,6 +138,7 @@ const jsonLd = isHome ? jsonDoSkryptu(graf) : grafPodstrony ? jsonDoSkryptu(graf
 </head>
 <body>
 <a class="skip" href="#start">{(NAWIGACJA_RYNKOW as Record<string, { etykiety: { przejdz: string } } | undefined>)[rynek.kod]?.etykiety.przejdz ?? 'Przejdź do treści'}</a>
+{/* bez defer: panel zgód na telefonie ma być w układzie przed pierwszym malowaniem (D-114) */}<script is:inline src={`${base}${zasob('assets/js/panel-zgody.js')}`} data-meta-piksel={META_PIXEL_ATTR}></script>
 
 <Naglowek biezaca={biezaca} rynek={rynek.kod} />
 {isSubpage && <Okruszki nazwa={okruszek!} adres={canonical!} />}

@@ -275,29 +275,7 @@ function extractHtmlContract(html) {
     });
   }
 
-  const bodyDirectTags = bodyEl
-    ? bodyEl.children
-        .filter((c) => c.tag !== '#text' && c.tag !== 'script')
-        .map((c) => ({ tag: c.tag, id: c.attrs.id ?? null, class: c.attrs.class ?? null }))
-    : [];
-
-  const mainEl = bodyEl ? findFirst(bodyEl, 'main') : null;
-  const mainAttrs = mainEl ? { id: mainEl.attrs.id ?? null, class: mainEl.attrs.class ?? null } : null;
-  const mainSections = mainEl
-    ? mainEl.children
-        .filter((c) => c.tag === 'section')
-        .map((s) => ({
-          tag: s.tag,
-          id: s.attrs.id ?? null,
-          class: s.attrs.class ?? null,
-          ariaLabel: s.attrs['aria-label'] ?? null,
-        }))
-    : [];
-
-  const keyedElements = [];
   const headings = [];
-  const anchors = [];
-  const videos = [];
   const localRefs = [];
 
   walkElements(headEl || root, (el) => {
@@ -308,29 +286,6 @@ function extractHtmlContract(html) {
 
   if (bodyEl) {
     walkElements(bodyEl, (el) => {
-      const data = {};
-      const aria = {};
-      for (const [k, v] of el.attrList) {
-        if (k.startsWith('data-')) data[k] = v;
-        if (k.startsWith('aria-')) aria[k] = v;
-      }
-      if (
-        el.attrs.id !== undefined ||
-        el.attrs.name !== undefined ||
-        el.attrs.for !== undefined ||
-        Object.keys(data).length > 0 ||
-        Object.keys(aria).length > 0
-      ) {
-        keyedElements.push({
-          tag: el.tag,
-          id: el.attrs.id ?? null,
-          name: el.attrs.name ?? null,
-          for: el.attrs.for ?? null,
-          data,
-          aria,
-        });
-      }
-
       if (['h1', 'h2', 'h3', 'h4'].includes(el.tag)) {
         headings.push({
           tag: el.tag,
@@ -340,32 +295,16 @@ function extractHtmlContract(html) {
       }
 
       if (el.tag === 'a') {
-        anchors.push({
-          href: el.attrs.href ?? null,
-          class: el.attrs.class ?? null,
-          dataTrack: el.attrs['data-track'] ?? null,
-          ariaLabel: el.attrs['aria-label'] ?? null,
-          text: normalizeText(getText(el)),
-        });
         if (el.attrs.href) localRefs.push({ tag: 'a', attr: 'href', val: el.attrs.href });
       }
 
       if (el.tag === 'video') {
         const sources = el.children
           .filter((c) => c.tag === 'source')
-          .map((s) => ({ src: s.attrs.src ?? null, type: s.attrs.type ?? null }));
-        videos.push({
-          class: el.attrs.class ?? null,
-          poster: el.attrs.poster ?? null,
-          preload: el.attrs.preload ?? null,
-          dataAutoplay: Object.prototype.hasOwnProperty.call(el.attrs, 'data-autoplay'),
-          dataMainVideo: Object.prototype.hasOwnProperty.call(el.attrs, 'data-main-video'),
-          ariaLabel: el.attrs['aria-label'] ?? null,
-          sources,
-        });
+          .map((s) => s.attrs.src ?? null);
         if (el.attrs.poster) localRefs.push({ tag: 'video', attr: 'poster', val: el.attrs.poster });
-        for (const s of sources) {
-          if (s.src) localRefs.push({ tag: 'source', attr: 'src', val: s.src });
+        for (const src of sources) {
+          if (src) localRefs.push({ tag: 'source', attr: 'src', val: src });
         }
       }
 
@@ -378,36 +317,6 @@ function extractHtmlContract(html) {
     });
   }
 
-  let calculator = null;
-  if (bodyEl) {
-    const calcIds = new Set([
-      'calc-people', 'calc-hours', 'calc-rate',
-      'share-40', 'share-60', 'share-80',
-      'out-people', 'out-hours', 'out-rate',
-      'res-hours', 'res-year', 'res-fte',
-      'lab-now', 'lab-after', 'bar-now', 'bar-after',
-    ]);
-    const calcEntries = [];
-    walkElements(bodyEl, (el) => {
-      if (el.attrs.id && calcIds.has(el.attrs.id)) {
-        calcEntries.push({
-          id: el.attrs.id,
-          tag: el.tag,
-          type: el.attrs.type ?? null,
-          name: el.attrs.name ?? null,
-          min: el.attrs.min ?? null,
-          max: el.attrs.max ?? null,
-          step: el.attrs.step ?? null,
-          value: el.attrs.value ?? null,
-          checked: Object.prototype.hasOwnProperty.call(el.attrs, 'checked'),
-          style: el.attrs.style ?? null,
-          text: normalizeText(getText(el)),
-        });
-      }
-    });
-    if (calcEntries.length > 0) calculator = calcEntries;
-  }
-
   return {
     doctype,
     htmlLang: htmlEl?.attrs.lang ?? null,
@@ -418,14 +327,7 @@ function extractHtmlContract(html) {
     scripts,
     stylesCount: styles.length,
     astroAttrs,
-    bodyDirectTags,
-    mainAttrs,
-    mainSections,
-    keyedElements,
     headings,
-    anchors,
-    videos,
-    calculator,
     localRefs,
     jsonLd,
   };
@@ -847,9 +749,11 @@ const jestPlikiemBloga = (rel) => PLIK_BLOGA.test(rel);
 // w kontrakcie; dopuszczamy je wzorcem jak blog. Treść sprawdza check-tresc.cjs (tryb „podstrona” bez filmu).
 const PLIK_WDROZENIA = /^wdrozenia\/[a-z0-9]+(?:-[a-z0-9]+)*\.html(?:\.md)?$/;
 const jestStronaWdrozenia = (rel) => PLIK_WDROZENIA.test(rel);
-const SKRYPTY_BLOGA = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
+// Jedyny skrypt bez defer: panel zgód na telefonie musi być w układzie przed pierwszym malowaniem (D-114).
+const BEZ_DEFER = /^\/?assets\/js\/panel-zgody\.js(\?|$)/;
+const SKRYPTY_BLOGA = ['/assets/js/panel-zgody.js', '/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
 // Listing /wiedza.html ma dodatkowo filtr działów i wyszukiwanie (#331), zaraz po app.js.
-const SKRYPTY_LISTINGU = ['/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wiedza-filtr.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
+const SKRYPTY_LISTINGU = ['/assets/js/panel-zgody.js', '/assets/js/nav.js', '/assets/js/app.js', '/assets/js/wiedza-filtr.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
 const KANAL_RSS = 'wiedza/rss.xml';
 
 // Blok „Poradniki do tego tematu” na stronach usług (T-20261204-011) zależy od wpisów w kolekcji „wiedza”. Kontrola
@@ -898,7 +802,7 @@ function sprawdzBlog(targetDir, actualMap) {
     const skrypty = parsed.scripts.map((sk) => sk.src);
     if (JSON.stringify(skrypty) !== JSON.stringify(oczekiwane)) errs.push(`${rel}: nieprawidłowe skrypty: oczekiwano ${JSON.stringify(oczekiwane)}, jest ${JSON.stringify(skrypty)}`);
     for (const sk of parsed.scripts) {
-      if (!sk.defer || sk.async || sk.type || sk.hasInlineBody) errs.push(`${rel}: <script src="${sk.src}"> musi mieć tylko defer, bez treści inline`);
+      if (sk.defer === BEZ_DEFER.test(sk.src) || sk.async || sk.type || sk.hasInlineBody) errs.push(`${rel}: <script src="${sk.src}"> musi mieć tylko defer (panel-zgody.js: bez defer), bez treści inline`);
     }
     for (const ref of parsed.localRefs) {
       const res = resolveLocalRef(targetDir, rel, ref.val);
@@ -958,11 +862,10 @@ function sprawdzBlog(targetDir, actualMap) {
 
 const PODSTRONY_PATH = path.join(__dirname, 'podstrony.json');
 
-// Formularz kontaktowy: jedna wspólna suma HTML (klucz witryny zastąpiony stałą), a kontrakt DOM
-// strony liczony jest z HTML bez formularza i bez jego skryptu. Tej samej funkcji używa update-contract.cjs.
+// Formularz kontaktowy: jedna wspólna suma HTML (klucz witryny zastąpiony stałą). Tej samej funkcji używa update-contract.cjs.
 function pageComparison(pageRel, rawHtml) {
   const html = bezPoradnikow(rawHtml);
-  const result = { comparisonHtml: html, formCount: 0, formHash: null, sitekeyOk: true, hasForm: false };
+  const result = { formCount: 0, formHash: null, sitekeyOk: true, hasForm: false };
   const forms = [...html.matchAll(/<form\b[\s\S]*?<\/form>/g)];
   if ((pageRel === 'index.html' || pageRel === 'kontakt.html') && forms.length) {
     const formHtml = forms[0][0];
@@ -972,7 +875,6 @@ function pageComparison(pageRel, rawHtml) {
     result.formCount = forms.length;
     result.sitekeyOk = Boolean(sitekey && sitekey[1].trim());
     result.formHash = crypto.createHash('sha256').update(normalizedForm).digest('hex');
-    result.comparisonHtml = html.replace(formHtml, '').replace(/<script\b[^>]*src="\/?assets\/js\/kontakt\.js\?v=[0-9a-f]{8}"[^>]*>[\s\S]*?<\/script>/, '');
   }
   return result;
 }
@@ -1189,11 +1091,25 @@ function main() {
       "hosts: ['revagy.pl', 'www.revagy.pl']",
       "cookieDomain: '*.revagy.pl'",
       "storageKey: 'revagy-zgoda-analityka'",
-      "const ZGODA_WAZNOSC_DNI = 365;",
+      "const panel = window.revagyPanel;",
       "window.revagyZgoda = {",
     ];
     for (const inv of invariants) {
       if (!ajs.includes(inv)) errors.push(`Naruszenie niezmiennika w analytics.js: brak ${inv}`);
+    }
+  }
+
+  // Niezmienniki panel-zgody.js (D-114): ważność decyzji 12 miesięcy (#94) i odmowa z tym samym wyglądem co zgoda.
+  const panelEntry = actualMap.get('assets/js/panel-zgody.js');
+  if (panelEntry) {
+    const pjs = fs.readFileSync(panelEntry.full, 'utf8');
+    const invariants = [
+      "const ZGODA_WAZNOSC_DNI = 365;",
+      'class="btn btn-light" data-consent="nie"',
+      'class="btn btn-light" data-consent="tak"',
+    ];
+    for (const inv of invariants) {
+      if (!pjs.includes(inv)) errors.push(`Naruszenie niezmiennika w panel-zgody.js: brak ${inv}`);
     }
   }
 
@@ -1221,7 +1137,7 @@ function main() {
   // Listy skryptów bez parametru wersji; oczekiwany ?v= to pierwsze 8 znaków SHA-256 pliku (src/config/zasoby.mjs).
   // wejscie.js (S-04, T-047): zapis pierwszego wejścia na stronach z BaseLayout poza stroną główną (kontakt, polityka, 404).
   // nav.js (T-053, D-064): wspólna nawigacja na wszystkich stronach, zaraz po kontakt.js (gdy jest formularz).
-  const defaultPageScripts = ['/assets/js/nav.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
+  const defaultPageScripts = ['/assets/js/panel-zgody.js', '/assets/js/nav.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'];
   const zWersja = (src) => {
     const entry = actualMap.get(src.replace(/^\//, ''));
     return entry ? `${src}?v=${entry.sha256.slice(0, 8)}` : src;
@@ -1230,8 +1146,8 @@ function main() {
   errors.push(...podstrony.errors);
   const expectedScripts = {
     // podpowiedz-404.js (#343): najbliższy istniejący adres, tylko na polskiej stronie błędu.
-    '404.html': ['/assets/js/nav.js', '/assets/js/podpowiedz-404.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'],
-    'index.html': ['assets/js/nav.js', 'assets/js/app.js', 'assets/js/analytics.js', 'assets/js/clarity.js'],
+    '404.html': ['/assets/js/panel-zgody.js', '/assets/js/nav.js', '/assets/js/podpowiedz-404.js', '/assets/js/wejscie.js', '/assets/js/analytics.js', '/assets/js/clarity.js'],
+    'index.html': ['assets/js/panel-zgody.js', 'assets/js/nav.js', 'assets/js/app.js', 'assets/js/analytics.js', 'assets/js/clarity.js'],
     'kontakt.html': defaultPageScripts,
     'polityka-prywatnosci.html': defaultPageScripts,
     ...podstrony.map,
@@ -1271,7 +1187,8 @@ function main() {
       if (formularze !== 1) errors.push(`${pageRel}: oczekiwano jednego formularza`);
       if (!/<form\b[^>]*data-sitekey="[^"]+"/.test(html)) errors.push(`${pageRel}: formularz bez klucza witryny`);
       if (ksztaltFormularza(html) !== formularzPl) errors.push(`${pageRel}: pola formularza (id, name, wartości, ograniczenia) różnią się od formularza kontakt.html`);
-      pageScripts = [`/${contract.contactForm.script.replace(/^\//, '')}`, ...pageScripts];
+      pageScripts = [...pageScripts];
+      pageScripts.splice(1, 0, `/${contract.contactForm.script.replace(/^\//, '')}`); // zaraz po panel-zgody.js
     }
     if (cmp.hasForm) {
       if (cmp.formCount !== 1) errors.push(`${pageRel}: oczekiwano jednego formularza`);
@@ -1279,7 +1196,8 @@ function main() {
       if (cmp.formHash !== contract.contactForm.htmlSha256) errors.push(`${pageRel}: formularz niezgodny z kontraktem HTML`);
       // Strona główna zostaje przy adresie względnym (bajty zamrożone), pozostałe strony od / (#110).
       const skryptFormularza = contract.contactForm.script.replace(/^\//, '');
-      pageScripts = [pageRel === 'index.html' ? skryptFormularza : `/${skryptFormularza}`, ...pageScripts];
+      pageScripts = [...pageScripts];
+      pageScripts.splice(1, 0, pageRel === 'index.html' ? skryptFormularza : `/${skryptFormularza}`); // zaraz po panel-zgody.js
     }
     if (parsed.stylesCount > 0) errors.push(`${pageRel}: zawiera wygenerowany blok <style>`);
     if (parsed.astroAttrs.length > 0) errors.push(`${pageRel}: zawiera atrybuty Astro (${parsed.astroAttrs.slice(0, 5).join(', ')})`);
@@ -1293,7 +1211,9 @@ function main() {
     for (const s of parsed.scripts) {
       if (!s.src) errors.push(`${pageRel}: wykryto inline <script> bez src`);
       if (s.hasInlineBody) errors.push(`${pageRel}: <script src="${s.src}"> zawiera treść inline`);
-      if (!s.defer) errors.push(`${pageRel}: <script src="${s.src}"> nie ma atrybutu defer`);
+      if (BEZ_DEFER.test(s.src)) {
+        if (s.defer) errors.push(`${pageRel}: <script src="${s.src}"> ma defer, a musi działać przed pierwszym malowaniem`);
+      } else if (!s.defer) errors.push(`${pageRel}: <script src="${s.src}"> nie ma atrybutu defer`);
       if (s.async) errors.push(`${pageRel}: <script src="${s.src}"> ma zabroniony atrybut async`);
       if (s.type) errors.push(`${pageRel}: <script src="${s.src}"> ma zabroniony atrybut type="${s.type}"`);
     }

@@ -3,10 +3,10 @@ id: T-20261223-020
 title: Agent codziennych poprawek UI/UX na platformie OpenAI (definicja)
 channel: pm-local
 requested_by: owner
-status: zmergowane (PR #444 4845e83)
+status: w-przegladzie (definicja zmergowana w PR #444 4845e83; issues od 30.12)
 created: 2026-12-23
-updated: 2026-12-26
-branch: skibiai/project-thread-t5g5fp
+updated: 2026-12-30
+branch: skibiai/project-thread-sqp128
 base: main
 ---
 
@@ -31,10 +31,21 @@ więc zakres to sama strona (doprecyzowanie właściciela 23.12).
   oznaczenie błędu pola formularza znika dopiero przy ponownej wysyłce; przejście z kalkulatora nie ustawia tematu
   „Kalkulator zwrotu (ROI)”.
 
+## Zmiana 30.12.2026: agent zakłada issues
+
+- Zlecenie właściciela 30.12: zebrać znalezione poprawki i zmienić instrukcję tak, żeby agent zakładał issues.
+- Agent ma podpięty serwer GitHub z kluczem zapisanym wcześniej w sejfie platformy. Dozwolone tylko cztery narzędzia:
+  `issue_read`, `list_issues`, `search_issues`, `issue_write`.
+- Instrukcja: jedno issue dziennie, najpierw szukanie duplikatów (także w zbiorczych #508–#644), bez danych klientów,
+  bez edycji i zamykania cudzych issues. Zapis sprawdzony po ponownym wczytaniu strony.
+- Niesprawdzone: czy klucz ma prawo zapisu issues. Pokaże to przebieg 31.12 o 7:00.
+- Sześć poprawek z 25–30.12: wszystkie nadal aktualne w kodzie main `ab3ec7b`, jedna jest już w #625 (punkt 14),
+  dla pięciu pozostałych założono 30.12 issues #667–#671 (#670 czeka na zgodę właściciela). PR karty: #666.
+
 ## Otwarte
 
-1. Pamięć agenta między dniami i miejsce raportu dnia (dziś każda sesja startuje bez historii).
-2. Sprawdzenie pierwszego przebiegu 24.12 o 7:00 i jego kosztu.
+1. Wynik przebiegu 31.12 o 7:00: czy issue powstało.
+2. Zgoda właściciela na #670 (odnośniki w wynikach na górze strony wdrożeń).
 
 Testy: nie dotyczy (brak zmian w kodzie strony). Wycofanie: wstrzymanie lub usunięcie harmonogramu i agenta na
 platformie.

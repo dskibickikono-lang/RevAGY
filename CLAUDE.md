@@ -15,6 +15,7 @@ zgody właściciela (macierz autonomii): `docs/jak-pracujemy.md`.
 |---|---|---|
 | Impeccable (`.claude/skills/impeccable/`) | `/impeccable`, `/impeccable critique <strona>`, `audit`, `polish`, `typeset`, `layout`, `clarify`, `adapt`… | domyślny skill do przeglądu i dopracowania UI; może włączać się sam |
 | tasteskill (`.claude/skills/design-taste-frontend/`) | tylko ręcznie: `/design-taste-frontend` | drugi przegląd i ściąga (tekst, ruch, karty, wydajność); nie włącza się sam |
+| matomo-analityka (`.claude/skills/matomo-analityka/`) | przy pytaniach o Matomo, ruch, SEO, GSC | analiza tylko do odczytu; niczego w Matomo ani GSC nie zmienia |
 
 Kontekst produktu: `PRODUCT.md`. System wizualny: `kono-state/notes/audyt-design/DESIGN.md`
 i `komponenty.md`; tokeny w `public/assets/css/styles.css`. Pochodzenie, wersje i licencje skilli:
