@@ -95,14 +95,14 @@ const opisStrony = `${naglowek}. Wdrożenie, dział ${dzial.nazwa}: sytuacja prz
         <h2 class="h2">Co połączyliśmy</h2>
         {maWartosc(w.polaczylismy) && <p class="lead">{zDuzej(w.polaczylismy)}</p>}
       </header>
-      {/* Wskazówka tylko tam, gdzie tabela jest przewijana w bok (#684, podstrony.css); poza lustrem Markdown. */}
-      {szczegoly && <p class="doc-table-hint" data-llms-ignore>Przewiń tabelę w bok, aby zobaczyć wszystkie kolumny.</p>}
+      {/* Na telefonie wiersze układają się w bloki z podpisanymi polami (.doc-table-pola w podstrony.css, #684). Role wprost,
+          bo display: block i grid odbierają tabeli znaczenie w czytnikach ekranu; podpisy z data-pole są tylko wizualne. */}
       {szczegoly && (
-        <div class="doc-table reveal" tabindex="0" role="region" aria-label="Tabela: połączone systemy">
-          <table>
-            <thead><tr><th scope="col">Kategoria systemu</th><th scope="col">Droga łączenia</th><th scope="col">Kierunek danych</th></tr></thead>
-            <tbody>
-              {szczegoly.map((r) => (<tr><td>{r.kategoria}</td><td>{r.droga}</td><td>{r.kierunek}</td></tr>))}
+        <div class="doc-table doc-table-pola reveal" tabindex="0" role="region" aria-label="Tabela: połączone systemy">
+          <table role="table">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Kategoria systemu</th><th role="columnheader" scope="col">Droga łączenia</th><th role="columnheader" scope="col">Kierunek danych</th></tr></thead>
+            <tbody role="rowgroup">
+              {szczegoly.map((r) => (<tr role="row"><th role="rowheader" scope="row">{r.kategoria}</th><td role="cell" data-pole="Droga łączenia">{r.droga}</td><td role="cell" data-pole="Kierunek danych">{r.kierunek}</td></tr>))}
             </tbody>
           </table>
         </div>

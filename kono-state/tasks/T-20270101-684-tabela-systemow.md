@@ -12,26 +12,26 @@ pr: https://github.com/dskibickikono-lang/RevAGY/pull/685
 sha: 17f629a (kod)
 ---
 
-# T-20270101-684 — Wskazówka o przewijaniu tabeli
+# T-20270101-684 — Tabela bez przewijania na telefonie
 
-Zlecenie: właściciel 01.01.2027, naprawa #684 według planu z tego zgłoszenia. Scala właściciel, wydanie za osobną zgodą.
+Zlecenie: właściciel 01.01.2027, naprawa #684. Pierwszą wersję (wskazówka „Przewiń tabelę w bok…” według planu z #684)
+właściciel odrzucił tego samego dnia: „Trzeba znaleźć inne rozwiązanie”. Wskazówka usunięta.
+Scala właściciel po obejrzeniu zrzutów, wydanie za osobną zgodą.
 
 ## Zmiana
-- `src/pages/wdrozenia/[slug].astro`: przed tabelą w sekcji „Co połączyliśmy” zdanie „Przewiń tabelę w bok, aby zobaczyć
-  wszystkie kolumny.”, tylko w opisach z tabelą (4 strony) i poza lustrem Markdown.
-- `public/assets/css/podstrony.css`: zdanie widać tylko, gdy sekcja jest węższa niż 562 px.
-- `tools/tests/tabela-wdrozenia.test.cjs`: nowy test.
+- `src/pages/wdrozenia/[slug].astro`: nazwa systemu jest nagłówkiem wiersza, pola mają podpisy, role ARIA tabeli wprost.
+- `public/assets/css/podstrony.css` (`.doc-table-pola`): do 640 px każdy system to blok z nazwą na beżowym pasku
+  i polami „Droga łączenia” i „Kierunek danych”. Szerzej zwykła tabela jak dotąd.
+- `tools/tests/tabela-wdrozenia.test.cjs`: podpis pola równy nagłówkowi kolumny, role zachowane.
 
-Różnica względem planu: odstęp zapisany jako `margin-top: 8px` zamiast `margin-block-start: .5rem`, bo kontrola stylów
-podstron dopuszcza tylko wartości ze `styles.css`. Wygląd ten sam.
+Układ zgodny z zaleceniem z `kono-state/notes/audyt-design/komponenty.md` (karta 17: „wiersz po wierszu” na telefonie).
+Koszt: na telefonie sekcja jest dłuższa. Takie same tabele w rozwijanych „Szczegółach technicznych” (`OpisWdrozenia`) bez zmian.
 
 ## Kontrole (Linux, Node 26.15.1)
-- Nowy test czerwony na starym kodzie, zielony na nowym.
-- 320 i 390 px: wskazówka widoczna, 8 px nad tabelą, po przesunięciu widać całą trzecią kolumnę, strona nie wychodzi poza okno.
-  768 i 1440 px: wskazówka ukryta, tabela mieści się cała. Opis bez tabeli: bez wskazówki.
-- Klawiatura 320 i 390 px: Tab wchodzi na tabelę z obrysem, strzałka w prawo przesuwa, kolejny Tab wychodzi dalej.
-- check:dist 6/6, typy i lint bez błędów. test:tools: 494 zielone, 9 pominiętych, 2 błędy kontroli stylów z powodu `.5rem`;
-  po poprawce na 8px ten plik testów zielony. Test przeglądarkowy i Lighthouse: w CI.
+- 4 opisy z tabelą przy 320, 390, 640, 641, 768 i 1440 px: bez przewijania w bok, bez uciętego tekstu.
+- Drzewo dostępności w Chromium przy 390 px: tabela, nagłówki kolumn i wierszy, komórki; podpisy nie są czytane podwójnie.
+- check:dist 6/6, typy i lint bez błędów, test:tools 496 zielonych, 0 błędów, 9 pominiętych; po ostatniej poprawce odstępów
+  powtórzone check:dist i testy stylów oraz tabeli. Lustra Markdown bez zmian. Test przeglądarkowy i Lighthouse: w CI.
 
 ## Wycofanie
 Revert PR. Bez zmian danych i serwera.
