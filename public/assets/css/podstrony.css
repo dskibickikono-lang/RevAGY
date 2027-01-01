@@ -112,6 +112,21 @@
 .lista-wdrozen .dowod { max-width: none; margin-inline: 0; }
 @media (min-width: 760px) { .lista-wdrozen { grid-template-columns: repeat(2, 1fr); } }
 
+/* opis wdrożenia, tabela połączonych systemów (#684): na telefonie każdy system to blok z nazwą na beżowym pasku i podpisanymi
+   polami, bez przewijania w bok; szerzej zwykła tabela. Pusty tekst zastępczy podpisu: czytnik ekranu bierze nagłówek kolumny. */
+.doc-table-pola tbody th { font-family: var(--font-body); font-weight: 400; color: var(--ink-2); background: transparent; }
+@media (max-width: 640px) {
+  .doc-table-pola table { min-width: 0; }
+  .doc-table-pola thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .doc-table-pola table, .doc-table-pola tbody, .doc-table-pola tbody tr, .doc-table-pola tbody th { display: block; }
+  .doc-table-pola tbody th { font-family: var(--font-display); font-weight: 650; color: var(--ink); background: var(--mist); }
+  .doc-table-pola tbody tr:last-child th { border-bottom: 1px solid var(--line); }
+  .doc-table-pola tbody td { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; color: var(--ink); }
+  .doc-table-pola tbody th + td { border-bottom: 0; }
+  .doc-table-pola tbody td + td { padding-top: 0; }
+  .doc-table-pola tbody td::before { content: attr(data-pole); content: attr(data-pole) / ""; color: var(--ink-2); }
+}
+
 /* wydruk i zapis do PDF (#470): cały tekst <main>, bez menu, baneru zgody, filmów i ozdób; ciemne sceny jako ciemny tekst
    na białym (przeglądarki domyślnie nie drukują teł), rozwinięte odpowiedzi i szczegóły, wiersze i karty bez cięcia */
 @media print {
