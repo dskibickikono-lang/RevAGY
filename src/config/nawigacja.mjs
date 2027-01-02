@@ -1,7 +1,7 @@
 // Jedno źródło nawigacji, stopki i okruszków (T-053, D-064). Czytają je src/components/Naglowek.astro, Stopka.astro,
 // Okruszki.astro, BreadcrumbList w src/layouts/BaseLayout.astro i PodstronaLayout.astro oraz test
 // tools/tests/nawigacja.test.cjs (porównanie z wyrocznią NAWIGACJA_D064 z tools/lib/smoke.cjs).
-// Adresy od katalogu głównego (/plik.html, /#sekcja): ten sam zapis na 17 stronach, także na zagnieżdżonym adresie 404.
+// Adresy od katalogu głównego (/plik.html, /#sekcja): ten sam zapis na wszystkich stronach, także na zagnieżdżonym adresie 404.
 // Plik .mjs bez zależności Astro, żeby dało się go sprawdzić zwykłym `node`.
 
 import { MARKA } from './marka.mjs';

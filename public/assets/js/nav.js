@@ -1,4 +1,4 @@
-/* REVAGY — nawigacja główna (T-053, D-064), wspólna dla 17 stron. Bez zależności, składnia ES2018.
+/* REVAGY — nawigacja główna (T-053, D-064), wspólna dla wszystkich stron. Bez zależności, składnia ES2018.
    Komputer (od 1021 px), wzorzec W3C Disclosure Navigation:
    - klawiatura i klik wystarczają: Tab po pasku nie otwiera paneli, Enter / Spacja / klik przełącza panel;
    - mysz: podgląd po najechaniu (100 ms), przejście na sąsiednią grupę od razu i bez animacji (bez pustej klatki),
