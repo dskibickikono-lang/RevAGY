@@ -22,6 +22,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { wczytajStroneGlowna } = require('./lib/dane.cjs');
 const { opcja } = require('./lib/argv.cjs');
+const { MIME } = require('./lib/serwer-tls.cjs');
 
 const SZEROKOSCI = [
   { nazwa: '320', viewport: { width: 320, height: 800 }, mobile: true },
@@ -32,8 +33,6 @@ const SZEROKOSCI = [
 const PROG_KANALU = 24; // różnica jasności kanału uznawana za szum wygładzania
 const MAKS_UJEC = 5; // ile ujęć jednej strony najwyżej, zanim uznamy ostatnie (dwa kolejne równe kończą wcześniej)
 const PROBY = 3; // ile niezależnych prób porównania; różnica musi wystąpić we wszystkich
-const TYPY = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webm': 'video/webm', '.ico': 'image/x-icon', '.xml': 'application/xml', '.txt': 'text/plain', '.md': 'text/markdown' };
-
 function serwer(katalog) {
   const root = path.resolve(katalog);
   const srv = http.createServer((req, res) => {
@@ -41,7 +40,7 @@ function serwer(katalog) {
     if (rel.endsWith('/')) rel += 'index.html';
     const plik = path.join(root, rel);
     if (!plik.startsWith(root) || !fs.existsSync(plik) || !fs.statSync(plik).isFile()) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'content-type': TYPY[path.extname(plik)] || 'application/octet-stream' });
+    res.writeHead(200, { 'content-type': MIME[path.extname(plik)] || 'application/octet-stream' });
     fs.createReadStream(plik).pipe(res);
   });
   return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok({ srv, url: `http://127.0.0.1:${srv.address().port}` })));

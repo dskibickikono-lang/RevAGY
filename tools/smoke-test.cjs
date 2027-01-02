@@ -42,7 +42,7 @@ const {
 } = require('./lib/smoke.cjs');
 
 const args = process.argv.slice(2);
-// Bez adresu i bez --serve: lokalny serwer TLS dla dist/ (#97; dawniej http://localhost:8000).
+// Bez adresu i bez --serve: lokalny serwer TLS dla dist/ (#97).
 const serveArg = args.find((a) => a.startsWith('--serve='))
   || (args.some((a) => !a.startsWith('--')) ? undefined : '--serve=dist');
 // --sekcje=1,4,9: tylko wybrane sekcje (numery z nagłówków sekcji poniżej). --powtorz-bledy: sekcja z błędem
@@ -272,7 +272,7 @@ const TURNSTILE_MOCK_JS = `window.turnstile = {
   getResponse: function () { return ''; }, isExpired: function () { return false; }
 };`;
 
-async function newPage(browser, viewport, extra = {}, { enforceIsolation = false, allowHttpErrors = false } = {}) {
+async function newPage(browser, viewport, extra = {}, { enforceIsolation = false } = {}) {
   const direct = (mapTo || enforceIsolation)
     ? { ignoreHTTPSErrors: true, proxy: { server: 'http://127.0.0.1:9', bypass: 'revagy.pl,www.revagy.pl,stats.revagy.pl,localhost,127.0.0.1' } }
     : {};
@@ -293,7 +293,6 @@ async function newPage(browser, viewport, extra = {}, { enforceIsolation = false
   page.on('pageerror', (e) => log.errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') log.errors.push(`console: ${m.text()}`); });
   page.on('response', (r) => {
-    if (allowHttpErrors) return;
     if (r.status() >= 400 && !r.url().includes('stats.revagy.pl')) {
       log.failed.push(`${r.status()} ${r.url()}`);
     }
