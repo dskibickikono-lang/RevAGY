@@ -40,7 +40,6 @@ Parametr `?v=` przy stylach i skryptach liczy build. Nie wpisuj go ręcznie.
    w `tools/rejestr-twierdzen.json`. Kontrola pokaże dokładnie, której liczby brakuje.
 5. Jeśli strona ma trafić do menu albo stopki: `src/config/nawigacja.mjs` (to zmiana wyglądu strony głównej, patrz niżej).
 
-Nie trzeba: aktualizować kontraktu, sum plików, migawek ani listy plików. Tych mechanizmów już nie ma.
 Opcjonalnie: dopisz stronę do `tools/lighthouse.json`, jeśli ma być mierzona w CI.
 
 ## Strona główna (D-068, D-089)

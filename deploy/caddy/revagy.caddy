@@ -16,9 +16,6 @@
 	reverse_proxy 127.0.0.1:8092 {
 		header_down -Server
 	}
-	# Opcja na później (#121 pkt 2, nie włączać bez pomiaru): kompresja zstd w Caddy zamiast gzip w nginx.
-	# Wymaga też wiersza `header_up -Accept-Encoding` w reverse_proxy, inaczej nginx odda już skompresowane gzip.
-	# encode zstd gzip
 }
 
 # revagy-domeny (znacznik dla testu: wiersz niżej podmienia tools/test-nginx.sh)

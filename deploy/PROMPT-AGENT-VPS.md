@@ -1,6 +1,5 @@
 # Runbook wdrożenia i aktualizacji `revagy.pl` (Wariant A: Caddy → lokalny nginx)
 
-Ten dokument zastępuje archiwalny prompt pierwszej instalacji serwera (nginx/certbot).
 Obecna produkcja działa w **Wariancie A**. Nazwa i adres hosta, lista innych usług na tym serwerze oraz ich porty
 są w prywatnej dokumentacji właściciela, nie w tym repozytorium (audyt T-028, D-04). Symbole `<…>` poniżej
 operator podstawia z tej dokumentacji:
@@ -58,7 +57,7 @@ WORK="$HOME/revagy-release/$NEW_SHA"
 diff <(sort /var/www/revagy.pl/manifests/"$OLD_SHA".sha256) <(sort "$WORK/revagy-dist-$NEW_SHA.manifest.sha256")
 ```
 
-Lista zmienionych, dodanych i usuniętych plików musi być taka sama jak lista zmian opisana w PR danego etapu (np. dla etapu 0: wyłącznie `index.html`, `kontakt.html`, `polityka-prywatnosci.html`, `404.html`, `llms.txt`, `llms-full.txt`). Każdy inny plik na liście, zwłaszcza `assets/css/styles.css`, `assets/js/*` albo `assets/video/*`, wstrzymuje wydanie do wyjaśnienia z właścicielem.
+Lista zmienionych, dodanych i usuniętych plików musi być taka sama jak lista zmian opisana w PR danego etapu. Każdy inny plik na liście, zwłaszcza `assets/css/styles.css`, `assets/js/*` albo `assets/video/*`, wstrzymuje wydanie do wyjaśnienia z właścicielem.
 
 ---
 
@@ -91,11 +90,10 @@ Artefakt zawiera też kopię skryptu wydania z tego commita (`wydanie-$NEW_SHA.s
 
 ---
 
-## Faza 2. Inicjalizacja manifestu bazowego (jednorazowo dla starego wydania)
+## Faza 2. Inicjalizacja manifestu bazowego
 
-Pierwsze wydanie zastane (`dc8221716605a74aa71657a531a120f618f0975b`) zostało wdrożone starym skryptem bez pliku manifestu w `/var/www/revagy.pl/manifests/`.
+Gdy bieżące wydanie nie ma pliku manifestu w `/var/www/revagy.pl/manifests/`, zainicjalizuj zaufany manifest bazowy pod blokadą `flock` (używając jawnego `OLD_SHA` z zatwierdzenia wydania).
 Skrypt `deploy/wydanie.sh` wymusza pod blokadą `flock`, aby bieżące aktywne wydanie miało zapisany manifest rollbacku i było z nim w 100% zgodne jeszcze przed utworzeniem stagingu i przełączeniem `current`.
-Przed pierwszą publikacją uzgodnij zawartość `releases/<OLD_SHA>` z surowymi blobami Git (`Bramka A0`) i zainicjalizuj zaufany manifest bazowy pod blokadą `flock` (używając jawnego `OLD_SHA` z zatwierdzenia wydania):
 
 ```bash
 OLD_SHA="<OCZEKIWANY_BIEZACY_SHA_Z_ZATWIERDZENIA>"
