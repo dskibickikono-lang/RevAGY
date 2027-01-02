@@ -1,4 +1,4 @@
-# DESIGN.md — REVAGY (stan na 22.11.2026)
+# DESIGN.md — REVAGY (inwentaryzacja z 22.11.2026)
 
 Opis stylu strony revagy.pl odczytany z wyrenderowanych stron lokalnego buildu. To inwentaryzacja tego, co jest,
 a nie projekt zmian. Oznaczenia przy twierdzeniach:

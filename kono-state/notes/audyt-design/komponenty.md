@@ -1,4 +1,4 @@
-# REVAGY — dokumentacja komponentów · v1 (do oceny)
+# REVAGY — dokumentacja komponentów · inwentaryzacja z 22.11.2026
 
 Dokument dla osoby, która projektuje albo składa kolejne ekrany strony. Opisuje komponenty, które już istnieją,
 ich warianty, niespójności i dostępność. Niczego nie zmienia w projekcie i niczego po cichu nie ujednolica:

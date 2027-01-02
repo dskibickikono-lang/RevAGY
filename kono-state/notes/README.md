@@ -11,7 +11,7 @@ Rejestr decyzji (`../decisions/REJESTR_DECYZJI_BIZNESOWYCH.md`) wygrywa z każd�
 
 | Notatka | Temat | Karta, decyzje |
 |---|---|---|
-| `audyt-design/` | `DESIGN.md` i `komponenty.md`: system wizualny i wzorce; obok materiały z audytu | T-026, D-048 |
+| `audyt-design/` | `DESIGN.md` i `komponenty.md`: inwentaryzacja z 22.11.2026 (system wizualny i wzorce); obok materiały z audytu | T-026, D-048 |
 | `2026-12-01-discovery-lead-engine-i-sprzedaz.md` | zatwierdzone fakty: Lead Engine i porządkowanie CRM | T-049, D-053, D-055, D-059 |
 | `2026-12-01-discovery-agenci-ai-crm-oferty-zakupy.md` | zatwierdzone fakty: Agent CRM, Agent Ofert, Agent Zakupowy | T-049, D-059, D-063 |
 | `2026-12-19-kalendarz-bloga.md` | tematy wpisów, 2 tygodniowo | T-20261219-376, D-095 |

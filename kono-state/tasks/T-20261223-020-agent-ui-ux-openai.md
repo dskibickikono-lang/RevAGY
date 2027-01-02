@@ -3,9 +3,9 @@ id: T-20261223-020
 title: Agent codziennych poprawek UI/UX na platformie OpenAI (definicja)
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (definicja zmergowana w PR #444 4845e83; issues od 30.12)
+status: zmergowane (PR #444 4845e83, PR #666 cbc7ca1; issues #667–#671 zamknięte)
 created: 2026-12-23
-updated: 2026-12-30
+updated: 2027-01-02
 branch: skibiai/project-thread-sqp128
 base: main
 ---
@@ -40,12 +40,11 @@ więc zakres to sama strona (doprecyzowanie właściciela 23.12).
   bez edycji i zamykania cudzych issues. Zapis sprawdzony po ponownym wczytaniu strony.
 - Niesprawdzone: czy klucz ma prawo zapisu issues. Pokaże to przebieg 31.12 o 7:00.
 - Sześć poprawek z 25–30.12: wszystkie nadal aktualne w kodzie main `ab3ec7b`, jedna jest już w #625 (punkt 14),
-  dla pięciu pozostałych założono 30.12 issues #667–#671 (#670 czeka na zgodę właściciela). PR karty: #666.
+  dla pięciu pozostałych założono 30.12 issues #667–#671. PR karty: #666.
 
-## Otwarte
+## Zamknięte 02.01.2027
 
-1. Wynik przebiegu 31.12 o 7:00: czy issue powstało.
-2. Zgoda właściciela na #670 (odnośniki w wynikach na górze strony wdrożeń).
+Issues #667–#671 są zamknięte; #670 ma kartę T-20261230-670 ze statusem wdrozone.
 
 Testy: nie dotyczy (brak zmian w kodzie strony). Wycofanie: wstrzymanie lub usunięcie harmonogramu i agenta na
 platformie.

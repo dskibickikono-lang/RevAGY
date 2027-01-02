@@ -3,9 +3,9 @@ id: T-20270101-700
 title: Alert o kończących się zezwoleniach w HR KADRA, 15 000 zł rocznie
 channel: pm-local
 requested_by: owner
-status: w-przegladzie (PR 656)
+status: zmergowane (PR 656, 9f59b37)
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 branch: skibiai/project-thread-67fr0g
 base: main (913b0fb)
 ---

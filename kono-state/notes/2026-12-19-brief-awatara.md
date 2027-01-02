@@ -1,7 +1,7 @@
 # Brief awatara prezentera REVAGY (#320) — ZATWIERDZONY przez właściciela 19.12.2026 23:12 UTC
 
 Decyzja właściciela 19.12.2026 23:10 UTC: syntetyczny wizerunek (postać wygenerowana, nie wizerunek osoby).
-Wykonanie: SPOTKAJ STUDIO (zespół REVAGY od warstwy wizualnej). Szkic strony #312 czeka, ten brief idzie pierwszy.
+Wykonanie: SPOTKAJ STUDIO (zespół REVAGY od warstwy wizualnej). Issue #312 jest zamknięte; ten brief służy #320.
 
 ## Stałe (niezależne od wariantu)
 - Postać nie przypomina żadnej realnej osoby; bez imienia sugerującego, że to pracownik.
