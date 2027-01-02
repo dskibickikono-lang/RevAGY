@@ -4,7 +4,7 @@
 import { DZIALY_WDROZEN, adresWdrozenia, kompletnyOpis, listaWdrozen, maWartosc } from '../../data/dowody.mjs';
 
 /** Tytuł bez dopisku z liczbą po dwukropku („Jeden wlot leadów z reklam: 227 z 227…” → „Jeden wlot leadów z reklam”). */
-export const tytulBezLiczb = (tytul) => tytul.replace(/:\s*\d.*$/u, '');
+const tytulBezLiczb = (tytul) => tytul.replace(/:\s*\d.*$/u, '');
 
 export function wdrozenieWpisu(slug, lista = listaWdrozen()) {
   if (!slug) return null;

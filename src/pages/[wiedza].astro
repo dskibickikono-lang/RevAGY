@@ -7,7 +7,7 @@ import WiedzaLayout from '../layouts/WiedzaLayout.astro';
 import ScenaPodstrony from '../components/ScenaPodstrony.astro';
 import KartaWpisu from '../lib/wiedza/KartaWpisu.astro';
 import { wczytajBlog } from '../lib/wiedza/blog';
-import { adresHuba, adresWpisu, artykuly, czasCzytania } from '../lib/wiedza/kolekcja.mjs';
+import { adresWpisu, artykuly, czasCzytania } from '../lib/wiedza/kolekcja.mjs';
 import { dataSlownie } from '../config/podstrony.mjs';
 import { klasterPoSlugu } from '../lib/wiedza/klastry.mjs';
 
@@ -40,7 +40,7 @@ const wyrozniony = blog.wpisy.find((w) => w.data.filar) || blog.wpisy[0];
       <p class="lead load-in" style="--d:80ms">Poradniki dla zespołów finansów, sprzedaży, kadr i produkcji. Każdy tekst kończy się konkretem: wyliczeniem, listą kontrolną albo schematem przepływu.</p>
       <nav class="klastry load-in" style="--d:160ms" aria-label="Tematy">
         <ul>
-          {tematy.map((k) => (<li><a class="chip chip-glass" href={adresHuba(k.slug)}>{k.nazwa}</a></li>))}
+          {tematy.map((k) => (<li><a class="chip chip-glass" href={adresWpisu(k.slug)}>{k.nazwa}</a></li>))}
         </ul>
       </nav>
     </ScenaPodstrony>
@@ -86,7 +86,7 @@ const wyrozniony = blog.wpisy.find((w) => w.data.filar) || blog.wpisy[0];
   <section class="section wrap" id="tematy">
     <header class="section-head left"><h2 class="h2">Tematy</h2></header>
     <ul class="tematy">
-      {tematy.map((k) => (<li><a href={adresHuba(k.slug)}><strong class="h4">{k.nazwa}</strong><span>{k.temat} · {artykuly(k.wpisy.length)}</span></a></li>))}
+      {tematy.map((k) => (<li><a href={adresWpisu(k.slug)}><strong class="h4">{k.nazwa}</strong><span>{k.temat} · {artykuly(k.wpisy.length)}</span></a></li>))}
     </ul>
     <p class="do-slownika">Nie znasz któregoś pojęcia? Wyjaśniamy je w <a href="/wiedza/slownik.html">słowniku pojęć</a>.</p>
   </section>

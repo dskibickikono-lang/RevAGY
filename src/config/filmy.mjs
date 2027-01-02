@@ -182,7 +182,7 @@ const NAZWA = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const WYMIARY_KADRU = { szerokosc: 1600, wysokosc: 900 };
 
-export function katalogFilmow() {
+function katalogFilmow() {
   return path.join(process.cwd(), 'public', 'assets', 'video');
 }
 
