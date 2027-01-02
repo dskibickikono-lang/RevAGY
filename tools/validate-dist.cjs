@@ -44,224 +44,55 @@ function plikZAdresu(adres) {
 // Wersje językowe (D-103): lang i adres kanoniczny według rynku katalogu strony (src/config/rynki.mjs).
 const RYNKI = require('../src/config/rynki.mjs');
 
-const VOID_TAGS = new Set([
-  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
-  'link', 'meta', 'param', 'source', 'track', 'wbr',
-]);
-
-function decodeEntities(str) {
-  return str.replace(/&(#x?[0-9a-fA-F]+|nbsp|amp|lt|gt|quot|apos|#39);/g, (_, ent) => {
-    switch (ent) {
-      case 'nbsp': return '\u00a0';
-      case 'amp': return '&';
-      case 'lt': return '<';
-      case 'gt': return '>';
-      case 'quot': return '"';
-      case 'apos':
-      case '#39': return "'";
-      default:
-        if (ent.startsWith('#x') || ent.startsWith('#X')) {
-          return String.fromCodePoint(parseInt(ent.slice(2), 16));
-        }
-        return String.fromCodePoint(parseInt(ent.slice(1), 10));
-    }
-  });
-}
-
-function normalizeText(str) {
-  return decodeEntities(str).replace(/[ \t\r\n]+/g, ' ').trim();
-}
-
-function parseAttributes(raw) {
-  const attrs = {};
-  const attrList = [];
-  let i = 0;
-  const n = raw.length;
-  while (i < n) {
-    while (i < n && /\s/.test(raw[i])) i++;
-    if (i >= n) break;
-    if (raw[i] === '/' && i + 1 === n) break;
-    const nameStart = i;
-    while (i < n && !/[\s=/>]/.test(raw[i])) i++;
-    const name = raw.slice(nameStart, i).toLowerCase();
-    if (!name) { i++; continue; }
-    while (i < n && /\s/.test(raw[i])) i++;
-    let value = '';
-    if (i < n && raw[i] === '=') {
-      i++;
-      while (i < n && /\s/.test(raw[i])) i++;
-      if (i < n && (raw[i] === '"' || raw[i] === "'")) {
-        const q = raw[i++];
-        const valStart = i;
-        while (i < n && raw[i] !== q) i++;
-        value = decodeEntities(raw.slice(valStart, i));
-        if (i < n && raw[i] === q) i++;
-      } else {
-        const valStart = i;
-        while (i < n && !/[\s>]/.test(raw[i])) i++;
-        value = decodeEntities(raw.slice(valStart, i));
-      }
-    }
-    attrs[name] = value;
-    attrList.push([name, value]);
-  }
-  return { attrs, attrList };
-}
-
 function parseHtml(html) {
-  const root = { tag: '#root', attrs: {}, attrList: [], children: [], text: '' };
-  const stack = [root];
-  let doctype = null;
-  let i = 0;
-  const n = html.length;
-
-  const current = () => stack[stack.length - 1];
-
-  while (i < n) {
-    const lt = html.indexOf('<', i);
-    if (lt === -1) {
-      const txt = html.slice(i);
-      if (txt) current().children.push({ tag: '#text', text: txt });
-      break;
-    }
-    if (lt > i) {
-      current().children.push({ tag: '#text', text: html.slice(i, lt) });
-    }
-    if (html.startsWith('<!--', lt)) {
-      const end = html.indexOf('-->', lt + 4);
-      i = end === -1 ? n : end + 3;
-      continue;
-    }
-    if (/^<!doctype\s+/i.test(html.slice(lt, lt + 20))) {
-      const gt = html.indexOf('>', lt);
-      const rawDoc = html.slice(lt + 9, gt === -1 ? n : gt).trim();
-      doctype = rawDoc.toLowerCase();
-      i = gt === -1 ? n : gt + 1;
-      continue;
-    }
-    if (html.startsWith('</', lt)) {
-      const gt = html.indexOf('>', lt);
-      const closeTag = html.slice(lt + 2, gt === -1 ? n : gt).trim().toLowerCase();
-      for (let k = stack.length - 1; k >= 1; k--) {
-        if (stack[k].tag === closeTag) {
-          stack.length = k;
-          break;
-        }
-      }
-      i = gt === -1 ? n : gt + 1;
-      continue;
-    }
-
-    // Open tag
-    let j = lt + 1;
-    while (j < n && !/[\s/>]/.test(html[j])) j++;
-    const tag = html.slice(lt + 1, j).toLowerCase();
-    let k = j;
-    let quote = null;
-    while (k < n) {
-      const ch = html[k];
-      if (quote) {
-        if (ch === quote) quote = null;
-      } else {
-        if (ch === '"' || ch === "'") quote = ch;
-        else if (ch === '>') break;
-      }
-      k++;
-    }
-    const rawTagBody = html.slice(j, k);
-    const selfClosing = rawTagBody.trimEnd().endsWith('/');
-    const { attrs, attrList } = parseAttributes(selfClosing ? rawTagBody.replace(/\/\s*$/, '') : rawTagBody);
-    const node = { tag, attrs, attrList, children: [] };
-    current().children.push(node);
-    i = k < n ? k + 1 : n;
-
-    if (tag === 'script' || tag === 'style') {
-      if (!selfClosing) {
-        const closeRe = new RegExp(`</${tag}\\s*>`, 'i');
-        const rest = html.slice(i);
-        const m = closeRe.exec(rest);
-        if (m) {
-          node.children.push({ tag: '#text', text: rest.slice(0, m.index) });
-          i += m.index + m[0].length;
-        } else {
-          node.children.push({ tag: '#text', text: rest });
-          i = n;
-        }
-      }
-    } else if (!VOID_TAGS.has(tag) && !selfClosing) {
-      stack.push(node);
-    }
-  }
-
-  return { doctype, root };
-}
-
-function getText(node) {
-  if (!node) return '';
-  if (node.tag === '#text') return node.text;
-  return node.children.map(getText).join('');
-}
-
-function walkElements(node, fn) {
-  if (!node || node.tag === '#text') return;
-  if (node.tag !== '#root') fn(node);
-  for (const child of node.children) {
-    walkElements(child, fn);
-  }
-}
-
-function findFirst(node, tag) {
-  let found = null;
-  walkElements(node, (el) => {
-    if (!found && el.tag === tag) found = el;
-  });
-  return found;
+  return htmlLib.parse(html);
 }
 
 function extractHtmlContract(html) {
-  const { doctype, root } = parseHtml(html);
-  const htmlEl = findFirst(root, 'html');
-  const headEl = findFirst(root, 'head');
-  const bodyEl = findFirst(root, 'body');
+  const root = parseHtml(html);
+  const htmlEl = htmlLib.find(root, (n) => n.name === 'html');
+  const headEl = htmlLib.find(root, (n) => n.name === 'head');
+  const bodyEl = htmlLib.find(root, (n) => n.name === 'body');
+  const titleEl = headEl ? htmlLib.find(headEl, (n) => n.name === 'title') : null;
+  const dt = htmlLib.tokenize(html).find((t) => t.type === 'doctype' && /^<!doctype\s/i.test(t.raw));
 
-  const titleEl = headEl ? findFirst(headEl, 'title') : null;
   const meta = [];
   const links = [];
   let canonical = null;
   const scripts = [];
   const jsonLd = [];
-  const styles = [];
+  let stylesCount = 0;
   const astroAttrs = [];
 
-  walkElements(root, (el) => {
+  for (const el of htmlLib.findAll(root, () => true)) {
     for (const [k] of el.attrList) {
-      if (k.startsWith('data-astro-')) astroAttrs.push(`${el.tag}[${k}]`);
+      if (k.startsWith('data-astro-')) astroAttrs.push(`${el.name}[${k}]`);
     }
-    if (el.tag === 'style') styles.push(getText(el));
-    if (el.tag === 'script' && el.attrs.type === 'application/ld+json' && !el.attrs.src) {
-      jsonLd.push({ text: getText(el).trim(), attrs: el.attrList.map(([k]) => k) });
-    } else if (el.tag === 'script') {
-      const bodyText = getText(el).trim();
+    if (el.name === 'style') stylesCount++;
+    if (el.name === 'script' && el.attrs.type === 'application/ld+json' && !el.attrs.src) {
+      jsonLd.push({ text: el.children.map((c) => c.text || '').join('').trim(), attrs: el.attrList.map(([k]) => k) });
+    } else if (el.name === 'script') {
+      const bodyText = el.children.map((c) => c.text || '').join('').trim();
       scripts.push({
         src: el.attrs.src ?? null,
-        defer: Object.prototype.hasOwnProperty.call(el.attrs, 'defer'),
-        async: Object.prototype.hasOwnProperty.call(el.attrs, 'async'),
+        defer: htmlLib.has(el, 'defer'),
+        async: htmlLib.has(el, 'async'),
         type: el.attrs.type ?? null,
         hasInlineBody: bodyText.length > 0,
       });
     }
-  });
+  }
 
   if (headEl) {
-    walkElements(headEl, (el) => {
-      if (el.tag === 'meta') {
+    for (const el of htmlLib.findAll(headEl, (n) => n.name === 'meta' || n.name === 'link')) {
+      if (el.name === 'meta') {
         meta.push({
           charset: el.attrs.charset ? el.attrs.charset.toLowerCase() : null,
           name: el.attrs.name ?? null,
           property: el.attrs.property ?? null,
           content: el.attrs.content ?? null,
         });
-      } else if (el.tag === 'link') {
+      } else {
         if (el.attrs.rel === 'canonical') canonical = el.attrs.href ?? null;
         links.push({
           rel: el.attrs.rel ?? null,
@@ -269,38 +100,28 @@ function extractHtmlContract(html) {
           type: el.attrs.type ?? null,
           sizes: el.attrs.sizes ?? null,
           as: el.attrs.as ?? null,
-          crossorigin: Object.prototype.hasOwnProperty.call(el.attrs, 'crossorigin'),
+          crossorigin: htmlLib.has(el, 'crossorigin'),
         });
       }
-    });
+    }
   }
 
   const headings = [];
   const localRefs = [];
 
-  walkElements(headEl || root, (el) => {
-    if (el.tag === 'link' && el.attrs.href && el.attrs.rel !== 'canonical') {
-      localRefs.push({ tag: 'link', attr: 'href', val: el.attrs.href });
-    }
-  });
+  for (const el of htmlLib.findAll(headEl || root, (n) => n.name === 'link' && n.attrs.href && n.attrs.rel !== 'canonical')) {
+    localRefs.push({ tag: 'link', attr: 'href', val: el.attrs.href });
+  }
 
   if (bodyEl) {
-    walkElements(bodyEl, (el) => {
-      if (['h1', 'h2', 'h3', 'h4'].includes(el.tag)) {
-        headings.push({
-          tag: el.tag,
-          id: el.attrs.id ?? null,
-          text: normalizeText(getText(el)),
-        });
-      }
+    for (const el of htmlLib.findAll(bodyEl, () => true)) {
+      if (el.name === 'h1') headings.push({ tag: 'h1' });
 
-      if (el.tag === 'a') {
-        if (el.attrs.href) localRefs.push({ tag: 'a', attr: 'href', val: el.attrs.href });
-      }
+      if (el.name === 'a' && el.attrs.href) localRefs.push({ tag: 'a', attr: 'href', val: el.attrs.href });
 
-      if (el.tag === 'video') {
+      if (el.name === 'video') {
         const sources = el.children
-          .filter((c) => c.tag === 'source')
+          .filter((c) => c.type === 'element' && c.name === 'source')
           .map((s) => s.attrs.src ?? null);
         if (el.attrs.poster) localRefs.push({ tag: 'video', attr: 'poster', val: el.attrs.poster });
         for (const src of sources) {
@@ -308,24 +129,24 @@ function extractHtmlContract(html) {
         }
       }
 
-      if (el.tag === 'script' && el.attrs.src) {
+      if (el.name === 'script' && el.attrs.src) {
         localRefs.push({ tag: 'script', attr: 'src', val: el.attrs.src });
       }
-      if (el.tag === 'img' && el.attrs.src) {
+      if (el.name === 'img' && el.attrs.src) {
         localRefs.push({ tag: 'img', attr: 'src', val: el.attrs.src });
       }
-    });
+    }
   }
 
   return {
-    doctype,
+    doctype: dt ? dt.raw.replace(/^<!doctype\s+/i, '').replace(/>$/, '').trim().toLowerCase() : null,
     htmlLang: htmlEl?.attrs.lang ?? null,
-    title: titleEl ? normalizeText(getText(titleEl)) : null,
+    title: titleEl ? htmlLib.textOf(titleEl) : null,
     canonical,
     meta,
     links,
     scripts,
-    stylesCount: styles.length,
+    stylesCount,
     astroAttrs,
     headings,
     localRefs,

@@ -4,7 +4,7 @@
    DOCTYPE, elementy puste oraz surową treść <script>, <style>, <title> i <textarea>.
    Nie jest pełnym parserem HTML5: niedomknięty znacznik zamyka najbliższy pasujący przodek. */
 
-const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const RAW = new Set(['script', 'style']);
 const RCDATA = new Set(['title', 'textarea']);
 const BLOCK = new Set([
@@ -184,4 +184,4 @@ function textOf(node, { skip = ['script', 'style', 'template', 'noscript'], blok
   return blok === ' ' ? t : t.split(blok).map(collapse).filter(Boolean).join(blok);
 }
 
-module.exports = { VOID, RAW, BLOCK, tokenize, parse, walk, find, findAll, classes, hasClass, has, textOf, collapse, decodeEntities };
+module.exports = { VOID, tokenize, parse, find, findAll, hasClass, has, textOf, collapse, decodeEntities };
