@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Odtwarza w tools/dom-contract.json pole wyliczane z katalogu wynikowego:
    - contactForm.htmlSha256 — wspólna suma formularza kontaktowego (klucz witryny zastąpiony stałą).
-   Pozostałe pola (baselineCommit, structuredData, generatedFiles, mediaBudget, contactForm.script) zostają bez zmian.
+   Pozostałe pola (structuredData, generatedFiles, mediaBudget, contactForm.script) zostają bez zmian.
    Sum stron i plików publicznych już nie ma (plan T-20261205-008, krok 3): oczekiwane pliki walidator wylicza
    z repozytorium.
 

@@ -189,7 +189,7 @@ function przeniesienia(a, b, gaps) {
   return { zmiany, zuzyteA, zuzyteB };
 }
 
-/** Zwraca listę różnic między bazą a migawką. */
+/** Zwraca listę różnic względem bazy. */
 function porownaj(bazaHtml, migawkaHtml) {
   const a = sekwencja(bazaHtml);
   const b = sekwencja(migawkaHtml);
@@ -258,12 +258,12 @@ const skr = (s, max = 200) => {
 };
 
 function opisz(z) {
-  const gdzie = z.linia ? `linia ${z.linia} migawki` : `linia ${z.liniaBazy} bazy`;
+  const gdzie = z.linia ? `linia ${z.linia}` : `linia ${z.liniaBazy} bazy`;
   if (z.rodzaj === 'tekst') return `tekst (${gdzie}): „${skr(z.bylo)}” → „${skr(z.jest)}”`;
   if (z.rodzaj === 'atrybut') return `atrybut <${z.znacznik} ${z.atrybut}> (${gdzie}): „${skr(z.bylo)}” → „${skr(z.jest)}”`;
   if (z.rodzaj === 'przeniesione') {
     const szczP = [z.klasa ? `class="${z.klasa}"` : '', z.href ? `href="${z.href}"` : ''].filter(Boolean).join(' ');
-    return `przeniesiony <${z.znacznik}${szczP ? ' ' + szczP : ''}> (linia ${z.liniaBazy} bazy → linia ${z.linia} migawki): „${skr(z.tekst)}”`;
+    return `przeniesiony <${z.znacznik}${szczP ? ' ' + szczP : ''}> (linia ${z.liniaBazy} bazy → linia ${z.linia}): „${skr(z.tekst)}”`;
   }
   const co = z.rodzaj === 'dodane' ? 'dodany' : 'usunięty';
   const szcz = [z.klasa ? `class="${z.klasa}"` : '', z.href ? `href="${z.href}"` : ''].filter(Boolean).join(' ');
@@ -275,11 +275,11 @@ const md = (s) => skr(s, 300).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').repla
 function raportMarkdown({ zmiany, zrodlo }) {
   const out = ['## Strona główna: zmiany względem bazy', ''];
   out.push(`Baza: ${zrodlo}. Tabela informacyjna, nie blokuje PR (D-068); wygląd pilnują zrzuty (tools/zrzuty-glownej.cjs) i pomiar geometrii w teście dymnym.`, '');
-  if (!zmiany.length) out.push('Brak zmian: migawka jest identyczna z bazą.', '');
+  if (!zmiany.length) out.push('Brak zmian względem bazy.', '');
   else {
     out.push('| # | Rodzaj | Gdzie | Było | Jest |', '|---|---|---|---|---|');
     zmiany.forEach((z, i) => {
-      const gdzie = z.linia ? `migawka:${z.linia}` : `baza:${z.liniaBazy}`;
+      const gdzie = z.linia ? `${z.linia}` : `baza:${z.liniaBazy}`;
       let rodzaj = z.rodzaj;
       let bylo = '';
       let jest = '';

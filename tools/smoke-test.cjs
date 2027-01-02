@@ -1666,7 +1666,7 @@ if (require.main === module) (async () => {
           rozwiniete: [...document.querySelectorAll('.nav-item > button')].map((b) => b.getAttribute('aria-expanded')),
         }));
 
-        // 9a. Surowy HTML (SSR, bez JS) wszystkich 17 stron i strony 404 pod zagnieżdżonym adresem
+        // 9a. Surowy HTML (SSR, bez JS) wszystkich stron i strony 404 pod zagnieżdżonym adresem
         {
           const { context, page } = await otworz({ width: 1280, height: 800 }, '/');
           const pobierz = (u) => page.evaluate(async (x) => { const r = await fetch(x, { redirect: 'manual' }); return { status: r.status, html: await r.text() }; }, u);
