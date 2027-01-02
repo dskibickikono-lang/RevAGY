@@ -80,8 +80,6 @@ export const ZASOBY_AGENTOW = [
 
 // ——— Zdania oferty (#108: jedno źródło prawdy, src/data/tresc-oferty.mjs; strony renderują z tych samych stałych) ———
 
-export { WARUNKI_OFERTY, SEGMENT, ZASADY, DROGI_LACZENIA, PAKIETY, SCIEZKA_WSPOLPRACY, PILOT };
-
 // Kalkulator: teksty i suwaki ze strony (src/data/tresc-oferty.mjs), wzór i stałe z tools/mcp-revagy/definicje.mjs
 // (te same co w public/assets/js/app.js). Zgodność pilnuje tools/tests/agentic-web.test.cjs.
 export const KALKULATOR = {
@@ -564,7 +562,6 @@ export function zbudujManifestMcp({ zmodyfikowano, lustra = [], marka = MARKA, k
         transport: 'streamable-http',
         url: adresZdalnegoMcp(marka),
         protocolVersion: WERSJA_PROTOKOLU,
-        // Kod na serwerze podmienia się osobno od strony. Po wgraniu wersji 1.2.0 (#426, deploy/MCP-ZDALNY.md) wpisać tu OBSLUGIWANE_WERSJE.
         supportedProtocolVersions: WERSJE_Z_INITIALIZE,
         documentation: `${REPOZYTORIUM}/blob/main/tools/mcp-revagy/README.md`,
       },
