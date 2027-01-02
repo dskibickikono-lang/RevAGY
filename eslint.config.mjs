@@ -19,7 +19,7 @@ export default [
     rules: { 'no-unused-vars': ['error', { caughtErrors: 'none' }] },
   },
   {
-    files: ['tools/**/*.cjs', 'tools/tests/**/*.js'],
+    files: ['tools/**/*.cjs'],
     // Narzędzia przekazują funkcje do page.evaluate() Playwrighta, więc znają też obiekty przeglądarki.
     languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser } },
   },
