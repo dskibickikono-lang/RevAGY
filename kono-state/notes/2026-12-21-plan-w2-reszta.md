@@ -1,5 +1,7 @@
 # Plan W2 reszta (T-20261221-010), 21.12.2026
 
+Stan na 02.01.2027: issues #313, #323 i #315 są zamknięte; otwarte zostaje tylko #329.
+
 Baza: main d8e0e20. Kolejność: decyzje po jednej, potem kod w jednym PR na zadanie (zakres src/ stron oferty i danych).
 
 ## #313 Case study AI RevOps (spółka z Grupy KONO)
