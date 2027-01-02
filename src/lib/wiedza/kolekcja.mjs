@@ -11,20 +11,20 @@ import { MARKA } from '../../config/marka.mjs';
 import { KLASTRY, SLUGI_KLASTROW, klasterPoSlugu } from './klastry.mjs';
 import { SLOWNIK } from './slownik.mjs';
 
-export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Adresy w /wiedza/ zajęte przez inne strony bloga (huby, strona o redakcji, słownik pojęć #330, RSS z karty 007, paginacja).
 export const REDAKCJA = 'jak-powstaja-materialy';
 export const ZAREZERWOWANE = Object.freeze([...SLUGI_KLASTROW, REDAKCJA, SLOWNIK, 'rss', 'index']);
 // Hub indeksowany od 3 opublikowanych wpisów klastra (E0-4); wcześniej noindex i poza mapą witryny.
 export const PROG_HUBA = 3;
 // Spis treści we wpisie od 5 nagłówków H2 (#369; wcześniej próg 1 200 słów z planu 003, 3.3, którego nie spełniał żaden wpis).
-export const PROG_SPISU_H2 = 5;
+const PROG_SPISU_H2 = 5;
 export const spisTresci = (naglowki = []) => {
   const h2 = naglowki.filter((h) => h.depth === 2);
   return h2.length >= PROG_SPISU_H2 ? h2 : [];
 };
-export const DOPISEK_TYTULU = ' | REVAGY';
-export const MAKS_TYTUL_STRONY = 60;
+const DOPISEK_TYTULU = ' | REVAGY';
+const MAKS_TYTUL_STRONY = 60;
 
 export function trybSzkicow(env = process.env, dev = false) {
   return Boolean(dev) || env.REVAGY_SZKICE === '1';
@@ -36,13 +36,12 @@ export const czasCzytania = (tekst) => Math.max(1, Math.ceil(liczbaSlow(tekst) /
 
 export const tytulStrony = (dane) => `${dane.tytulSeo || dane.tytul}${DOPISEK_TYTULU}`;
 export const adresWpisu = (slug) => `/wiedza/${slug}.html`;
-export const adresHuba = (slug) => `/wiedza/${slug}.html`;
 export const ADRES_LISTINGU = '/wiedza.html';
 export const ADRES_REDAKCJI = `/wiedza/${REDAKCJA}.html`;
 export const pelnyAdres = (sciezka) => new URL(sciezka, MARKA.url).href;
 
 // Najnowsze na górze: data publikacji, potem data zmiany, potem tytuł (stała kolejność między buildami).
-export function posortuj(wpisy) {
+function posortuj(wpisy) {
   return [...wpisy].sort((a, b) => (b.data.datePublished.localeCompare(a.data.datePublished)
     || b.data.dateModified.localeCompare(a.data.dateModified)
     || a.data.tytul.localeCompare(b.data.tytul, 'pl')));
@@ -66,7 +65,7 @@ export function poradnikiUslugi(wpisy, usluga, ile = 3) {
 }
 
 // Najpóźniejsza data zmiany w liście wpisów (dateModified listingu i huba). Pusta lista: null.
-export function ostatniaZmiana(wpisy) {
+function ostatniaZmiana(wpisy) {
   return wpisy.reduce((m, w) => (m === null || w.data.dateModified > m ? w.data.dateModified : m), null);
 }
 

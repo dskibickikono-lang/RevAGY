@@ -10,7 +10,7 @@ import path from 'node:path';
 const WZOR = /^assets\/[a-z0-9]+(?:[/.-][a-z0-9]+)*$/;
 const pamiec = new Map();
 
-export function skrotPliku(plik) {
+function skrotPliku(plik) {
   return crypto.createHash('sha256').update(fs.readFileSync(plik)).digest('hex').slice(0, 8);
 }
 

@@ -16,7 +16,7 @@ import RamkaWSkrocie from '../../components/wiedza/RamkaWSkrocie.astro';
 import TrescWpisu from '../../components/wiedza/TrescWpisu.astro';
 import { wczytajBlog } from '../../lib/wiedza/blog';
 import {
-  ADRES_LISTINGU, ADRES_REDAKCJI, REDAKCJA, spisTresci, adresHuba, adresWpisu, czasCzytania, liczbaSlow, tytulStrony,
+  ADRES_LISTINGU, ADRES_REDAKCJI, REDAKCJA, spisTresci, adresWpisu, czasCzytania, liczbaSlow, tytulStrony,
 } from '../../lib/wiedza/kolekcja.mjs';
 import { klasterPoSlugu, naglowekHuba, opisHuba, tytulHuba } from '../../lib/wiedza/klastry.mjs';
 import { GRUPY } from '../../config/nawigacja.mjs';
@@ -158,7 +158,7 @@ const tresc = (rodzaj === 'wpis' && wpis ? await trescWpisu(wpis) : null)!;
   tytul={tytulStrony(wpis.data)}
   opis={wpis.data.opis}
   okruszek={wpis.data.tytul}
-  posrednie={[{ nazwa: 'Wiedza', href: ADRES_LISTINGU }, { nazwa: tresc.k.nazwa, href: adresHuba(tresc.k.slug) }]}
+  posrednie={[{ nazwa: 'Wiedza', href: ADRES_LISTINGU }, { nazwa: tresc.k.nazwa, href: adresWpisu(tresc.k.slug) }]}
   typ="WebPage"
   aktualizacja={wpis.data.dateModified}
   opublikowano={wpis.data.datePublished}
@@ -171,7 +171,7 @@ const tresc = (rodzaj === 'wpis' && wpis ? await trescWpisu(wpis) : null)!;
   <article data-wiedza-id={wpis.data.szkic ? undefined : wpis.id}>
     <section class="hero-outer" id="wstep">
       <ScenaPodstrony>
-        <a class="etykieta load-in" href={adresHuba(tresc.k.slug)}>{tresc.k.nazwa}</a>
+        <a class="etykieta load-in" href={adresWpisu(tresc.k.slug)}>{tresc.k.nazwa}</a>
         <h1 class="display-2 load-in">{wpis.data.tytul}</h1>
         <p class="lead load-in" style="--d:80ms">{wpis.data.lead}</p>
         <p class="meta-wpisu load-in" style="--d:160ms"><a href={ADRES_REDAKCJI}>Zespół REVAGY</a><span>Opublikowano <time datetime={wpis.data.datePublished}>{dataSlownie(wpis.data.datePublished)}</time></span><span>Aktualizacja <time datetime={wpis.data.dateModified}>{dataSlownie(wpis.data.dateModified)}</time></span><span>{tresc.minuty} min czytania</span></p>

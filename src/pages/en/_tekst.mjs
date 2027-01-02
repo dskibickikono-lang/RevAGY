@@ -4,14 +4,14 @@
 import { OFERTA } from '../../data/oferta.mjs';
 
 /** '1 990 zł' → 'EUR 1,990 net'. Rzuca błąd, gdy format kwoty PL się zmieni (wtedy trzeba sprawdzić tekst EN). */
-export function kwotaEur(kwotaPl) {
+function kwotaEur(kwotaPl) {
   const m = /^(\d{1,3}(?: \d{3})*) zł(?: netto)?$/.exec(String(kwotaPl).trim());
   if (!m) throw new Error(`kwotaEur: nieznany format kwoty „${kwotaPl}”.`);
   return `EUR ${m[1].replace(/ /g, ',')} net`;
 }
 
 /** '14 dni roboczych' → '14 working days'. */
-export function dniEn(dniPl) {
+function dniEn(dniPl) {
   const m = /^(\d+) dni roboczych$/.exec(String(dniPl).trim());
   if (!m) throw new Error(`dniEn: nieznany format „${dniPl}”.`);
   return `${m[1]} working days`;
